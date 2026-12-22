@@ -45,7 +45,7 @@ def capsule(d, x0, x1, y, h, fill, edge):
     s_ = h // 2; pts = [(x0 + s_, y), (x1 - s_, y), (x1, y + s_), (x1 - s_, y + h), (x0 + s_, y + h), (x0, y + s_)]
     d.polygon(pts, fill=fill); d.line(pts + [pts[0]], fill=edge)
 
-def frame(pocket=0, row=0, actions=None, action=0, items=None, desc=None, registered=None):
+def frame(pocket=0, row=0, actions=None, action=0, items=None, desc=None, registered=None, pocket_name=None, money='3000'):
     items = items or ITEMS; desc = desc or DESC
     im = backdrop(); d = ImageDraw.Draw(im)
     # first row: the bag's icon and title (nothing else comes into that corner), and the pockets at the right
@@ -63,12 +63,7 @@ def frame(pocket=0, row=0, actions=None, action=0, items=None, desc=None, regist
     im.alpha_composite(item_icon(items[row][2], PALS.get(items[row][2])), (15, 34)); d = ImageDraw.Draw(im)
     if items[row][1]: q = 'x%d' % items[row][1]; m.text(im, 86 - m.width(q, 'narrow'), 40, q, 'narrow', (255, 255, 255))
     m.text(im, 11, 63, items[row][0], 'narrow', (255, 255, 255)); d.line((11, 79, 86, 79), fill=T['slant'])
-    if actions:
-        for i, a_ in enumerate(actions):
-            y = 83 + i * 14; on = i == action; card(d, 10, y, 77, 11, on, 4)
-            m.text(im, 16, y - 2, a_, 'small', (255, 255, 255) if on else (170, 178, 198))
-    else:
-        for i, line in enumerate(desc): m.text(im, 11, 80 + i * 12, line, 'small', T['soft'])
+    for i, line in enumerate(desc): m.text(im, 11, 80 + i * 12, line, 'small', T['soft'])
     # the list: rows with pointed ends, the chosen one lit; a box before each key item says whether SELECT uses
     # it; a bar at the right says where in the list one is
     d.rounded_rectangle((96, 32, 234, 140), 5, fill=T['panel'], outline=T['edge'])
@@ -83,21 +78,31 @@ def frame(pocket=0, row=0, actions=None, action=0, items=None, desc=None, regist
         m.text(im, left + 8, y - 2, name, 'small', (255, 255, 255) if on else T['ink'] if icon else T['soft'])
         if n: q = 'x%d' % n; m.text(im, 219 - m.width(q), y - 2, q, 'small', (200, 220, 250) if on else T['soft'])
     d.rectangle((229, 36, 231, 136), fill=(10, 12, 20)); d.rectangle((229, 36, 231, 36 + 60), fill=T['slant'])
-    # the foot: the open pocket's name between arrows (left and right change it), and the money
-    d.rectangle((0, 144, 240, 160), fill=(8, 10, 18)); d.line((0, 144, 240, 144), fill=T['slant'])
-    name = POCKETS[pocket][0]; w = m.width(name, 'narrow'); cx = 62
+    # what to do with the picked item: one card under another, at the right, over the list's lower rows
+    if actions:
+        n = len(actions); top = 137 - n * 15
+        d.rounded_rectangle((151, top - 3, 231, 138), 4, fill=(6, 8, 14)); d.rounded_rectangle((150, top - 4, 230, 137), 4, fill=(12, 16, 26), outline=T['slant'])
+        for i, a_ in enumerate(actions):
+            y = top + i * 15; on = i == action; card(d, 154, y, 72, 12, on, 4)
+            m.text(im, 160, y - 1, a_, 'small', (255, 255, 255) if on else (170, 178, 198))
+    # the foot: the open pocket's name between arrows (left and right change it), which pocket of the five, and
+    # the money. Each has its own stretch of the bar: the name up to x 118, the dots to 150, the money after.
+    d.rectangle((0, 143, 240, 160), fill=(8, 10, 18)); d.line((0, 143, 240, 143), fill=T['slant'])
+    name = pocket_name or POCKETS[pocket][0]; w = m.width(name, 'narrow'); cx = 60
     m.text(im, cx - w // 2, 143, name, 'narrow', T['ink'])
-    for sx in (cx - w // 2 - 14, cx - w // 2 - 9):
+    for sx in (cx - w // 2 - 13, cx - w // 2 - 8):
         d.line((sx + 3, 148, sx, 152), fill=EDGE_ON); d.line((sx, 152, sx + 3, 156), fill=EDGE_ON)
-    for sx in (cx + w // 2 + 6, cx + w // 2 + 11):
+    for sx in (cx + w // 2 + 5, cx + w // 2 + 10):
         d.line((sx, 148, sx + 3, 152), fill=EDGE_ON); d.line((sx + 3, 152, sx, 156), fill=EDGE_ON)
-    for i in range(len(POCKETS)): d.rectangle((126 + i * 6, 151, 128 + i * 6, 153), fill=EDGE_ON if i == pocket else (50, 58, 80))
-    t = '3000'; m.text(im, 234 - m.width(t), 145, t, 'small', T['ink']); m.text(im, 234 - m.width(t) - 6 - m.width('Money'), 145, 'Money', 'small', T['soft'])
+    for i in range(len(POCKETS)): d.rectangle((124 + i * 6, 151, 126 + i * 6, 153), fill=EDGE_ON if i == pocket else (50, 58, 80))
+    m.text(im, 234 - m.width(money), 145, money, 'small', T['ink']); m.text(im, 234 - m.width(money) - 5 - m.width('Money'), 145, 'Money', 'small', T['soft'])
+    print('foot:', name, 'name', cx - w // 2 - 13, 'to', cx + w // 2 + 13, '| money starts', 234 - m.width(money) - 5 - m.width('Money'))
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
 def main():
     out = Image.new('RGB', (720 + 8 + 240 + 16, 480 + 16), (18, 18, 22)); out.paste(frame(0, 0, ('Use', 'Give', 'Toss', 'Cancel')).resize((720, 480), Image.NEAREST), (8, 8))
-    out.paste(frame(0, 2), (736, 8)); out.paste(frame(4, 0, ('Use', 'Register', 'Cancel'), items=KEYS, desc=KEY_DESC, registered=1), (736, 176))
+    out.paste(frame(4, 0, ('Use', 'Register', 'Cancel'), items=KEYS, desc=KEY_DESC, registered=1), (736, 8))
+    out.paste(frame(4, 1, items=KEYS, desc=KEY_DESC, registered=1, pocket_name='Objetos clave', money='999999'), (736, 176))     # the longest labels
     out.save('previews/menu/mochila_boceto.png')
 
 if __name__ == '__main__':

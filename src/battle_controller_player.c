@@ -860,7 +860,6 @@ void HandleInputChooseMove(enum BattlerId battler)
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-            MoveSelectionDisplayPPNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
             TryChangeZTrigger(battler, gMoveSelectionCursor[battler]);
@@ -877,7 +876,6 @@ void HandleInputChooseMove(enum BattlerId battler)
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-            MoveSelectionDisplayPPNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
             TryChangeZTrigger(battler, gMoveSelectionCursor[battler]);
@@ -893,7 +891,6 @@ void HandleInputChooseMove(enum BattlerId battler)
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-            MoveSelectionDisplayPPNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
             TryChangeZTrigger(battler, gMoveSelectionCursor[battler]);
@@ -910,7 +907,6 @@ void HandleInputChooseMove(enum BattlerId battler)
             MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-            MoveSelectionDisplayPPNumber(battler);
             MoveSelectionDisplayMoveType(battler);
             TryMoveSelectionDisplayMoveDescription(battler);
             TryChangeZTrigger(battler, gMoveSelectionCursor[battler]);
@@ -949,7 +945,6 @@ void HandleInputChooseMove(enum BattlerId battler)
             PlaySE(SE_SELECT);
             if (B_SHOW_EFFECTIVENESS)
                 MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-            MoveSelectionDisplayPPNumber(battler);
             MoveSelectionDisplayMoveType(battler);
         }
     }
@@ -989,7 +984,6 @@ static void ReloadMoveNames(enum BattlerId battler)
         MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
         if (B_SHOW_EFFECTIVENESS)
             MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
-        MoveSelectionDisplayPPNumber(battler);
         MoveSelectionDisplayMoveType(battler);
     }
 }
@@ -1148,7 +1142,6 @@ void HandleMoveSwitching(enum BattlerId battler)
             MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
         else
             MoveSelectionDisplayPPString(battler);
-        MoveSelectionDisplayPPNumber(battler);
         MoveSelectionDisplayMoveType(battler);
         AssignUsableZMoves(battler, moveInfo->moves);
     }
@@ -1167,7 +1160,6 @@ void HandleMoveSwitching(enum BattlerId battler)
             MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
         else
             MoveSelectionDisplayPPString(battler);
-        MoveSelectionDisplayPPNumber(battler);
         MoveSelectionDisplayMoveType(battler);
     }
     else if (JOY_NEW(DPAD_LEFT))
@@ -1735,18 +1727,46 @@ static u16 ScaleColor(u16 color, u32 sixteenths)
     return RGB(GET_R(color) * sixteenths / 16, GET_G(color) * sixteenths / 16, GET_B(color) * sixteenths / 16);
 }
 
-// The colors of a plate: 1 its frame, 2 the outline, 3 its inside (the band's dark), 4 the frame's shaded side
+// The colors of a plate: 1 its frame, 2 the outline, 3 and 5 its woven inside, 4 the frame's shaded side,
+// 6 and 7 the move's name and its shadow. 11 to 15 are the text box's own, for what else is printed on a plate.
 static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
 {
-    u16 colors[5];
+    u16 colors[16] = {0};
     u16 type = sKuroniaTypeColors[sKuroniaPlateType[slot]];
 
-    colors[0] = RGB_BLACK;
     colors[1] = ScaleColor(type, chosen ? 16 : 9);
     colors[2] = RGB(1, 1, 1);
-    colors[3] = RGB(3, 3, 3);
+    colors[3] = RGB(6, 6, 6);
     colors[4] = ScaleColor(type, chosen ? 9 : 5);
+    colors[5] = RGB(9, 9, 9);
+    colors[6] = chosen ? RGB(31, 31, 31) : RGB(23, 23, 24);
+    colors[7] = RGB(2, 2, 3);
+    colors[11] = RGB(18, 19, 20);
+    colors[12] = colors[13] = RGB(31, 31, 31);
+    colors[14] = RGB(6, 6, 6);
+    colors[15] = RGB(1, 1, 1);
     LoadPalette(colors, BG_PLTT_ID(PLATE_PAL(slot)), sizeof(colors));
+}
+
+// A move's name in the middle of its plate. The window is a piece of the plate: it starts as a copy of the
+// plate's own weave and the letters are printed with nothing behind them.
+static void PrintKuroniaMoveName(u32 slot, const u8 *name)
+{
+    static const u8 sColors[] = {0, 6, 7};
+    u32 window = slot + B_WIN_MOVE_NAME_1;
+    u8 *pixels = (u8 *)GetWindowAttribute(window, WINDOW_TILE_DATA);
+    u32 row, column, fontId, width;
+
+    for (row = 0; row < 2; row++)
+    {
+        for (column = 0; column < 10; column++)
+            CpuCopy32((const u8 *)gKuroniaMovePlate_Gfx + ((2 + row) * PLATE_W + 2 + column) * 32, pixels + (row * 10 + column) * 32, 32);
+    }
+    fontId = GetFontIdToFit(name, FONT_NORMAL, 0, 78);
+    width = GetStringWidth(fontId, name, 0);
+    AddTextPrinterParameterized4(window, fontId, width < 80 ? (80 - width) / 2 : 0, 0, 0, 0, sColors, TEXT_SKIP_DRAW, name);
+    PutWindowTilemap(window);
+    CopyWindowToVram(window, COPYWIN_FULL);
 }
 
 static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
@@ -1762,11 +1782,12 @@ static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
 // The symbol of the chosen move's type, at the left of the band
 static void DrawKuroniaTypeIcon(enum Type type)
 {
-    static const u16 sMap[] = {KURONIA_ICON_TILE, KURONIA_ICON_TILE + 1, KURONIA_ICON_TILE + 2, KURONIA_ICON_TILE + 3};
+    static const u16 sMap[] = {KURONIA_ICON_TILE, KURONIA_ICON_TILE + 1, KURONIA_ICON_TILE + 2, KURONIA_ICON_TILE + 3, KURONIA_ICON_TILE + 4,
+                               KURONIA_ICON_TILE + 5, KURONIA_ICON_TILE + 6, KURONIA_ICON_TILE + 7, KURONIA_ICON_TILE + 8};
 
     LoadBgTiles(0, sKuroniaTypeIconGfx[type], sizeof(sKuroniaTypeIconGfx[type]), KURONIA_ICON_TILE);
     LoadPalette(sKuroniaTypeIconPals[type], BG_PLTT_ID(ICON_PAL), sizeof(sKuroniaTypeIconPals[type]));
-    CopyToBgTilemapBufferRect_ChangePalette(0, sMap, 1, 57, 2, 2, ICON_PAL);
+    CopyToBgTilemapBufferRect_ChangePalette(0, sMap, 1, 57, 3, 3, ICON_PAL);
     CopyBgTilemapBufferToVram(0);
 }
 
@@ -1793,17 +1814,25 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
         else
             StringCopy(gDisplayedStringBattle, GetMoveName(moveInfo->moves[i]));
         // Prints on windows B_WIN_MOVE_NAME_1, B_WIN_MOVE_NAME_2, B_WIN_MOVE_NAME_3, B_WIN_MOVE_NAME_4
-        BattlePutTextOnWindow(gDisplayedStringBattle, i + B_WIN_MOVE_NAME_1);
+        PrintKuroniaMoveName(i, gDisplayedStringBattle);
         if (moveInfo->moves[i] != MOVE_NONE)
             gNumberOfMovesToChoose++;
     }
     CopyBgTilemapBufferToVram(0);
 }
 
+// Kuronia: the band of the move menu. At its right end, the hint of the B Button (this was the "PP" label).
+static const u8 sKuroniaBandGrey[] = {14, 11, 14};
+static EWRAM_DATA u8 sKuroniaEffectiveness[8] = {0};     // the mark of how well the chosen move does, if it is shown
+
 static void MoveSelectionDisplayPPString(enum BattlerId battler)
 {
-    StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+    static const u8 sText_Back[] = _("B  Back");
+
+    FillWindowPixelBuffer(B_WIN_PP, PIXEL_FILL(14));
+    AddTextPrinterParameterized4(B_WIN_PP, FONT_SMALL, 52 - GetStringWidth(FONT_SMALL, sText_Back, 0), 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Back);
+    PutWindowTilemap(B_WIN_PP);
+    CopyWindowToVram(B_WIN_PP, COPYWIN_FULL);
 }
 
 static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
@@ -1811,16 +1840,25 @@ static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
     u8 *txtPtr;
     struct ChooseMoveStruct *moveInfo;
 
+    // Kuronia: the type's window holds the PP too: "PP" small and grey, then the numbers, red when low
+    static const u8 sText_PP[] = _("PP");
+    static const u8 sNumberColors[] = {14, 12, 15};
+
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 80, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_PP);
     if (gBattleResources->bufferA[battler][2] == TRUE) // check if we didn't want to display PP number
         return;
 
     SetPPNumbersPaletteInMoveSelection(battler);
     moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, moveInfo->currentPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_RIGHT_ALIGN, 2);
+    txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, moveInfo->currentPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
     *(txtPtr)++ = CHAR_SLASH;
-    ConvertIntToDecimalStringN(txtPtr, moveInfo->maxPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_RIGHT_ALIGN, 2);
-
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP_REMAINING);
+    txtPtr = ConvertIntToDecimalStringN(txtPtr, moveInfo->maxPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
+    if (B_SHOW_EFFECTIVENESS && sKuroniaEffectiveness[0] != EOS)
+    {
+        *(txtPtr)++ = CHAR_SPACE;
+        StringCopy(txtPtr, sKuroniaEffectiveness);
+    }
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NORMAL, 96, 1, 0, 0, sNumberColors, TEXT_SKIP_DRAW, gDisplayedStringBattle);
 }
 
 static void MoveSelectionDisplayMoveType(enum BattlerId battler)
@@ -1862,10 +1900,19 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
         type = CheckDynamicMoveType(mon, move, battler, MON_IN_BATTLE);
     }
     end = StringCopy(txtPtr, gTypesInfo[type].name);
+    (void)end;
 
-    PrependFontIdToFit(txtPtr, end, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_TYPE));
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
+    {
+        static const u8 sNameColors[] = {14, 13, 15};
+
+        FillWindowPixelBuffer(B_WIN_MOVE_TYPE, PIXEL_FILL(14));
+        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, GetFontIdToFit(txtPtr, FONT_NORMAL, 0, 74), 2, 1, 0, 0, sNameColors, TEXT_SKIP_DRAW, txtPtr);
+        MoveSelectionDisplayPPNumber(battler);
+        PutWindowTilemap(B_WIN_MOVE_TYPE);
+        CopyWindowToVram(B_WIN_MOVE_TYPE, COPYWIN_FULL);
+    }
     DrawKuroniaTypeIcon(type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL);
+    gKuroniaBandAccent = sKuroniaTypeColors[type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL];
 }
 
 static void TryMoveSelectionDisplayMoveDescription(enum BattlerId battler)
@@ -2301,7 +2348,6 @@ void InitMoveSelectionsVarsAndStrings(enum BattlerId battler)
         MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
     else
         MoveSelectionDisplayPPString(battler);
-    MoveSelectionDisplayPPNumber(battler);
     MoveSelectionDisplayMoveType(battler);
 }
 
@@ -2616,7 +2662,8 @@ static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum Bat
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     u8 *txtPtr;
 
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfacePP);
+    txtPtr = gDisplayedStringBattle;     // Kuronia: the mark alone; it is shown after the PP numbers
+    *txtPtr = EOS;
 
     if (!IsBattleMoveStatus(moveInfo->moves[gMoveSelectionCursor[battler]]))
     {
@@ -2647,5 +2694,7 @@ static void MoveSelectionDisplayMoveEffectiveness(u32 foeEffectiveness, enum Bat
         }
     }
 
-    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_PP);
+    StringCopyN(sKuroniaEffectiveness, gDisplayedStringBattle, sizeof(sKuroniaEffectiveness) - 1);
+    sKuroniaEffectiveness[sizeof(sKuroniaEffectiveness) - 1] = EOS;
+    MoveSelectionDisplayPPString(battler);
 }

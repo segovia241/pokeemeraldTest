@@ -1174,9 +1174,29 @@ void TextPrinterInitDownArrowCounters(struct TextPrinter *textPrinter)
     }
 }
 
+// Kuronia: a window whose waiting arrow stays in its lower right corner instead of following the text
+// (the window's number plus one; 0 for none)
+EWRAM_DATA u8 gKuroniaCornerArrowWindow = 0;
+
+static void KuroniaArrowPlace(struct TextPrinter *textPrinter, u32 *x, u32 *y)
+{
+    u32 windowId = textPrinter->printerTemplate.windowId;
+
+    *x = textPrinter->printerTemplate.currentX;
+    *y = textPrinter->printerTemplate.currentY;
+    if (windowId + 1 == gKuroniaCornerArrowWindow && textPrinter->printerTemplate.type == WINDOW_TEXT_PRINTER)
+    {
+        *x = GetWindowAttribute(windowId, WINDOW_WIDTH) * 8 - 9;
+        *y = GetWindowAttribute(windowId, WINDOW_HEIGHT) * 8 - 16;
+    }
+}
+
 void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
 {
     const u8 *arrowTiles;
+    u32 arrowX, arrowY;
+
+    KuroniaArrowPlace(textPrinter, &arrowX, &arrowY);
 
     if (gTextFlags.autoScroll == 0)
     {
@@ -1189,8 +1209,8 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
             FillWindowPixelRect(
                 textPrinter->printerTemplate.windowId,
                 textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
-                textPrinter->printerTemplate.currentX,
-                textPrinter->printerTemplate.currentY,
+                arrowX,
+                arrowY,
                 8,
                 16);
 
@@ -1212,8 +1232,8 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
                 sDownArrowYCoords[textPrinter->downArrowYPosIdx],
                 8,
                 16,
-                textPrinter->printerTemplate.currentX,
-                textPrinter->printerTemplate.currentY,
+                arrowX,
+                arrowY,
                 8,
                 16);
             CopyWindowToVram(textPrinter->printerTemplate.windowId, COPYWIN_GFX);
@@ -1226,11 +1246,14 @@ void TextPrinterDrawDownArrow(struct TextPrinter *textPrinter)
 
 void TextPrinterClearDownArrow(struct TextPrinter *textPrinter)
 {
+    u32 arrowX, arrowY;
+
+    KuroniaArrowPlace(textPrinter, &arrowX, &arrowY);
     FillWindowPixelRect(
         textPrinter->printerTemplate.windowId,
         textPrinter->printerTemplate.color.background << 4 | textPrinter->printerTemplate.color.background,
-        textPrinter->printerTemplate.currentX,
-        textPrinter->printerTemplate.currentY,
+        arrowX,
+        arrowY,
         8,
         16);
     CopyWindowToVram(textPrinter->printerTemplate.windowId, COPYWIN_GFX);

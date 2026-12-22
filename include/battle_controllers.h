@@ -539,5 +539,7 @@ extern bool8 gKuroniaActionPills;   // the player's commands are drawn as pills 
 #define KURONIA_PLATE_TILE 0x238
 #define KURONIA_ICON_TILE  (KURONIA_PLATE_TILE + 84)
 extern const u32 gKuroniaMovePlate_Gfx[];
+extern u16 gKuroniaBandAccent;      // the color of the band's edge while a move is being chosen
+void KuroniaBattleFrame(void);
 
 #endif // GUARD_BATTLE_CONTROLLERS_H

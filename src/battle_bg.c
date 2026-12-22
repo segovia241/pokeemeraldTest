@@ -187,7 +187,7 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,    //for z move names
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 12,
         .baseBlock = 0x0300,
     },
     [B_WIN_MOVE_NAME_2] = {
@@ -196,7 +196,7 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 13,
         .baseBlock = 0x0314,
     },
     [B_WIN_MOVE_NAME_3] = {
@@ -205,7 +205,7 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,    //for z effect descriptions
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 14,
         .baseBlock = 0x0328,
     },
     [B_WIN_MOVE_NAME_4] = {
@@ -214,17 +214,17 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 15,
         .baseBlock = 0x033c,
     },
     [B_WIN_PP] = {
         .bg = 0,
-        .tilemapLeft = 17,
+        .tilemapLeft = 22,
         .tilemapTop = 57,
-        .width = 4,
+        .width = 8,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x0290,
+        .baseBlock = 0x02a0,
     },
     [B_WIN_DUMMY] = {
         .bg = 0,
@@ -248,10 +248,10 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 4,
         .tilemapTop = 57,
-        .width = 8,
+        .width = 17,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x02a0,
+        .baseBlock = 0x02d0,
     },
     [B_WIN_SWITCH_PROMPT] = {
         .bg = 0,
@@ -426,7 +426,7 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,    //for z move names
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 12,
         .baseBlock = 0x0300,
     },
     [B_WIN_MOVE_NAME_2] = {
@@ -435,7 +435,7 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 13,
         .baseBlock = 0x0314,
     },
     [B_WIN_MOVE_NAME_3] = {
@@ -444,7 +444,7 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,    //for z effect descriptions
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 14,
         .baseBlock = 0x0328,
     },
     [B_WIN_MOVE_NAME_4] = {
@@ -453,17 +453,17 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 15,
         .baseBlock = 0x033c,
     },
     [B_WIN_PP] = {
         .bg = 0,
-        .tilemapLeft = 17,
+        .tilemapLeft = 22,
         .tilemapTop = 57,
-        .width = 4,
+        .width = 8,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x0290,
+        .baseBlock = 0x02a0,
     },
     [B_WIN_DUMMY] = {
         .bg = 0,
@@ -487,10 +487,10 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 4,
         .tilemapTop = 57,
-        .width = 8,
+        .width = 17,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x02a0,
+        .baseBlock = 0x02d0,
     },
     [B_WIN_SWITCH_PROMPT] = {
         .bg = 0,
@@ -665,7 +665,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 12,
         .baseBlock = 0x0300,
     },
     [B_WIN_MOVE_NAME_2] = {
@@ -674,7 +674,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 44,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 13,
         .baseBlock = 0x0314,
     },
     [B_WIN_MOVE_NAME_3] = {
@@ -683,7 +683,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 14,
         .baseBlock = 0x0328,
     },
     [B_WIN_MOVE_NAME_4] = {
@@ -692,17 +692,17 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .tilemapTop = 50,
         .width = 10,
         .height = 2,
-        .paletteNum = 5,
+        .paletteNum = 15,
         .baseBlock = 0x033c,
     },
     [B_WIN_PP] = {
         .bg = 0,
-        .tilemapLeft = 17,
+        .tilemapLeft = 22,
         .tilemapTop = 57,
-        .width = 4,
+        .width = 8,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x0290,
+        .baseBlock = 0x02a0,
     },
     [B_WIN_DUMMY] = {
         .bg = 0,
@@ -726,10 +726,10 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .bg = 0,
         .tilemapLeft = 4,
         .tilemapTop = 57,
-        .width = 8,
+        .width = 17,
         .height = 2,
         .paletteNum = 5,
-        .baseBlock = 0x02a0,
+        .baseBlock = 0x02d0,
     },
     [B_WIN_SWITCH_PROMPT] = {
         .bg = 0,

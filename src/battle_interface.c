@@ -3636,3 +3636,129 @@ void HideWeatherIndicator(bool32 instant)
 #undef INDICATOR_STATE_WAIT
 #undef INDICATOR_STATE_SLIDE_OUT
 #undef INDICATOR_STATE_REMOVE
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Kuronia: the band's lit upper edge and the dimmed scene of the move menu, looked after once each frame of a battle.
+// The edge is eight 32x8 sprites over the text box (so that no text window can cover or scroll it): a light line
+// with a short slanted tab at each end. The tabs are grey, and take the color of the chosen move's type while the
+// moves are shown. While they are shown the scene behind the plates is darkened too.
+#define TAG_KURONIA_BAND_EDGE 0xD7F0
+#define KURONIA_EDGE_GREY     RGB(15, 15, 17)
+#define KURONIA_MOVES_PAGE    320               // gBattle_BG0_Y while the moves are shown
+
+static const u32 sKuroniaBandEdge_Gfx[] = INCGFX_U32("graphics/battle_interface/kuronia_band_edge.png", ".4bpp");
+static const u16 sKuroniaBandEdge_Pal[16] = {0, KURONIA_EDGE_GREY, RGB(18, 19, 20), RGB(7, 7, 8), RGB(1, 1, 1)};
+EWRAM_DATA u16 gKuroniaBandAccent = 0;
+static EWRAM_DATA u8 sKuroniaEdgeSprites[8] = {0};
+static EWRAM_DATA bool8 sKuroniaDimmed = FALSE;
+
+static void SpriteCB_KuroniaBandEdge(struct Sprite *sprite)
+{
+}
+
+static const struct OamData sKuroniaEdgeOam =
+{
+    .shape = SPRITE_SHAPE(32x8),
+    .size = SPRITE_SIZE(32x8),
+    .priority = 0,
+};
+static const union AnimCmd sKuroniaEdgeAnim_TabStart[] = {ANIMCMD_FRAME(0, 1), ANIMCMD_END};
+static const union AnimCmd sKuroniaEdgeAnim_TabEnd[] = {ANIMCMD_FRAME(4, 1), ANIMCMD_END};
+static const union AnimCmd sKuroniaEdgeAnim_Line[] = {ANIMCMD_FRAME(8, 1), ANIMCMD_END};
+static const union AnimCmd sKuroniaEdgeAnim_TabEndFlipped[] = {ANIMCMD_FRAME(4, 1, .hFlip = TRUE), ANIMCMD_END};
+static const union AnimCmd sKuroniaEdgeAnim_TabStartFlipped[] = {ANIMCMD_FRAME(0, 1, .hFlip = TRUE), ANIMCMD_END};
+static const union AnimCmd *const sKuroniaEdgeAnims[] =
+{
+    sKuroniaEdgeAnim_TabStart, sKuroniaEdgeAnim_TabEnd, sKuroniaEdgeAnim_Line, sKuroniaEdgeAnim_TabEndFlipped, sKuroniaEdgeAnim_TabStartFlipped,
+};
+static const struct SpriteTemplate sKuroniaEdgeTemplate =
+{
+    .tileTag = TAG_KURONIA_BAND_EDGE,
+    .paletteTag = TAG_KURONIA_BAND_EDGE,
+    .oam = &sKuroniaEdgeOam,
+    .anims = sKuroniaEdgeAnims,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_KuroniaBandEdge,
+};
+// where each piece goes, and which piece it is
+static const u8 sKuroniaEdgePieces[8][2] = {{0, 0}, {32, 1}, {64, 2}, {96, 2}, {128, 2}, {144, 2}, {176, 3}, {208, 4}};
+
+static bool32 KuroniaEdgeIsThere(void)
+{
+    u32 i;
+
+    if (GetSpriteTileStartByTag(TAG_KURONIA_BAND_EDGE) == 0xFFFF || IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE) == 0xFF)
+        return FALSE;
+    for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
+    {
+        struct Sprite *sprite = &gSprites[sKuroniaEdgeSprites[i]];
+        if (sKuroniaEdgeSprites[i] >= MAX_SPRITES || !sprite->inUse || sprite->callback != SpriteCB_KuroniaBandEdge)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static void KuroniaMakeEdge(void)
+{
+    static const struct SpriteSheet sSheet = {(const u8 *)sKuroniaBandEdge_Gfx, 3 * 4 * TILE_SIZE_4BPP, TAG_KURONIA_BAND_EDGE};
+    static const struct SpritePalette sPalette = {sKuroniaBandEdge_Pal, TAG_KURONIA_BAND_EDGE};
+    u32 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)           // any of an earlier set that is left
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_KuroniaBandEdge)
+            DestroySprite(&gSprites[i]);
+    }
+    if (GetSpriteTileStartByTag(TAG_KURONIA_BAND_EDGE) == 0xFFFF)
+        LoadSpriteSheet(&sSheet);
+    if (LoadSpritePalette(&sPalette) == 0xFF)
+        return;
+    for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
+    {
+        sKuroniaEdgeSprites[i] = CreateSprite(&sKuroniaEdgeTemplate, sKuroniaEdgePieces[i][0] + 16, DISPLAY_HEIGHT - 32 + 4, 0);
+        if (sKuroniaEdgeSprites[i] < MAX_SPRITES)
+            StartSpriteAnim(&gSprites[sKuroniaEdgeSprites[i]], sKuroniaEdgePieces[i][1]);
+    }
+}
+
+void KuroniaBattleFrame(void)
+{
+    bool32 moves = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
+    u16 accent = moves && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
+    u32 i, palette;
+
+    if (!KuroniaEdgeIsThere())
+        KuroniaMakeEdge();
+
+    palette = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);
+    if (palette != 0xFF)
+    {
+        gPlttBufferUnfaded[OBJ_PLTT_ID(palette) + 1] = accent;
+        if (!gPaletteFade.active)
+            gPlttBufferFaded[OBJ_PLTT_ID(palette) + 1] = accent;
+    }
+
+    // The scene (everything but the text layer) is darkened behind the move plates. The edge's sprites are made
+    // "see-through" over the text layer at full strength for that time, which keeps them out of the darkening.
+    if (moves && !sKuroniaDimmed)
+    {
+        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_TGT2_BG0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));
+        SetGpuReg(REG_OFFSET_BLDY, 7);
+        sKuroniaDimmed = TRUE;
+    }
+    else if (!moves && sKuroniaDimmed)
+    {
+        SetGpuReg(REG_OFFSET_BLDCNT, 0);
+        SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+        SetGpuReg(REG_OFFSET_BLDY, 0);
+        sKuroniaDimmed = FALSE;
+    }
+    for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
+    {
+        if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
+            gSprites[sKuroniaEdgeSprites[i]].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
+    }
+}

@@ -11,7 +11,7 @@
                                 max(MOVE_NAME_LENGTH + 2, /* +2 to hold the "!" and EOS. */ \
                                 max(POKEMON_NAME_LENGTH + 1, \
                                     ABILITY_NAME_LENGTH + 1)))
-#define BATTLE_MSG_MAX_WIDTH    208
+#define BATTLE_MSG_MAX_WIDTH    200     // Kuronia: was 208; the text starts 4 further right and the corner is the arrow's
 #define BATTLE_MSG_MAX_LINES    2
 
 // for 0xFD

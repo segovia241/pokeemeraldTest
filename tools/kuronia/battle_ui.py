@@ -131,7 +131,8 @@ def tiles4(idx):
 def move_menu(root='.'):
     import os
     T = os.path.join(root, 'tools/kuronia/tessera')
-    # the plate, 112x48 (its middle cut out): 0 clear, 1 frame, 2 outline, 3 body (the band's dark), 4 the frame's shaded side
+    # the plate, 112x48 (its middle cut out): 0 clear, 1 frame, 2 outline, 3 and 5 its woven inside (the dark and the
+    # light thread), 4 the frame's shaded side
     im = Image.open(os.path.join(T, 'move_plate.png')).convert('RGBA'); W0, H0 = im.size
     cut = Image.new('RGBA', (112, 48)); cut.paste(im.crop((0, 0, 56, 48)), (0, 0)); cut.paste(im.crop((W0 - 56, 0, W0, 48)), (56, 0))
     a = np.array(cut).astype(int); rgb = a[..., :3]; solid = a[..., 3] > 127
@@ -139,13 +140,17 @@ def move_menu(root='.'):
     idx = np.zeros((48, 112), np.uint8)
     idx[solid] = 3; idx[solid & (val < 40)] = 2
     idx[solid & (sat > 70)] = 4; idx[solid & (sat > 70) & (val > 200)] = 1
+    yy, xx = np.mgrid[0:48, 0:112]                            # the weave: Tessera's own grid of three, kept whole across the cut
+    light = (idx == 3) & (val > 63)
+    px, py = max(((light[:, :56] & ((xx[:, :56] % 3 == i) | (yy[:, :56] % 3 == j))).sum(), i, j) for i in range(3) for j in range(3))[1:]
+    idx[(idx == 3) & ((xx % 3 == px) | (yy % 3 == py))] = 5
     open(os.path.join(root, D, 'kuronia_move_plate.bin'), 'wb').write(tiles4(idx))
     # the types: color, symbol and the symbol's colors, by the game's own names for the types
     lines = ['// Written by tools/kuronia/battle_ui.py: the types\' colors and 16x16 symbols for the battle screen (from Tessera)', '',
              'static const u16 sKuroniaTypeColors[NUMBER_OF_MON_TYPES] =', '{']
     for name, c in TYPE_COLORS.items(): lines.append(f'    [TYPE_{name}] = RGB({c[0] >> 3}, {c[1] >> 3}, {c[2] >> 3}),')
     lines += ['};', '', 'static const u16 sKuroniaTypeIconPals[NUMBER_OF_MON_TYPES][16] =', '{']
-    gfx = ['static const u32 sKuroniaTypeIconGfx[NUMBER_OF_MON_TYPES][32] =', '{']
+    gfx = ['// each symbol is in a 24x24 square (nine tiles), four to the right and one down', 'static const u32 sKuroniaTypeIconGfx[NUMBER_OF_MON_TYPES][72] =', '{']
     for name in TYPE_COLORS:
         icon = Image.open(os.path.join(T, 'type_icons', name.lower() + '.png')).convert('RGBA'); a = np.array(icon); solid = a[..., 3] > 127
         q = Image.fromarray(a[..., :3]).quantize(14, method=Image.MEDIANCUT, dither=Image.NONE)
@@ -153,7 +158,8 @@ def move_menu(root='.'):
         rgb = np.array(q.getpalette()[:42]).reshape(-1, 3) >> 3
         pal = ([0] + [int(r | g << 5 | b << 10) for r, g, b in rgb] + [0] * 15)[:15] + [3 | 3 << 5 | 3 << 10]
         lines.append(f'    [TYPE_{name}] = {{' + ', '.join('0x%04X' % v for v in pal) + '},')
-        words = np.frombuffer(tiles4(ix), '<u4')
+        big = np.full((24, 24), 15, np.uint8); big[1:17, 4:20] = ix
+        words = np.frombuffer(tiles4(big), '<u4')
         gfx.append(f'    [TYPE_{name}] = {{' + ', '.join('0x%08X' % v for v in words) + '},')
     lines += ['};', ''] + gfx + ['};', '']
     open(os.path.join(root, 'src/data/kuronia_battle_ui.h'), 'w').write('\n'.join(lines))
@@ -298,3 +304,40 @@ def environment(name='plain', root='.'):
 
 if __name__ == '__main__':
     environment('plain')
+
+
+# ---- The band's lit upper edge, as sprites over the text: three 32x8 pieces (the tab's start, its slanted end, the
+# plain line). Colors: 1 the accent (grey, or the chosen move's type), 2 the light line, 3 the line under it, 4 the dark rim.
+def band_edge(root='.'):
+    import os
+    from PIL import ImageDraw
+    strip = Image.new('P', (96, 8), 0); d = ImageDraw.Draw(strip)
+    d.line([(0, 0), (95, 0)], fill=4); d.line([(0, 1), (95, 1)], fill=2); d.line([(0, 2), (95, 2)], fill=3)
+    d.polygon([(0, 1), (34, 1), (31, 4), (0, 4)], fill=1)
+    a = np.asarray(strip).copy(); a[:, 64:] = a[:, 60:64].repeat(8, axis=1)       # the third piece: the line alone
+    out = Image.fromarray(a, 'P')
+    out.putpalette([0, 0, 0, 120, 124, 136, 150, 154, 166, 60, 62, 70, 8, 8, 10] + [0] * (768 - 15))
+    out.save(os.path.join(root, D, 'kuronia_band_edge.png'))
+
+
+if __name__ == '__main__':
+    band_edge()
+
+
+# ---- The message's letters get a dark shadow (it was a lilac one), and the arrow that waits for a key is a plain
+# red triangle, as in Tessera.
+def message_details(root='.'):
+    import os
+    from PIL import ImageDraw
+    jasc(os.path.join(root, D, 'textbox_0.pal'), {6: (40, 40, 48)})
+    p = os.path.join(root, 'graphics/fonts/down_arrow_alt.png'); im = Image.open(p)
+    a = np.zeros((48, 8), np.uint8)
+    for frame in range(3):
+        cell = Image.new('P', (8, 16), 0)
+        ImageDraw.Draw(cell).polygon([(1, 5), (7, 5), (4, 9)], fill=2)
+        a[frame * 16:frame * 16 + 16] = np.asarray(cell)
+    out = Image.fromarray(a, 'P'); out.putpalette(im.getpalette()); out.save(p)
+
+
+if __name__ == '__main__':
+    message_details()

@@ -27,6 +27,7 @@
 #include "trainer_tower.h"
 #include "window.h"
 #include "line_break.h"
+#include "constants/rgb.h"
 #include "constants/abilities.h"
 #include "constants/battle_dome.h"
 #include "constants/battle_string_ids.h"
@@ -3870,6 +3871,23 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     printerTemplate.lineSpacing = textInfo[windowId].lineSpacing;
     printerTemplate.color = textInfo[windowId].color;
 
+    gKuroniaCornerArrowWindow = 0;
+    if (windowId == B_WIN_MSG && gBattleScripting.windowsType == B_WIN_TYPE_NORMAL)
+    {
+        // Kuronia: the message starts 12 from the screen's edge; one line alone sits in the middle of the band
+        const u8 *c;
+        bool32 oneLine = TRUE;
+
+        for (c = text; *c != EOS; c++)
+        {
+            if (*c == CHAR_NEWLINE || *c == CHAR_PROMPT_SCROLL)
+                oneLine = FALSE;
+        }
+        printerTemplate.x = printerTemplate.currentX = printerTemplate.x + 4;
+        printerTemplate.y = printerTemplate.currentY = printerTemplate.y + (oneLine ? 7 : 0);
+        gKuroniaCornerArrowWindow = windowId + 1;
+    }
+
     if (B_WIN_MOVE_NAME_1 <= windowId && windowId <= B_WIN_MOVE_NAME_4)
     {
         // We cannot check the actual width of the window because
@@ -3936,8 +3954,14 @@ void SetPPNumbersPaletteInMoveSelection(enum BattlerId battler)
     else
         var = 3;
 
-    gPlttBufferUnfaded[BG_PLTT_ID(5) + 12] = palPtr[(var * 2) + 0];
-    gPlttBufferUnfaded[BG_PLTT_ID(5) + 11] = palPtr[(var * 2) + 1];
+    // Kuronia: white, and red once a quarter or less is left; color 11 stays the grey of the band's small words
+    (void)palPtr;
+    (void)var;
+    if (!gBattleStruct->zmove.viewing
+     && chooseMoveStruct->currentPP[gMoveSelectionCursor[battler]] * 4 <= chooseMoveStruct->maxPP[gMoveSelectionCursor[battler]])
+        gPlttBufferUnfaded[BG_PLTT_ID(5) + 12] = RGB(31, 12, 10);
+    else
+        gPlttBufferUnfaded[BG_PLTT_ID(5) + 12] = RGB(31, 31, 31);
 
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 12], &gPlttBufferFaded[BG_PLTT_ID(5) + 12], PLTT_SIZEOF(1));
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 11], &gPlttBufferFaded[BG_PLTT_ID(5) + 11], PLTT_SIZEOF(1));

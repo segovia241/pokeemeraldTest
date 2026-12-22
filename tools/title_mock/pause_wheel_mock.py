@@ -24,13 +24,13 @@ def base(sel, arc):
     if arc:
         ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         od.ellipse((-150, cy - 100, 50, cy + 100), outline=(150, 200, 255, 110)); im.paste(ov, (0, 0), ov)
-    for k, yy in ((-1, cy - 58), (1, cy + 34)):
-        ic = faded(OPTIONS[(sel + k) % len(OPTIONS)][1], 0.4, 0.75); im.paste(ic, (-4, yy), ic)
+    for k, yy in ((-1, cy - 58), (1, cy + 28)):
+        ic = faded(OPTIONS[(sel + k) % len(OPTIONS)][1], 0.7); im.paste(ic, (-6, yy), ic)
     ic = faded(OPTIONS[sel][1] + '_selected', 1, 1.5); im.paste(ic, (-1, cy - 24), ic)
     name = OPTIONS[sel][0]; tw = m.width(name, 'narrow')
-    m.text(im, 53, cy - 7, name, 'narrow', (10, 12, 20)); m.text(im, 52, cy - 8, name, 'narrow', (255, 255, 255))
-    d.line((52, cy + 9, 52 + tw, cy + 9), fill=ACCENT)
-    d.polygon([(14, cy - 64), (18, cy - 59), (10, cy - 59)], fill=(120, 200, 255)); d.polygon([(14, cy + 66), (18, cy + 61), (10, cy + 61)], fill=(120, 200, 255))
+    m.text(im, 57, cy - 7, name, 'narrow', (10, 12, 20)); m.text(im, 56, cy - 8, name, 'narrow', (255, 255, 255))
+    d.line((56, cy + 9, 56 + tw, cy + 9), fill=ACCENT)
+    d.polygon([(34, cy - 44), (38, cy - 39), (30, cy - 39)], fill=(120, 200, 255)); d.polygon([(34, cy + 46), (38, cy + 41), (30, cy + 41)], fill=(120, 200, 255))
     # a taller bar: the place's name in the bigger font, whole
     d.rectangle((0, 140, 240, 160), fill=(16, 18, 28)); d.line((0, 140, 240, 140), fill=ACCENT)
     m.text(im, 6, 142, 'LITTLEROOT TOWN', 'narrow', INK)

@@ -34,6 +34,7 @@ extern bool8 gKuroniaLightHidden;
 
 #define POKE_ICON_BASE_PAL_TAG 56000      // as in pokemon_icon.c
 #define TAG_WHEEL           0xD7F0      // tiles: + the option; palettes: + 0 plain, + 1 chosen
+#define TAG_HP              0xD7E8      // tiles: + the place in the team; palette: itself
 #define PAL_BODY            13
 #define PAL_HEAD            14
 
@@ -103,7 +104,6 @@ static const u8 sText_InTeam[] = _(" in team");
 static const u8 sText_Items[] = _(" items");
 static const u8 sText_Badges[] = _(" badges");
 static const u8 sText_Lv[] = _("Lv");
-static const u8 sText_HP[] = _("HP");
 static const u8 sText_Egg[] = _("Egg");
 static const u8 sText_Sel[] = _("SEL");
 static const u8 sText_L[] = _("L");
@@ -149,6 +149,7 @@ struct KuroniaPause
     u8 options[KPAUSE_OPTION_COUNT];
     u8 sprites[KPAUSE_OPTION_COUNT];
     u8 monSprites[PARTY_SIZE];
+    u8 hpSprites[PARTY_SIZE];    // the left end of each HP bar, with its label: a sprite, so that it lies over the icon
     u16 monSpecies[PARTY_SIZE];
     u8 palettes[2];             // plain, chosen
     u8 teamWindow;
@@ -235,22 +236,88 @@ static const u8 *StatusName(struct Pokemon *mon, u32 *color)
     return NULL;
 }
 
-#define EXP_W 25
+#define HP_SPRITE_X         3       // inside the card: where the bar's sprite (32x8) starts
+#define HP_SPRITE_Y         33
+#define HP_LABEL_W          11      // the label's box at the sprite's left end
+#define HP_BAR_IN_SPRITE    (32 - HP_LABEL_W)
+#define HP_BAR_W            (CARD_W - 3 - HP_SPRITE_X - HP_LABEL_W)
+#define HP_BAR_Y            (HP_SPRITE_Y + 3)
 
-// How much of the line to the next level is filled.
-static u32 ExpFill(struct Pokemon *mon, u32 width)
+// How much of the bar is filled, and its two tones (indexes of the body's palette; the sprite's palette has the
+// same colors at the same places).
+static u32 HpFill(struct Pokemon *mon, u32 *color, u32 *edge)
 {
-    u32 level = GetMonData(mon, MON_DATA_LEVEL);
-    u32 growth = gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate;
-    u32 from, to, exp, fill;
+    u32 hp = GetMonData(mon, MON_DATA_HP), maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+    u32 fill;
 
-    if (level >= MAX_LEVEL)
-        return width;
-    from = gExperienceTables[growth][level];
-    to = gExperienceTables[growth][level + 1];
-    exp = GetMonData(mon, MON_DATA_EXP);
-    fill = (to > from && exp > from) ? (exp - from) * width / (to - from) : 0;
-    return fill > width ? width : fill;
+    if (maxHp == 0)
+        maxHp = 1;
+    fill = hp * HP_BAR_W / maxHp;
+    if (hp != 0 && fill == 0)
+        fill = 1;
+    *color = hp * 2 > maxHp ? C_GREEN : hp * 5 > maxHp ? C_YELLOW : C_RED;
+    *edge = hp * 2 > maxHp ? C_GREEN_D : hp * 5 > maxHp ? C_YELLOW_D : C_RED_D;
+    return fill;
+}
+
+static const struct OamData sHpOam =
+{
+    .shape = SPRITE_SHAPE(32x8),
+    .size = SPRITE_SIZE(32x8),
+    .priority = 0,
+};
+
+// The label "HP" on a dark box and the first stretch of the bar, as a sprite over the icon.
+static void MakeHpSprite(u32 slot, struct Pokemon *mon)
+{
+    static const u8 sLetters[5] = { 0x56, 0x55, 0x76, 0x54, 0x54 };    // "HP", 7 wide: H in bits 6-4, P in bits 2-0
+    u8 tiles[4 * 32];
+    struct SpriteSheet sheet = { tiles, sizeof(tiles), TAG_HP + slot };
+    struct SpriteTemplate template =
+    {
+        .tileTag = TAG_HP + slot,
+        .paletteTag = TAG_HP,
+        .oam = &sHpOam,
+        .anims = gDummySpriteAnimTable,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    };
+    u32 color, edge, fill = HpFill(mon, &color, &edge);
+    s32 x, y;
+
+    #define SET(px, py, c) (tiles[((px) >> 3) * 32 + (py) * 4 + (((px) & 7) >> 1)] |= (c) << (((px) & 1) * 4))
+    memset(tiles, 0, sizeof(tiles));
+    for (y = 1; y < 8; y++)
+    {
+        for (x = 0; x < HP_LABEL_W - 1; x++)
+            SET(x, y, C_DARK);
+    }
+    for (y = 0; y < 5; y++)
+    {
+        for (x = 0; x < 7; x++)
+        {
+            if (sLetters[y] & (0x40 >> x))
+            {
+                tiles[((x + 2) >> 3) * 32 + (y + 2) * 4 + (((x + 2) & 7) >> 1)] &= ~(0xF << (((x + 2) & 1) * 4));
+                SET(x + 2, y + 2, C_WHITE);
+            }
+        }
+    }
+    for (x = 0; x < HP_BAR_IN_SPRITE; x++)
+    {
+        bool32 full = (u32)x < fill;
+
+        SET(HP_LABEL_W + x, 3, full ? edge : C_DARK);
+        SET(HP_LABEL_W + x, 4, full ? color : C_DARK);
+        SET(HP_LABEL_W + x, 5, full ? edge : C_DARK);
+    }
+    #undef SET
+    if (LoadSpriteSheet(&sheet) == 0)
+        return;
+    sPause->hpSprites[slot] = CreateSprite(&template,
+                                           TEAM_LEFT * 8 + TEAM_X0 + (slot % 2) * CARD_PITCH_X + HP_SPRITE_X + 16,
+                                           (slot / 2) * CARD_PITCH_Y + HP_SPRITE_Y + 4, 0);
 }
 
 // One card: a header in the colors of the two types with the name; below, level, state, HP and experience. The
@@ -305,7 +372,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     for (y = 0; y < 21; y++)
     {
         static const u8 sHalf[21] = { 6, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 14, 14, 14, 13, 13, 12, 11, 10, 9, 6 };
-        FillWindowPixelRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 19 + y, sHalf[y] * 2, 1);
+        FillWindowPixelRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 17 + y, sHalf[y] * 2, 1);
     }
 
     // Header: the name, and the level at the right end.
@@ -325,9 +392,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 2, H_GOLD, H_EDGE, text);
     }
 
-    // Body, right of the icon. First row: HP's label, the gender, and the state as a tag in its color.
-    x = x0 + 36;
-    Print(win, FONT_SMALL_NARROW, x, y0 + 15, C_SOFT, 0, sText_HP);
+    // Body, right of the icon. First row: the gender, or the state as a tag in its color.
     {
         u32 gender = GetMonGender(mon);
         u32 stateColor;
@@ -347,31 +412,26 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
             Print(win, FONT_SMALL, x0 + CARD_W - 10, y0 + 15, C_RED, 0, gText_FemaleSymbol);
     }
 
-    // Second row: HP in numbers. Then its bar, and under it the way to the next level.
+    // Second row: HP in numbers. The bar runs along the foot of the card, its label at the left; the part of it
+    // that crosses the icon is a sprite (MakeHpSprite), the rest is drawn here.
     {
         u32 hp = GetMonData(mon, MON_DATA_HP), maxHp = GetMonData(mon, MON_DATA_MAX_HP);
-        u32 fill, color, edge, barW = EXP_W;
+        u32 fill, color, edge;
         u8 *end;
 
         end = ConvertIntToDecimalStringN(text, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
         *end++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
         w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
-        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 22, C_WHITE, 0, text);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 23, C_WHITE, 0, text);
 
-        if (maxHp == 0)
-            maxHp = 1;
-        fill = hp * barW / maxHp;
-        if (hp != 0 && fill == 0)
-            fill = 1;
-        // As in battle: a bright line between two darker ones.
-        color = hp * 2 > maxHp ? C_GREEN : hp * 5 > maxHp ? C_YELLOW : C_RED;
-        edge = hp * 2 > maxHp ? C_GREEN_D : hp * 5 > maxHp ? C_YELLOW_D : C_RED_D;
-        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 34, barW, 3);
-        FillWindowPixelRect(win, edge, x0 + 36, y0 + 34, fill, 3);
-        FillWindowPixelRect(win, color, x0 + 36, y0 + 35, fill, 1);
-        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 38, barW, 1);
-        FillWindowPixelRect(win, C_EXP, x0 + 36, y0 + 38, ExpFill(mon, barW), 1);
+        fill = HpFill(mon, &color, &edge);
+        FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 3);
+        if (fill > HP_BAR_IN_SPRITE)
+        {
+            FillWindowPixelRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 3);
+            FillWindowPixelRect(win, color, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y + 1, fill - HP_BAR_IN_SPRITE, 1);
+        }
     }
     (void)species;
 }
@@ -389,6 +449,7 @@ static void DrawTeam(void)
     headPalette[H_GOLD] = RGB(31, 27, 11);
     headPalette[H_EDGE] = sBodyPalette[C_EDGE];
 
+    LoadSpritePaletteWithTag(sBodyPalette, TAG_HP);
     FillWindowPixelBuffer(sPause->teamWindow, PIXEL_FILL(0));
     for (i = 0; i < count && i < PARTY_SIZE; i++)
     {
@@ -401,9 +462,11 @@ static void DrawTeam(void)
         sPause->monSpecies[i] = species;
         sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
                                               TEAM_LEFT * 8 + TEAM_X0 + (i % 2) * CARD_PITCH_X + 18,
-                                              (i / 2) * CARD_PITCH_Y + 27, 0, personality);
+                                              (i / 2) * CARD_PITCH_Y + 25, 1, personality);
         if (sPause->monSprites[i] != MAX_SPRITES)
             gSprites[sPause->monSprites[i]].oam.priority = 0;
+        if (!GetMonData(mon, MON_DATA_IS_EGG))
+            MakeHpSprite(i, mon);
     }
     LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
 
@@ -449,13 +512,10 @@ static void DrawBar(void)
     for (x = 4; x < (s32)CalculatePlayerPartyCount() && x < PARTY_SIZE; x++)
     {
         s32 x0 = TEAM_LEFT * 8 + TEAM_X0 + (x % 2) * CARD_PITCH_X;
-        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][x];
-
         FillWindowPixelRect(win, C_CARD, x0, 0, CARD_W, 1);
         FillWindowPixelRect(win, C_EDGE, x0, 1, CARD_W, 1);
         Px(win, x0, 1, 0); Px(win, x0 + 1, 1, 0); Px(win, x0, 0, 0); Px(win, x0 + 1, 0, C_EDGE);
         Px(win, x0 + CARD_W - 1, 1, 0); Px(win, x0 + CARD_W - 2, 1, 0); Px(win, x0 + CARD_W - 1, 0, 0); Px(win, x0 + CARD_W - 2, 0, C_EDGE);
-        (void)mon;
     }
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     Print(win, FONT_NARROW, 6, 6, C_WHITE, 0, text);
@@ -680,7 +740,7 @@ static bool32 KeepPalettes(void)
     {
         u32 tag = GetSpritePaletteTagByPaletteNum(i);
 
-        if (tag != TAG_WHEEL && tag != TAG_WHEEL + 1 && !(tag >= POKE_ICON_BASE_PAL_TAG && tag < POKE_ICON_BASE_PAL_TAG + 6))
+        if (tag != TAG_WHEEL && tag != TAG_WHEEL + 1 && tag != TAG_HP && !(tag >= POKE_ICON_BASE_PAL_TAG && tag < POKE_ICON_BASE_PAL_TAG + 6))
             sPause->dimMask |= 1 << (16 + i);
     }
     return TRUE;
@@ -742,7 +802,7 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     for (i = 0; i < count; i++)
         sPause->options[i] = options[i];
     for (i = 0; i < PARTY_SIZE; i++)
-        sPause->monSprites[i] = MAX_SPRITES;
+        sPause->monSprites[i] = sPause->hpSprites[i] = MAX_SPRITES;
     if (sRemembered >= count)
         sRemembered = 0;
     sPause->pos = sPause->target = sRemembered << 8;
@@ -809,11 +869,15 @@ void KuroniaPause_Close(void)
             FreeAndDestroyMonIconSprite(&gSprites[sPause->monSprites[i]]);
             SafeFreeMonIconPalette(sPause->monSpecies[i]);
         }
+        if (sPause->hpSprites[i] != MAX_SPRITES)
+            DestroySprite(&gSprites[sPause->hpSprites[i]]);
+        FreeSpriteTilesByTag(TAG_HP + i);
     }
     if (sPause->dimmed)
         ApplyLevels(16, 16);
     FreeSpritePaletteByTag(TAG_WHEEL);
     FreeSpritePaletteByTag(TAG_WHEEL + 1);
+    FreeSpritePaletteByTag(TAG_HP);
 
     ClearWindowTilemap(sPause->teamWindow);
     ClearWindowTilemap(sPause->wheelWindow);

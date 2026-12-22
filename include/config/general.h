@@ -89,6 +89,6 @@
 
 // Kuronia project
 #define KURONIA_TILE_TEST   // New games start in the remade Littleroot Town, skipping the truck.
-#define TITLE_FILM          // The title screen is the pre-rendered film (src/title_film.c).
+#define TITLE_LIVE          // The title screen is the eclipse drawn by the console (src/title_live.c).
 
 #endif // GUARD_CONFIG_GENERAL_H

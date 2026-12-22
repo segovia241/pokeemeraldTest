@@ -1,6 +1,6 @@
 #include "global.h"
 #include "battle.h"
-#include "title_film.h"
+#include "title_live.h"
 #include "config/quickstart.h"
 #include "quickstart.h"
 #include "title_screen.h"
@@ -564,8 +564,8 @@ static void VBlankCB(void)
 
 void CB2_InitTitleScreen(void)
 {
-#ifdef TITLE_FILM
-    SetMainCallback2(CB2_InitTitleFilm);
+#ifdef TITLE_LIVE
+    SetMainCallback2(CB2_InitTitleLive);
     return;
 #endif
     if (IS_FRLG)

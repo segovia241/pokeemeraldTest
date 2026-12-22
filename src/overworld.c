@@ -4040,3 +4040,13 @@ static void Task_OvwldCredits_WaitFade(u8 taskId)
         DestroyTask(taskId);
     }
 }
+
+// For KURONIA_BATTLE_TEST (data/scripts/kuronia_test.inc): the wild Pokémon just set knows only Self-Destruct.
+void KuroniaTest_WildMoves(struct ScriptContext *ctx)
+{
+    u32 i;
+
+    SetMonMoveSlot(&gParties[B_TRAINER_OPPONENT_A][0], MOVE_SELF_DESTRUCT, 0);
+    for (i = 1; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(&gParties[B_TRAINER_OPPONENT_A][0], MOVE_NONE, i);
+}

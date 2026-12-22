@@ -51,7 +51,6 @@
 #define KURONIA_FOE_PLATE_W    104
 
 static EWRAM_DATA u8 sKuroniaShownLevel[MAX_BATTLERS_COUNT] = {0};
-static const union TextColor sKuroniaPlainWhite = {.background = 0, .foreground = 1, .shadow = 0, .accent = 0};
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon);
 static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp);
 
@@ -1993,6 +1992,8 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
                 statusGfxPtr = (const u8 *)sKuroniaStatusTiles[!IsOnPlayerSide(battler)][i];
             CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder + i) * TILE_SIZE_4BPP), 32);
         }
+        if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)      // Kuronia: the name stands on those tiles' first rows
+            KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
 
         if (ShouldShowHealthbar(battler))
             CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 64);
@@ -2007,6 +2008,8 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     FillPalette(sStatusIconColors[statusPalId], OBJ_PLTT_OFFSET + pltAdder, PLTT_SIZEOF(1));
     CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_OFFSET + pltAdder], (u16 *)OBJ_PLTT + pltAdder, PLTT_SIZEOF(1));
     CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder) * TILE_SIZE_4BPP), 96);
+    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)      // Kuronia: the name stands on those tiles' first rows
+        KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
     if ((!B_HP_PERCENTAGE_DISPLAY && !IsOnPlayerSide(battler)) || GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES)
     {
         if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
@@ -3838,43 +3841,69 @@ static u32 KuroniaGetPixel(u32 leftSpriteId, u32 x, u32 y)
     return (word >> ((x & 3) * 4)) & 0xF;
 }
 
-// A dark edge round the white letters of the box's first rows: left, right, above, below and below right of each
-// of their pixels (as Tessera's scene draws them).
+// The letters over the plate have colors of their own (the name's white, the yellow of "Lv.", their dark edge), so
+// that they can be told from the plate's when they are taken away.
+#define KURONIA_NAME_WHITE 2
+#define KURONIA_LV_YELLOW  5
+#define KURONIA_LETTER_EDGE 7
+#define KURONIA_LETTER_ROWS 21      // the letters' line ends at row 17; tails and the edge reach row 20
+
+static bool32 KuroniaIsLetter(u32 color)
+{
+    return color == KURONIA_NAME_WHITE || color == KURONIA_LV_YELLOW;
+}
+
+// A dark edge round the letters: left, right, above, below and below right of each of their pixels (as Tessera's
+// scene draws them), wherever nothing is drawn yet.
 static void KuroniaOutlineLetters(u32 leftSpriteId, s32 x0, s32 x1)
 {
     static const s8 sOffsets[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {1, 1}};
     s32 x, y;
     u32 i;
 
-    for (y = 0; y < 13; y++)
+    for (y = 0; y < KURONIA_LETTER_ROWS - 1; y++)
     {
         for (x = x0; x < x1; x++)
         {
-            if (KuroniaGetPixel(leftSpriteId, x, y) != 1)
+            if (!KuroniaIsLetter(KuroniaGetPixel(leftSpriteId, x, y)))
                 continue;
             for (i = 0; i < ARRAY_COUNT(sOffsets); i++)
             {
                 s32 nx = x + sOffsets[i][0], ny = y + sOffsets[i][1];
-                if (nx >= 0 && nx < 128 && ny >= 0 && ny < 14 && KuroniaGetPixel(leftSpriteId, nx, ny) == 0)
-                    KuroniaPutPixel(leftSpriteId, nx, ny, 3);
+                if (nx >= 0 && nx < 128 && ny >= 0 && ny < KURONIA_LETTER_ROWS && KuroniaGetPixel(leftSpriteId, nx, ny) == 0)
+                    KuroniaPutPixel(leftSpriteId, nx, ny, KURONIA_LETTER_EDGE);
             }
         }
     }
 }
 
-// The name at the left, the level at the right with the gender's sign before it: all free above the plate.
+static void KuroniaPrintOnBox(u32 leftSpriteId, u32 fontId, s32 x, u32 y, u32 color, const u8 *text)
+{
+    union TextColor colors = {.background = 0, .foreground = color, .shadow = 0, .accent = 0};
+
+    if (x >= 64)
+        AddSpriteTextPrinterParameterized6(gSprites[leftSpriteId].oam.affineParam, fontId, x - 64, y, 0, 0, colors, 0, text);
+    else
+        AddSpriteTextPrinterParameterized6(leftSpriteId, fontId, x, y, 0, 0, colors, 0, text);
+}
+
+// The name at the left, and at the right the gender's sign, "Lv." in yellow and the level: all standing right on
+// the plate, where Tessera's Kuronia scene has them (the box's corner there is 8 above the plate's picture).
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
 {
-    static const u8 sText_Lv[] = _("Lv");
+    static const u8 sText_Lv[] = _("Lv.");
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
     bool32 player = IsOnPlayerSide(battler);
-    s32 nameX = player ? KURONIA_PLAYER_PLATE_X + 16 : KURONIA_FOE_PLATE_X + 12;
-    s32 right = player ? KURONIA_PLAYER_PLATE_X + KURONIA_PLAYER_PLATE_W - 14 : KURONIA_FOE_PLATE_X + KURONIA_FOE_PLATE_W - 18;
+    s32 nameX = player ? KURONIA_PLAYER_PLATE_X + 2 : KURONIA_FOE_PLATE_X + 7;
+    s32 right = player ? KURONIA_PLAYER_PLATE_X + 106 : KURONIA_FOE_PLATE_X + 108;
+    u32 line = (player ? KURONIA_PLAYER_PLATE_Y : KURONIA_FOE_PLATE_Y) + 6;      // the row the letters stand on
     struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
-    u8 name[POKEMON_NAME_LENGTH + 1], text[12], *ptr;
+    u8 name[POKEMON_NAME_LENGTH + 1], number[4];
     enum Species species;
-    u32 gender, level, fontId, width, x, y;
+    u32 gender, level, fontId, numberWidth, captionWidth, x, y;
+    bool32 caption = GetIndicatorPalTag(battler) == TAG_NONE;      // a gimmick's mark takes the place of "Lv."
+    s32 at;
     s16 saved1, saved2;
 
     if (illusionMon != NULL)
@@ -3888,27 +3917,37 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
     if (!player && IsGhostBattleWithoutScope())
         gender = MON_GENDERLESS;
     level = sKuroniaShownLevel[battler] != 0 ? sKuroniaShownLevel[battler] : GetMonData(GetBattlerMon(battler), MON_DATA_LEVEL);
+    ConvertIntToDecimalStringN(number, level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    numberWidth = GetStringWidth(FONT_SMALL, number, 0);
+    captionWidth = caption ? GetStringWidth(FONT_SMALL, sText_Lv, 0) + 1 : 0;
 
-    ptr = text;
-    if (GetIndicatorPalTag(battler) == TAG_NONE)      // a gimmick's mark takes the place of "Lv"
-        ptr = StringCopy(text, sText_Lv);
-    ConvertIntToDecimalStringN(ptr, level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    // take the old letters away: above the plate everything, lower down only what is theirs
+    for (y = 0; y < KURONIA_LETTER_ROWS; y++)
+    {
+        for (x = nameX - 1; x < (u32)right + 2; x++)
+        {
+            if (y < 16)
+                KuroniaPutPixel(healthboxSpriteId, x, y, 0);
+            else        // from row 16 a status mark may stand here too: only the letters go
+            {
+                u32 color = KuroniaGetPixel(healthboxSpriteId, x, y);
+                if (KuroniaIsLetter(color) || color == KURONIA_LETTER_EDGE)
+                    KuroniaPutPixel(healthboxSpriteId, x, y, y < 18 ? 0 : sKuroniaPlateRows[player ? 0 : 1][y - 18][x]);
+            }
+        }
+    }
 
     saved1 = gSprites[healthboxSpriteId].data[1];
     saved2 = gSprites[healthboxSpriteId2].data[1];
     gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
     gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
 
-    FillSpriteRectColor(healthboxSpriteId, nameX - 1, 0, 64 - (nameX - 1), 14, HEALTHBOX_CLEAR_INDEX);
-    FillSpriteRectColor(healthboxSpriteId2, 0, 0, right + 2 - 64, 14, HEALTHBOX_CLEAR_INDEX);
-
-    fontId = GetFontIdToFit(name, FONT_SMALL, 0, 50);
-    AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, nameX, 0, 0, 0, sKuroniaPlainWhite, 0, name);
-    width = GetStringWidth(FONT_SMALL, text, 0);
-    if (right - (s32)width >= 64)
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId2, FONT_SMALL, right - width - 64, 0, 0, 0, sKuroniaPlainWhite, 0, text);
-    else
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId, FONT_SMALL, right - width, 0, 0, 0, sKuroniaPlainWhite, 0, text);
+    at = right - numberWidth - captionWidth;
+    fontId = GetFontIdToFit(name, FONT_NARROW, 0, at - 12 - nameX);
+    KuroniaPrintOnBox(healthboxSpriteId, fontId, nameX, line - 11, KURONIA_NAME_WHITE, name);       // capitals: rows 3 to 11
+    if (caption)
+        KuroniaPrintOnBox(healthboxSpriteId, FONT_SMALL, at, line - 10, KURONIA_LV_YELLOW, sText_Lv);    // rows 4 to 10
+    KuroniaPrintOnBox(healthboxSpriteId, FONT_SMALL, right - numberWidth, line - 10, KURONIA_NAME_WHITE, number);
 
     gSprites[healthboxSpriteId].data[1] = saved1;
     gSprites[healthboxSpriteId2].data[1] = saved2;
@@ -3922,7 +3961,7 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
             for (x = 0; x < 8; x++)
             {
                 if (sign[y * 8 + x] != 0)
-                    KuroniaPutPixel(healthboxSpriteId, right - width - 10 + x, 2 + y, sign[y * 8 + x]);
+                    KuroniaPutPixel(healthboxSpriteId, at - 9 + x, line - 9 + y, sign[y * 8 + x]);
             }
         }
     }

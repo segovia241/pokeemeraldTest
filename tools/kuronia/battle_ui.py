@@ -378,7 +378,10 @@ if __name__ == '__main__':
 # 9 and 14 the two blues, 5 an empty gauge, 10 and 15 the two reds (the female sign).
 # (12 and 13 are left alone: the game recolors them for the status marks of the two battlers.)
 BOX_COLORS = {(246, 246, 246): 1, (16, 16, 16): 3, (24, 24, 24): 6, (49, 49, 49): 11, (156, 148, 156): 8, (74, 82, 82): 4,
-              (0, 189, 246): 9, (0, 123, 156): 14, (40, 40, 44): 5, (255, 49, 65): 10, (148, 32, 49): 15}
+              (0, 189, 246): 9, (0, 123, 156): 14, (255, 49, 65): 10, (148, 32, 49): 15}
+# colors the game's own drawing has to itself, so that it can tell them from the plate's: the name's white, the
+# yellow of "Lv.", the dark edge round the letters
+BOX_OWN_COLORS = {2: (246, 246, 246), 5: (247, 232, 48), 7: (16, 16, 16)}
 PLAYER_PLATE_AT, FOE_PLATE_AT = (6, 11), (2, 11)
 
 
@@ -396,10 +399,11 @@ def tessera_boxes(root='.'):
 
     for name in ('ball_status_bar', 'healthbox_singles_player', 'healthbox_singles_opponent', 'healthbox_singles_opponent_large',
                  'healthbox_doubles_player', 'healthbox_doubles_opponent', 'healthbox_safari'):
-        png_palette(os.path.join(root, D, name + '.png'), {i: c for c, i in BOX_COLORS.items()})
+        png_palette(os.path.join(root, D, name + '.png'), {**{i: c for c, i in BOX_COLORS.items()}, **BOX_OWN_COLORS})
 
     def sheet(name, plate, at, h):
         a = np.zeros((h, 128), np.uint8); p = indexed(rgba(plate))
+        assert not p[h - at[1]:].any(), 'the plate does not fit the sheet'; p = p[:h - at[1]]
         a[at[1]:at[1] + p.shape[0], at[0]:at[0] + p.shape[1]] = p
         f = os.path.join(root, D, name); im = Image.open(f)
         out = Image.fromarray(a, 'P'); out.putpalette(im.getpalette()); out.save(f)
@@ -417,8 +421,7 @@ def tessera_boxes(root='.'):
     e = np.zeros((8, 72), np.uint8)
     for n in range(9):
         t8 = np.repeat(column[:, None], 8, axis=1)
-        # empty: Tessera's grey line; full: Tessera's own fill, dark and bright blue by turns along the line
-        t8[line[0]] = 4; t8[line[1]] = 4
+        # empty: the plate's own white line; full: Tessera's own fill, dark and bright blue by turns along the line
         for x in range(n):
             t8[line[0], x] = t8[line[1], x] = 9 if x % 2 else 14
         e[:, n * 8:n * 8 + 8] = t8
@@ -430,14 +433,17 @@ def tessera_boxes(root='.'):
     row = py + 10 - 16
     fills = {}
     for n in ('green', 'yellow', 'red'):
-        fills[n] = tuple(int(v) for v in rgba('hp_fill_' + n)[4, 0, :3])
-    png_palette(os.path.join(root, D, 'ball_display.png'), {5: (40, 40, 44), 10: fills['green'], 12: fills['yellow'], 14: fills['red']})
+        fills[n] = [tuple(int(v) for v in rgba('hp_fill_' + n)[r, 0, :3]) for r in (3, 4)]      # the edge rows, the middle row
+    png_palette(os.path.join(root, D, 'ball_display.png'), {11: fills['green'][0], 10: fills['green'][1], 13: fills['yellow'][0],
+                                                            12: fills['yellow'][1], 15: fills['red'][0], 14: fills['red'][1]})
+    # three rows as Tessera's fill has them (dark, bright, dark); where the gauge is empty the tile is clear and the
+    # plate's own line shows (grey, white, grey)
     for name, colors, lead in (('hpbar.png', (10,), 3), ('hpbar_anim.png', (12, 14), 0)):
         f = os.path.join(root, D, name); im = Image.open(f); a = np.zeros((8, im.width), np.uint8)
         for k, c in enumerate(colors):
             for n in range(9):
                 x = (lead + k * 9 + n) * 8
-                a[row, x:x + 8] = 5; a[row, x:x + n] = c
+                a[row - 1, x:x + n] = c + 1; a[row, x:x + n] = c; a[row + 1, x:x + n] = c + 1
         pal = Image.open(os.path.join(root, D, 'ball_display.png')).getpalette()
         out = Image.fromarray(a, 'P'); out.putpalette(pal); out.save(f)
 
@@ -457,6 +463,11 @@ def tessera_boxes(root='.'):
     lines += ['    ' + tile_words(player[24:32, tx * 8:tx * 8 + 8]) + ',' for tx in range(16)] + ['};', '']
     # a status mark covers the plate's "HP" letters (three tiles of the row 16..23): those tiles as they are without it
     foe = np.asarray(Image.open(os.path.join(root, D, 'healthbox_singles_opponent.png')))
+    # the name and the level stand right over the plate (their line ends at row 17) and their tails and dark edge
+    # reach the plate's first rows: those rows as the plate has them, to put back
+    assert not player[:18].any() and not foe[:18].any(), 'something of a plate is where the name goes'
+    lines += ['// rows 18 to 20 of the boxes as the plates have them: the player\'s, the foe\'s', 'static const u8 sKuroniaPlateRows[2][3][128] =', '{']
+    lines += ['    {' + ', '.join('{' + c_bytes(sh[r]) + '}' for r in (18, 19, 20)) + '},' for sh in (player, foe)] + ['};', '']
     lines += ['#define KURONIA_PLAYER_STATUS_TILE (2 * 8 + 4)', '#define KURONIA_FOE_STATUS_TILE (2 * 8 + 2)',
               '// the three tiles a status mark covers, without it: the player\'s, the foe\'s', 'static const u32 sKuroniaStatusTiles[2][3][8] =', '{']
     lines += ['    {' + ', '.join(tile_words(sh[16:24, x:x + 8]) for x in range(x0, x0 + 24, 8)) + '},' for sh, x0 in ((player, 32), (foe, 16))] + ['};', '']

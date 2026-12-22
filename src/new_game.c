@@ -242,7 +242,7 @@ void NewGameInitData(void)
     ClearFollowerNPCData();
 #ifdef KURONIA_BATTLE_TEST
     // A team to look at the battle screen with: see data/scripts/kuronia_test.inc
-    ScriptGiveMon(SPECIES_ZEKROM, 70, ITEM_NONE);
+    ScriptGiveMon(SPECIES_ZEKROM, 1, ITEM_FOCUS_SASH);      // level 1: the wild Blissey's Self-Destruct would knock it out, and the Sash leaves it 1 HP
     SetMonMoveSlot(&gPlayerParty[0], MOVE_BOLT_STRIKE, 0);
     SetMonMoveSlot(&gPlayerParty[0], MOVE_DRAGON_CLAW, 1);
     SetMonMoveSlot(&gPlayerParty[0], MOVE_FLY, 2);

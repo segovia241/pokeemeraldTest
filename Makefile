@@ -214,6 +214,11 @@ endif
 
 # Variable filled out in other make files
 AUTO_GEN_TARGETS :=
+
+# The translations' tables (docs/traduccion.md).
+AUTO_GEN_TARGETS += data/translations/tables.inc
+data/translations/tables.inc: $(wildcard translations/*.txt) tools/kuronia/translations.py
+	python3 tools/kuronia/translations.py
 include make_tools.mk
 # Tool executables
 SMOLTM       := $(TOOLS_DIR)/compresSmol/compresSmolTilemap$(EXE)
@@ -611,6 +616,7 @@ endif
 # Builds the rom from the elf file
 $(ROM): $(ELF)
 	$(OBJCOPY) -O binary $< $@
+	python3 tools/kuronia/sort_translations.py $@
 	$(FIX) $@ -p --silent
 
 emerald: all

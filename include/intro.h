@@ -13,4 +13,6 @@ void MainCB2_Intro(void);
 void Task_Scene1_Load(u8);
 
 
+void KuroniaStartIntro(void);        // what follows the copyright screen (and the language's choice)
+
 #endif // GUARD_INTRO_H

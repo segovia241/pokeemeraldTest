@@ -103,31 +103,32 @@ static const u32 *const sIconGfx[KPAUSE_OPTION_COUNT] =
     [KPAUSE_SAVE] = sIconGfx_Save, [KPAUSE_OPTIONS] = sIconGfx_Options,
 };
 
-static const u8 sText_Pokedex[] = _("Pokédex");
-static const u8 sText_DexNav[] = _("DexNav");
-static const u8 sText_Pokemon[] = _("Pokémon");
-static const u8 sText_Bag[] = _("Bag");
-static const u8 sText_PokeNav[] = _("PokéNav");
-static const u8 sText_Seen[] = _("Seen ");
-static const u8 sText_InTeam[] = _(" in team");
-static const u8 sText_Items[] = _(" items");
-static const u8 sText_Badges[] = _(" badges");
-static const u8 sText_Lv[] = _("Lv");
-static const u8 sText_Egg[] = _("Egg");
-static const u8 sText_Save[] = _("Save");
-static const u8 sText_Options[] = _("Options");
-static const u8 sText_Psn[] = _("PSN");
-static const u8 sText_Par[] = _("PAR");
-static const u8 sText_Slp[] = _("SLP");
-static const u8 sText_Frz[] = _("FRZ");
-static const u8 sText_Brn[] = _("BRN");
-static const u8 sText_Fnt[] = _("FNT");
+// Global so that the translations' tables can name them (translations/*.txt).
+const u8 gKPauseText_Pokedex[] = _("Pokédex");
+const u8 gKPauseText_DexNav[] = _("DexNav");
+const u8 gKPauseText_Pokemon[] = _("Pokémon");
+const u8 gKPauseText_Bag[] = _("Bag");
+const u8 gKPauseText_PokeNav[] = _("PokéNav");
+const u8 gKPauseText_Seen[] = _("Seen ");
+const u8 gKPauseText_InTeam[] = _(" in team");
+const u8 gKPauseText_Items[] = _(" items");
+const u8 gKPauseText_Badges[] = _(" badges");
+const u8 gKPauseText_Lv[] = _("Lv");
+const u8 gKPauseText_Egg[] = _("Egg");
+const u8 gKPauseText_Save[] = _("Save");
+const u8 gKPauseText_Options[] = _("Options");
+const u8 gKPauseText_Psn[] = _("PSN");
+const u8 gKPauseText_Par[] = _("PAR");
+const u8 gKPauseText_Slp[] = _("SLP");
+const u8 gKPauseText_Frz[] = _("FRZ");
+const u8 gKPauseText_Brn[] = _("BRN");
+const u8 gKPauseText_Fnt[] = _("FNT");
 
 static const u8 *const sOptionNames[KPAUSE_OPTION_COUNT] =
 {
-    [KPAUSE_POKEDEX] = sText_Pokedex, [KPAUSE_DEXNAV] = sText_DexNav, [KPAUSE_POKEMON] = sText_Pokemon,
-    [KPAUSE_BAG] = sText_Bag, [KPAUSE_POKENAV] = sText_PokeNav, [KPAUSE_PLAYER] = NULL,
-    [KPAUSE_SAVE] = sText_Save, [KPAUSE_OPTIONS] = sText_Options,
+    [KPAUSE_POKEDEX] = gKPauseText_Pokedex, [KPAUSE_DEXNAV] = gKPauseText_DexNav, [KPAUSE_POKEMON] = gKPauseText_Pokemon,
+    [KPAUSE_BAG] = gKPauseText_Bag, [KPAUSE_POKENAV] = gKPauseText_PokeNav, [KPAUSE_PLAYER] = NULL,
+    [KPAUSE_SAVE] = gKPauseText_Save, [KPAUSE_OPTIONS] = gKPauseText_Options,
 };
 
 static const struct OamData sWheelOam =
@@ -220,32 +221,32 @@ static const u8 *StatusName(struct Pokemon *mon, u32 *color)
     if (GetMonData(mon, MON_DATA_HP) == 0)
     {
         *color = C_RED_D;
-        return sText_Fnt;
+        return gKPauseText_Fnt;
     }
     if (status & STATUS1_PSN_ANY)
     {
         *color = C_PURPLE;
-        return sText_Psn;
+        return gKPauseText_Psn;
     }
     if (status & STATUS1_PARALYSIS)
     {
         *color = C_YELLOW;
-        return sText_Par;
+        return gKPauseText_Par;
     }
     if (status & STATUS1_SLEEP)
     {
         *color = C_SOFT;
-        return sText_Slp;
+        return gKPauseText_Slp;
     }
     if (status & STATUS1_FREEZE)
     {
         *color = C_EXP;
-        return sText_Frz;
+        return gKPauseText_Frz;
     }
     if (status & STATUS1_BURN)
     {
         *color = C_RED;
-        return sText_Brn;
+        return gKPauseText_Brn;
     }
     return NULL;
 }
@@ -394,7 +395,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     // Header: the name, and the level at the right end.
     if (isEgg)
     {
-        Print(win, FONT_SMALL_NARROW, x0 + 5, y0 + 2, H_WHITE, H_EDGE, sText_Egg);
+        Print(win, FONT_SMALL_NARROW, x0 + 5, y0 + 2, H_WHITE, H_EDGE, gKPauseText_Egg);
         return;
     }
     GetMonData(mon, MON_DATA_NICKNAME, text);
@@ -403,7 +404,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         // The level stands at the right end; a name too long to share the header with it gets the narrower
         // letters, then the level loses its "Lv", and what still does not fit is cut off cleanly at the level.
         u8 level[8];
-        u8 *end = StringCopy(level, sText_Lv);
+        u8 *end = StringCopy(level, gKPauseText_Lv);
         s32 nameW = GetStringWidth(FONT_SMALL, text, 0);
         u32 font = FONT_SMALL;
         const u8 *shown = level;
@@ -561,12 +562,12 @@ static void OptionInfo(u32 option, u8 *dest)
     switch (option)
     {
     case KPAUSE_POKEDEX:
-        dest = StringCopy(dest, sText_Seen);
+        dest = StringCopy(dest, gKPauseText_Seen);
         ConvertIntToDecimalStringN(dest, IsNationalPokedexEnabled() ? GetNationalPokedexCount(FLAG_GET_SEEN) : GetHoennPokedexCount(FLAG_GET_SEEN), STR_CONV_MODE_LEFT_ALIGN, 4);
         break;
     case KPAUSE_POKEMON:
         dest = ConvertIntToDecimalStringN(dest, CalculatePlayerPartyCount(), STR_CONV_MODE_LEFT_ALIGN, 1);
-        StringCopy(dest, sText_InTeam);
+        StringCopy(dest, gKPauseText_InTeam);
         break;
     case KPAUSE_BAG:
         for (i = 0; i < POCKETS_COUNT; i++)
@@ -579,7 +580,7 @@ static void OptionInfo(u32 option, u8 *dest)
             }
         }
         dest = ConvertIntToDecimalStringN(dest, n, STR_CONV_MODE_LEFT_ALIGN, 3);
-        StringCopy(dest, sText_Items);
+        StringCopy(dest, gKPauseText_Items);
         break;
     case KPAUSE_PLAYER:
         for (i = 0; i < NUM_BADGES; i++)
@@ -588,7 +589,7 @@ static void OptionInfo(u32 option, u8 *dest)
                 n++;
         }
         dest = ConvertIntToDecimalStringN(dest, n, STR_CONV_MODE_LEFT_ALIGN, 1);
-        StringCopy(dest, sText_Badges);
+        StringCopy(dest, gKPauseText_Badges);
         break;
     }
 }

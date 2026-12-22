@@ -2,6 +2,7 @@
 #include "script_pokemon_util.h"
 #include "clock.h"
 #include "new_game.h"
+#include "kuronia_lang.h"
 #include "random.h"
 #include "clock.h"
 #include "pokemon.h"
@@ -107,6 +108,7 @@ static void SetDefaultOptions(void)
     gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SHIFT;
     gSaveBlock2Ptr->optionsBattleSceneOff = FALSE;
     gSaveBlock2Ptr->regionMapZoom = FALSE;
+    gSaveBlock2Ptr->kuroniaLanguage = gKuroniaLanguage;
 }
 
 static void ClearPokedexFlags(void)

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "string_util.h"
+#include "kuronia_lang.h"
 #include "text.h"
 #include "strings.h"
 #include "union_room_chat.h"
@@ -75,6 +76,7 @@ u8 *StringCopy_PlayerName(u8 *dest, const u8 *src)
 
 u8 *StringCopy(u8 *dest, const u8 *src)
 {
+    src = Tr(src);
     while (*src != EOS)
     {
         *dest = *src;
@@ -345,6 +347,7 @@ u8 *ConvertIntToHexStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 
 
 u8 *StringExpandPlaceholders(u8 *dest, const u8 *src)
 {
+    src = Tr(src);
     for (;;)
     {
         u8 c = *src++;

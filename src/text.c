@@ -14,6 +14,7 @@
 #include "sprite.h"
 #include "string_util.h"
 #include "text.h"
+#include "kuronia_lang.h"
 #include "window.h"
 #include "constants/songs.h"
 #include "constants/speaker_names.h"
@@ -470,6 +471,8 @@ bool32 AddTextPrinter(struct TextPrinterTemplate *printerTemplate, u8 speed, Tex
 {
     if (!gFonts)
         return FALSE;
+
+    printerTemplate->currentChar = Tr(printerTemplate->currentChar);
 
     struct TextPrinter sTempTextPrinter = {0};
 
@@ -1845,6 +1848,7 @@ s32 GetGlyphWidth(u16 glyphId, bool32 isJapanese, u8 fontId)
 s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
 {
     bool32 isJapanese;
+    str = Tr(str);
     int minGlyphWidth;
     u32 (*func)(u16 fontId, bool32 isJapanese);
     int localLetterSpacing;

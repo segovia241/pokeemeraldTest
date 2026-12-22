@@ -1,0 +1,89 @@
+# Español. Formato y reglas: docs/traduccion.md.
+# Cada entrada es la etiqueta del texto en inglés entre corchetes y, debajo, su traducción.
+
+# --- Menú de pausa (src/kuronia_pause.c)
+[gKPauseText_Pokedex]
+Pokédex
+[gKPauseText_Pokemon]
+Pokémon
+[gKPauseText_Bag]
+Mochila
+[gKPauseText_PokeNav]
+PokéNav
+[gKPauseText_Save]
+Guardar
+[gKPauseText_Options]
+Opciones
+[gKPauseText_Seen]
+Vistos 
+[gKPauseText_InTeam]
+ en equipo
+[gKPauseText_Items]
+ objetos
+[gKPauseText_Badges]
+ medallas
+[gKPauseText_Lv]
+Nv
+[gKPauseText_Egg]
+Huevo
+[gKPauseText_Psn]
+ENV
+[gKPauseText_Par]
+PAR
+[gKPauseText_Slp]
+DOR
+[gKPauseText_Frz]
+CON
+[gKPauseText_Brn]
+QUE
+[gKPauseText_Fnt]
+DEB
+
+# --- Guardar (data/text/save.inc, src/strings.c)
+[gText_ConfirmSave]
+¿Quieres guardar la partida?
+[gText_AlreadySavedFile]
+Ya hay una partida guardada.\n
+¿Quieres sobrescribirla?
+[gText_SavingDontTurnOff]
+GUARDANDO…\n
+NO APAGUES LA CONSOLA.
+[gText_PlayerSavedGame]
+{PLAYER} guardó la partida.
+[gText_SavingPlayer]
+JUGADOR
+[gText_SavingBadges]
+MEDALLAS
+[gText_SavingTime]
+TIEMPO
+[gText_YesNo]
+SÍ\n
+NO
+[gText_Yes]
+SÍ
+[gText_No]
+NO
+
+# --- Pueblo Raíz Chica (data/maps/LittlerootTown/scripts.inc)
+[LittlerootTown_Text_TownSign]
+PUEBLO RAÍZ CHICA\n
+“Un pueblo que no se tiñe de ningún color.”
+[LittlerootTown_Text_ProfBirchsLab]
+LABORATORIO POKéMON DEL PROF. BIRCH
+[LittlerootTown_Text_CanUsePCToStoreItems]
+Con un PC puedes guardar objetos\n
+y POKéMON.\p
+¡El poder de la ciencia es asombroso!
+[LittlerootTown_Text_BirchSpendsDaysInLab]
+El PROF. BIRCH pasa días en su LAB\n
+estudiando y de pronto se va al campo\l
+a seguir investigando…\p
+¿Cuándo pasa el PROF. BIRCH\n
+tiempo en casa?
+[LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut]
+¡Eh, eh, eh!\p
+¡Si sales y te metes en la hierba,\n
+saltarán POKéMON salvajes!
+[LittlerootTown_Text_DangerousIfYouDontHavePokemon]
+Es peligroso si no tienes\n
+tu propio POKéMON.

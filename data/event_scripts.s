@@ -1743,3 +1743,5 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/wild_encounter.inc"
 	.include "data/scripts/bxpy.inc" 
 	.include "data/scripts/kuronia_test.inc"
+
+	.include "data/translations/tables.inc"

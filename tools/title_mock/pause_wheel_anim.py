@@ -24,7 +24,7 @@ def wheel(im, pos):
         o = (i - pos + n / 2) % n - n / 2; a = abs(o)
         if a > 1.9: continue
         k = min(a, 1); scale = lerp(2, 0.75, k); alpha = lerp(1, 0.85, k) * (1 if a <= 1 else max(0, 1.9 - a) / 0.9)
-        size = int(32 * scale + 0.5); ang = math.radians(o * 50); y = CY + 60 * math.sin(ang); x = -31 + 60 * math.cos(ang) - size / 2   # around a hub beyond the left edge, as a clock's hand goes
+        size = int(32 * scale + 0.5); ang = math.radians(o * 45); y = CY + 64 * math.sin(ang); x = -33 + 64 * math.cos(ang) - size / 2   # around a hub beyond the left edge, as a clock's hand goes
         ic = ICONS[OPTIONS[i][1] + ('_selected' if a < 0.5 else '')].resize((size, size), Image.NEAREST)   # squeezed as the console would, no smoothing
         arr = np.asarray(ic).copy(); arr[..., 3] = (arr[..., 3] * alpha).astype(np.uint8); lay.alpha_composite(Image.fromarray(arr), (int(x), int(y - size / 2)))
         t = Image.new('RGBA', im.size, (0, 0, 0, 0)); td = ImageDraw.Draw(t); name = OPTIONS[i][0]

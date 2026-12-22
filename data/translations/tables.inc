@@ -54,6 +54,35 @@ KTr_es_Start:
 	.4byte gKSaveText_Saving, KTr_es_46
 	.4byte gKSaveText_Saved, KTr_es_47
 	.4byte gKSaveText_Failed, KTr_es_48
+	.4byte gKBagText_Title, KTr_es_49
+	.4byte gKBagText_Items, KTr_es_50
+	.4byte gKBagText_Balls, KTr_es_51
+	.4byte gKBagText_TmHm, KTr_es_52
+	.4byte gKBagText_Berries, KTr_es_53
+	.4byte gKBagText_KeyItems, KTr_es_54
+	.4byte gKBagText_Close, KTr_es_55
+	.4byte gKBagText_Move, KTr_es_56
+	.4byte gKBagText_Use, KTr_es_57
+	.4byte gKBagText_Give, KTr_es_58
+	.4byte gKBagText_Toss, KTr_es_59
+	.4byte gKBagText_Register, KTr_es_60
+	.4byte gKBagText_Deselect, KTr_es_61
+	.4byte gKBagText_Cancel, KTr_es_62
+	.4byte gKBagText_Check, KTr_es_63
+	.4byte gKBagText_Walk, KTr_es_64
+	.4byte gKBagText_CheckTag, KTr_es_65
+	.4byte gKBagText_Confirm, KTr_es_66
+	.4byte gKBagText_Show, KTr_es_67
+	.4byte gKBagText_ByName, KTr_es_68
+	.4byte gKBagText_ByType, KTr_es_69
+	.4byte gKBagText_ByAmount, KTr_es_70
+	.4byte gKBagText_ByIndex, KTr_es_71
+	.4byte gKBagText_Hm, KTr_es_72
+	.4byte gText_Var1IsSelected, KTr_es_73
+	.4byte gText_MoveVar1Where, KTr_es_74
+	.4byte gText_TossHowManyVar1s, KTr_es_75
+	.4byte gText_ConfirmTossItems, KTr_es_76
+	.4byte gText_ThrewAwayVar2Var1s, KTr_es_77
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -159,4 +188,62 @@ KTr_es_47: @ gKSaveText_Saved
 	.string "¡{PLAYER} ha guardado la aventura!$"
 KTr_es_48: @ gKSaveText_Failed
 	.string "No se ha podido guardar la aventura.$"
+KTr_es_49: @ gKBagText_Title
+	.string "Mochila$"
+KTr_es_50: @ gKBagText_Items
+	.string "Objetos$"
+KTr_es_51: @ gKBagText_Balls
+	.string "Poké Balls$"
+KTr_es_52: @ gKBagText_TmHm
+	.string "MT y MO$"
+KTr_es_53: @ gKBagText_Berries
+	.string "Bayas$"
+KTr_es_54: @ gKBagText_KeyItems
+	.string "Objetos clave$"
+KTr_es_55: @ gKBagText_Close
+	.string "Cerrar mochila$"
+KTr_es_56: @ gKBagText_Move
+	.string "Mover$"
+KTr_es_57: @ gKBagText_Use
+	.string "Usar$"
+KTr_es_58: @ gKBagText_Give
+	.string "Dar$"
+KTr_es_59: @ gKBagText_Toss
+	.string "Tirar$"
+KTr_es_60: @ gKBagText_Register
+	.string "Registrar$"
+KTr_es_61: @ gKBagText_Deselect
+	.string "Quitar registro$"
+KTr_es_62: @ gKBagText_Cancel
+	.string "Cancelar$"
+KTr_es_63: @ gKBagText_Check
+	.string "Ver$"
+KTr_es_64: @ gKBagText_Walk
+	.string "Caminar$"
+KTr_es_65: @ gKBagText_CheckTag
+	.string "Ver etiqueta$"
+KTr_es_66: @ gKBagText_Confirm
+	.string "Confirmar$"
+KTr_es_67: @ gKBagText_Show
+	.string "Mostrar$"
+KTr_es_68: @ gKBagText_ByName
+	.string "Nombre$"
+KTr_es_69: @ gKBagText_ByType
+	.string "Tipo$"
+KTr_es_70: @ gKBagText_ByAmount
+	.string "Cantidad$"
+KTr_es_71: @ gKBagText_ByIndex
+	.string "Número$"
+KTr_es_72: @ gKBagText_Hm
+	.string "MO{STR_VAR_1}{CLEAR 3}{STR_VAR_2}$"
+KTr_es_73: @ gText_Var1IsSelected
+	.string "Has elegido\n{STR_VAR_1}.$"
+KTr_es_74: @ gText_MoveVar1Where
+	.string "¿Adónde mover\n{STR_VAR_1}?$"
+KTr_es_75: @ gText_TossHowManyVar1s
+	.string "¿Cuántos tirar?\n{STR_VAR_1}$"
+KTr_es_76: @ gText_ConfirmTossItems
+	.string "¿Seguro que quieres\ntirar {STR_VAR_2}\n{STR_VAR_1}?$"
+KTr_es_77: @ gText_ThrewAwayVar2Var1s
+	.string "Has tirado {STR_VAR_2}\n{STR_VAR_1}.$"
 

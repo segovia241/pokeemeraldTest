@@ -37,6 +37,7 @@
 #include "caps.h"
 
 #define HEALTHBOX_BG_INDEX 2
+#define HEALTHBOX_CLEAR_INDEX 0   // Kuronia: the name and the level stand free above the plate, on nothing
 
 enum
 {   // Corresponds to gHealthboxElementsGfxTable (and the tables after it) in graphics.c
@@ -875,6 +876,19 @@ void InitBattlerHealthboxCoords(enum BattlerId battler)
     UpdateSpritePos(gHealthboxSpriteIds[battler], x, y);
 }
 
+// Kuronia: the name and the level stand free over the scene, so they get a dark edge all round:
+// the same words printed in the outline's color one pixel to each side, then in white on top.
+static void PrintOutlinedOnHealthbox(u32 spriteId, u32 fontId, s32 x, s32 y, const u8 *text)
+{
+    static const union TextColor sOutline = {.background = 0, .foreground = 3, .shadow = 3, .accent = 0};
+    static const s8 sOffsets[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sOffsets); i++)
+        AddSpriteTextPrinterParameterized6(spriteId, fontId, x + sOffsets[i][0], y + sOffsets[i][1], 0, 0, sOutline, 0, text);
+    AddSpriteTextPrinterParameterized6(spriteId, fontId, x, y, 0, 0, sHealthBoxTextColor, 0, text);
+}
+
 static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 {
     u8 text[16];
@@ -901,13 +915,13 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 
     if (IsOnPlayerSide(battler))
     {
-        FillSpriteRectColor(spriteId, 8, 5, 24, 11, HEALTHBOX_BG_INDEX);
-        AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 32 - width, 3, 0, 0, sHealthBoxTextColor, 0, text);
+        FillSpriteRectColor(spriteId, 7, 4, 26, 12, HEALTHBOX_CLEAR_INDEX);
+        PrintOutlinedOnHealthbox(spriteId, FONT_SMALL, 32 - width, 3, text);
     }
     else
     {
-        FillSpriteRectColor(spriteId, 0, 5, 24, 11, HEALTHBOX_BG_INDEX);
-        AddSpriteTextPrinterParameterized6(spriteId, FONT_SMALL, 24 - width, 3, 0, 0, sHealthBoxTextColor, 0, text);
+        FillSpriteRectColor(spriteId, 0, 4, 26, 12, HEALTHBOX_CLEAR_INDEX);
+        PrintOutlinedOnHealthbox(spriteId, FONT_SMALL, 24 - width, 3, text);
     }
 }
 
@@ -1826,13 +1840,13 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 
     if (IsOnPlayerSide(gSprites[healthboxSpriteId].data[6]))
     {
-        FillSpriteRectColor(healthboxSpriteId, 16, 5, 55, 11, HEALTHBOX_BG_INDEX);
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, 16, 3, 0, 0, sHealthBoxTextColor, 0, gDisplayedStringBattle);
+        FillSpriteRectColor(healthboxSpriteId, 15, 4, 57, 12, HEALTHBOX_CLEAR_INDEX);
+        PrintOutlinedOnHealthbox(healthboxSpriteId, fontId, 16, 3, gDisplayedStringBattle);
     }
     else
     {
-        FillSpriteRectColor(healthboxSpriteId, 8, 5, 55, 11, HEALTHBOX_BG_INDEX);
-        AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, 8, 3, 0, 0, sHealthBoxTextColor, 0, gDisplayedStringBattle);
+        FillSpriteRectColor(healthboxSpriteId, 7, 4, 57, 12, HEALTHBOX_CLEAR_INDEX);
+        PrintOutlinedOnHealthbox(healthboxSpriteId, fontId, 8, 3, gDisplayedStringBattle);
     }
 
     gSprites[healthboxSpriteId].data[1] = savedValue1;

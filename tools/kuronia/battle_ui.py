@@ -194,3 +194,57 @@ def low_band(root='.'):
 
 if __name__ == '__main__':
     low_band()
+
+
+# ---- The HP boxes in the shape of Tessera's plates: the name and level stand free above a dark plate with
+# slanted ends; the plate holds the HP gauge and, for the player, the HP numbers and the EXP bar.
+# Colors (see the top of this file): 2 the plate, 6 its weave, 7 outline, 9 "EXP", 11 the EXP bar's fill.
+def health_boxes(root='.'):
+    import os
+    P, WEAVE, INK_I, CYAN = 2, 6, 7, 9
+
+    def plate(w, h, top, bottom, left, right):
+        """left(y), right(y): the plate's edges on each row. Returns indices: outline, weave at both ends, plain middle."""
+        a = np.zeros((h, w), np.uint8)
+        for y in range(top, bottom + 1):
+            x0, x1 = int(round(left(y))), int(round(right(y)))
+            for x in range(x0, x1 + 1):
+                edge = y in (top, bottom) or x - x0 < 1 or x1 - x < 1
+                a[y, x] = INK_I if edge else (WEAVE if (x < x0 + 22 or x > x1 - 14) and (x + y) % 2 == 0 else P)
+        for y in range(top + 1, bottom):                            # the slanted ends need a whole outline
+            for x in range(w):
+                if a[y, x] and (a[y - 1, x] == 0 or a[y + 1, x] == 0): a[y, x] = INK_I
+        return a
+
+    def save(name, a):
+        p = os.path.join(root, D, name); im = Image.open(p)
+        out = Image.fromarray(a, 'P'); out.putpalette(im.getpalette()); out.save(p)
+
+    # the player's: rows 16..39; left end slanted, right end pointed
+    a = plate(128, 64, 16, 39, lambda y: 4 + (39 - y) * 14 / 23, lambda y: 113 - abs(y - 27.5) * 9 / 11.5)
+    t = np.array(Image.open(os.path.join(root, 'tools/kuronia/tessera/hpbox_player.png')).convert('RGBA')).astype(int)
+    cy = (t[..., 2] > 200) & (t[..., 1] > 150) & (t[..., 0] < 90) & (t[..., 3] > 127)        # Tessera's "EXP" letters
+    ys, xs = np.nonzero(cy[:, :40])
+    if len(xs):
+        letters = cy[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        y0 = 39 - 2 - letters.shape[0]
+        region = a[y0:y0 + letters.shape[0], 11:11 + letters.shape[1]]
+        region[region != 0] = P; region[letters & (region != 0)] = CYAN
+    save('healthbox_singles_player.png', a)
+    # the foe's: rows 16..27; left end pointed, right end slanted
+    b = plate(128, 32, 16, 27, lambda y: 2 + abs(y - 21.5) * 8 / 5.5, lambda y: 96 + (y - 16) * 8 / 11)
+    save('healthbox_singles_opponent.png', b)
+    # the EXP bar's nine tiles (0 to 8 pixels full), drawn over the plate's last rows
+    p = os.path.join(root, D, 'expbar.png'); im = Image.open(p); e = np.zeros((8, 72), np.uint8)
+    for n in range(9):
+        t8 = np.full((8, 8), P, np.uint8)
+        t8[2] = INK_I; t8[5] = INK_I; t8[3:5] = WEAVE; t8[3:5, :n] = 11; t8[7] = INK_I
+        e[:, n * 8:n * 8 + 8] = t8
+    out = Image.fromarray(e, 'P'); out.putpalette(im.getpalette()); out.save(p)
+    # the HP gauge (its own palette, the one inside ball_display.png): white "HP" on dark, white frame, dark slot
+    png_palette(os.path.join(root, D, 'ball_display.png').replace(os.path.join(root, ''), '') if False else D + 'ball_display.png',
+                {3: (20, 20, 24), 6: (20, 20, 24), 5: (52, 54, 62), 7: (248, 248, 248), 8: (232, 232, 236), 9: (206, 208, 214)})
+
+
+if __name__ == '__main__':
+    health_boxes()

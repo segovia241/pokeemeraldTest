@@ -169,6 +169,9 @@ if __name__ == '__main__':
 
 
 # ---- A lower band: 32 pixels instead of 48, so the scene is 16 pixels taller and the player's side stands 16 lower.
+KURONIA_ENVIRONMENTS = ('plain',)
+
+
 def low_band(root='.'):
     import os
     # the text box's tile map: on each of its three pages, two clear rows and four plain rows of the band's dark
@@ -184,6 +187,7 @@ def low_band(root='.'):
         for f, screens in (('map.bin', 2), ('anim_map.bin', 1)):
             p = os.path.join(env, name, f)
             if not os.path.exists(p): continue
+            if f == 'map.bin' and name in KURONIA_ENVIRONMENTS: continue                  # drawn whole by environment()
             m = np.fromfile(p, dtype='<u2').reshape(screens, 32, 32)
             if (m[:, 14:16] != m[:, 16:18]).any() and f == 'anim_map.bin': continue      # an entry animation that already uses those rows
             if (m[:, 12] == m[:, 11]).all() and (m[:, 13] == m[:, 11]).all(): continue   # done by an earlier run
@@ -248,3 +252,49 @@ def health_boxes(root='.'):
 
 if __name__ == '__main__':
     health_boxes()
+
+
+# ---- A battle environment's background: Tessera's sky-and-grass backdrop with Emerald's own two floors on it
+# (the far one where Emerald has it, the near one two tile rows lower, with the low band).
+# Three palettes of 15 colors, one for each third of the height; a fixed dither keeps each row of tiles repeating.
+def environment(name='plain', root='.'):
+    import os
+    T = os.path.join(root, 'tools/kuronia/tessera')
+    back = np.asarray(Image.open(os.path.join(T, 'backdrop_grass.png')).convert('RGB')).astype(float)
+    back = np.repeat(back.mean(1, keepdims=True), 256, axis=1)                # the same all along each line
+    canvas = Image.fromarray(back.astype(np.uint8)).convert('RGBA')
+    far = Image.open(os.path.join(T, 'emerald_floor_far.png')); near = Image.open(os.path.join(T, 'emerald_floor_near.png'))
+    canvas.alpha_composite(far, (113, 49)); canvas.alpha_composite(near, (5, 128 - near.height))
+    rgb = np.asarray(canvas.convert('RGB')).astype(float)
+    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.5
+    noise = np.tile(bayer, (32, 64))[..., None] * 10
+    idx = np.zeros((128, 256), np.uint8); pals = []
+    for band, (y0, y1) in enumerate(((0, 48), (48, 96), (96, 128))):
+        part = rgb[y0:y1]
+        q = Image.fromarray(part.astype(np.uint8)).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE)
+        pal = np.array((q.getpalette() + [0] * 45)[:45]).reshape(15, 3).astype(float)
+        used = len(q.getpalette()) // 3
+        pal[used:] = pal[0]
+        d = ((part[:, :, None, :] + noise[y0:y1, :, None, :] - pal[None, None]) ** 2).sum(-1)
+        idx[y0:y1] = d.argmin(-1) + 1
+        pals.append(np.vstack([[0, 0, 0], pal]))
+    seen = {bytes(64): 0}; tiles = [np.zeros((8, 8), np.uint8)]; m = np.zeros((2, 32, 32), '<u2')
+    for ty in range(16):
+        band = 0 if ty < 6 else 1 if ty < 12 else 2
+        for tx in range(32):
+            t = idx[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]
+            if t.tobytes() not in seen: seen[t.tobytes()] = len(tiles); tiles.append(t)
+            m[:, ty, tx] = seen[t.tobytes()] | (2 + band) << 12
+    rows = (len(tiles) + 15) // 16
+    sheet = np.zeros((rows * 8, 128), np.uint8)
+    for i, t in enumerate(tiles): sheet[(i // 16) * 8:(i // 16) * 8 + 8, (i % 16) * 8:(i % 16) * 8 + 8] = t
+    d = os.path.join(root, 'graphics/battle_environment', name)
+    out = Image.fromarray(sheet, 'P'); out.putpalette([int(v) for v in pals[0].flatten()] + [0] * (768 - 48)); out.save(os.path.join(d, 'tiles.png'))
+    m.tofile(os.path.join(d, 'map.bin'))
+    lines = ['JASC-PAL', '0100', '48'] + ['%d %d %d' % tuple(int(v) for v in c) for p in pals for c in p]
+    open(os.path.join(d, 'palette.pal'), 'w').write('\r\n'.join(lines) + '\r\n')
+    print(name, len(tiles), 'tiles')
+
+
+if __name__ == '__main__':
+    environment('plain')

@@ -12,41 +12,43 @@ MONS = [m.MONS[0] + ('M', None), m.MONS[1] + (None, 'PAR')]
 def keycap(im, d, x, y, label):
     w = m.width(label, 'small') + 5; d.rounded_rectangle((x, y, x + w, y + 9), 3, fill=KEY); m.text(im, x + 3, y - 3, label, 'small', (255, 255, 255)); return x + w + 2
 
-def base(sel):
-    w = m.world(); im = Image.fromarray((np.asarray(w).astype(float) * 0.5).astype(np.uint8)); d = ImageDraw.Draw(im)
-    cx, cy, r = -46, 73, 98
-    d.ellipse((cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2), fill=(58, 68, 94)); d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CARD)
-    d.ellipse((cx - r + 16, cy - r + 16, cx + r - 16, cy + r - 16), outline=(44, 52, 72))
-    # the chosen option: a lit band across the wheel that goes on as a tag with its name
+def faded(name, alpha, scale=1):
+    ic = Image.open(D + name + '.png').convert('RGBA')
+    if scale != 1: ic = ic.resize((int(32 * scale), int(32 * scale)), Image.NEAREST)
+    a = np.asarray(ic).copy(); a[..., 3] = (a[..., 3] * alpha).astype(np.uint8); return Image.fromarray(a)
+
+def base(sel, arc):
+    w = m.world(); im = Image.fromarray((np.asarray(w).astype(float) * 0.45).astype(np.uint8)); d = ImageDraw.Draw(im)
+    cy = 68
+    # no disc: the icons float over the map and turn around a point beyond the left edge
+    if arc:
+        ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        od.ellipse((-150, cy - 100, 50, cy + 100), outline=(150, 200, 255, 110)); im.paste(ov, (0, 0), ov)
+    for k, yy in ((-1, cy - 58), (1, cy + 34)):
+        ic = faded(OPTIONS[(sel + k) % len(OPTIONS)][1], 0.4, 0.75); im.paste(ic, (-4, yy), ic)
+    ic = faded(OPTIONS[sel][1] + '_selected', 1, 1.5); im.paste(ic, (-1, cy - 24), ic)
     name = OPTIONS[sel][0]; tw = m.width(name, 'narrow')
-    # no fill behind it: the chosen one is the bright one, with its name on a dark tag beside the wheel
-    d.polygon([(cx + r + 1, cy - 9), (cx + r + tw + 12, cy - 9), (cx + r + tw + 18, cy), (cx + r + tw + 12, cy + 9), (cx + r + 1, cy + 9)], fill=CARD)
-    d.line((cx + r + 4, cy + 9, cx + r + tw + 12, cy + 9), fill=ACCENT)
-    ic = Image.open(D + OPTIONS[sel][1] + '_selected.png').convert('RGBA'); im.paste(ic, (-1, cy - 16), ic)
-    m.text(im, cx + r + 6, cy - 8, name, 'narrow', (255, 255, 255))
-    # the one before and the one after: on the wheel, half seen through
-    for k, yy in ((-1, cy - 56), (1, cy + 24)):
-        ic = Image.open(D + OPTIONS[(sel + k) % len(OPTIONS)][1] + '.png').convert('RGBA')
-        a = np.asarray(ic).copy(); a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8); ic = Image.fromarray(a)
-        im.paste(ic, (-3, yy), ic)
-    d.polygon([(40, cy - 31), (44, cy - 26), (36, cy - 26)], fill=(120, 200, 255)); d.polygon([(40, cy + 31), (44, cy + 26), (36, cy + 26)], fill=(120, 200, 255))
-    d.rectangle((0, 146, 240, 160), fill=(16, 18, 28)); d.line((0, 146, 240, 146), fill=ACCENT)
-    m.text(im, 5, 144, 'LITTLEROOT TOWN', 'small', INK)
-    x = 104; x = keycap(im, d, x, 149, 'SEL'); x = m.text(im, x, 146, 'Save', 'small', SOFT) + 5
-    x = keycap(im, d, x, 149, 'L'); x = m.text(im, x, 146, 'Option', 'small', SOFT) + 5
-    x = keycap(im, d, x, 149, 'B'); m.text(im, x, 146, 'Close', 'small', SOFT)
+    m.text(im, 53, cy - 7, name, 'narrow', (10, 12, 20)); m.text(im, 52, cy - 8, name, 'narrow', (255, 255, 255))
+    d.line((52, cy + 9, 52 + tw, cy + 9), fill=ACCENT)
+    d.polygon([(14, cy - 64), (18, cy - 59), (10, cy - 59)], fill=(120, 200, 255)); d.polygon([(14, cy + 66), (18, cy + 61), (10, cy + 61)], fill=(120, 200, 255))
+    # a taller bar: the place's name in the bigger font, whole
+    d.rectangle((0, 140, 240, 160), fill=(16, 18, 28)); d.line((0, 140, 240, 140), fill=ACCENT)
+    m.text(im, 6, 142, 'LITTLEROOT TOWN', 'narrow', INK)
+    x = 116; x = keycap(im, d, x, 146, 'SEL'); x = m.text(im, x, 143, 'Save', 'small', SOFT) + 4
+    x = keycap(im, d, x, 146, 'L'); x = m.text(im, x, 143, 'Opt.', 'small', SOFT) + 4
+    x = keycap(im, d, x, 146, 'B'); m.text(im, x, 143, 'Close', 'small', SOFT)
     return im, d
 
 def team_two_columns(im, d):
     for i in range(6):
-        x = 128 + (i % 2) * 56; y = 5 + (i // 2) * 46
+        x = 128 + (i % 2) * 56; y = 4 + (i // 2) * 44
         if i < len(MONS):
             name, lv, cur, mx, ic, gender, status = MONS[i]
-            d.rounded_rectangle((x, y, x + 52, y + 42), 5, fill=CARD)
+            d.rounded_rectangle((x, y, x + 52, y + 40), 5, fill=CARD)
             im.paste(ic, (x, y - 6), ic); t = 'Lv%d' % lv; m.text(im, x + 50 - m.width(t), y + 2, t, 'small', GOLD)
-            m.text(im, x + 5, y + 19, name, 'small', INK); m.hp(d, x + 5, y + 36, 42, cur, mx, (70, 74, 90))
+            m.text(im, x + 5, y + 18, name, 'small', INK); m.hp(d, x + 5, y + 34, 42, cur, mx, (70, 74, 90))
         else:
-            d.rounded_rectangle((x, y, x + 52, y + 42), 5, outline=(60, 68, 90))
+            d.rounded_rectangle((x, y, x + 52, y + 40), 5, outline=(60, 68, 90))
 
 def team_big_cards(im, d):
     for i in range(6):
@@ -64,12 +66,12 @@ def team_big_cards(im, d):
 
 def main():
     pics = []
-    for title, team in (('Equipo en 2 columnas anchas, sin fondo azul en la ruleta', team_two_columns),):
-        im, d = base(2); team(im, d); pics.append((title, im))
+    for title, arc in (('A: sin fondo, solo iconos', False), ('B: sin fondo, con un arco fino', True)):
+        im, d = base(2, arc); team_two_columns(im, d); pics.append((title, im))
     out = Image.new('RGB', (len(pics) * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
     for i, (n, im) in enumerate(pics):
         im = Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)); dd.text((8 + i * 488, 6), n, fill=(240, 240, 240)); out.paste(im.resize((480, 320), Image.NEAREST), (8 + i * 488, 28))
-    out.save('previews/menu/menu_pausa_ruleta_v3.png')
+    out.save('previews/menu/menu_pausa_ruleta_v4.png')
 
 if __name__ == '__main__':
     main()

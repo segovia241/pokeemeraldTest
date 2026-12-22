@@ -80,20 +80,26 @@ def pills(pill_png, root='.'):
                 out.paste(tile, (dx0, dy0))
         return out
 
+    # Tessera's theme draws the pill tinted with a color and seen through: the chosen one in its command's color
+    # at 0.9, the others in white at 0.22. Here that is done over the band's own dark, and the picture's four
+    # tones (inside, grid, the corners' middle tone, edge) become four colors of the text box's palette:
+    # 11, 14, 10, 13 for a quiet pill (fixed) and 3, 4, 7, 8 for the chosen one (the game sets them for the command).
     shape = np.array(nine(src, 54, 20, 5, 6)).astype(int)
-    lum, solid = shape[..., :3].sum(2), shape[..., 3] > 127
-    out = bytearray()
-    for label, color in (('FIGHT', 2), ('POKéMON', 1), ('BAG', 3), ('RUN', 4)):
+    lum, solid = shape[..., 0], shape[..., 3] > 127
+    tone = np.zeros((20, 54), int); tone[lum > 45] = 1; tone[lum > 100] = 2; tone[lum > 200] = 3
+    TONES = (33, 57, 128, 255); Q, C = (11, 14, 10, 13), (3, 4, 7, 8)
+    mix = lambda tint, alpha, t: tuple(int(round(TONES[t] / 255 * tint[k] * alpha + BAND[k] * (1 - alpha))) for k in range(3))
+    jasc(os.path.join(root, D, 'textbox_0.pal'), {**{Q[t]: mix((255, 255, 255), 0.22, t) for t in range(4)}, 2: (232, 72, 64)})
+    out = bytearray(); table = []
+    for label, tint in (('FIGHT', (255, 72, 64)), ('POKéMON', (255, 255, 255)), ('BAG', (255, 232, 72)), ('RUN', (72, 232, 255))):
+        table.append('{' + ', '.join('RGB(%d, %d, %d)' % tuple(v >> 3 for v in mix(tint, 0.9, t)) for t in range(4)) + '}')
         for chosen in (False, True):
             a = np.full((24, 56), CLEAR, np.uint8)
             body = np.full((20, 54), CLEAR, np.uint8)
-            if chosen:
-                body[solid] = BODY; body[solid & (lum > 130)] = GRID; body[solid & (lum > 500)] = color
-            else:
-                body[solid & (lum > 500)] = QUIET
+            for t in range(4): body[solid & (tone == t)] = (C if chosen else Q)[t]
             a[2:22, 1:55] = body
             ink = Image.new('RGBA', (56, 24), (0, 0, 0, 0))
-            x = 28 - small.width(label) // 2
+            x = 1 + 27 - small.width(label) // 2
             for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)): small.draw(ink, x + dx, 6 + dy, label, (255, 0, 0), None)
             small.draw(ink, x, 6, label, (0, 255, 0), None)
             t = np.array(ink)
@@ -103,6 +109,9 @@ def pills(pill_png, root='.'):
                 for tx in range(0, 56, 8):
                     tile = a[ty:ty + 8, tx:tx + 8]
                     out += (tile[:, 0::2] | tile[:, 1::2] << 4).astype(np.uint8).tobytes()
+    open(os.path.join(root, 'src/data/kuronia_pills.h'), 'w').write(
+        '// Written by tools/kuronia/battle_ui.py: the four colors of the chosen command pill (palette colors 3, 4, 7, 8),\n'
+        '// in the row\'s order: FIGHT, POKéMON, BAG, RUN\nstatic const u16 sKuroniaPillColors[4][4] =\n{\n    ' + ',\n    '.join(table) + ',\n};\n')
     open(os.path.join(root, D, 'kuronia_pills.bin'), 'wb').write(bytes(out))
 
 
@@ -272,21 +281,28 @@ def environment(name='plain', root='.'):
     far = Image.open(os.path.join(T, 'emerald_floor_far.png')); near = Image.open(os.path.join(T, 'emerald_floor_near.png'))
     canvas.alpha_composite(far, (113, 49)); canvas.alpha_composite(near, (5, 128 - near.height))
     rgb = np.asarray(canvas.convert('RGB')).astype(float)
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.5
-    noise = np.tile(bayer, (32, 64))[..., None] * 10
-    idx = np.zeros((128, 256), np.uint8); pals = []
-    for band, (y0, y1) in enumerate(((0, 48), (48, 96), (96, 128))):
+    # Three palettes of 15 colors, each for a run of tile rows. Where the runs are cut is chosen so that the colors
+    # fit best (the horizon changes fast, the sky and the grass slowly); every pixel then takes its nearest color.
+    def fit(y0, y1):
         part = rgb[y0:y1]
-        q = Image.fromarray(part.astype(np.uint8)).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE)
-        pal = np.array((q.getpalette() + [0] * 45)[:45]).reshape(15, 3).astype(float)
-        used = len(q.getpalette()) // 3
+        q = Image.fromarray(part.astype(np.uint8)).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE, kmeans=8)
+        pal = np.array((q.getpalette() + [0] * 45)[:45]).reshape(15, 3).astype(float); used = max(1, len(q.getpalette()) // 3)
         pal[used:] = pal[0]
-        d = ((part[:, :, None, :] + noise[y0:y1, :, None, :] - pal[None, None]) ** 2).sum(-1)
-        idx[y0:y1] = d.argmin(-1) + 1
-        pals.append(np.vstack([[0, 0, 0], pal]))
+        d = ((part[:, :, None, :] - pal[None, None]) ** 2).sum(-1)
+        return pal, d.argmin(-1) + 1, np.sqrt(d.min(-1)).sum()
+    best = None
+    for a in range(2, 9):
+        for b in range(a + 1, 14):
+            parts = [fit(0, a * 8), fit(a * 8, b * 8), fit(b * 8, 128)]
+            err = sum(p[2] for p in parts)
+            if best is None or err < best[0]: best = (err, a, b, parts)
+    _, cut_a, cut_b, parts = best
+    idx = np.zeros((128, 256), np.uint8); pals = []
+    for (pal, ix, _), (y0, y1) in zip(parts, ((0, cut_a * 8), (cut_a * 8, cut_b * 8), (cut_b * 8, 128))):
+        idx[y0:y1] = ix; pals.append(np.vstack([[0, 0, 0], pal]))
     seen = {bytes(64): 0}; tiles = [np.zeros((8, 8), np.uint8)]; m = np.zeros((2, 32, 32), '<u2')
     for ty in range(16):
-        band = 0 if ty < 6 else 1 if ty < 12 else 2
+        band = 0 if ty < cut_a else 1 if ty < cut_b else 2
         for tx in range(32):
             t = idx[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]
             if t.tobytes() not in seen: seen[t.tobytes()] = len(tiles); tiles.append(t)
@@ -299,7 +315,7 @@ def environment(name='plain', root='.'):
     m.tofile(os.path.join(d, 'map.bin'))
     lines = ['JASC-PAL', '0100', '48'] + ['%d %d %d' % tuple(int(v) for v in c) for p in pals for c in p]
     open(os.path.join(d, 'palette.pal'), 'w').write('\r\n'.join(lines) + '\r\n')
-    print(name, len(tiles), 'tiles')
+    print(name, len(tiles), 'tiles; palettes change at tile rows', cut_a, cut_b)
 
 
 if __name__ == '__main__':

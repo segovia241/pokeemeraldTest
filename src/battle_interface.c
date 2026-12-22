@@ -50,6 +50,7 @@
 #define KURONIA_FOE_PLATE_W    104
 
 static EWRAM_DATA u8 sKuroniaShownLevel[MAX_BATTLERS_COUNT] = {0};
+static const union TextColor sKuroniaPlainWhite = {.background = 0, .foreground = 1, .shadow = 0, .accent = 0};
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon);
 static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp);
 
@@ -3823,6 +3824,39 @@ static void KuroniaPutPixel(u32 leftSpriteId, u32 x, u32 y, u32 color)
     *word = (*word & ~(0xF << shift)) | (color << shift);
 }
 
+static u32 KuroniaGetPixel(u32 leftSpriteId, u32 x, u32 y)
+{
+    u32 spriteId = (x < 64) ? leftSpriteId : gSprites[leftSpriteId].oam.affineParam;
+    u8 *tile = (u8 *)(OBJ_VRAM0 + (gSprites[spriteId].oam.tileNum + (y / 8) * 8 + ((x & 63) / 8)) * TILE_SIZE_4BPP);
+    u16 word = *(u16 *)&tile[(y & 7) * 4 + ((x & 7) >> 2) * 2];
+
+    return (word >> ((x & 3) * 4)) & 0xF;
+}
+
+// A dark edge round the white letters of the box's first rows: left, right, above, below and below right of each
+// of their pixels (as Tessera's scene draws them).
+static void KuroniaOutlineLetters(u32 leftSpriteId, s32 x0, s32 x1)
+{
+    static const s8 sOffsets[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {1, 1}};
+    s32 x, y;
+    u32 i;
+
+    for (y = 0; y < 13; y++)
+    {
+        for (x = x0; x < x1; x++)
+        {
+            if (KuroniaGetPixel(leftSpriteId, x, y) != 1)
+                continue;
+            for (i = 0; i < ARRAY_COUNT(sOffsets); i++)
+            {
+                s32 nx = x + sOffsets[i][0], ny = y + sOffsets[i][1];
+                if (nx >= 0 && nx < 128 && ny >= 0 && ny < 14 && KuroniaGetPixel(leftSpriteId, nx, ny) == 0)
+                    KuroniaPutPixel(leftSpriteId, nx, ny, 3);
+            }
+        }
+    }
+}
+
 // The name at the left, the level at the right with the gender's sign before it: all free above the plate.
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
 {
@@ -3860,16 +3894,20 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
     gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
     gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
 
-    FillSpriteRectColor(healthboxSpriteId, nameX - 1, 0, 64 - (nameX - 1), 13, HEALTHBOX_CLEAR_INDEX);
-    FillSpriteRectColor(healthboxSpriteId2, 0, 0, right + 2 - 64, 13, HEALTHBOX_CLEAR_INDEX);
+    FillSpriteRectColor(healthboxSpriteId, nameX - 1, 0, 64 - (nameX - 1), 14, HEALTHBOX_CLEAR_INDEX);
+    FillSpriteRectColor(healthboxSpriteId2, 0, 0, right + 2 - 64, 14, HEALTHBOX_CLEAR_INDEX);
 
     fontId = GetFontIdToFit(name, FONT_SMALL, 0, 50);
-    PrintOutlinedOnHealthbox(healthboxSpriteId, fontId, nameX, 1, name);
+    AddSpriteTextPrinterParameterized6(healthboxSpriteId, fontId, nameX, 0, 0, 0, sKuroniaPlainWhite, 0, name);
     width = GetStringWidth(FONT_SMALL, text, 0);
-    PrintOutlinedOnHealthbox(healthboxSpriteId, FONT_SMALL, right - width, 1, text);
+    if (right - (s32)width >= 64)
+        AddSpriteTextPrinterParameterized6(healthboxSpriteId2, FONT_SMALL, right - width - 64, 0, 0, 0, sKuroniaPlainWhite, 0, text);
+    else
+        AddSpriteTextPrinterParameterized6(healthboxSpriteId, FONT_SMALL, right - width, 0, 0, 0, sKuroniaPlainWhite, 0, text);
 
     gSprites[healthboxSpriteId].data[1] = saved1;
     gSprites[healthboxSpriteId2].data[1] = saved2;
+    KuroniaOutlineLetters(healthboxSpriteId, nameX - 1, right + 2);
 
     if (gender == MON_MALE || gender == MON_FEMALE)
     {
@@ -3879,7 +3917,7 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
             for (x = 0; x < 8; x++)
             {
                 if (sign[y * 8 + x] != 0)
-                    KuroniaPutPixel(healthboxSpriteId, right - width - 10 + x, 3 + y, sign[y * 8 + x]);
+                    KuroniaPutPixel(healthboxSpriteId, right - width - 10 + x, 2 + y, sign[y * 8 + x]);
             }
         }
     }

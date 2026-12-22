@@ -1996,6 +1996,7 @@ void MoveSelectionDestroyCursorAt(enum MoveSlot cursorPosition)
 // commands are kept (0 fight, 1 bag, 2 Pokémon, 3 run); only where each is drawn and how the cursor moves change.
 // Other battles' menus (Safari, the old man's...) still write their words and use the arrow.
 static const u32 sKuroniaPills[] = INCBIN_U32("graphics/battle_interface/kuronia_pills.bin");
+#include "data/kuronia_pills.h"
 static const u8 sKuroniaPillSlot[] = {0, 2, 1, 3};     // command -> place in the row
 EWRAM_DATA bool8 gKuroniaActionPills = FALSE;
 
@@ -2008,7 +2009,18 @@ static void DrawKuroniaPill(u32 command, bool32 chosen)
     u32 slot = sKuroniaPillSlot[command & 3];
     u32 window = slot < 2 ? B_WIN_ACTION_PROMPT : B_WIN_ACTION_MENU;
 
-    BlitBitmapToWindow(window, (const u8 *)sKuroniaPills + (slot * 2 + chosen) * PILL_SIZE, (slot & 1) * PILL_WIDTH, 4, PILL_WIDTH, PILL_HEIGHT);
+    // the pills are 54 wide, 57 apart from x = 7, 7 below the band's top (their pictures have a margin of 1 and 2);
+    // the two windows start at x = 0 and x = 120
+    static const u8 sPlaces[] = {6, 63, 0, 57};
+    static const u8 sChosenColors[] = {3, 4, 7, 8};
+    u32 i;
+
+    if (chosen)
+    {
+        for (i = 0; i < ARRAY_COUNT(sChosenColors); i++)
+            LoadPalette(&sKuroniaPillColors[slot][i], BG_PLTT_ID(0) + sChosenColors[i], PLTT_SIZEOF(1));
+    }
+    BlitBitmapToWindow(window, (const u8 *)sKuroniaPills + (slot * 2 + chosen) * PILL_SIZE, sPlaces[slot], 5, PILL_WIDTH, PILL_HEIGHT);
     CopyWindowToVram(window, COPYWIN_GFX);
 }
 

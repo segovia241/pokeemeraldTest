@@ -631,11 +631,12 @@ void ShowStartMenu(void)
     LockPlayerFieldControls();
 }
 
-// The wheel's options, in the order of the menu's list; saving, the options and leaving are keys of their own.
+// The carousel's options, in the order of the menu's list; leaving is B.
 static const u8 sKuroniaPauseActions[KPAUSE_OPTION_COUNT] =
 {
     [KPAUSE_POKEDEX] = MENU_ACTION_POKEDEX, [KPAUSE_DEXNAV] = MENU_ACTION_DEXNAV, [KPAUSE_POKEMON] = MENU_ACTION_POKEMON,
     [KPAUSE_BAG] = MENU_ACTION_BAG, [KPAUSE_POKENAV] = MENU_ACTION_POKENAV, [KPAUSE_PLAYER] = MENU_ACTION_PLAYER,
+    [KPAUSE_SAVE] = MENU_ACTION_SAVE, [KPAUSE_OPTIONS] = MENU_ACTION_OPTION,
 };
 
 static void OpenKuroniaPause(void)
@@ -674,18 +675,14 @@ static bool8 HandleKuroniaPauseInput(void)
             return FALSE;
         if (action == MENU_ACTION_DEXNAV && MapHasNoEncounterData())
             return FALSE;
+        if (action == MENU_ACTION_SAVE)
+        {
+            KuroniaPause_Close();       // the save's own windows take over; if it is called off, the menu opens again
+            gMenuCallback = StartMenuSaveCallback;
+            return FALSE;
+        }
         sKuroniaNext = sStartMenuItems[action].func.u8_void;
         gMenuCallback = KuroniaPauseLeaveCallback;
-        return FALSE;
-    case KPAUSE_INPUT_OPTIONS:
-        PlaySE(SE_SELECT);
-        sKuroniaNext = StartMenuOptionCallback;
-        gMenuCallback = KuroniaPauseLeaveCallback;
-        return FALSE;
-    case KPAUSE_INPUT_SAVE:
-        PlaySE(SE_SELECT);
-        KuroniaPause_Close();       // the save's own windows take over; if it is called off, the menu opens again
-        gMenuCallback = StartMenuSaveCallback;
         return FALSE;
     case KPAUSE_INPUT_CLOSE:
         HideStartMenu();

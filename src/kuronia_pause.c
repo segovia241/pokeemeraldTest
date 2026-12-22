@@ -42,20 +42,20 @@ extern bool8 gKuroniaLightHidden;
 
 // The carousel of options at the foot: the chosen one's card in the middle, its neighbors peeking in from the sides.
 #define CARO_TOP            104         // the window's top on the screen
-#define CARO_PITCH          126         // from one card's middle to the next's
-#define CARO_W_CHOSEN       124
-#define CARO_W_SIDE         104
+#define CARO_PITCH          96          // from one card's middle to the next's
+#define CARO_W_CHOSEN       100
+#define CARO_W_SIDE         80
 #define CARO_H_CHOSEN       38
 #define CARO_H_SIDE         32
 
-#define CARD_W              64
-#define CARD_H              42
-#define CARD_PITCH_X        68
+#define CARD_W              76
+#define CARD_H              44
+#define CARD_PITCH_X        80
 #define CARD_PITCH_Y        48
-#define TEAM_LEFT           2           // in tiles
+#define TEAM_LEFT           0           // in tiles
 #define TEAM_TOP            1
 #define TEAM_COLS           3           // cards across
-#define TEAM_X0             4           // the first card's left edge inside the window
+#define TEAM_X0             2           // the first card's left edge inside the window
 
 #define DIM_STEPS           4
 #define DIM_LEVEL           7           // of 16: how bright the map stays
@@ -91,6 +91,8 @@ static const u32 sIconGfx_Pokemon[] = INCBIN_U32("graphics/kuronia/pause/pokemon
 static const u32 sIconGfx_Bag[] = INCBIN_U32("graphics/kuronia/pause/bag.4bpp");
 static const u32 sIconGfx_PokeNav[] = INCBIN_U32("graphics/kuronia/pause/town_map.4bpp");
 static const u32 sIconGfx_Player[] = INCBIN_U32("graphics/kuronia/pause/trainer_card.4bpp");
+static const u32 sIconGfx_Save[] = INCBIN_U32("graphics/kuronia/pause/save.4bpp");
+static const u32 sIconGfx_Options[] = INCBIN_U32("graphics/kuronia/pause/options.4bpp");
 static const u16 sIconPal_Plain[] = INCBIN_U16("graphics/kuronia/pause/pause_plain.gbapal");
 static const u16 sIconPal_Chosen[] = INCBIN_U16("graphics/kuronia/pause/pause_chosen.gbapal");
 
@@ -98,6 +100,7 @@ static const u32 *const sIconGfx[KPAUSE_OPTION_COUNT] =
 {
     [KPAUSE_POKEDEX] = sIconGfx_Pokedex, [KPAUSE_DEXNAV] = sIconGfx_DexNav, [KPAUSE_POKEMON] = sIconGfx_Pokemon,
     [KPAUSE_BAG] = sIconGfx_Bag, [KPAUSE_POKENAV] = sIconGfx_PokeNav, [KPAUSE_PLAYER] = sIconGfx_Player,
+    [KPAUSE_SAVE] = sIconGfx_Save, [KPAUSE_OPTIONS] = sIconGfx_Options,
 };
 
 static const u8 sText_Pokedex[] = _("Pokédex");
@@ -111,12 +114,8 @@ static const u8 sText_Items[] = _(" items");
 static const u8 sText_Badges[] = _(" badges");
 static const u8 sText_Lv[] = _("Lv");
 static const u8 sText_Egg[] = _("Egg");
-static const u8 sText_Sel[] = _("SEL");
-static const u8 sText_L[] = _("L");
-static const u8 sText_B[] = _("B");
 static const u8 sText_Save[] = _("Save");
-static const u8 sText_Opt[] = _("Opt.");
-static const u8 sText_Close[] = _("Close");
+static const u8 sText_Options[] = _("Options");
 static const u8 sText_Psn[] = _("PSN");
 static const u8 sText_Par[] = _("PAR");
 static const u8 sText_Slp[] = _("SLP");
@@ -128,6 +127,7 @@ static const u8 *const sOptionNames[KPAUSE_OPTION_COUNT] =
 {
     [KPAUSE_POKEDEX] = sText_Pokedex, [KPAUSE_DEXNAV] = sText_DexNav, [KPAUSE_POKEMON] = sText_Pokemon,
     [KPAUSE_BAG] = sText_Bag, [KPAUSE_POKENAV] = sText_PokeNav, [KPAUSE_PLAYER] = NULL,
+    [KPAUSE_SAVE] = sText_Save, [KPAUSE_OPTIONS] = sText_Options,
 };
 
 static const struct OamData sWheelOam =
@@ -138,9 +138,9 @@ static const struct OamData sWheelOam =
     .priority = 0,
 };
 
-static const struct WindowTemplate sTeamWindow = { .bg = 0, .tilemapLeft = TEAM_LEFT, .tilemapTop = TEAM_TOP, .width = 26, .height = 12, .paletteNum = PAL_BODY, .baseBlock = 1 };
-static const struct WindowTemplate sCaroWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = CARO_TOP / 8, .width = 30, .height = 5, .paletteNum = PAL_CARO, .baseBlock = 1 + 26 * 12 };
-static const struct WindowTemplate sBarWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = PAL_BODY, .baseBlock = 1 + 26 * 12 + 30 * 5 };
+static const struct WindowTemplate sTeamWindow = { .bg = 0, .tilemapLeft = TEAM_LEFT, .tilemapTop = TEAM_TOP, .width = 30, .height = 12, .paletteNum = PAL_BODY, .baseBlock = 1 };
+static const struct WindowTemplate sCaroWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = CARO_TOP / 8, .width = 30, .height = 5, .paletteNum = PAL_CARO, .baseBlock = 1 + 30 * 12 };
+static const struct WindowTemplate sBarWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = PAL_BODY, .baseBlock = 1 + 30 * 12 + 30 * 5 };
 
 // The carousel's colors (palette PAL_CARO).
 enum { K_NONE, K_CARD, K_EDGE, K_LIT, K_BAND, K_LIT_EDGE, K_WHITE, K_SOFT, K_INFO, K_SHADOW };
@@ -163,7 +163,6 @@ struct KuroniaPause
     u8 options[KPAUSE_OPTION_COUNT];
     u8 sprites[KPAUSE_OPTION_COUNT];
     u8 monSprites[PARTY_SIZE];
-    u8 textSprites[PARTY_SIZE];  // each card's state and HP numbers again as a sprite, so that a wide icon does not cover them
     u8 hpSprites[PARTY_SIZE];    // the left end of each HP bar, with its label: a sprite, so that it lies over the icon
     u16 monSpecies[PARTY_SIZE];
     u8 palettes[2];             // plain, chosen
@@ -252,11 +251,11 @@ static const u8 *StatusName(struct Pokemon *mon, u32 *color)
 }
 
 #define HP_SPRITE_X         3       // inside the card: where the bar's sprite (32x8) starts
-#define HP_SPRITE_Y         33
+#define HP_SPRITE_Y         34
 #define HP_LABEL_W          11      // the label's box at the sprite's left end
 #define HP_BAR_IN_SPRITE    (32 - HP_LABEL_W)
 #define HP_BAR_W            (CARD_W - 3 - HP_SPRITE_X - HP_LABEL_W)
-#define HP_BAR_Y            (HP_SPRITE_Y + 3)
+#define HP_BAR_Y            (HP_SPRITE_Y + 2)       // four lines: dark, bright, bright, dark
 
 // How much of the bar is filled, and its two tones (indexes of the body's palette; the sprite's palette has the
 // same colors at the same places).
@@ -323,7 +322,8 @@ static void MakeHpSprite(u32 slot, struct Pokemon *mon)
     {
         bool32 full = (u32)x < fill;
 
-        SET(HP_LABEL_W + x, 3, full ? edge : C_DARK);
+        SET(HP_LABEL_W + x, 2, full ? edge : C_DARK);
+        SET(HP_LABEL_W + x, 3, full ? color : C_DARK);
         SET(HP_LABEL_W + x, 4, full ? color : C_DARK);
         SET(HP_LABEL_W + x, 5, full ? edge : C_DARK);
     }
@@ -333,56 +333,6 @@ static void MakeHpSprite(u32 slot, struct Pokemon *mon)
     sPause->hpSprites[slot] = CreateSprite(&template,
                                            TEAM_LEFT * 8 + TEAM_X0 + (slot % TEAM_COLS) * CARD_PITCH_X + HP_SPRITE_X + 16,
                                            TEAM_TOP * 8 + (slot / TEAM_COLS) * CARD_PITCH_Y + HP_SPRITE_Y + 4, 0);
-}
-
-#define TEXT_SPRITE_X       30      // inside the card: the corner of what MakeTextSprite copies (32x16)
-#define TEXT_SPRITE_Y       17
-
-static const struct OamData sTextOam =
-{
-    .shape = SPRITE_SHAPE(32x16),
-    .size = SPRITE_SIZE(32x16),
-    .priority = 0,
-};
-
-// The card's right side (state or gender, HP numbers) as it was just drawn on the window, copied without the
-// card's own color into a sprite that lies over the icon.
-static void MakeTextSprite(u32 slot)
-{
-    u8 tiles[8 * 32];
-    struct SpriteSheet sheet = { tiles, sizeof(tiles), TAG_HP + 8 + slot };
-    struct SpriteTemplate template =
-    {
-        .tileTag = TAG_HP + 8 + slot,
-        .paletteTag = TAG_HP,
-        .oam = &sTextOam,
-        .anims = gDummySpriteAnimTable,
-        .images = NULL,
-        .affineAnims = gDummySpriteAffineAnimTable,
-        .callback = SpriteCallbackDummy,
-    };
-    u32 win = sPause->teamWindow;
-    u32 winW = gWindows[win].window.width;
-    s32 x0 = TEAM_X0 + (slot % TEAM_COLS) * CARD_PITCH_X + TEXT_SPRITE_X;
-    s32 y0 = (slot / TEAM_COLS) * CARD_PITCH_Y + TEXT_SPRITE_Y;
-    s32 x, y;
-
-    memset(tiles, 0, sizeof(tiles));
-    for (y = 0; y < 16; y++)
-    {
-        for (x = 0; x < 32; x++)
-        {
-            s32 wx = x0 + x, wy = y0 + y;
-            u32 c = gWindows[win].tileData[((wy >> 3) * winW + (wx >> 3)) * 32 + (wy & 7) * 4 + ((wx & 7) >> 1)];
-
-            c = (wx & 1) ? c >> 4 : c & 0xF;
-            if (c != C_CARD && c != C_NONE && c != C_KEY)
-                tiles[((y >> 3) * 4 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)] |= c << ((x & 1) * 4);
-        }
-    }
-    if (LoadSpriteSheet(&sheet) == 0)
-        return;
-    sPause->textSprites[slot] = CreateSprite(&template, TEAM_LEFT * 8 + x0 + 16, TEAM_TOP * 8 + y0 + 8, 0);
 }
 
 // One card: a header in the colors of the two types with the name; below, level, state, HP and experience. The
@@ -409,13 +359,14 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     FillWindowPixelRect(win, c1, x0, y0, CARD_W, 16);
     for (y = 0; y < 16; y++)
     {
-        s32 from = 46 - y / 2;
+        s32 from = CARD_W - 18 - y / 2;
 
         FillWindowPixelRect(win, c2, x0 + from, y0 + y, CARD_W - from, 1);
         Px(win, x0 + from - 1, y0 + y, H_EDGE);
     }
     // Body.
     FillWindowPixelRect(win, C_CARD, x0, y0 + 16, CARD_W, CARD_H - 16);
+    FillWindowPixelRect(win, C_DARK, x0, y0 + 16, CARD_W, 1);
     // The edge, with the corners cut round. The header's edge is drawn in the header's palette, the body's in its own.
     FillWindowPixelRect(win, H_EDGE, x0, y0, CARD_W, 1);
     FillWindowPixelRect(win, H_EDGE, x0, y0, 1, 16);
@@ -453,14 +404,19 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         // letters, then the level loses its "Lv", and what still does not fit is cut off cleanly at the level.
         u8 level[8];
         u8 *end = StringCopy(level, sText_Lv);
-        s32 nameW = GetStringWidth(FONT_SMALL_NARROW, text, 0);
-        u32 font = FONT_SMALL_NARROW;
+        s32 nameW = GetStringWidth(FONT_SMALL, text, 0);
+        u32 font = FONT_SMALL;
         const u8 *shown = level;
         s32 room, nameX = 5, pad = 3;
 
         ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
         w = GetStringWidth(FONT_SMALL_NARROWER, level, 0);
         room = CARD_W - 5 - 3 - w - 2;
+        if (nameW > room)
+        {
+            font = FONT_SMALL_NARROW;
+            nameW = GetStringWidth(FONT_SMALL_NARROW, text, 0);
+        }
         if (nameW > room)
         {
             font = FONT_SMALL_NARROWER;
@@ -509,16 +465,16 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         end = ConvertIntToDecimalStringN(text, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
         *end++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
-        w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
-        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 23, C_WHITE, 0, text);
+        w = GetStringWidth(FONT_SMALL_NARROW, text, 0);
+        Print(win, FONT_SMALL_NARROW, x0 + CARD_W - 4 - w, y0 + 24, C_WHITE, 0, text);
 
         fill = HpFill(mon, &color, &edge);
         if (hp != 0)    // a fainted one shows no bar at all
-            FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 3);
+            FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 4);
         if (fill > HP_BAR_IN_SPRITE)
         {
-            FillWindowPixelRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 3);
-            FillWindowPixelRect(win, color, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y + 1, fill - HP_BAR_IN_SPRITE, 1);
+            FillWindowPixelRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 4);
+            FillWindowPixelRect(win, color, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y + 1, fill - HP_BAR_IN_SPRITE, 2);
         }
     }
     (void)species;
@@ -557,7 +513,6 @@ static void DrawTeam(void)
         {
             if (GetMonData(mon, MON_DATA_HP) != 0)
                 MakeHpSprite(i, mon);
-            MakeTextSprite(i);
         }
     }
     LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
@@ -579,34 +534,15 @@ static void DrawTeam(void)
     CopyWindowToVram(sPause->teamWindow, COPYWIN_FULL);
 }
 
-static void DrawKey(u32 win, s32 *x, const u8 *key, const u8 *label)
-{
-    s32 w = GetStringWidth(FONT_SMALL_NARROW, key, 0);
-
-    FillWindowPixelRect(win, C_KEY, *x, 4, w + 5, 9);
-    Px(win, *x, 4, C_DARK); Px(win, *x + w + 4, 4, C_DARK); Px(win, *x, 12, C_DARK); Px(win, *x + w + 4, 12, C_DARK);
-    Print(win, FONT_SMALL_NARROW, *x + 3, 1, C_WHITE, 0, key);
-    *x += w + 7;
-    Print(win, FONT_SMALL_NARROW, *x, 1, C_SOFT, 0, label);
-    *x += GetStringWidth(FONT_SMALL_NARROW, label, 0) + 5;
-}
-
 static void DrawBar(void)
 {
     u32 win = sPause->barWindow;
     u8 text[32];
-    s32 x;
 
     FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
     FillWindowPixelRect(win, C_ACCENT, 0, 0, 240, 1);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
-    Print(win, FONT_NARROW, 6, 0, C_WHITE, 0, text);
-    x = 236 - (GetStringWidth(FONT_SMALL_NARROW, sText_Sel, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_L, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_B, 0)
-             + GetStringWidth(FONT_SMALL_NARROW, sText_Save, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Opt, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Close, 0)
-             + 3 * 7 + 2 * 5);
-    DrawKey(win, &x, sText_Sel, sText_Save);
-    DrawKey(win, &x, sText_L, sText_Opt);
-    DrawKey(win, &x, sText_B, sText_Close);
+    Print(win, FONT_NARROW, (240 - GetStringWidth(FONT_NARROW, text, 0)) / 2, 0, C_WHITE, 0, text);
     PutWindowTilemap(win);
     CopyWindowToVram(win, COPYWIN_FULL);
 }
@@ -724,18 +660,18 @@ static void DrawOptionCard(u32 win, u32 option, s32 o)
     }
     if (chosen)
     {
-        tx = x + 48;
-        if (tx >= 0 && tx < 200)
+        tx = x + 46;
+        OptionInfo(option, text);
+        if (tx >= 0 && tx + GetStringWidth(FONT_NARROW, OptionName(option), 0) < 240)
         {
-            Print(win, FONT_NARROW, tx, y + 3, K_WHITE, K_SHADOW, OptionName(option));
-            OptionInfo(option, text);
+            Print(win, FONT_NARROW, tx, y + (text[0] == EOS ? 10 : 3), K_WHITE, K_SHADOW, OptionName(option));
             Print(win, FONT_SMALL_NARROW, tx, y + 18, K_INFO, K_SHADOW, text);
         }
     }
     else
     {
-        tx = x + 38;
-        if (tx >= 0 && tx < 200)
+        tx = x + 36;
+        if (tx >= 0 && tx + GetStringWidth(FONT_SMALL_NARROW, OptionName(option), 0) < 240)
             Print(win, FONT_SMALL_NARROW, tx, y + h / 2 - 8, K_SOFT, 0, OptionName(option));
     }
 }
@@ -755,15 +691,6 @@ static void DrawCarousel(void)
 
             if (chosen == pass)
                 DrawOptionCard(win, sPause->options[i], o);
-        }
-    }
-    if (sPause->pos == sPause->target && sPause->count > 1)
-    {
-        // At rest: an arrow at each side of the chosen card.
-        for (i = 0; i < 5; i++)
-        {
-            HLine(win, 55 - i, 55, 20 - (4 - i), K_LIT_EDGE); HLine(win, 55 - i, 55, 20 + (4 - i), K_LIT_EDGE);
-            HLine(win, 185, 185 + i, 20 - (4 - i), K_LIT_EDGE); HLine(win, 185, 185 + i, 20 + (4 - i), K_LIT_EDGE);
         }
     }
     CopyWindowToVram(win, COPYWIN_GFX);
@@ -962,7 +889,7 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     for (i = 0; i < count; i++)
         sPause->options[i] = options[i];
     for (i = 0; i < PARTY_SIZE; i++)
-        sPause->monSprites[i] = sPause->hpSprites[i] = sPause->textSprites[i] = MAX_SPRITES;
+        sPause->monSprites[i] = sPause->hpSprites[i] = MAX_SPRITES;
     if (sRemembered >= count)
         sRemembered = 0;
     sPause->pos = sPause->target = sRemembered << 8;
@@ -1034,10 +961,7 @@ void KuroniaPause_Close(void)
         }
         if (sPause->hpSprites[i] != MAX_SPRITES)
             DestroySprite(&gSprites[sPause->hpSprites[i]]);
-        if (sPause->textSprites[i] != MAX_SPRITES)
-            DestroySprite(&gSprites[sPause->textSprites[i]]);
         FreeSpriteTilesByTag(TAG_HP + i);
-        FreeSpriteTilesByTag(TAG_HP + 8 + i);
     }
     if (sPause->dimmed)
         ApplyLevels(16, 16);
@@ -1072,12 +996,8 @@ u32 KuroniaPause_Input(void)
         PlaySE(SE_SELECT);
         sPause->target += 0x100;
     }
-    if (JOY_NEW(L_BUTTON))
-        return KPAUSE_INPUT_OPTIONS;
     if (JOY_NEW(A_BUTTON))
         return KPAUSE_INPUT_CHOSE;
-    if (JOY_NEW(SELECT_BUTTON))
-        return KPAUSE_INPUT_SAVE;
     if (JOY_NEW(B_BUTTON | START_BUTTON))
         return KPAUSE_INPUT_CLOSE;
     return KPAUSE_INPUT_NONE;

@@ -1,8 +1,8 @@
 #ifndef GUARD_KURONIA_PAUSE_H
 #define GUARD_KURONIA_PAUSE_H
 
-// The pause menu over the map: a wheel of options at the left that turns as a clock's hand does, the team's cards at
-// the right, and a bar at the foot with the place's name and the shortcuts.
+// The pause menu over the map: the team's cards above, a carousel of options below them, and a bar at
+// the foot with the place's name.
 
 enum KuroniaPauseOption
 {
@@ -12,6 +12,8 @@ enum KuroniaPauseOption
     KPAUSE_BAG,
     KPAUSE_POKENAV,
     KPAUSE_PLAYER,
+    KPAUSE_SAVE,
+    KPAUSE_OPTIONS,
     KPAUSE_OPTION_COUNT
 };
 
@@ -19,8 +21,6 @@ enum KuroniaPauseInput
 {
     KPAUSE_INPUT_NONE,
     KPAUSE_INPUT_CHOSE,     // A: the option in the middle of the wheel, see KuroniaPause_Chosen
-    KPAUSE_INPUT_SAVE,      // SELECT
-    KPAUSE_INPUT_OPTIONS,   // L
     KPAUSE_INPUT_CLOSE      // B or START
 };
 

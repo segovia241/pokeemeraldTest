@@ -10,7 +10,7 @@ from PIL import Image
 
 SRC = 'tools/kuronia/tessera/menu_icons/'
 OUT = 'graphics/kuronia/pause/'
-ICONS = ['pokedex', 'dexnav', 'pokemon', 'bag', 'town_map', 'trainer_card']
+ICONS = ['pokedex', 'dexnav', 'pokemon', 'bag', 'town_map', 'trainer_card', 'save', 'options']
 
 def colors_of(suffix):
     seen = []

@@ -1726,7 +1726,7 @@ static EWRAM_DATA u8 sKuroniaPlateType[MAX_MON_MOVES] = {0};
 #define PLATE_PAL(slot)   (12 + (slot))     // BG palettes 12 to 15: one for each plate
 #define ICON_PAL          11
 #define PLATE_X(slot)     (1 + 15 * ((slot) & 1))
-#define PLATE_Y(slot)     (41 + 7 * ((slot) >> 1))
+#define PLATE_Y(slot)     (42 + 6 * ((slot) >> 1))
 #define PLATE_W 14
 #define PLATE_H 6
 
@@ -1766,7 +1766,7 @@ static void DrawKuroniaTypeIcon(enum Type type)
 
     LoadBgTiles(0, sKuroniaTypeIconGfx[type], sizeof(sKuroniaTypeIconGfx[type]), KURONIA_ICON_TILE);
     LoadPalette(sKuroniaTypeIconPals[type], BG_PLTT_ID(ICON_PAL), sizeof(sKuroniaTypeIconPals[type]));
-    CopyToBgTilemapBufferRect_ChangePalette(0, sMap, 1, 56, 2, 2, ICON_PAL);
+    CopyToBgTilemapBufferRect_ChangePalette(0, sMap, 1, 57, 2, 2, ICON_PAL);
     CopyBgTilemapBufferToVram(0);
 }
 
@@ -2056,7 +2056,7 @@ static void PlayerHandleDrawTrainerPic(enum BattlerId battler)
             xPos = 32;
         else
             xPos = 80;
-        yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80;
+        yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80 + KURONIA_BAND_DROP;
     }
     else
     {
@@ -2076,13 +2076,13 @@ static void PlayerHandleDrawTrainerPic(enum BattlerId battler)
             }
             else
             {
-                yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80;
+                yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80 + KURONIA_BAND_DROP;
             }
         }
         else
         {
             xPos = 80;
-            yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80;
+            yPos = (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80 + KURONIA_BAND_DROP;
         }
     }
 

@@ -2510,7 +2510,7 @@ void BtlController_HandleTrainerSlide(enum BattlerId battler, enum TrainerPicID 
         SetMultiuseSpriteTemplateToTrainerBack(trainerPicId, GetBattlerPosition(battler));
         gBattleStruct->trainerSlideSpriteIds[battler] = CreateSprite(&gMultiuseSpriteTemplate,
                                                          80,
-                                                         (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80,
+                                                         (8 - GetTrainerBackPicCoords(trainerPicId)->size) * 4 + 80 + KURONIA_BAND_DROP,
                                                          30);
         if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI) && GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT)
             gBattlerSpriteIds[battler] = gBattleStruct->trainerSlideSpriteIds[battler];

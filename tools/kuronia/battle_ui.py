@@ -166,3 +166,31 @@ def move_menu(root='.'):
 
 if __name__ == '__main__':
     move_menu()
+
+
+# ---- A lower band: 32 pixels instead of 48, so the scene is 16 pixels taller and the player's side stands 16 lower.
+def low_band(root='.'):
+    import os
+    # the text box's tile map: on each of its three pages, two clear rows and four plain rows of the band's dark
+    p = os.path.join(root, D, 'textbox_map.bin'); m = np.fromfile(p, dtype='<u2').reshape(-1, 32)
+    for page in (0, 20, 40):
+        m[page + 13:page + 16] = 0
+        m[page + 16:page + 20] = 0x00A
+    m.tofile(p)
+    # the battle environments: the player's floor (rows 12 and 13 of each screen) goes down two rows, and the
+    # two rows it leaves take the look of the row above them
+    env = os.path.join(root, 'graphics/battle_environment')
+    for name in sorted(os.listdir(env)):
+        for f, screens in (('map.bin', 2), ('anim_map.bin', 1)):
+            p = os.path.join(env, name, f)
+            if not os.path.exists(p): continue
+            m = np.fromfile(p, dtype='<u2').reshape(screens, 32, 32)
+            if (m[:, 14:16] != m[:, 16:18]).any() and f == 'anim_map.bin': continue      # an entry animation that already uses those rows
+            if (m[:, 12] == m[:, 11]).all() and (m[:, 13] == m[:, 11]).all(): continue   # done by an earlier run
+            m[:, 14:16] = m[:, 12:14]
+            m[:, 12] = m[:, 11]; m[:, 13] = m[:, 11]
+            m.tofile(p)
+
+
+if __name__ == '__main__':
+    low_band()

@@ -38,16 +38,16 @@ const struct UCoords8 sBattlerCoords[BATTLE_COORDS_COUNT][MAX_BATTLERS_COUNT] =
 {
     [BATTLE_COORDS_SINGLES] =
     {
-        [B_POSITION_PLAYER_LEFT]    = { 72, 80 },
+        [B_POSITION_PLAYER_LEFT]    = { 72, 80 + KURONIA_BAND_DROP },
         [B_POSITION_OPPONENT_LEFT]  = { 176, 40 },
         [B_POSITION_PLAYER_RIGHT]   = { 48, 40 },
         [B_POSITION_OPPONENT_RIGHT] = { 112, 80 },
     },
     [BATTLE_COORDS_DOUBLES] =
     {
-        [B_POSITION_PLAYER_LEFT]    = { 32, 80 },
+        [B_POSITION_PLAYER_LEFT]    = { 32, 80 + KURONIA_BAND_DROP },
         [B_POSITION_OPPONENT_LEFT]  = { 200, 40 },
-        [B_POSITION_PLAYER_RIGHT]   = { 90, 84 },
+        [B_POSITION_PLAYER_RIGHT]   = { 90, 84 + KURONIA_BAND_DROP },
         [B_POSITION_OPPONENT_RIGHT] = { 152, 32 },
     },
 };

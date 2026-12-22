@@ -37,49 +37,67 @@ def backdrop():
     mark = Image.open(B + 'emblem.png').convert('RGBA').resize((112, 112), Image.BILINEAR); a = np.asarray(mark).copy(); a[..., 3] = (a[..., 3] * 0.10).astype(np.uint8)
     im.alpha_composite(Image.fromarray(a), (150, 70)); return im
 
-def frame(pocket=0, row=0, actions=None, action=0):
+KEYS = [('Mach Bike', 0, 'mach_bike'), ('Old Rod', 0, 'old_rod'), ('Town Map', 0, 'town_map')]
+KEY_DESC = ['A folding bicycle', 'that doubles your', 'speed or better.']
+
+def capsule(d, x0, x1, y, h, fill, edge):
+    """A row with pointed ends, as Black 2's list has them."""
+    s_ = h // 2; pts = [(x0 + s_, y), (x1 - s_, y), (x1, y + s_), (x1 - s_, y + h), (x0 + s_, y + h), (x0, y + s_)]
+    d.polygon(pts, fill=fill); d.line(pts + [pts[0]], fill=edge)
+
+def frame(pocket=0, row=0, actions=None, action=0, items=None, desc=None, registered=None):
+    items = items or ITEMS; desc = desc or DESC
     im = backdrop(); d = ImageDraw.Draw(im)
-    # first row: the bag's icon with the open pocket's name beside it, and the pockets at the right. Nothing else
-    # comes into the icon's corner.
+    # first row: the bag's icon and title (nothing else comes into that corner), and the pockets at the right
     ic = Image.open('tools/kuronia/tessera/menu_icons/bag_selected.png').convert('RGBA').crop((1, 3, 32, 29)); im.alpha_composite(ic, (0, 1)); d = ImageDraw.Draw(im)
-    m.text(im, 36, 5, POCKETS[pocket][0], 'narrow', T['ink'])
+    m.text(im, 36, 5, 'Bag', 'narrow', T['ink'])
     for i, (name, icon) in enumerate(POCKETS):
-        on = i == pocket; x = 100 + i * 27
-        card(d, x, 4, 24, 20, on, 5); pi = Image.open(B + icon + '.png').convert('RGBA').resize((24, 18), Image.NEAREST) if False else Image.open(B + icon + '.png').convert('RGBA')
+        on = i == pocket; x = 104 + i * 27
+        card(d, x, 4, 24, 20, on, 5); pi = Image.open(B + icon + '.png').convert('RGBA')
         if not on: a = np.asarray(pi).copy(); a[..., 3] = (a[..., 3] * 0.7).astype(np.uint8); pi = Image.fromarray(a)
         im.alpha_composite(pi.crop((4, 0, 28, 24)), (x, 2)); d = ImageDraw.Draw(im)
-    d.polygon([(95, 14), (98, 10), (98, 18)], fill=EDGE_ON); d.polygon([(238, 14), (235, 10), (235, 18)], fill=EDGE_ON)
-    # the chosen item: its picture (at its own size) on a stand, its count, its name; then what it does, or, once
+    # the chosen item: its picture at its own size on a stand, its count, its name; then what it does, or, once
     # it has been picked, what to do with it: one card under another
-    d.rounded_rectangle((5, 32, 92, 142), 5, fill=T['panel'], outline=T['edge']); d.rectangle((6, 35, 91, 62), fill=T['band'])
+    d.rounded_rectangle((5, 32, 92, 140), 5, fill=T['panel'], outline=T['edge']); d.rectangle((6, 35, 91, 62), fill=T['band'])
     slot = Image.open(s.S + 'k_ball_slot.png').convert('RGBA'); im.alpha_composite(slot, (11, 46))
-    im.alpha_composite(item_icon(ITEMS[row][2], PALS.get(ITEMS[row][2])), (15, 34)); d = ImageDraw.Draw(im)
-    q = 'x%d' % ITEMS[row][1]; m.text(im, 86 - m.width(q, 'narrow'), 40, q, 'narrow', (255, 255, 255))
-    m.text(im, 11, 63, ITEMS[row][0], 'narrow', (255, 255, 255)); d.line((11, 79, 86, 79), fill=T['slant'])
+    im.alpha_composite(item_icon(items[row][2], PALS.get(items[row][2])), (15, 34)); d = ImageDraw.Draw(im)
+    if items[row][1]: q = 'x%d' % items[row][1]; m.text(im, 86 - m.width(q, 'narrow'), 40, q, 'narrow', (255, 255, 255))
+    m.text(im, 11, 63, items[row][0], 'narrow', (255, 255, 255)); d.line((11, 79, 86, 79), fill=T['slant'])
     if actions:
         for i, a_ in enumerate(actions):
-            y = 83 + i * 15; on = i == action; card(d, 10, y, 77, 12, on, 4)
-            m.text(im, 16, y - 1, a_, 'small', (255, 255, 255) if on else (170, 178, 198))
+            y = 83 + i * 14; on = i == action; card(d, 10, y, 77, 11, on, 4)
+            m.text(im, 16, y - 2, a_, 'small', (255, 255, 255) if on else (170, 178, 198))
     else:
-        for i, line in enumerate(DESC): m.text(im, 11, 80 + i * 12, line, 'small', T['soft'])
-    # the list: the chosen row is a card like the rest of the menus'
-    d.rounded_rectangle((96, 32, 234, 142), 5, fill=T['panel'], outline=T['edge'])
-    rows = ITEMS + [('Close bag', 0, None)]
+        for i, line in enumerate(desc): m.text(im, 11, 80 + i * 12, line, 'small', T['soft'])
+    # the list: rows with pointed ends, the chosen one lit; a box before each key item says whether SELECT uses
+    # it; a bar at the right says where in the list one is
+    d.rounded_rectangle((96, 32, 234, 140), 5, fill=T['panel'], outline=T['edge'])
+    rows = list(items) + [('Close bag', 0, None)]; left = 109 if registered is not None else 99
     for i, (name, n, icon) in enumerate(rows):
         y = 35 + i * 13; on = i == row
-        if on:
-            shape = [(98, y), (227, y), (232, y + 5), (232, y + 12), (98, y + 12)]
-            d.polygon(shape, fill=LIT); d.polygon([(98, y), (227, y), (231, y + 4), (98, y + 4)], fill=BAND); d.line(shape + [shape[0]], fill=EDGE_ON); d.rectangle((98, y, 100, y + 12), fill=EDGE_ON)
-        m.text(im, 105, y - 1, name, 'small', (255, 255, 255) if on else T['ink'] if n else T['soft'])
-        if n: q = 'x%d' % n; m.text(im, 227 - m.width(q), y - 1, q, 'small', (200, 220, 250) if on else T['soft'])
-    # the foot: the money
-    d.rectangle((0, 146, 240, 160), fill=(8, 10, 18)); d.line((0, 146, 240, 146), fill=T['slant'])
-    m.text(im, 6, 145, 'Money', 'small', T['soft']); t = '3000'; m.text(im, 234 - m.width(t), 145, t, 'small', T['ink'])
+        if registered is not None and icon:
+            d.rectangle((99, y + 2, 106, y + 9), fill=(10, 12, 20), outline=EDGE_ON if i == registered else EDGE)
+            if i == registered: d.line((101, y + 5, 102, y + 7), fill=(255, 255, 255)); d.line((102, y + 7, 105, y + 3), fill=(255, 255, 255))
+        capsule(d, left, 226, y, 11, LIT if on else (20, 24, 36), EDGE_ON if on else (44, 52, 74))
+        if on: d.line((left + 6, y + 1, 220, y + 1), fill=BAND); d.line((left + 5, y + 2, 221, y + 2), fill=BAND)
+        m.text(im, left + 8, y - 2, name, 'small', (255, 255, 255) if on else T['ink'] if icon else T['soft'])
+        if n: q = 'x%d' % n; m.text(im, 219 - m.width(q), y - 2, q, 'small', (200, 220, 250) if on else T['soft'])
+    d.rectangle((229, 36, 231, 136), fill=(10, 12, 20)); d.rectangle((229, 36, 231, 36 + 60), fill=T['slant'])
+    # the foot: the open pocket's name between arrows (left and right change it), and the money
+    d.rectangle((0, 144, 240, 160), fill=(8, 10, 18)); d.line((0, 144, 240, 144), fill=T['slant'])
+    name = POCKETS[pocket][0]; w = m.width(name, 'narrow'); cx = 62
+    m.text(im, cx - w // 2, 143, name, 'narrow', T['ink'])
+    for sx in (cx - w // 2 - 14, cx - w // 2 - 9):
+        d.line((sx + 3, 148, sx, 152), fill=EDGE_ON); d.line((sx, 152, sx + 3, 156), fill=EDGE_ON)
+    for sx in (cx + w // 2 + 6, cx + w // 2 + 11):
+        d.line((sx, 148, sx + 3, 152), fill=EDGE_ON); d.line((sx + 3, 152, sx, 156), fill=EDGE_ON)
+    for i in range(len(POCKETS)): d.rectangle((126 + i * 6, 151, 128 + i * 6, 153), fill=EDGE_ON if i == pocket else (50, 58, 80))
+    t = '3000'; m.text(im, 234 - m.width(t), 145, t, 'small', T['ink']); m.text(im, 234 - m.width(t) - 6 - m.width('Money'), 145, 'Money', 'small', T['soft'])
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
 def main():
     out = Image.new('RGB', (720 + 8 + 240 + 16, 480 + 16), (18, 18, 22)); out.paste(frame(0, 0, ('Use', 'Give', 'Toss', 'Cancel')).resize((720, 480), Image.NEAREST), (8, 8))
-    out.paste(frame(0, 2), (736, 8)); out.paste(frame(3, 0), (736, 176))
+    out.paste(frame(0, 2), (736, 8)); out.paste(frame(4, 0, ('Use', 'Register', 'Cancel'), items=KEYS, desc=KEY_DESC, registered=1), (736, 176))
     out.save('previews/menu/mochila_boceto.png')
 
 if __name__ == '__main__':

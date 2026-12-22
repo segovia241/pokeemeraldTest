@@ -4,20 +4,22 @@ SafariZone_South_MapScripts::
 	.byte 0
 
 SafariZone_South_OnFrame:
-	map_script_2 VAR_SAFARI_ZONE_STATE, 2, SafariZone_South_EventScript_EnterSafariZone
+	map_script_2 VAR_SAFARI_WARP_STATE, SAFARI_WARP_ENTERING, SafariZone_South_EventScript_EnterSafariZone
 	.2byte 0
 
 SafariZone_South_EventScript_EnterSafariZone::
 	lockall
-	applywaitmovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerEnter
-	applywaitmovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_ExitAttendantBlockDoor
+	applymovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerEnter
+	waitmovement 0
+	applymovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_ExitAttendantBlockDoor
+	waitmovement 0
 	setobjectxyperm LOCALID_SAFARI_EXIT_ATTENDANT, 32, 34
-	setvar VAR_SAFARI_ZONE_STATE, 0
+	setvar VAR_SAFARI_WARP_STATE, 0
 	releaseall
 	end
 
 SafariZone_South_OnTransition:
-	call_if_eq VAR_SAFARI_ZONE_STATE, 2, SafariZone_South_EventScript_SetExitAttendantAside
+	call_if_eq VAR_SAFARI_WARP_STATE, SAFARI_WARP_ENTERING, SafariZone_South_EventScript_SetExitAttendantAside
 	end
 
 SafariZone_South_EventScript_SetExitAttendantAside::
@@ -70,20 +72,24 @@ SafariZone_South_EventScript_ExitEarly::
 	end
 
 SafariZone_South_EventScript_ExitEarlyNorth::
-	applywaitmovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_MoveExitAttendantNorth
-	applywaitmovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerExitNorth
+	applymovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_MoveExitAttendantNorth
+	waitmovement 0
+	applymovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerExitNorth
+	waitmovement 0
 	goto SafariZone_South_EventScript_Exit
 	end
 
 SafariZone_South_EventScript_ExitEarlyEast::
-	applywaitmovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_MoveExitAttendantEast
-	applywaitmovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerExitEast
+	applymovement LOCALID_SAFARI_EXIT_ATTENDANT, SafariZone_South_Movement_MoveExitAttendantEast
+	waitmovement 0
+	applymovement LOCALID_PLAYER, SafariZone_South_Movement_PlayerExitEast
+	waitmovement 0
 	goto SafariZone_South_EventScript_Exit
 	end
 
 SafariZone_South_EventScript_Exit::
-	setvar VAR_SAFARI_ZONE_STATE, 1
-	special ExitSafariMode
+	setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_MANUAL_EXIT
+	safari_exit
 	warpdoor MAP_ROUTE121_SAFARI_ZONE_ENTRANCE, 2, 5
 	waitstate
 	end

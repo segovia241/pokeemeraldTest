@@ -13,6 +13,12 @@
 #include "constants/rgb.h"
 #include "data/title_film.h"
 
+// With pokeemerald-expansion in the cartridge the whole film (12.3 MB) no longer fits in 32 MB, so only its
+// repeating part is in the ROM (data/title_film.s takes those frames out of film.bin): 3.5 MB.
+// To play the whole film again, include all of film.bin there and delete these four lines.
+#define FILM_FRAMES (TITLE_FILM_FRAMES - TITLE_FILM_LOOP_START)
+#define FILM_LOOP_START 0
+
 // The title screen as a film. The screen is in the 256-color bitmap mode, which
 // has two pages: each new frame is copied from the cartridge straight onto the
 // page that is not being shown, and the pages are swapped in the next VBlank.
@@ -25,7 +31,7 @@
 #define PAGE_1 ((void *)(VRAM + 0xA000))
 #define DISPCNT_PAGE_1 0x0010
 
-extern const u8 gTitleFilm[];
+extern const u16 gTitleFilm[];    // word-aligned (data/title_film.s): the palette, then the frames
 
 static EWRAM_DATA u16 sFrame = 0;
 static EWRAM_DATA u8 sWait = 0;
@@ -48,7 +54,7 @@ static void VBlankCB_TitleFilm(void)
 
 static void DrawFrame(u32 frame)
 {
-    const u8 *src = gTitleFilm + PALETTE_SIZE + frame * FRAME_SIZE;
+    const u16 *src = gTitleFilm + (PALETTE_SIZE + frame * FRAME_SIZE) / 2;
 
     if (sShownPage)
     {
@@ -91,7 +97,7 @@ void CB2_InitTitleFilm(void)
     sShownPage = 0;
     sSwapPages = FALSE;
     sLeaving = FALSE;
-    DmaCopy16(3, gTitleFilm + PALETTE_SIZE, PAGE_0, FRAME_SIZE);
+    DmaCopy16(3, gTitleFilm + PALETTE_SIZE / 2, PAGE_0, FRAME_SIZE);
     sFrame = 1;
 
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_MODE_4 | DISPCNT_BG2_ON);
@@ -121,7 +127,7 @@ static void CB2_TitleFilm(void)
     {
         sWait = 0;
         DrawFrame(sFrame);
-        if (++sFrame >= TITLE_FILM_FRAMES)
-            sFrame = TITLE_FILM_LOOP_START;
+        if (++sFrame >= FILM_FRAMES)
+            sFrame = FILM_LOOP_START;
     }
 }

@@ -1,18 +1,6 @@
 #include "global.h"
 #include "blit.h"
 
-#define GET_PIXEL_POINTER_4BPP(pixels, x, y, widthTiles) \
-    ((u8 *)((pixels) + (((x) >> 1) & 3) + (((x) >> 3) << 5) + ((((y) >> 3) * (widthTiles)) << 5) + ((u32)((y) << 29) >> 27)))
-
-#define GET_PIXEL_POINTER_8BPP(pixels, x, y, widthTiles) \
-    ((u8 *)((pixels) + ((x) & 7) + (((x) >> 3) << 6) + ((((y) >> 3) * (widthTiles)) << 6) + ((u32)((y) << 29) >> 26)))
-
-
-void BlitBitmapRect4BitWithoutColorKey(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height)
-{
-    BlitBitmapRect4Bit(src, dst, srcX, srcY, dstX, dstY, width, height, 0xFF);
-}
-
 void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey)
 {
     s32 xEnd;
@@ -21,18 +9,19 @@ void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, 
     s32 multiplierDstY;
     s32 loopSrcY, loopDstY;
     s32 loopSrcX, loopDstX;
-    s32 srcData;
-    s32 toShift;
     const u8 *pixelsSrc;
     u8 *pixelsDst;
+    s32 toOrr;
+    s32 toAnd;
+    s32 toShift;
 
     if (dst->width - dstX < width)
-        xEnd = dst->width - dstX + srcX;
+        xEnd = (dst->width - dstX) + srcX;
     else
         xEnd = srcX + width;
 
     if (dst->height - dstY < height)
-        yEnd = dst->height - dstY + srcY;
+        yEnd = (dst->height - dstY) + srcY;
     else
         yEnd = height + srcY;
 
@@ -45,12 +34,13 @@ void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, 
         {
             for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)
             {
-                pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, loopSrcX, loopSrcY, multiplierSrcY);
-                pixelsDst = GET_PIXEL_POINTER_4BPP(dst->pixels, loopDstX, loopDstY, multiplierDstY);
-
-                srcData = ((*pixelsSrc >> ((loopSrcX & 1) * 4)) & 0xF);
-                toShift = (loopDstX & 1) * 4;
-                *pixelsDst = (srcData << toShift) | (*pixelsDst & (0xF0 >> toShift));
+                pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1B);
+                pixelsDst = dst->pixels + ((loopDstX >> 1) & 3) + ((loopDstX >> 3) << 5) + (((loopDstY >> 3) * multiplierDstY) << 5) + ((u32)(loopDstY << 0x1d) >> 0x1B);
+                toOrr = ((*pixelsSrc >> ((loopSrcX & 1) << 2)) & 0xF);
+                toShift = ((loopDstX & 1) << 2);
+                toOrr <<= toShift;
+                toAnd = 0xF0 >> (toShift);
+                *pixelsDst = toOrr | (*pixelsDst & toAnd);
             }
         }
     }
@@ -60,14 +50,15 @@ void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, 
         {
             for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)
             {
-                pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, loopSrcX, loopSrcY, multiplierSrcY);
-                pixelsDst = GET_PIXEL_POINTER_4BPP(dst->pixels, loopDstX, loopDstY, multiplierDstY);
-
-                srcData = ((*pixelsSrc >> ((loopSrcX & 1) * 4)) & 0xF);
-                if (srcData != colorKey)
+                pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1B);
+                pixelsDst = dst->pixels + ((loopDstX >> 1) & 3) + ((loopDstX >> 3) << 5) + (((loopDstY >> 3) * multiplierDstY) << 5) + ((u32)(loopDstY << 0x1d) >> 0x1B);
+                toOrr = ((*pixelsSrc >> ((loopSrcX & 1) << 2)) & 0xF);
+                if (toOrr != colorKey)
                 {
-                    toShift = ((loopDstX & 1) * 4);
-                    *pixelsDst = (srcData << toShift) | (*pixelsDst & (0xF0 >> toShift));
+                    toShift = ((loopDstX & 1) << 2);
+                    toOrr <<= toShift;
+                    toAnd = 0xF0 >> (toShift);
+                    *pixelsDst = toOrr | (*pixelsDst & toAnd);
                 }
             }
         }
@@ -98,19 +89,18 @@ void FillBitmapRect4Bit(struct Bitmap *surface, u16 x, u16 y, u16 width, u16 hei
     {
         for (loopX = x; loopX < xEnd; loopX++)
         {
-            u8 *pixels = GET_PIXEL_POINTER_4BPP(surface->pixels, loopX, loopY, multiplierY);
-
-            // This is just % 2 but with a shift.
-            if ((loopX << 31) != 0)
-                *pixels = (*pixels & 0xF) | toOrr1;
+            u8 *pixels = surface->pixels + ((loopX >> 1) & 3) + ((loopX >> 3) << 5) + (((loopY >> 3) * multiplierY) << 5) + ((u32)(loopY << 0x1d) >> 0x1B);
+            if ((loopX << 0x1F) != 0)
+                *pixels = toOrr1 | (*pixels & 0xF);
             else
-                *pixels = (*pixels & 0xF0) | toOrr2;
+                *pixels = toOrr2 | (*pixels & 0xF0);
         }
     }
 }
 
 void BlitBitmapRect4BitTo8Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, u16 srcY, u16 dstX, u16 dstY, u16 width, u16 height, u8 colorKey, u8 paletteOffset)
 {
+    s32 palOffsetBits;
     s32 xEnd;
     s32 yEnd;
     s32 multiplierSrcY;
@@ -119,10 +109,10 @@ void BlitBitmapRect4BitTo8Bit(const struct Bitmap *src, struct Bitmap *dst, u16 
     s32 loopSrcX, loopDstX;
     const u8 *pixelsSrc;
     u8 *pixelsDst;
-    u8 colorKeyBits;
+    s32 colorKeyBits;
 
-    paletteOffset <<= 4;
-    colorKeyBits = (colorKey << 4);
+    palOffsetBits = (u32)(paletteOffset << 0x1C) >> 0x18;
+    colorKeyBits = (u32)(colorKey << 0x1C) >> 0x18;
 
     if (dst->width - dstX < width)
         xEnd = (dst->width - dstX) + srcX;
@@ -141,18 +131,18 @@ void BlitBitmapRect4BitTo8Bit(const struct Bitmap *src, struct Bitmap *dst, u16 
     {
         for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)
         {
-            pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, srcX, loopSrcY, multiplierSrcY);
+            pixelsSrc = src->pixels + ((srcX >> 1) & 3) + ((srcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);
             for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)
             {
-                pixelsDst = GET_PIXEL_POINTER_8BPP(dst->pixels, loopDstX, loopDstY, multiplierDstY);
+                pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);
                 if (loopSrcX & 1)
                 {
-                    *pixelsDst = paletteOffset + (*pixelsSrc >> 4);
+                    *pixelsDst = palOffsetBits + (*pixelsSrc >> 4);
                 }
                 else
                 {
-                    pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, loopSrcX, loopSrcY, multiplierSrcY);
-                    *pixelsDst = paletteOffset + (*pixelsSrc & 0xF);
+                    pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);
+                    *pixelsDst = palOffsetBits + (*pixelsSrc & 0xF);
                 }
             }
         }
@@ -161,24 +151,24 @@ void BlitBitmapRect4BitTo8Bit(const struct Bitmap *src, struct Bitmap *dst, u16 
     {
         for (loopSrcY = srcY, loopDstY = dstY; loopSrcY < yEnd; loopSrcY++, loopDstY++)
         {
-            pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, srcX, loopSrcY, multiplierSrcY);
+            pixelsSrc = src->pixels + ((srcX >> 1) & 3) + ((srcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);
             for (loopSrcX = srcX, loopDstX = dstX; loopSrcX < xEnd; loopSrcX++, loopDstX++)
             {
                 if (loopSrcX & 1)
                 {
                     if ((*pixelsSrc & 0xF0) != colorKeyBits)
                     {
-                        pixelsDst = GET_PIXEL_POINTER_8BPP(dst->pixels, loopDstX, loopDstY, multiplierDstY);
-                        *pixelsDst = paletteOffset + (*pixelsSrc >> 4);
+                        pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);
+                        *pixelsDst = palOffsetBits + (*pixelsSrc >> 4);
                     }
                 }
                 else
                 {
-                    pixelsSrc = GET_PIXEL_POINTER_4BPP(src->pixels, loopSrcX, loopSrcY, multiplierSrcY);
+                    pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1b);
                     if ((*pixelsSrc & 0xF) != colorKey)
                     {
-                        pixelsDst = GET_PIXEL_POINTER_8BPP(dst->pixels, loopDstX, loopDstY, multiplierDstY);
-                        *pixelsDst = paletteOffset + (*pixelsSrc & 0xF);
+                        pixelsDst = dst->pixels + (loopDstX & 7) + ((loopDstX >> 3) << 6) + (((loopDstY >> 3) * multiplierDstY) << 6) + ((u32)(loopDstY << 0x1d) >> 0x1a);
+                        *pixelsDst = palOffsetBits + (*pixelsSrc & 0xF);
                     }
                 }
             }
@@ -207,7 +197,7 @@ void FillBitmapRect8Bit(struct Bitmap *surface, u16 x, u16 y, u16 width, u16 hei
     {
         for (loopX = x; loopX < xEnd; loopX++)
         {
-            u8 *pixels = GET_PIXEL_POINTER_8BPP(surface->pixels, loopX, loopY, multiplierY);
+            u8 *pixels = surface->pixels + (loopX & 7) + ((loopX >> 3) << 6) + (((loopY >> 3) * multiplierY) << 6) + ((u32)(loopY << 0x1d) >> 0x1a);
             *pixels = fillValue;
         }
     }

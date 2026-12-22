@@ -1,5 +1,5 @@
-#include "librfu_ll_private.h"
-#include "librfu_stwi_private.h"
+#include <limits.h>
+#include "librfu.h"
 
 // If expanding the length of the player name and wireless link functionality is
 // desired, ensure that the name string is limited in size when it's copied from the
@@ -9,47 +9,34 @@
 #warning "The Wireless Adapter hardware expects a username of no more than 8 bytes."
 #endif
 
-#define TYPE_NI_GAME_ID 0x40
-
-#define NI_DATA_USER    0
-#define NI_DATA_GAME_ID 1
-
-#define NI_CONTROL_SIZE 7   // dataType, payloadSize, dataSize
-#define RFU_GAME_ID_SIZE 26 // serialNo, gname, uname
-
-struct RfuSubframeFormat
+struct LLSFStruct
 {
-    u8 headerSize;
-    u8 lverShift;
+    u8 frameSize;
+    u8 recvFirstShift;
     u8 connSlotFlagShift;
-    u8 commandShift;
+    u8 slotStateShift;
     u8 ackShift;
     u8 phaseShift;
     u8 nShift;
-    u8 lverMask;
+    u8 recvFirstMask;
     u8 connSlotFlagMask;
-    u8 commandMask;
+    u8 slotStateMask;
     u8 ackMask;
     u8 phaseMask;
     u8 nMask;
-    u16 lengthMask;
+    u16 framesMask;
 };
 
-struct RfuSubframeHeader
+struct RfuLocalStruct
 {
-    u8 lver;
+    u8 recvFirst;
     u8 connSlotFlag;
-    u8 command;
+    u8 slotState;
     u8 ack;
     u8 phase;
     u8 n;
-    u16 length;
+    u16 frame;
 };
-
-void rfu_enableREQCallback(bool8 enable);
-void rfu_STC_REQ_callback(u8 reqCommand, u16 reqResult);
-void rfu_constructSendLLFrame(void);
-void rfu_NI_checkCommFailCounter(void);
 
 static void rfu_CB_defaultCallback(u8 reqCommand, u16 reqResult);
 static void rfu_CB_reset(u8 reqCommand, u16 reqResult);
@@ -60,27 +47,32 @@ static void rfu_CB_pollAndEndSearchChild(u8 reqCommand, u16 reqResult);
 static void rfu_CB_startSearchParent(u8 reqCommand, u16 reqResult);
 static void rfu_CB_pollSearchParent(u8 reqCommand, u16 reqResult);
 static void rfu_CB_pollConnectParent(u8 reqCommand, u16 reqResult);
+static void rfu_CB_pollConnectParent(u8 reqCommand, u16 reqResult);
 static void rfu_CB_disconnect(u8 reqCommand, u16 reqResult);
 static void rfu_CB_CHILD_pollConnectRecovery(u8 reqCommand, u16 reqResult);
 static void rfu_CB_sendData(UNUSED u8 reqCommand, u16 reqResult);
 static void rfu_CB_sendData2(UNUSED u8 reqCommand, u16 reqResult);
 static void rfu_CB_sendData3(u8 reqCommand, u16 reqResult);
 static void rfu_CB_recvData(u8 reqCommand, u16 reqResult);
+static void rfu_enableREQCallback(bool8 enable);
 static void rfu_STC_clearAPIVariables(void);
 static void rfu_STC_readChildList(void);
 static void rfu_STC_readParentCandidateList(void);
+static void rfu_STC_REQ_callback(u8 reqCommand, u16 reqResult);
 static void rfu_STC_removeLinkData(u8, u8);
-static void rfu_STC_fastCopy(const u8 **, u8 **, u32);
+static void rfu_STC_fastCopy(const u8 **, u8 **, s32);
 static void rfu_STC_clearLinkStatus(u8);
-static u16 rfu_STC_setSendData_org(u8, u8, u8, const u8 *, u32);
+static void rfu_NI_checkCommFailCounter(void);
+static u16 rfu_STC_setSendData_org(u8, u8, u8, const void *, u32);
+static void rfu_constructSendLLFrame(void);
 static u16 rfu_STC_NI_constructLLSF(u8, u8 **, struct NIComm *);
 static u16 rfu_STC_UNI_constructLLSF(u8, u8 **);
 static void rfu_STC_PARENT_analyzeRecvPacket(void);
 static void rfu_STC_CHILD_analyzeRecvPacket(void);
-static u16 rfu_STC_analyzeLLSF(u8, u8 *, u16);
-static void rfu_STC_UNI_receive(u8, const struct RfuSubframeHeader *, const u8 *);
-static void rfu_STC_NI_receive_Receiver(u8, const struct RfuSubframeHeader *, const u8 *);
-static void rfu_STC_NI_receive_Sender(u8, u8, const struct RfuSubframeHeader *, UNUSED const u8 *);
+static u16 rfu_STC_analyzeLLSF(u8, const u8 *, u16);
+static void rfu_STC_UNI_receive(u8, const struct RfuLocalStruct *, const u8 *);
+static void rfu_STC_NI_receive_Receiver(u8, const struct RfuLocalStruct *, const u8 *);
+static void rfu_STC_NI_receive_Sender(u8, u8, const struct RfuLocalStruct *, UNUSED const u8 *);
 static void rfu_STC_NI_initSlot_asRecvDataEntity(u8, struct NIComm *);
 static void rfu_STC_NI_initSlot_asRecvControllData(u8, struct NIComm *);
 
@@ -90,38 +82,38 @@ COMMON_DATA struct RfuLinkStatus *gRfuLinkStatus = NULL;
 COMMON_DATA struct RfuStatic *gRfuStatic = NULL;
 COMMON_DATA struct RfuFixed *gRfuFixed = NULL;
 
-static const struct RfuSubframeFormat llsf_struct[2] = {
+static const struct LLSFStruct llsf_struct[2] = {
     [MODE_CHILD] = {
-        .headerSize = LLSF_C_HEADER_SIZE,
-        .lverShift = 14,
+        .frameSize = 2,
+        .recvFirstShift = 14,
         .connSlotFlagShift = 0,
-        .commandShift = 10,
+        .slotStateShift = 10,
         .ackShift = 9,
         .phaseShift = 5,
         .nShift = 7,
-        .lverMask = 2,
+        .recvFirstMask = 2,
         .connSlotFlagMask = 0,
-        .commandMask = 15,
+        .slotStateMask = 15,
         .ackMask = 1,
         .phaseMask = 3,
         .nMask = 3,
-        .lengthMask = 0x1f
+        .framesMask = 0x1f
     },
     [MODE_PARENT] = {
-        .headerSize = LLSF_P_HEADER_SIZE,
-        .lverShift = 22,
+        .frameSize = 3,
+        .recvFirstShift = 22,
         .connSlotFlagShift = 18,
-        .commandShift = 14,
+        .slotStateShift = 14,
         .ackShift = 13,
         .phaseShift = 9,
         .nShift = 11,
-        .lverMask = 3,
+        .recvFirstMask = 3,
         .connSlotFlagMask = 15,
-        .commandMask = 15,
+        .slotStateMask = 15,
         .ackMask = 1,
         .phaseMask = 3,
         .nMask = 3,
-        .lengthMask = 0x7f
+        .framesMask = 0x7f
     }
 };
 
@@ -131,86 +123,100 @@ static const char version_string[] = "RFU_V" xstr(LIBRFU_VERSION);
 
 static const char str_checkMbootLL[] = "RFU-MBOOT";
 
+#define COPY(src, dst, iterator, size) do {         \
+    const u16 *_src = (const u16 *)(src);           \
+    u16 *_dst = (u16 *)(dst);                       \
+    (iterator) = (size);                            \
+    while ((iterator)-- != 0)                       \
+        *_dst++ = *_src++;                          \
+} while (0)
+
 u16 rfu_initializeAPI(u32 *APIBuffer, u16 buffByteSize, IntrFunc *sioIntrTable_p, bool8 copyInterruptToRam)
 {
     u16 i;
-    u16 *src;
-    u16 *dst;
-    u16 size;
+    u16 buffByteSizeMax;
 
-    // Running the SIO interrupt from RAM requires the API buffer to be in IWRAM.
-    if ((((uintptr_t)APIBuffer & 0xF000000) == EWRAM_START && copyInterruptToRam) || ((uintptr_t)APIBuffer & 3))
+    // is in EWRAM?
+    if (((uintptr_t)APIBuffer & 0xF000000) == EWRAM_START && copyInterruptToRam)
+        return ERR_RFU_API_BUFF_ADR;
+    // is not 4-byte aligned?
+    if ((u32)APIBuffer & 3)
         return ERR_RFU_API_BUFF_ADR;
     if (copyInterruptToRam)
     {
-        size = STWI_INTR_CODE_SIZE;
-        size += RFU_API_BUFF_SIZE_ROM;
+        // An assert/debug print may have existed before, ie
+        // printf("%s %u < %u", "somefile.c:12345", buffByteSize, num)
+        // to push this into buffByteSizeMax?
+        buffByteSizeMax = RFU_API_BUFF_SIZE_RAM;
+        if (buffByteSize < buffByteSizeMax)
+            return ERR_RFU_API_BUFF_SIZE;
     }
-    else
+    if (!copyInterruptToRam)
     {
-        size = RFU_API_BUFF_SIZE_ROM;
+        buffByteSizeMax = RFU_API_BUFF_SIZE_ROM; // same issue as above
+        if (buffByteSize < buffByteSizeMax)
+            return ERR_RFU_API_BUFF_SIZE;
     }
-    if (buffByteSize < size)
-        return ERR_RFU_API_BUFF_SIZE;
-
-    // The API buffer holds these structures back to back.
-    gRfuLinkStatus = (struct RfuLinkStatus *)APIBuffer;
-    gRfuStatic = (struct RfuStatic *)&gRfuLinkStatus[1];
-    gRfuFixed = (struct RfuFixed *)&gRfuStatic[1];
-    gRfuSlotStatusNI[0] = (struct RfuSlotStatusNI *)&gRfuFixed[1];
-    gRfuSlotStatusUNI[0] = (struct RfuSlotStatusUNI *)&gRfuSlotStatusNI[0][RFU_CHILD_MAX];
-    for (i = 1; i < RFU_CHILD_MAX; i++)
+    gRfuLinkStatus = (void *)APIBuffer + 0;
+    gRfuStatic = (void *)APIBuffer + 0xb4; // + sizeof(*gRfuLinkStatus)
+    gRfuFixed = (void *)APIBuffer + 0xdc; // + sizeof(*gRfuStatic)
+    gRfuSlotStatusNI[0] = (void *)APIBuffer + 0x1bc; // + sizeof(*gRfuFixed)
+    gRfuSlotStatusUNI[0] = (void *)APIBuffer + 0x37c; // + sizeof(*gRfuSlotStatusNI[0]) * RFU_CHILD_MAX
+    for (i = 1; i < RFU_CHILD_MAX; ++i)
     {
         gRfuSlotStatusNI[i] = &gRfuSlotStatusNI[i - 1][1];
         gRfuSlotStatusUNI[i] = &gRfuSlotStatusUNI[i - 1][1];
     }
     // remaining space in API buffer is used for `struct RfuIntrStruct`.
-    gRfuFixed->STWIBuffer = (u32 *)&gRfuSlotStatusUNI[RFU_CHILD_MAX - 1][1];
-    STWI_init_all((struct RfuIntrStruct *)gRfuFixed->STWIBuffer, sioIntrTable_p, copyInterruptToRam);
+    gRfuFixed->STWIBuffer = (struct RfuIntrStruct *)&gRfuSlotStatusUNI[3][1];
+    STWI_init_all((struct RfuIntrStruct *)&gRfuSlotStatusUNI[3][1], sioIntrTable_p, copyInterruptToRam);
     rfu_STC_clearAPIVariables();
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (i = 0; i < RFU_CHILD_MAX; ++i)
     {
         gRfuSlotStatusNI[i]->recvBuffer = NULL;
         gRfuSlotStatusNI[i]->recvBufferSize = 0;
         gRfuSlotStatusUNI[i]->recvBuffer = NULL;
         gRfuSlotStatusUNI[i]->recvBufferSize = 0;
     }
-
-    // Clear the Thumb bit to read the routine as halfwords.
-    src = (u16 *)((uintptr_t)&rfu_STC_fastCopy & ~1);
-    dst = gRfuFixed->fastCopyBuffer;
+    // rfu_REQ_changeMasterSlave is the function next to rfu_STC_fastCopy
 #if LIBRFU_VERSION < 1026
-    // The next function marks the end of the copy in older library versions.
-    size = ((uintptr_t)rfu_REQ_changeMasterSlave - (uintptr_t)rfu_STC_fastCopy) / sizeof(u16);
-#else
-    size = ARRAY_COUNT(gRfuFixed->fastCopyBuffer);
-#endif
-    while (size--)
+{
+    const u16 *src = (const u16 *)((uintptr_t)&rfu_STC_fastCopy & ~1);
+    u16 *dst = gRfuFixed->fastCopyBuffer;
+    buffByteSizeMax = ((void *)rfu_REQ_changeMasterSlave - (void *)rfu_STC_fastCopy) / sizeof(u16);
+    while (buffByteSizeMax-- != 0)
         *dst++ = *src++;
-    gRfuFixed->fastCopyPtr = (void *)((u8 *)gRfuFixed->fastCopyBuffer + 1); // + 1 for Thumb
+}
+#else
+    COPY(
+        (uintptr_t)&rfu_STC_fastCopy & ~1,
+        gRfuFixed->fastCopyBuffer,
+        buffByteSizeMax,
+        0x60 / sizeof(u16)
+        );
+#endif
+    gRfuFixed->fastCopyPtr = (void *)gRfuFixed->fastCopyBuffer + 1;
     return 0;
 }
 
 static void rfu_STC_clearAPIVariables(void)
 {
-    u8 flags;
-    u8 i;
-    u16 imeBak;
+    u16 IMEBackup = REG_IME;
+    u8 i, flags;
 
-    imeBak = REG_IME;
     REG_IME = 0;
     flags = gRfuStatic->flags;
     CpuFill16(0, gRfuStatic, sizeof(struct RfuStatic));
-    gRfuStatic->flags = flags & RFU_FLAG_REQ_CALLBACK;
+    gRfuStatic->flags = flags & 8;
     CpuFill16(0, gRfuLinkStatus, sizeof(struct RfuLinkStatus));
     gRfuLinkStatus->watchInterval = 4;
     gRfuStatic->nowWatchInterval = 0;
     gRfuLinkStatus->parentChild = MODE_NEUTRAL;
     rfu_clearAllSlot();
     gRfuStatic->SCStartFlag = 0;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (i = 0; i < RFU_CHILD_MAX; ++i)
         gRfuStatic->cidBak[i] = 0;
-    REG_IME = imeBak;
+    REG_IME = IMEBackup;
 }
 
 void rfu_REQ_PARENT_resumeRetransmitAndChange(void)
@@ -251,47 +257,44 @@ u8 *rfu_getSTWIRecvBuffer(void)
     return (u8 *)gRfuFixed->STWIBuffer;
 }
 
-void rfu_setMSCCallback(void (*callback)(u16 REQ_commandID))
+void rfu_setMSCCallback(void (*callback)(u16 reqCommandId))
 {
     STWI_set_Callback_S(callback);
 }
 
-void rfu_setREQCallback(void (*callback)(u16 REQ_commandID, u16 REQ_result))
+void rfu_setREQCallback(void (*callback)(u16 reqCommandId, u16 reqResult))
 {
-    bool8 enable;
-
     gRfuFixed->reqCallback = callback;
-    enable = callback != NULL;
-    rfu_enableREQCallback(enable);
+    rfu_enableREQCallback(callback != NULL);
 }
 
-void rfu_enableREQCallback(bool8 enable)
+static void rfu_enableREQCallback(bool8 enable)
 {
     if (enable)
-        gRfuStatic->flags |= RFU_FLAG_REQ_CALLBACK;
+        gRfuStatic->flags |= 8;
     else
-        gRfuStatic->flags &= ~RFU_FLAG_REQ_CALLBACK;
+        gRfuStatic->flags &= 0xF7;
 }
 
-void rfu_STC_REQ_callback(u8 reqCommand, u16 reqResult)
+static void rfu_STC_REQ_callback(u8 reqCommand, u16 reqResult)
 {
     STWI_set_Callback_M(rfu_CB_defaultCallback);
     gRfuStatic->reqResult = reqResult;
-    if (gRfuStatic->flags & RFU_FLAG_REQ_CALLBACK)
+    if (gRfuStatic->flags & 8)
         gRfuFixed->reqCallback(reqCommand, reqResult);
 }
 
 static void rfu_CB_defaultCallback(u8 reqCommand, u16 reqResult)
 {
+    s32 bmSlotFlags;
     u8 i;
-    u8 bmSlotFlags;
 
     if (reqCommand == ID_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA_REQ)
     {
-        if (gRfuStatic->flags & RFU_FLAG_REQ_CALLBACK)
+        if (gRfuStatic->flags & 8)
             gRfuFixed->reqCallback(reqCommand, reqResult);
         bmSlotFlags = gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
             if ((bmSlotFlags >> i) & 1)
                 rfu_STC_removeLinkData(i, 1);
         gRfuLinkStatus->parentChild = MODE_NEUTRAL;
@@ -312,50 +315,12 @@ void rfu_REQ_RFUStatus(void)
 
 u16 rfu_getRFUStatus(u8 *rfuState)
 {
-    if (((u8 *)gRfuFixed->STWIBuffer)[0] != (STWI_ACK_FLAG | ID_SYSTEM_STATUS_REQ))
+    if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[0] != 0x93)
         return ERR_REQ_CMD_ID;
     if (STWI_poll_CommandEnd() == 0)
-        *rfuState = ((u8 *)gRfuFixed->STWIBuffer)[7];
+        *rfuState = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[7];
     else
         *rfuState = 0xFF;
-    return 0;
-}
-
-/*
- * RFU Multiboot images are loaded into IWRAM
- * struct RfuMbootLL
- * {
- *   struct RfuLinkStatus status;
- *   u8 filler_B4[0x3C];
- *   char name[10];
- *   u16 checksum;
- * }
- * Returns 1 if the packet to inherit is malformed.
- */
-u16 rfu_MBOOT_CHILD_inheritanceLinkStatus(void)
-{
-    u8 *s1;
-    u8 *s2;
-    u8 i;
-    u16 checksum;
-    u16 *mb_buff_iwram_p;
-
-    // if (strcmp(str1, str2) != 0) return 1;
-    s1 = (u8 *)str_checkMbootLL;
-    s2 = (u8 *)(IWRAM_START + 0xF0);
-    while (*s1 != '\0')
-        if (*s1++ != *s2++)
-            return 1;
-    mb_buff_iwram_p = (u16 *)IWRAM_START;
-
-    // The size of struct RfuLinkStatus is 180
-    checksum = 0;
-    for (i = 0; i < 180/2; i++)
-        checksum += *mb_buff_iwram_p++;
-    if (checksum != *(u16 *)(IWRAM_START + 0xFA))
-        return 1;
-    CpuCopy16((u16 *)IWRAM_START, gRfuLinkStatus, sizeof(struct RfuLinkStatus));
-    gRfuStatic->flags |= RFU_FLAG_CHILD;
     return 0;
 }
 
@@ -377,7 +342,7 @@ void rfu_REQ_stopMode(void)
             timerReg = &REG_TMCNT(gSTWIStatus->timerSelect);
             *timerReg = 0;
             *timerReg = (TIMER_ENABLE | TIMER_1024CLK) << 16;
-            while ((*timerReg << 16) < (262 << 16)) // the counter is the low half
+            while (*timerReg << 16 < 262 << 16)
                 ;
             *timerReg = 0;
             STWI_set_Callback_M(rfu_CB_stopMode);
@@ -406,8 +371,7 @@ u32 rfu_REQBN_softReset_and_checkID(void)
         return ERR_ID_CHECK_IME_DISABLE;
     AgbRFU_SoftReset();
     rfu_STC_clearAPIVariables();
-    id = AgbRFU_checkID(30);
-    if (id == 0)
+    if ((id = AgbRFU_checkID(30)) == 0)
         REG_SIOCNT = SIO_MULTI_MODE;
     return id;
 }
@@ -427,8 +391,6 @@ static void rfu_CB_reset(u8 reqCommand, u16 reqResult)
 
 void rfu_REQ_configSystem(u16 availSlotFlag, u8 maxMFrame, u8 mcTimer)
 {
-    u16 imeBak;
-
     STWI_set_Callback_M(rfu_STC_REQ_callback);
     STWI_send_SystemConfigREQ((availSlotFlag & AVAIL_SLOT1) | 0x3C, maxMFrame, mcTimer);
     if (mcTimer == 0)
@@ -437,37 +399,37 @@ void rfu_REQ_configSystem(u16 availSlotFlag, u8 maxMFrame, u8 mcTimer)
     }
     else
     {
-        imeBak = REG_IME;
+        u16 IMEBackup = REG_IME;
+
         REG_IME = 0;
         gRfuStatic->linkEmergencyLimit = Div(600, mcTimer);
-        REG_IME = imeBak;
+        REG_IME = IMEBackup;
     }
 }
 
 void rfu_REQ_configGameData(u8 mbootFlag, u16 serialNo, const u8 *gname, const u8 *uname)
 {
-    u8 i;
     u8 packet[16];
+    u8 i;
     u8 check_sum;
+    const u8 *gnameBackup = gname;
     const u8 *unameBackup;
-    const u8 *gnameBackup;
 
-    gnameBackup = gname;
     packet[0] = serialNo;
     packet[1] = serialNo >> 8;
-    if (mbootFlag)
+    if (mbootFlag != 0)
         packet[1] = (serialNo >> 8) | 0x80;
-    for (i = 2; i < 2 + RFU_GAME_NAME_LENGTH; i++)
+    for (i = 2; i < 15; ++i)
         packet[i] = *gname++;
     check_sum = 0;
     unameBackup = uname;
-    for (i = 0; i < RFU_USER_NAME_LENGTH; i++)
+    for (i = 0; i < 8; ++i)
     {
         check_sum += *unameBackup++;
         check_sum += *gnameBackup++;
     }
     packet[15] = ~check_sum;
-    if (mbootFlag)
+    if (mbootFlag != 0)
         packet[14] = 0;
     STWI_set_Callback_M(rfu_CB_configGameData);
     STWI_send_GameConfigREQ(packet, uname);
@@ -475,49 +437,52 @@ void rfu_REQ_configGameData(u8 mbootFlag, u16 serialNo, const u8 *gname, const u
 
 static void rfu_CB_configGameData(u8 reqCommand, u16 reqResult)
 {
+    s32 serialNo;
+    u8 *gname_uname_p;
     u8 i;
-    u8 *buffer;
+    u8 *packet_p;
 
     if (reqResult == 0)
     {
-        buffer = (u8 *)&gSTWIStatus->txPacket[1];
-        gRfuLinkStatus->my.serialNo = *buffer++;
-        gRfuLinkStatus->my.serialNo |= *buffer++ << 8;
+        packet_p = gSTWIStatus->txPacket->rfuPacket8.data;
+        serialNo = gRfuLinkStatus->my.serialNo = packet_p[4];
+        gRfuLinkStatus->my.serialNo = (packet_p[5] << 8) | serialNo;
+        gname_uname_p = &packet_p[6];
         if (gRfuLinkStatus->my.serialNo & 0x8000)
         {
-            gRfuLinkStatus->my.serialNo ^= 0x8000;
+            gRfuLinkStatus->my.serialNo = gRfuLinkStatus->my.serialNo ^ 0x8000;
             gRfuLinkStatus->my.mbootFlag = 1;
         }
         else
         {
             gRfuLinkStatus->my.mbootFlag = 0;
         }
-        for (i = 0; i < RFU_GAME_NAME_LENGTH; i++)
-            gRfuLinkStatus->my.gname[i] = *buffer++;
-        buffer++;
-        for (i = 0; i < RFU_USER_NAME_LENGTH; i++)
-            gRfuLinkStatus->my.uname[i] = *buffer++;
+        for (i = 0; i < RFU_GAME_NAME_LENGTH; ++i)
+            gRfuLinkStatus->my.gname[i] = *gname_uname_p++;
+        ++gname_uname_p;
+        for (i = 0; i < PLAYER_NAME_LENGTH + 1; ++i)
+            gRfuLinkStatus->my.uname[i] = *gname_uname_p++;
     }
     rfu_STC_REQ_callback(reqCommand, reqResult);
 }
 
 void rfu_REQ_startSearchChild(void)
 {
+    u16 result;
 #if LIBRFU_VERSION >= 1026
     u16 i;
-#endif
-    u16 result;
-
-#if LIBRFU_VERSION >= 1026
     for (i = 0; i < RFU_CHILD_MAX; i++)
+    {
         gRfuStatic->lsFixedCount[i] = 0;
+    }
 #endif
+
     STWI_set_Callback_M(rfu_CB_defaultCallback);
     STWI_send_SystemStatusREQ();
     result = STWI_poll_CommandEnd();
     if (result == 0)
     {
-        if (((u8 *)gRfuFixed->STWIBuffer)[7] == 0)
+        if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[7] == 0)
             rfu_STC_clearLinkStatus(MODE_PARENT);
     }
     else
@@ -545,7 +510,7 @@ static void rfu_STC_clearLinkStatus(u8 parentChild)
         CpuFill16(0, gRfuLinkStatus->partner, sizeof(gRfuLinkStatus->partner));
         gRfuLinkStatus->findParentCount = 0;
     }
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (i = 0; i < RFU_CHILD_MAX; ++i)
         gRfuLinkStatus->strength[i] = 0;
     gRfuLinkStatus->connCount = 0;
     gRfuLinkStatus->connSlotFlag = 0;
@@ -576,7 +541,7 @@ static void rfu_CB_pollAndEndSearchChild(u8 reqCommand, u16 reqResult)
             STWI_set_Callback_M(rfu_CB_defaultCallback);
             STWI_send_SystemStatusREQ();
             if (STWI_poll_CommandEnd() == 0)
-                gRfuLinkStatus->my.id = *(u16 *)&gRfuFixed->STWIBuffer[1];
+                gRfuLinkStatus->my.id = *(u16 *)&gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0];
         }
     }
     else if (reqCommand == ID_SC_END_REQ)
@@ -590,67 +555,63 @@ static void rfu_CB_pollAndEndSearchChild(u8 reqCommand, u16 reqResult)
 
 static void rfu_STC_readChildList(void)
 {
+    u8 numSlots = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[1];
     u8 *data_p;
-    u8 numSlots;
     u8 bm_slot_id;
-    u8 i;
+
 #if LIBRFU_VERSION < 1026
-    u32 stwiParam;
     u8 true_slots[RFU_CHILD_MAX];
-#endif
 
-    numSlots = ((u8 *)gRfuFixed->STWIBuffer)[1];
-
-#if LIBRFU_VERSION < 1026
-    if (numSlots)
+    if (numSlots != 0)
     {
-        stwiParam = gRfuFixed->STWIBuffer[1];
+        u8 i;
+        u32 stwiParam = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0];
         STWI_set_Callback_M(rfu_CB_defaultCallback);
         STWI_send_LinkStatusREQ();
         if (STWI_poll_CommandEnd() == 0)
         {
-            data_p = (u8 *)&gRfuFixed->STWIBuffer[1];
-            for (i = 0; i < RFU_CHILD_MAX; i++)
+            data_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4];
+            for (i = 0; i < RFU_CHILD_MAX; ++i)
                 true_slots[i] = *data_p++;
         }
-        gRfuFixed->STWIBuffer[1] = stwiParam;
+        gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0] = stwiParam;
     }
 #endif
-    data_p = (u8 *)&gRfuFixed->STWIBuffer[1];
-    while (numSlots)
+    for (data_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4];
+         numSlots != 0;
+         data_p += 4)
     {
         bm_slot_id = data_p[2];
-        if (bm_slot_id < RFU_CHILD_MAX && ((gRfuLinkStatus->connSlotFlag >> bm_slot_id) & 1) == 0 && ((gRfuLinkStatus->linkLossSlotFlag >> bm_slot_id) & 1) == 0)
+        if (bm_slot_id < RFU_CHILD_MAX && !((gRfuLinkStatus->connSlotFlag >> bm_slot_id) & 1) && !((gRfuLinkStatus->linkLossSlotFlag >> bm_slot_id) & 1))
         {
         #if LIBRFU_VERSION < 1026
-            if (true_slots[bm_slot_id])
-                gRfuStatic->lsFixedCount[bm_slot_id]++;
+            if (true_slots[bm_slot_id] != 0)
+                ++gRfuStatic->lsFixedCount[bm_slot_id];
             if (gRfuStatic->lsFixedCount[bm_slot_id] >= 4)
             {
                 gRfuStatic->lsFixedCount[bm_slot_id] = 0;
                 gRfuLinkStatus->strength[bm_slot_id] = 255;
                 gRfuLinkStatus->connSlotFlag |= 1 << bm_slot_id;
-                gRfuLinkStatus->connCount++;
+                ++gRfuLinkStatus->connCount;
                 gRfuLinkStatus->partner[bm_slot_id].id = *(u16 *)data_p;
                 gRfuLinkStatus->partner[bm_slot_id].slot = bm_slot_id;
                 gRfuLinkStatus->parentChild = MODE_PARENT;
-                gRfuStatic->flags &= ~RFU_FLAG_CHILD;
+                gRfuStatic->flags &= 0x7F;
                 gRfuStatic->cidBak[bm_slot_id] = gRfuLinkStatus->partner[bm_slot_id].id;
             }
         #else
             gRfuStatic->lsFixedCount[bm_slot_id] = 0xF0;
             gRfuLinkStatus->strength[bm_slot_id] = 16;
             gRfuLinkStatus->connSlotFlag |= 1 << bm_slot_id;
-            gRfuLinkStatus->connCount++;
+            ++gRfuLinkStatus->connCount;
             gRfuLinkStatus->partner[bm_slot_id].id = *(u16 *)data_p;
             gRfuLinkStatus->partner[bm_slot_id].slot = bm_slot_id;
             gRfuLinkStatus->parentChild = MODE_PARENT;
-            gRfuStatic->flags &= ~RFU_FLAG_CHILD;
+            gRfuStatic->flags &= 0x7F;
             gRfuStatic->cidBak[bm_slot_id] = gRfuLinkStatus->partner[bm_slot_id].id;
         #endif
         }
         --numSlots;
-        data_p += 4;
     }
 }
 
@@ -688,32 +649,24 @@ void rfu_REQ_endSearchParent(void)
 
 static void rfu_STC_readParentCandidateList(void)
 {
-    u8 j;
-    u8 i;
-    u8 numSlots;
-    u8 my_check_sum;
-    u8 check_sum;
-    u8 *packet_p;
-    u8 *uname_p;
+    u8 numSlots, i, check_sum, my_check_sum, j;
+    u8 *uname_p, *packet_p;
     struct RfuTgtData *target;
-    u16 id;
-    u32 name;
 
     CpuFill16(0, gRfuLinkStatus->partner, sizeof(gRfuLinkStatus->partner));
-    packet_p = (u8 *)gRfuFixed->STWIBuffer;
+    packet_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[0];
     numSlots = packet_p[1];
     packet_p += 4;
     gRfuLinkStatus->findParentCount = 0;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (i = 0; i < RFU_CHILD_MAX && numSlots != 0; ++i)
     {
-        if (numSlots == 0)
-            break;
         numSlots -= 7;
         uname_p = packet_p + 6;
         packet_p += 19;
-        check_sum = ~*packet_p++;
+        check_sum = ~*packet_p;
+        ++packet_p;
         my_check_sum = 0;
-        for (j = 0; j < RFU_USER_NAME_LENGTH; j++)
+        for (j = 0; j < 8; ++j)
         {
             my_check_sum += *packet_p++;
             my_check_sum += *uname_p++;
@@ -728,28 +681,26 @@ static void rfu_STC_readParentCandidateList(void)
             packet_p += 2;
             target->serialNo = *(u16 *)packet_p & 0x7FFF;
             if (*(u16 *)packet_p & 0x8000)
-                target->mbootFlag = TRUE;
+                target->mbootFlag = 1;
             else
-                target->mbootFlag = FALSE;
+                target->mbootFlag = 0;
             packet_p += 2;
-            for (j = 0; j < RFU_GAME_NAME_LENGTH; j++)
+            for (j = 0; j < RFU_GAME_NAME_LENGTH; ++j)
                 target->gname[j] = *packet_p++;
-            packet_p++;
-            for (j = 0; j < RFU_USER_NAME_LENGTH; j++)
+            ++packet_p;
+            for (j = 0; j < PLAYER_NAME_LENGTH + 1; ++j)
                 target->uname[j] = *packet_p++;
-            gRfuLinkStatus->findParentCount++;
+            ++gRfuLinkStatus->findParentCount;
         }
     }
 }
 
 void rfu_REQ_startConnectParent(u16 pid)
 {
-    u8 i;
     u16 result = 0;
-
-    for (i = 0; i < RFU_CHILD_MAX; i++)
-        if (gRfuLinkStatus->partner[i].id == pid)
-            break;
+    u8 i;
+    for (i = 0; i < RFU_CHILD_MAX && gRfuLinkStatus->partner[i].id != pid; ++i)
+        ;
     if (i == RFU_CHILD_MAX)
         result = ERR_PID_NOT_FOUND;
     if (result == 0)
@@ -772,37 +723,32 @@ void rfu_REQ_pollConnectParent(void)
 
 static void rfu_CB_pollConnectParent(u8 reqCommand, u16 reqResult)
 {
-    u8 i;
-    u8 bm_slot_flag;
+    u16 id;
     u8 slot;
-    u8 status;
-    u8 *recv;
-    u16 cid;
+    u8 bm_slot_flag, i;
+    struct RfuTgtData *target_p = NULL;
     struct RfuTgtData target_local;
-    struct RfuTgtData *target_p;
 
     if (reqResult == 0)
     {
-        recv = (u8 *)gRfuFixed->STWIBuffer;
-        cid = *(u16 *)&recv[4];
-        slot = recv[6];
-        status = recv[7];
-        if (status == 0)
+        id = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0];
+        slot = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[6];
+        if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[7] == 0)
         {
             bm_slot_flag = 1 << slot;
-            if ((bm_slot_flag & gRfuLinkStatus->connSlotFlag) == 0)
+            if (!(bm_slot_flag & gRfuLinkStatus->connSlotFlag))
             {
                 gRfuLinkStatus->connSlotFlag |= bm_slot_flag;
                 gRfuLinkStatus->linkLossSlotFlag &= ~bm_slot_flag;
-                gRfuLinkStatus->my.id = cid;
-                gRfuLinkStatus->connCount++;
+                gRfuLinkStatus->my.id = id;
+                ++gRfuLinkStatus->connCount;
                 gRfuLinkStatus->parentChild = MODE_CHILD;
-                gRfuStatic->flags |= RFU_FLAG_CHILD;
-                for (i = 0; i < RFU_CHILD_MAX; i++)
+                gRfuStatic->flags |= 0x80;
+                for (i = 0; i < RFU_CHILD_MAX; ++i)
                 {
                     if (gRfuLinkStatus->partner[i].id == gRfuStatic->tryPid)
                     {
-                        if (gRfuLinkStatus->findParentCount)
+                        if (gRfuLinkStatus->findParentCount != 0)
                         {
                             target_p = &target_local;
                             CpuCopy16(&gRfuLinkStatus->partner[i], &target_local, sizeof(struct RfuTgtData));
@@ -831,9 +777,9 @@ u16 rfu_getConnectParentStatus(u8 *status, u8 *connectSlotNo)
 {
     u8 *packet_p;
 
-    *status = CP_STATUS_UNKNOWN;
-    packet_p = (u8 *)gRfuFixed->STWIBuffer;
-    if (packet_p[0] == (STWI_ACK_FLAG | ID_CP_POLL_REQ) || packet_p[0] == (STWI_ACK_FLAG | ID_CP_END_REQ))
+    *status = 0xFF;
+    packet_p = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data;
+    if (packet_p[0] == 0xa0 || packet_p[0] == 0xa1)
     {
         packet_p += 6;
         *connectSlotNo = packet_p[0];
@@ -845,47 +791,46 @@ u16 rfu_getConnectParentStatus(u8 *status, u8 *connectSlotNo)
 
 void rfu_REQ_endConnectParent(void)
 {
-    u8 *recv;
-
     STWI_set_Callback_M(rfu_CB_pollConnectParent);
     STWI_send_CP_EndREQ();
-    recv = (u8 *)gRfuFixed->STWIBuffer;
-    if (recv[6] < RFU_CHILD_MAX)
-        gRfuStatic->linkEmergencyFlag[recv[6]] = 0;
+    if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[6] < 4)
+        gRfuStatic->linkEmergencyFlag[gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[6]] = 0;
 }
 
 u16 rfu_syncVBlank(void)
 {
-    u8 i;
-    u8 masterSlave;
-    u8 bmSlotFlag;
+    u8 masterSlave, i;
+    s32 bmSlotFlag;
 
     rfu_NI_checkCommFailCounter();
     if (gRfuLinkStatus->parentChild == MODE_NEUTRAL)
         return 0;
-    if (gRfuStatic->nowWatchInterval)
+    if (gRfuStatic->nowWatchInterval != 0)
         --gRfuStatic->nowWatchInterval;
     masterSlave = rfu_getMasterSlave();
-    if ((gRfuStatic->flags & RFU_FLAG_CLOCK_SLAVE) == 0 && masterSlave == AGB_CLK_SLAVE)
+    if (!(gRfuStatic->flags & 2))
     {
-        gRfuStatic->flags |= RFU_FLAG_WATCHDOG;
-        gRfuStatic->watchdogTimer = RFU_WATCHDOG_FRAMES;
+        if (masterSlave == AGB_CLK_SLAVE)
+        {
+            gRfuStatic->flags |= 4;
+            gRfuStatic->watchdogTimer = 360;
+        }
     }
-    else if ((gRfuStatic->flags & RFU_FLAG_CLOCK_SLAVE) && masterSlave != AGB_CLK_SLAVE)
+    else if (masterSlave != AGB_CLK_SLAVE)
     {
-        gRfuStatic->flags &= ~RFU_FLAG_WATCHDOG;
+        gRfuStatic->flags &= 0xFB;
     }
     if (masterSlave != AGB_CLK_SLAVE)
-        gRfuStatic->flags &= ~RFU_FLAG_CLOCK_SLAVE;
+        gRfuStatic->flags &= 0xFD;
     else
-        gRfuStatic->flags |= RFU_FLAG_CLOCK_SLAVE;
-    if ((gRfuStatic->flags & RFU_FLAG_WATCHDOG) == 0)
+        gRfuStatic->flags |= 2;
+    if (!(gRfuStatic->flags & 4))
         return 0;
     if (gRfuStatic->watchdogTimer == 0)
     {
-        gRfuStatic->flags &= ~RFU_FLAG_WATCHDOG;
+        gRfuStatic->flags &= 0xFB;
         bmSlotFlag = gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
             if ((bmSlotFlag >> i) & 1)
                 rfu_STC_removeLinkData(i, 1);
         gRfuLinkStatus->parentChild = MODE_NEUTRAL;
@@ -897,25 +842,20 @@ u16 rfu_syncVBlank(void)
 
 u16 rfu_REQBN_watchLink(u16 reqCommandId, u8 *bmLinkLossSlot, u8 *linkLossReason, u8 *parentBmLinkRecoverySlot)
 {
-    u8 i;
-    u8 *packet_p;
-    u8 mask;
-    u8 watchLinkState = 0;
+    u8 reasonMaybe = 0;
     u8 reqResult = 0;
-    u8 rfuState;
-    u8 x;
-    u8 disconnectSlots;
-    u8 slotIndex;
-    u16 childId;
-    u32 savedPacket[2];
+    u8 i;
+    s32 stwiCommand, stwiParam;
+    u8 *packet_p;
+    u8 to_req_disconnect, newLinkLossFlag, num_packets, connSlotFlag, to_disconnect;
 
     *bmLinkLossSlot = 0;
     *linkLossReason = REASON_DISCONNECTED;
     *parentBmLinkRecoverySlot = 0;
-    if (gRfuLinkStatus->parentChild == MODE_NEUTRAL || gSTWIStatus->msMode == AGB_CLK_SLAVE)
+    if (gRfuLinkStatus->parentChild == MODE_NEUTRAL || gSTWIStatus->msMode == 0)
         return 0;
-    if (gRfuStatic->flags & RFU_FLAG_WATCHDOG)
-        gRfuStatic->watchdogTimer = RFU_WATCHDOG_FRAMES;
+    if (gRfuStatic->flags & 4)
+        gRfuStatic->watchdogTimer = 360;
     if (gRfuStatic->nowWatchInterval == 0)
     {
     #if LIBRFU_VERSION < 1026
@@ -923,73 +863,79 @@ u16 rfu_REQBN_watchLink(u16 reqCommandId, u8 *bmLinkLossSlot, u8 *linkLossReason
     #else
         gRfuStatic->nowWatchInterval = 4;
     #endif
-        watchLinkState = 1;
+        reasonMaybe = 1;
     }
     if ((u8)reqCommandId == ID_DISCONNECTED_AND_CHANGE_REQ)
     {
-        packet_p = (u8 *)&gRfuFixed->STWIBuffer[1];
-        *bmLinkLossSlot = *packet_p++;
-        *linkLossReason = *packet_p;
+        u8 *packet_p_2 = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data;
+
+        *bmLinkLossSlot = packet_p_2[4];
+        *linkLossReason = packet_p_2[5];
         if (*linkLossReason == REASON_LINK_LOSS)
             *bmLinkLossSlot = gRfuLinkStatus->connSlotFlag;
-        watchLinkState = 2;
+        reasonMaybe = 2;
     }
-    else if (reqCommandId == ID_UNK36_REQ_WITH_ACK_FLAG)
+    else
     {
-        mask = ((u8 *)gRfuFixed->STWIBuffer)[5];
-        *bmLinkLossSlot = (mask ^ gRfuLinkStatus->connSlotFlag) & gRfuLinkStatus->connSlotFlag;
-        *linkLossReason = REASON_LINK_LOSS;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        if (reqCommandId == 0x0136)
         {
-            if ((*bmLinkLossSlot >> i) & 1)
+            newLinkLossFlag = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[5];
+            newLinkLossFlag ^= gRfuLinkStatus->connSlotFlag;
+            *bmLinkLossSlot = newLinkLossFlag & gRfuLinkStatus->connSlotFlag;
+            *linkLossReason = REASON_LINK_LOSS;
+            for (i = 0; i < RFU_CHILD_MAX; ++i)
             {
-                gRfuLinkStatus->strength[i] = 0;
-                rfu_STC_removeLinkData(i, 0);
+                if ((*bmLinkLossSlot >> i) & 1)
+                {
+                    gRfuLinkStatus->strength[i] = 0;
+                    rfu_STC_removeLinkData(i, 0);
+                }
             }
         }
+        if (reasonMaybe == 0)
+            return 0;
     }
-    if (watchLinkState == 0)
-        return 0;
-    savedPacket[0] = gRfuFixed->STWIBuffer[0];
-    savedPacket[1] = gRfuFixed->STWIBuffer[1];
+    stwiCommand = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.command;
+    stwiParam = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0];
     STWI_set_Callback_M(rfu_CB_defaultCallback);
     STWI_send_LinkStatusREQ();
     reqResult = STWI_poll_CommandEnd();
     if (reqResult == 0)
     {
-        packet_p = (u8 *)&gRfuFixed->STWIBuffer[1];
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        packet_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4];
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
             gRfuLinkStatus->strength[i] = *packet_p++;
+        to_req_disconnect = 0;
+        i = 0;
     }
     else
     {
         rfu_STC_REQ_callback(ID_LINK_STATUS_REQ, reqResult);
         return reqResult;
     }
-    disconnectSlots = 0;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (; i < RFU_CHILD_MAX; ++i)
     {
     #if LIBRFU_VERSION >= 1026
-        if (gRfuStatic->lsFixedCount[i])
+        if (gRfuStatic->lsFixedCount[i] != 0)
         {
             gRfuStatic->lsFixedCount[i] -= 4;
             if (gRfuLinkStatus->strength[i] <= 15)
                 gRfuLinkStatus->strength[i] = 16;
         }
     #endif
-        mask = 1 << i;
+        newLinkLossFlag = 1 << i;
         if (reqResult == 0)
         {
-            if (watchLinkState == 1 && (gRfuLinkStatus->connSlotFlag & mask))
+            if (reasonMaybe == 1 && (gRfuLinkStatus->connSlotFlag & newLinkLossFlag))
             {
                 if (gRfuLinkStatus->strength[i] == 0)
                 {
                     if (gRfuLinkStatus->parentChild == MODE_PARENT)
                     {
-                        gRfuStatic->linkEmergencyFlag[i]++;
+                        ++gRfuStatic->linkEmergencyFlag[i];
                         if (gRfuStatic->linkEmergencyFlag[i] > 3)
                         {
-                            *bmLinkLossSlot |= mask;
+                            *bmLinkLossSlot |= newLinkLossFlag;
                             *linkLossReason = REASON_LINK_LOSS;
                         }
                     }
@@ -998,10 +944,9 @@ u16 rfu_REQBN_watchLink(u16 reqCommandId, u8 *bmLinkLossSlot, u8 *linkLossReason
                         STWI_send_SystemStatusREQ();
                         if (STWI_poll_CommandEnd() == 0)
                         {
-                            rfuState = ((u8 *)gRfuFixed->STWIBuffer)[7];
-                            if (rfuState == 0)
+                            if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[7] == 0)
                             {
-                                *bmLinkLossSlot |= mask;
+                                *bmLinkLossSlot |= newLinkLossFlag;
                                 *linkLossReason = REASON_LINK_LOSS;
                             }
                             else
@@ -1011,7 +956,7 @@ u16 rfu_REQBN_watchLink(u16 reqCommandId, u8 *bmLinkLossSlot, u8 *linkLossReason
                                     gRfuStatic->linkEmergencyFlag[i] = 0;
                                     STWI_send_DisconnectREQ(gRfuLinkStatus->connSlotFlag);
                                     STWI_poll_CommandEnd();
-                                    *bmLinkLossSlot |= mask;
+                                    *bmLinkLossSlot |= newLinkLossFlag;
                                     *linkLossReason = REASON_LINK_LOSS;
                                 }
                             }
@@ -1023,75 +968,82 @@ u16 rfu_REQBN_watchLink(u16 reqCommandId, u8 *bmLinkLossSlot, u8 *linkLossReason
                     gRfuStatic->linkEmergencyFlag[i] = 0;
                 }
             }
-            if (gRfuLinkStatus->parentChild == MODE_PARENT && gRfuLinkStatus->strength[i])
+            if (gRfuLinkStatus->parentChild == MODE_PARENT && gRfuLinkStatus->strength[i] != 0)
             {
-                if (mask & gRfuLinkStatus->linkLossSlotFlag)
+                if (newLinkLossFlag & gRfuLinkStatus->linkLossSlotFlag)
                 {
                     if (gRfuLinkStatus->strength[i] > 10)
                     {
-                        *parentBmLinkRecoverySlot |= mask;
-                        gRfuLinkStatus->connSlotFlag |= mask;
-                        gRfuLinkStatus->linkLossSlotFlag &= ~mask;
-                        gRfuLinkStatus->connCount++;
+                        *parentBmLinkRecoverySlot |= newLinkLossFlag;
+                        gRfuLinkStatus->connSlotFlag |= newLinkLossFlag;
+                        gRfuLinkStatus->linkLossSlotFlag &= ~newLinkLossFlag;
+                        ++gRfuLinkStatus->connCount;
                         gRfuStatic->linkEmergencyFlag[i] = 0;
                     }
                     else
-                        gRfuLinkStatus->strength[i] = 0;
-                }
-                else if (((gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag) & mask) == 0)
-                {
-                    STWI_send_SlotStatusREQ();
-                    STWI_poll_CommandEnd();
-                    packet_p = (u8 *)gRfuFixed->STWIBuffer;
-                    x = packet_p[1] - 1;
-                    packet_p += 8;
-                    while (x)
                     {
-                        childId = *(u16 *)packet_p;
-                        slotIndex = packet_p[2];
-                        if (slotIndex == i && childId == gRfuStatic->cidBak[i])
+                        gRfuLinkStatus->strength[i] = 0;
+                    }
+                }
+                else
+                {
+                    if (!((gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag) & newLinkLossFlag))
+                    {
+                        STWI_send_SlotStatusREQ();
+                        STWI_poll_CommandEnd();
+                        packet_p = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data;
+                        num_packets = packet_p[1] - 1;
+                        for (packet_p += 8; num_packets != 0; packet_p += 4, --num_packets)
                         {
-                            disconnectSlots |= 1 << i;
-                            break;
+                            u16 cid = *(u16 *)packet_p;
+
+                            if (packet_p[2] == i && cid == gRfuStatic->cidBak[i])
+                            {
+                                to_req_disconnect |= 1 << i;
+                                break;
+                            }
                         }
-                        packet_p += 4;
-                        x--;
                     }
                 }
             }
         }
-        if (mask & (gRfuLinkStatus->connSlotFlag & *bmLinkLossSlot))
+        connSlotFlag = gRfuLinkStatus->connSlotFlag;
+        to_disconnect = *bmLinkLossSlot;
+        to_disconnect &= connSlotFlag;
+        if (newLinkLossFlag & to_disconnect)
             rfu_STC_removeLinkData(i, 0);
     }
-    if (disconnectSlots)
+    if (to_req_disconnect != 0)
     {
-        STWI_send_DisconnectREQ(disconnectSlots);
+        STWI_send_DisconnectREQ(to_req_disconnect);
         STWI_poll_CommandEnd();
     }
-    gRfuFixed->STWIBuffer[0] = savedPacket[0];
-    gRfuFixed->STWIBuffer[1] = savedPacket[1];
+    // equivalent to:
+    // gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.command = stwiCommand;
+    *(u32 *)gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data = stwiCommand;
+    gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0] = stwiParam;
     return 0;
 }
 
 static void rfu_STC_removeLinkData(u8 bmConnectedPartnerId, u8 bmDisconnect)
 {
-    u8 mask;
+    u8 bmLinkLossFlag = 1 << bmConnectedPartnerId;
+    s32 bmLinkRetainedFlag;
 
-    mask = 1 << bmConnectedPartnerId;
 #if LIBRFU_VERSION >= 1026
     gRfuStatic->lsFixedCount[bmConnectedPartnerId] = 0;
 #endif
-    if ((gRfuLinkStatus->connSlotFlag & mask) && gRfuLinkStatus->connCount)
-        gRfuLinkStatus->connCount--;
-    gRfuLinkStatus->connSlotFlag &= ~mask;
-    gRfuLinkStatus->linkLossSlotFlag |= mask;
+    if ((gRfuLinkStatus->connSlotFlag & bmLinkLossFlag) && gRfuLinkStatus->connCount != 0)
+        --gRfuLinkStatus->connCount;
+    gRfuLinkStatus->connSlotFlag &= bmLinkRetainedFlag = ~bmLinkLossFlag;
+    gRfuLinkStatus->linkLossSlotFlag |= bmLinkLossFlag;
     if (gRfuLinkStatus->parentChild == MODE_CHILD && gRfuLinkStatus->connSlotFlag == 0)
         gRfuLinkStatus->parentChild = MODE_NEUTRAL;
     if (bmDisconnect)
     {
         CpuFill16(0, &gRfuLinkStatus->partner[bmConnectedPartnerId], sizeof(struct RfuTgtData));
-        gRfuLinkStatus->linkLossSlotFlag &= ~mask;
-        gRfuLinkStatus->getNameFlag &= ~mask;
+        gRfuLinkStatus->linkLossSlotFlag &= bmLinkRetainedFlag;
+        gRfuLinkStatus->getNameFlag &= bmLinkRetainedFlag;
         gRfuLinkStatus->strength[bmConnectedPartnerId] = 0;
     }
 }
@@ -1103,24 +1055,20 @@ void rfu_REQ_disconnect(u8 bmDisconnectSlot)
     if ((gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag) & bmDisconnectSlot)
     {
         gRfuStatic->recoveryBmSlot = bmDisconnectSlot;
-        if (gRfuLinkStatus->parentChild == MODE_NEUTRAL && gRfuStatic->flags & RFU_FLAG_CHILD)
+        if (gRfuLinkStatus->parentChild == MODE_NEUTRAL && gRfuStatic->flags & 0x80)
         {
             if (gRfuLinkStatus->linkLossSlotFlag & bmDisconnectSlot)
-                rfu_CB_disconnect(ID_DISCONNECT_REQ, 0);
+                rfu_CB_disconnect(48, 0);
+        }
+        else if (gRfuStatic->SCStartFlag
+              && (STWI_set_Callback_M(rfu_CB_defaultCallback),
+                  STWI_send_SC_EndREQ(),
+                  (result = STWI_poll_CommandEnd()) != 0))
+        {
+            rfu_STC_REQ_callback(ID_SC_END_REQ, result);
         }
         else
         {
-            if (gRfuStatic->SCStartFlag)
-            {
-                STWI_set_Callback_M(rfu_CB_defaultCallback);
-                STWI_send_SC_EndREQ();
-                result = STWI_poll_CommandEnd();
-                if (result)
-                {
-                    rfu_STC_REQ_callback(ID_SC_END_REQ, result);
-                    return;
-                }
-            }
             STWI_set_Callback_M(rfu_CB_disconnect);
             STWI_send_DisconnectREQ(bmDisconnectSlot);
         }
@@ -1129,24 +1077,23 @@ void rfu_REQ_disconnect(u8 bmDisconnectSlot)
 
 static void rfu_CB_disconnect(u8 reqCommand, u16 reqResult)
 {
-    u8 i;
-    u8 mask;
+    u8 i, bm_slot_flag;
 
     if (reqResult == 3 && gRfuLinkStatus->parentChild == MODE_CHILD)
     {
         STWI_set_Callback_M(rfu_CB_defaultCallback);
         STWI_send_SystemStatusREQ();
-        if (STWI_poll_CommandEnd() == 0 && ((u8 *)gRfuFixed->STWIBuffer)[7] == 0)
+        if (STWI_poll_CommandEnd() == 0 && gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[7] == 0)
             reqResult = 0;
     }
     gRfuStatic->recoveryBmSlot &= gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag;
-    ((u8 *)gRfuFixed->STWIBuffer)[8] = gRfuStatic->recoveryBmSlot;
+    gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[8] = gRfuStatic->recoveryBmSlot;
     if (reqResult == 0)
     {
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
         {
-            mask = 1 << i;
-            if (mask & gRfuStatic->recoveryBmSlot)
+            bm_slot_flag = 1 << i;
+            if (bm_slot_flag & gRfuStatic->recoveryBmSlot)
                 rfu_STC_removeLinkData(i, 1);
         }
     }
@@ -1158,7 +1105,7 @@ static void rfu_CB_disconnect(u8 reqCommand, u16 reqResult)
         STWI_set_Callback_M(rfu_CB_defaultCallback);
         STWI_send_SC_StartREQ();
         reqResult = STWI_poll_CommandEnd();
-        if (reqResult)
+        if (reqResult != 0)
             rfu_STC_REQ_callback(ID_SC_START_REQ, reqResult);
     }
 }
@@ -1168,9 +1115,8 @@ void rfu_REQ_CHILD_startConnectRecovery(u8 bmRecoverySlot)
     u8 i;
 
     gRfuStatic->recoveryBmSlot = bmRecoverySlot;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
-        if ((bmRecoverySlot >> i) & 1)
-            break;
+    for (i = 0; i < RFU_CHILD_MAX && !((bmRecoverySlot >> i) & 1); ++i)
+        ;
     STWI_set_Callback_M(rfu_STC_REQ_callback);
     // if i == 4, gRfuLinkStatus->partner[i].id becomes gRfuLinkStatus->my.id
     STWI_send_CPR_StartREQ(gRfuLinkStatus->partner[i].id, gRfuLinkStatus->my.id, bmRecoverySlot);
@@ -1184,20 +1130,21 @@ void rfu_REQ_CHILD_pollConnectRecovery(void)
 
 static void rfu_CB_CHILD_pollConnectRecovery(u8 reqCommand, u16 reqResult)
 {
-    u8 i;
-    u8 mask;
+    u8 bm_slot_flag, i;
+    struct RfuLinkStatus *rfuLinkStatus;
 
-    if (reqResult == 0 && ((u8 *)gRfuFixed->STWIBuffer)[4] == 0 && gRfuStatic->recoveryBmSlot)
+    if (reqResult == 0 && gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4] == 0 && gRfuStatic->recoveryBmSlot)
     {
         gRfuLinkStatus->parentChild = MODE_CHILD;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
         {
-            mask = 1 << i;
-            if (gRfuLinkStatus->linkLossSlotFlag & (gRfuStatic->recoveryBmSlot & mask))
+            bm_slot_flag = 1 << i;
+            rfuLinkStatus = gRfuLinkStatus; // ???
+            if (gRfuStatic->recoveryBmSlot & bm_slot_flag & rfuLinkStatus->linkLossSlotFlag)
             {
-                gRfuLinkStatus->connSlotFlag |= mask;
-                gRfuLinkStatus->linkLossSlotFlag &= ~mask;
-                gRfuLinkStatus->connCount++;
+                gRfuLinkStatus->connSlotFlag |= bm_slot_flag;
+                gRfuLinkStatus->linkLossSlotFlag &= ~bm_slot_flag;
+                ++gRfuLinkStatus->connCount;
                 gRfuStatic->linkEmergencyFlag[i] = 0;
             }
         }
@@ -1208,13 +1155,10 @@ static void rfu_CB_CHILD_pollConnectRecovery(u8 reqCommand, u16 reqResult)
 
 u16 rfu_CHILD_getConnectRecoveryStatus(u8 *status)
 {
-    u8 *recv;
-
-    *status = RC_STATUS_UNKNOWN;
-    recv = (u8 *)gRfuFixed->STWIBuffer;
-    if (recv[0] == (STWI_ACK_FLAG | ID_CPR_POLL_REQ) || recv[0] == (STWI_ACK_FLAG | ID_CPR_END_REQ))
+    *status = 0xFF;
+    if (gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[0] == 0xB3 || gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[0] == 0xB4)
     {
-        *status = recv[4];
+        *status = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4];
         return 0;
     }
     return ERR_REQ_CMD_ID;
@@ -1226,14 +1170,13 @@ void rfu_REQ_CHILD_endConnectRecovery(void)
     STWI_send_CPR_EndREQ();
 }
 
-static void rfu_STC_fastCopy(const u8 **src_p, u8 **dst_p, u32 size)
+static void rfu_STC_fastCopy(const u8 **src_p, u8 **dst_p, s32 size)
 {
-    const u8 *src;
-    u8 *dst;
+    const u8 *src = *src_p;
+    u8 *dst = *dst_p;
+    s32 i;
 
-    src = *src_p;
-    dst = *dst_p;
-    while (size--)
+    for (i = size - 1; i != -1; --i)
         *dst++ = *src++;
     *src_p = src;
     *dst_p = dst;
@@ -1254,9 +1197,7 @@ void rfu_REQ_changeMasterSlave(void)
 
 bool8 rfu_getMasterSlave(void)
 {
-    bool8 masterSlave;
-
-    masterSlave = STWI_read_status(1);
+    bool8 masterSlave = STWI_read_status(1);
 
     if (masterSlave == AGB_CLK_MASTER)
     {
@@ -1274,100 +1215,98 @@ bool8 rfu_getMasterSlave(void)
 void rfu_clearAllSlot(void)
 {
     u16 i;
-    u16 imeBak;
+    u16 IMEBackup = REG_IME;
 
-    imeBak = REG_IME;
     REG_IME = 0;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    for (i = 0; i < RFU_CHILD_MAX; ++i)
     {
         CpuFill16(0, gRfuSlotStatusNI[i], 2 * sizeof(struct NIComm));
         CpuFill16(0, gRfuSlotStatusUNI[i], sizeof(struct UNISend) + sizeof(struct UNIRecv));
-        gRfuLinkStatus->remainLLFrameSizeChild[i] = LLF_C_SIZE;
+        gRfuLinkStatus->remainLLFrameSizeChild[i] = 16;
     }
     gRfuLinkStatus->remainLLFrameSizeParent = LLF_P_SIZE;
     gRfuLinkStatus->sendSlotNIFlag = 0;
     gRfuLinkStatus->recvSlotNIFlag = 0;
     gRfuLinkStatus->sendSlotUNIFlag = 0;
     gRfuStatic->recvRenewalFlag = 0;
-    REG_IME = imeBak;
+    REG_IME = IMEBackup;
 }
 
 static void rfu_STC_releaseFrame(u8 bm_slot_id, u8 send_recv, struct NIComm *NI_comm)
 {
-    if ((gRfuStatic->flags & RFU_FLAG_CHILD) == 0)
+
+    if (!(gRfuStatic->flags & 0x80))
     {
         if (send_recv == 0)
             gRfuLinkStatus->remainLLFrameSizeParent += NI_comm->payloadSize;
-        gRfuLinkStatus->remainLLFrameSizeParent += LLSF_P_HEADER_SIZE;
+        gRfuLinkStatus->remainLLFrameSizeParent += 3;
     }
     else
     {
         if (send_recv == 0)
             gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id] += NI_comm->payloadSize;
-        gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id] += LLSF_C_HEADER_SIZE;
+        gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id] += 2;
     }
 }
 
 u16 rfu_clearSlot(u8 connTypeFlag, u8 slotStatusIndex)
 {
-    u16 i;
-    u16 x;
-    u16 imeBak;
-    struct NIComm *niComm;
-    struct UNISend *uniSend;
+    u16 imeBak, send_recv, i;
+    struct NIComm *NI_comm;
 
     if (slotStatusIndex >= RFU_CHILD_MAX)
         return ERR_SLOT_NO;
-    if ((connTypeFlag & (TYPE_UNI_SEND | TYPE_UNI_RECV | TYPE_NI_SEND | TYPE_NI_RECV)) == 0)
+    if (!(connTypeFlag & (TYPE_UNI_SEND | TYPE_UNI_RECV | TYPE_NI_SEND | TYPE_NI_RECV)))
         return ERR_COMM_TYPE;
     imeBak = REG_IME;
     REG_IME = 0;
     if (connTypeFlag & (TYPE_NI_SEND | TYPE_NI_RECV))
     {
-        for (x = 0; x < 2; x++)
+        for (send_recv = 0; send_recv < 2; ++send_recv)
         {
-            niComm = NULL;
-            if (x == 0)
+            NI_comm = NULL;
+            if (send_recv == 0)
             {
                 if (connTypeFlag & TYPE_NI_SEND)
                 {
-                    niComm = &gRfuSlotStatusNI[slotStatusIndex]->send;
-                    gRfuLinkStatus->sendSlotNIFlag &= ~niComm->bmSlotOrg;
+                    NI_comm = &gRfuSlotStatusNI[slotStatusIndex]->send;
+                    gRfuLinkStatus->sendSlotNIFlag &= ~NI_comm->bmSlotOrg;
                 }
             }
             else
             {
                 if (connTypeFlag & TYPE_NI_RECV)
                 {
-                    niComm = &gRfuSlotStatusNI[slotStatusIndex]->recv;
+                    NI_comm = &gRfuSlotStatusNI[slotStatusIndex]->recv;
                     gRfuLinkStatus->recvSlotNIFlag &= ~(1 << slotStatusIndex);
                 }
             }
-            if (niComm != NULL)
+            if (NI_comm != NULL)
             {
-                if (niComm->state & SLOT_BUSY_FLAG)
+                if (NI_comm->state & SLOT_BUSY_FLAG)
                 {
-                    rfu_STC_releaseFrame(slotStatusIndex, x, niComm);
-                    for (i = 0; i < RFU_CHILD_MAX; i++)
-                        if ((niComm->bmSlotOrg >> i) & 1)
-                            niComm->failCounter = 0;
+                    rfu_STC_releaseFrame(slotStatusIndex, send_recv, NI_comm);
+                    for (i = 0; i < RFU_CHILD_MAX; ++i)
+                        if ((NI_comm->bmSlotOrg >> i) & 1)
+                            NI_comm->failCounter = 0;
                 }
-                CpuFill16(0, niComm, sizeof(struct NIComm));
+                CpuFill16(0, NI_comm, sizeof(struct NIComm));
             }
         }
     }
     if (connTypeFlag & TYPE_UNI_SEND)
     {
-        uniSend = &gRfuSlotStatusUNI[slotStatusIndex]->send;
-        if (uniSend->state & SLOT_BUSY_FLAG)
+        struct RfuSlotStatusUNI *slotStatusUNI = gRfuSlotStatusUNI[slotStatusIndex];
+
+        if (slotStatusUNI->send.state & SLOT_BUSY_FLAG)
         {
-            if ((gRfuStatic->flags & RFU_FLAG_CHILD) == 0)
-                gRfuLinkStatus->remainLLFrameSizeParent += LLSF_P_HEADER_SIZE + uniSend->payloadSize;
+            if (!(gRfuStatic->flags & 0x80))
+                gRfuLinkStatus->remainLLFrameSizeParent += 3 + (u8)slotStatusUNI->send.payloadSize;
             else
-                gRfuLinkStatus->remainLLFrameSizeChild[slotStatusIndex] += LLSF_C_HEADER_SIZE + uniSend->payloadSize;
-            gRfuLinkStatus->sendSlotUNIFlag &= ~uniSend->bmSlot;
+                gRfuLinkStatus->remainLLFrameSizeChild[slotStatusIndex] += 2 + (u8)slotStatusUNI->send.payloadSize;
+            gRfuLinkStatus->sendSlotUNIFlag &= ~slotStatusUNI->send.bmSlot;
         }
-        CpuFill16(0, uniSend, sizeof(struct UNISend));
+        CpuFill16(0, &slotStatusUNI->send, sizeof(struct UNISend));
     }
     if (connTypeFlag & TYPE_UNI_RECV)
     {
@@ -1385,128 +1324,133 @@ u16 rfu_setRecvBuffer(u8 connType, u8 slotNo, void *buffer, u32 buffSize)
     {
         gRfuSlotStatusNI[slotNo]->recvBuffer = buffer;
         gRfuSlotStatusNI[slotNo]->recvBufferSize = buffSize;
-        return 0;
     }
-    else if (connType & TYPE_UNI)
+    else if (!(connType & TYPE_UNI))
+    {
+        return ERR_COMM_TYPE;
+    }
+    else
     {
         gRfuSlotStatusUNI[slotNo]->recvBuffer = buffer;
         gRfuSlotStatusUNI[slotNo]->recvBufferSize = buffSize;
-        return 0;
     }
-
-    return ERR_COMM_TYPE;
+    return 0;
 }
 
 u16 rfu_NI_setSendData(u8 bmSendSlot, u8 subFrameSize, const void *src, u32 size)
 {
-    return rfu_STC_setSendData_org(TYPE_NI, bmSendSlot, subFrameSize, src, size);
+    return rfu_STC_setSendData_org(32, bmSendSlot, subFrameSize, src, size);
 }
 
 u16 rfu_UNI_setSendData(u8 bmSendSlot, const void *src, u8 size)
 {
-    if (gRfuLinkStatus->parentChild == MODE_PARENT)
-        size += LLSF_P_HEADER_SIZE;
-    else
-        size += LLSF_C_HEADER_SIZE;
+    u8 subFrameSize;
 
-    return rfu_STC_setSendData_org(TYPE_UNI, bmSendSlot, size, src, 0);
+    if (gRfuLinkStatus->parentChild == MODE_PARENT)
+        subFrameSize = size + 3;
+    else
+        subFrameSize = size + 2;
+    return rfu_STC_setSendData_org(16, bmSendSlot, subFrameSize, src, 0);
 }
 
 u16 rfu_NI_CHILD_setSendGameName(u8 slotNo, u8 subFrameSize)
 {
-    return rfu_STC_setSendData_org(TYPE_NI_GAME_ID, 1 << slotNo, subFrameSize, (const u8 *)&gRfuLinkStatus->my.serialNo, RFU_GAME_ID_SIZE);
+    return rfu_STC_setSendData_org(64, 1 << slotNo, subFrameSize, &gRfuLinkStatus->my.serialNo, 26);
 }
 
-static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize, const u8 *src, u32 dataSize)
+static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize, const void *src, u32 dataSize)
 {
-    u8 i;
-    u8 slotIndex;
-    u8 headerSize;
+    u8 bm_slot_id, sendSlotFlag;
+    u8 frameSize;
 #ifdef UBFIX
-    u8 *remainingFrameSize = NULL;
+    u8 *llFrameSize_p = NULL;
 #else
-    u8 *remainingFrameSize;
+    u8 *llFrameSize_p;
 #endif
+    u8 sending;
+    u8 i;
     u16 imeBak;
-    u16 result;
-    struct NIComm *niSend;
-    struct UNISend *uniSend;
+    struct RfuSlotStatusUNI *slotStatus_UNI;
+    struct RfuSlotStatusNI *slotStatus_NI;
 
-    if (gRfuLinkStatus->parentChild == MODE_NEUTRAL)
+    if (gRfuLinkStatus->parentChild > MODE_PARENT)
         return ERR_MODE_NOT_CONNECTED;
-    if ((bmSendSlot & 0xF) == 0)
+    if (!(bmSendSlot & 0xF))
         return ERR_SLOT_NO;
     if (((gRfuLinkStatus->connSlotFlag | gRfuLinkStatus->linkLossSlotFlag) & bmSendSlot) != bmSendSlot)
         return ERR_SLOT_NOT_CONNECTED;
-    if (ni_or_uni & TYPE_UNI)
-    {
-        if (gRfuLinkStatus->sendSlotUNIFlag & bmSendSlot)
-            return ERR_SLOT_BUSY;
-    }
+    if (ni_or_uni & 0x10)
+        sendSlotFlag = gRfuLinkStatus->sendSlotUNIFlag;
     else
-    {
-        if (gRfuLinkStatus->sendSlotNIFlag & bmSendSlot)
-            return ERR_SLOT_BUSY;
-    }
-    for (slotIndex = 0; slotIndex < RFU_CHILD_MAX; slotIndex++)
-        if ((bmSendSlot >> slotIndex) & 1)
-            break;
+        sendSlotFlag = gRfuLinkStatus->sendSlotNIFlag;
+    if (sendSlotFlag & bmSendSlot)
+        return ERR_SLOT_BUSY;
+    for (bm_slot_id = 0; bm_slot_id < RFU_CHILD_MAX && !((bmSendSlot >> bm_slot_id) & 1); ++bm_slot_id)
+        ;
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
-        remainingFrameSize = &gRfuLinkStatus->remainLLFrameSizeParent;
+        llFrameSize_p = &gRfuLinkStatus->remainLLFrameSizeParent;
     else if (gRfuLinkStatus->parentChild == MODE_CHILD)
-        remainingFrameSize = &gRfuLinkStatus->remainLLFrameSizeChild[slotIndex];
-    headerSize = llsf_struct[gRfuLinkStatus->parentChild].headerSize;
+        llFrameSize_p = &gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id];
+    frameSize = llsf_struct[gRfuLinkStatus->parentChild].frameSize;
 #ifdef UBFIX
-    if ((remainingFrameSize && subFrameSize > *remainingFrameSize) || subFrameSize <= headerSize)
+    if ((llFrameSize_p && subFrameSize > *llFrameSize_p) || subFrameSize <= frameSize)
 #else
-    if (subFrameSize > *remainingFrameSize || subFrameSize <= headerSize)
+    if (subFrameSize > *llFrameSize_p || subFrameSize <= frameSize)
 #endif
         return ERR_SUBFRAME_SIZE;
     imeBak = REG_IME;
     REG_IME = 0;
-    if ((ni_or_uni & TYPE_NI) || ni_or_uni == TYPE_NI_GAME_ID)
+    sending = ni_or_uni & 0x20;
+    if (sending || ni_or_uni == 0x40)
     {
-        niSend = &gRfuSlotStatusNI[slotIndex]->send;
-        niSend->errorCode = i = 0;
-        niSend->now_p[0] = &niSend->dataType;
-        niSend->remainSize = NI_CONTROL_SIZE;
-        niSend->bmSlot = niSend->bmSlotOrg = bmSendSlot;
-        niSend->payloadSize = subFrameSize - headerSize;
-        if (ni_or_uni & TYPE_NI)
-            niSend->dataType = NI_DATA_USER;
+        slotStatus_NI = gRfuSlotStatusNI[bm_slot_id];
+        slotStatus_UNI = NULL;
+        slotStatus_NI->send.errorCode = 0;
+        slotStatus_NI->send.now_p[0] = &slotStatus_NI->send.dataType;
+        slotStatus_NI->send.remainSize = 7;
+        slotStatus_NI->send.bmSlotOrg = bmSendSlot;
+        slotStatus_NI->send.bmSlot = bmSendSlot;
+        slotStatus_NI->send.payloadSize = subFrameSize - frameSize;
+        if (sending != 0)
+            slotStatus_NI->send.dataType = 0;
         else
-            niSend->dataType = NI_DATA_GAME_ID;
+            slotStatus_NI->send.dataType = 1;
 
-        niSend->dataSize = dataSize;
-        niSend->src = src;
-        niSend->ack = 0;
-        niSend->phase = 0;
-        for (i = 0; i < WINDOW_COUNT; i++)
+        slotStatus_NI->send.dataSize = dataSize;
+        slotStatus_NI->send.src = src;
+        slotStatus_NI->send.ack = 0;
+        slotStatus_NI->send.phase = 0;
+        for (i = 0; i < WINDOW_COUNT; ++i)
         {
-            niSend->recvAckFlag[i] = 0;
-            niSend->n[i] = 1;
+            slotStatus_NI->send.recvAckFlag[i] = 0;
+            slotStatus_NI->send.n[i] = 1;
         }
-        for (slotIndex = 0; slotIndex < RFU_CHILD_MAX; slotIndex++)
-            if ((bmSendSlot >> slotIndex) & 1)
-                gRfuSlotStatusNI[slotIndex]->send.failCounter = 0;
+        for (bm_slot_id = 0; bm_slot_id < RFU_CHILD_MAX; ++bm_slot_id)
+        {
+            do
+            {
+                if ((bmSendSlot >> bm_slot_id) & 1)
+                    gRfuSlotStatusNI[bm_slot_id]->send.failCounter = 0;
+            } while (0);
+        }
         gRfuLinkStatus->sendSlotNIFlag |= bmSendSlot;
 #ifdef UBFIX
-        if (remainingFrameSize)
+        if (llFrameSize_p)
 #endif
-            *remainingFrameSize -= subFrameSize;
-        niSend->state = SLOT_STATE_SEND_START;
+            *llFrameSize_p -= subFrameSize;
+        slotStatus_NI->send.state = SLOT_STATE_SEND_START;
     }
-    else if (ni_or_uni & TYPE_UNI)
+    else if (ni_or_uni & 0x10)
     {
-        uniSend = &gRfuSlotStatusUNI[slotIndex]->send;
-        uniSend->bmSlot = bmSendSlot;
-        uniSend->src = src;
-        uniSend->payloadSize = subFrameSize - headerSize;
+        slotStatus_UNI = gRfuSlotStatusUNI[bm_slot_id];
+        slotStatus_UNI->send.bmSlot = bmSendSlot;
+        slotStatus_UNI->send.src = src;
+        slotStatus_UNI->send.payloadSize = subFrameSize - frameSize;
 #ifdef UBFIX
-        if (remainingFrameSize)
+        if (llFrameSize_p)
 #endif
-            *remainingFrameSize -= subFrameSize;
-        uniSend->state = SLOT_STATE_SEND_UNI;
+            *llFrameSize_p -= subFrameSize;
+        slotStatus_UNI->send.state = SLOT_STATE_SEND_UNI;
         gRfuLinkStatus->sendSlotUNIFlag |= bmSendSlot;
     }
     REG_IME = imeBak;
@@ -1515,66 +1459,76 @@ static u16 rfu_STC_setSendData_org(u8 ni_or_uni, u8 bmSendSlot, u8 subFrameSize,
 
 u16 rfu_changeSendTarget(u8 connType, u8 slotStatusIndex, u8 bmNewTgtSlot)
 {
-    u8 changedSlots;
-    u8 i;
-    u8 sendingSlots;
+    struct RfuSlotStatusNI *slotStatusNI;
     u16 imeBak;
-    struct NIComm *sendp;
+    u8 i;
 
     if (slotStatusIndex >= RFU_CHILD_MAX)
         return ERR_SLOT_NO;
-    if (connType == TYPE_NI)
+    if (connType == 0x20)
     {
-        sendp = &gRfuSlotStatusNI[slotStatusIndex]->send;
-        if ((sendp->state & SLOT_BUSY_FLAG) && (sendp->state & SLOT_SEND_FLAG))
+        slotStatusNI = gRfuSlotStatusNI[slotStatusIndex];
+        if ((slotStatusNI->send.state & SLOT_BUSY_FLAG)
+         && (slotStatusNI->send.state & SLOT_SEND_FLAG))
         {
-            changedSlots = bmNewTgtSlot ^ sendp->bmSlot;
-            if ((changedSlots & bmNewTgtSlot) == 0)
+            connType = bmNewTgtSlot ^ slotStatusNI->send.bmSlot;
+
+            if (!(connType & bmNewTgtSlot))
             {
-                if (changedSlots)
+                if (connType)
                 {
                     imeBak = REG_IME;
                     REG_IME = 0;
-                    for (i = 0; i < RFU_CHILD_MAX; i++)
+                    for (i = 0; i < RFU_CHILD_MAX; ++i)
                     {
-                        if ((changedSlots >> i) & 1)
+                        if ((connType >> i) & 1)
                             gRfuSlotStatusNI[i]->send.failCounter = 0;
                     }
-                    gRfuLinkStatus->sendSlotNIFlag &= ~changedSlots;
-                    sendp->bmSlot = bmNewTgtSlot;
-                    if (sendp->bmSlot == 0)
+                    gRfuLinkStatus->sendSlotNIFlag &= ~connType;
+                    slotStatusNI->send.bmSlot = bmNewTgtSlot;
+                    if (slotStatusNI->send.bmSlot == 0)
                     {
-                        rfu_STC_releaseFrame(slotStatusIndex, 0, sendp);
-                        sendp->state = SLOT_STATE_SEND_FAILED;
+                        rfu_STC_releaseFrame(slotStatusIndex, 0, &slotStatusNI->send);
+                        slotStatusNI->send.state = SLOT_STATE_SEND_FAILED;
                     }
                     REG_IME = imeBak;
                 }
             }
             else
+            {
                 return ERR_SLOT_TARGET;
+            }
         }
         else
+        {
             return ERR_SLOT_NOT_SENDING;
-    }
-    else if (connType == TYPE_UNI)
-    {
-        if (gRfuSlotStatusUNI[slotStatusIndex]->send.state != SLOT_STATE_SEND_UNI)
-            return ERR_SLOT_NOT_SENDING;
-        sendingSlots = 0;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
-            if (i != slotStatusIndex)
-                sendingSlots |= gRfuSlotStatusUNI[i]->send.bmSlot;
-        if (bmNewTgtSlot & sendingSlots)
-            return ERR_SLOT_TARGET;
-        imeBak = REG_IME;
-        REG_IME = 0;
-        gRfuLinkStatus->sendSlotUNIFlag &= ~gRfuSlotStatusUNI[slotStatusIndex]->send.bmSlot;
-        gRfuLinkStatus->sendSlotUNIFlag |= bmNewTgtSlot;
-        gRfuSlotStatusUNI[slotStatusIndex]->send.bmSlot = bmNewTgtSlot;
-        REG_IME = imeBak;
+        }
     }
     else
-        return ERR_COMM_TYPE;
+    {
+        if (connType == 16)
+        {
+            s32 bmSlot;
+
+            if (gRfuSlotStatusUNI[slotStatusIndex]->send.state != SLOT_STATE_SEND_UNI)
+                return ERR_SLOT_NOT_SENDING;
+            for (bmSlot = 0, i = 0; i < RFU_CHILD_MAX; ++i)
+                if (i != slotStatusIndex)
+                    bmSlot |= gRfuSlotStatusUNI[i]->send.bmSlot;
+            if (bmNewTgtSlot & bmSlot)
+                return ERR_SLOT_TARGET;
+            imeBak = REG_IME;
+            REG_IME = 0;
+            gRfuLinkStatus->sendSlotUNIFlag &= ~gRfuSlotStatusUNI[slotStatusIndex]->send.bmSlot;
+            gRfuLinkStatus->sendSlotUNIFlag |= bmNewTgtSlot;
+            gRfuSlotStatusUNI[slotStatusIndex]->send.bmSlot = bmNewTgtSlot;
+            REG_IME = imeBak;
+        }
+        else
+        {
+            return ERR_COMM_TYPE;
+        }
+    }
     return 0;
 }
 
@@ -1601,40 +1555,6 @@ u16 rfu_NI_stopReceivingData(u8 slotStatusIndex)
     return 0;
 }
 
-u16 rfu_UNI_changeAndReadySendData(u8 slotStatusIndex, const void *src, u8 size)
-{
-    u8 *frameSize;
-    u8 remainFrame;
-    u16 imeBak;
-    struct UNISend *uniSend;
-
-    if (slotStatusIndex >= RFU_CHILD_MAX)
-        return ERR_SLOT_NO;
-    uniSend = &gRfuSlotStatusUNI[slotStatusIndex]->send;
-    if (uniSend->state != SLOT_STATE_SEND_UNI)
-        return ERR_SLOT_NOT_SENDING;
-    if (gRfuLinkStatus->parentChild == MODE_PARENT)
-    {
-        frameSize = &gRfuLinkStatus->remainLLFrameSizeParent;
-        remainFrame = gRfuLinkStatus->remainLLFrameSizeParent + uniSend->payloadSize;
-    }
-    else
-    {
-        frameSize = &gRfuLinkStatus->remainLLFrameSizeChild[slotStatusIndex];
-        remainFrame = gRfuLinkStatus->remainLLFrameSizeChild[slotStatusIndex] + uniSend->payloadSize;
-    }
-    if (remainFrame < size)
-        return ERR_SUBFRAME_SIZE;
-    imeBak = REG_IME;
-    REG_IME = 0;
-    uniSend->src = src;
-    *frameSize = remainFrame - size;
-    uniSend->payloadSize = size;
-    uniSend->dataReadyFlag = 1;
-    REG_IME = imeBak;
-    return 0;
-}
-
 void rfu_UNI_readySendData(u8 slotStatusIndex)
 {
     if (slotStatusIndex < RFU_CHILD_MAX)
@@ -1655,7 +1575,7 @@ void rfu_REQ_sendData(bool8 clockChangeFlag)
     if (gRfuLinkStatus->parentChild != MODE_NEUTRAL)
     {
         if (gRfuLinkStatus->parentChild == MODE_PARENT
-         && (gRfuLinkStatus->sendSlotNIFlag | gRfuLinkStatus->recvSlotNIFlag | gRfuLinkStatus->sendSlotUNIFlag) == 0)
+         && !(gRfuLinkStatus->sendSlotNIFlag | gRfuLinkStatus->recvSlotNIFlag | gRfuLinkStatus->sendSlotUNIFlag))
         {
             if (gRfuStatic->commExistFlag)
             {
@@ -1665,14 +1585,14 @@ void rfu_REQ_sendData(bool8 clockChangeFlag)
             if (gRfuStatic->emberCount)
                 --gRfuStatic->emberCount;
             else
-                gRfuStatic->nullFrameCount++;
+                ++gRfuStatic->nullFrameCount;
             if (gRfuStatic->emberCount
-             || (gRfuStatic->nullFrameCount & 0xF) == 0)
+             || !(gRfuStatic->nullFrameCount & 0xF))
             {
                 gRfuFixed->LLFBuffer[0] = 1;
                 gRfuFixed->LLFBuffer[4] = 0xFF;
                 STWI_set_Callback_M(rfu_CB_sendData3);
-                if (clockChangeFlag == 0)
+                if (!clockChangeFlag)
                     STWI_send_DataTxREQ(gRfuFixed->LLFBuffer, 1);
                 else
                     STWI_send_DataTxAndChangeREQ(gRfuFixed->LLFBuffer, 1);
@@ -1681,7 +1601,7 @@ void rfu_REQ_sendData(bool8 clockChangeFlag)
         }
         else
         {
-            if (gRfuLinkStatus->LLFReadyFlag == 0)
+            if (!gRfuLinkStatus->LLFReadyFlag)
                 rfu_constructSendLLFrame();
             if (gRfuLinkStatus->LLFReadyFlag)
             {
@@ -1699,7 +1619,7 @@ void rfu_REQ_sendData(bool8 clockChangeFlag)
             if (gRfuLinkStatus->parentChild == MODE_PARENT)
             {
                 if (gSTWIStatus->callbackS != NULL)
-                    gSTWIStatus->callbackS(ID_MS_CHANGE_REQ);
+                    gSTWIStatus->callbackS(39);
             }
             else
             {
@@ -1717,7 +1637,7 @@ static void rfu_CB_sendData(UNUSED u8 reqCommand, u16 reqResult)
 
     if (reqResult == 0)
     {
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
         {
             if (gRfuSlotStatusUNI[i]->send.dataReadyFlag)
                 gRfuSlotStatusUNI[i]->send.dataReadyFlag = 0;
@@ -1726,7 +1646,7 @@ static void rfu_CB_sendData(UNUSED u8 reqCommand, u16 reqResult)
             {
                 rfu_STC_releaseFrame(i, 0, NI_comm);
                 gRfuLinkStatus->sendSlotNIFlag &= ~NI_comm->bmSlot;
-                if (NI_comm->dataType == NI_DATA_GAME_ID)
+                if (NI_comm->dataType == 1)
                     gRfuLinkStatus->getNameFlag |= 1 << i;
                 NI_comm->state = SLOT_STATE_SEND_SUCCESS;
             }
@@ -1743,149 +1663,147 @@ static void rfu_CB_sendData2(UNUSED u8 reqCommand, u16 reqResult)
 
 static void rfu_CB_sendData3(u8 reqCommand, u16 reqResult)
 {
-    if (reqResult)
+    if (reqResult != 0)
         rfu_STC_REQ_callback(ID_DATA_TX_REQ, reqResult);
     else if (reqCommand == ID_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA_REQ)
         rfu_STC_REQ_callback(ID_CLOCK_SLAVE_MS_CHANGE_ERROR_BY_DMA_REQ, 0);
 }
 
-void rfu_constructSendLLFrame(void)
+static void rfu_constructSendLLFrame(void)
 {
-    u8 slotIndex;
-    u8 *frame;
-    u32 packetSize;
-    u32 totalPacketSize;
+    u32 pakcketSize, currSize;
+    u8 i;
+    u8 *llf_p;
 
     if (gRfuLinkStatus->parentChild != MODE_NEUTRAL
      && gRfuLinkStatus->sendSlotNIFlag | gRfuLinkStatus->recvSlotNIFlag | gRfuLinkStatus->sendSlotUNIFlag)
     {
         gRfuLinkStatus->LLFReadyFlag = 0;
-        totalPacketSize = 0;
-        frame = (u8 *)&gRfuFixed->LLFBuffer[1];
-        for (slotIndex = 0; slotIndex < RFU_CHILD_MAX; slotIndex++)
+        pakcketSize = 0;
+        llf_p = (u8 *)&gRfuFixed->LLFBuffer[1];
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
         {
-            packetSize = 0;
-            if (gRfuSlotStatusNI[slotIndex]->send.state & SLOT_BUSY_FLAG)
-                packetSize = rfu_STC_NI_constructLLSF(slotIndex, &frame, &gRfuSlotStatusNI[slotIndex]->send);
-            if (gRfuSlotStatusNI[slotIndex]->recv.state & SLOT_BUSY_FLAG)
-                packetSize += rfu_STC_NI_constructLLSF(slotIndex, &frame, &gRfuSlotStatusNI[slotIndex]->recv);
-            if (gRfuSlotStatusUNI[slotIndex]->send.state == SLOT_STATE_SEND_UNI)
-                packetSize += rfu_STC_UNI_constructLLSF(slotIndex, &frame);
-            if (packetSize)
+            currSize = 0;
+            if (gRfuSlotStatusNI[i]->send.state & SLOT_BUSY_FLAG)
+                currSize = rfu_STC_NI_constructLLSF(i, &llf_p, &gRfuSlotStatusNI[i]->send);
+            if (gRfuSlotStatusNI[i]->recv.state & SLOT_BUSY_FLAG)
+                currSize += rfu_STC_NI_constructLLSF(i, &llf_p, &gRfuSlotStatusNI[i]->recv);
+            if (gRfuSlotStatusUNI[i]->send.state == SLOT_STATE_SEND_UNI)
+                currSize += rfu_STC_UNI_constructLLSF(i, &llf_p);
+            if (currSize != 0)
             {
                 if (gRfuLinkStatus->parentChild == MODE_PARENT)
-                    totalPacketSize += packetSize;
+                    pakcketSize += currSize;
                 else
-                    totalPacketSize |= packetSize << (5 * slotIndex + 8);
+                    pakcketSize |= currSize << (5 * i + 8);
             }
         }
-        if (totalPacketSize)
+        if (pakcketSize != 0)
         {
-            while ((uintptr_t)frame & 3)
-                *frame++ = 0;
-            *gRfuFixed->LLFBuffer = totalPacketSize;
+            while ((u32)llf_p & 3)
+                *llf_p++ = 0;
+            gRfuFixed->LLFBuffer[0] = pakcketSize;
             if (gRfuLinkStatus->parentChild == MODE_CHILD)
-                totalPacketSize = frame - (u8 *)&gRfuFixed->LLFBuffer[1];
+            {
+                u8 *maxSize = llf_p - offsetof(struct RfuFixed, LLFBuffer[1]);
+
+                pakcketSize = maxSize - *(u8 *volatile *)&gRfuFixed;
+            }
         }
-        gRfuStatic->totalPacketSize = totalPacketSize;
+        gRfuStatic->totalPacketSize = pakcketSize;
     }
 }
 
 static u16 rfu_STC_NI_constructLLSF(u8 bm_slot_id, u8 **dest_pp, struct NIComm *NI_comm)
 {
-    const struct RfuSubframeFormat *fs;
-    const u8 *payload;
-    u32 header;
-    u8 *headerBytes;
+    u16 size;
+    u32 frame;
     u8 i;
-    u16 payloadSize;
-
-    fs = &llsf_struct[gRfuLinkStatus->parentChild];
+    u8 *frame8_p;
+    const struct LLSFStruct *llsf = &llsf_struct[gRfuLinkStatus->parentChild];
 
     if (NI_comm->state == SLOT_STATE_SENDING)
     {
-        while (NI_comm->now_p[NI_comm->phase] >= NI_comm->src + NI_comm->dataSize)
+        while (NI_comm->now_p[NI_comm->phase] >= (const u8 *)NI_comm->src + NI_comm->dataSize)
         {
-            NI_comm->phase++;
-            if (NI_comm->phase == WINDOW_COUNT)
+            ++NI_comm->phase;
+            if (NI_comm->phase == 4)
                 NI_comm->phase = 0;
         }
     }
     if (NI_comm->state & SLOT_RECV_FLAG)
     {
-        payloadSize = 0;
+        size = 0;
     }
     else if (NI_comm->state == SLOT_STATE_SENDING)
     {
-        if (NI_comm->now_p[NI_comm->phase] + NI_comm->payloadSize > NI_comm->src + NI_comm->dataSize)
-            payloadSize = NI_comm->src + NI_comm->dataSize - NI_comm->now_p[NI_comm->phase];
+        if (NI_comm->now_p[NI_comm->phase] + NI_comm->payloadSize > (const u8 *)NI_comm->src + NI_comm->dataSize)
+            size = (const u8 *)NI_comm->src + NI_comm->dataSize - NI_comm->now_p[NI_comm->phase];
         else
-            payloadSize = NI_comm->payloadSize;
-    }
-    else if (NI_comm->remainSize >= NI_comm->payloadSize)
-    {
-        payloadSize = NI_comm->payloadSize;
+            size = NI_comm->payloadSize;
     }
     else
     {
-        payloadSize = NI_comm->remainSize;
+        if (NI_comm->remainSize >= NI_comm->payloadSize)
+            size = NI_comm->payloadSize;
+        else
+            size = NI_comm->remainSize;
     }
-    header = (NI_comm->state & 0xF) << fs->commandShift
-         | NI_comm->ack << fs->ackShift
-         | NI_comm->phase << fs->phaseShift
-         | NI_comm->n[NI_comm->phase] << fs->nShift
-         | payloadSize;
+    frame = (NI_comm->state & 0xF) << llsf->slotStateShift
+         | NI_comm->ack << llsf->ackShift
+         | NI_comm->phase << llsf->phaseShift
+         | NI_comm->n[NI_comm->phase] << llsf->nShift
+         | size;
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
-        header |= NI_comm->bmSlot << 18;
-    headerBytes = (u8 *)&header;
-    for (i = 0; i < fs->headerSize; i++)
-        *(*dest_pp)++ = *headerBytes++;
-    if (payloadSize)
+        frame |= NI_comm->bmSlot << 18;
+    frame8_p = (u8 *)&frame;
+    for (i = 0; i < llsf->frameSize; ++i)
+        *(*dest_pp)++ = *frame8_p++;
+    if (size != 0)
     {
-        payload = NI_comm->now_p[NI_comm->phase];
-        gRfuFixed->fastCopyPtr(&payload, dest_pp, payloadSize);
+        const u8 *src = NI_comm->now_p[NI_comm->phase];
+
+        gRfuFixed->fastCopyPtr(&src, dest_pp, size);
     }
     if (NI_comm->state == SLOT_STATE_SENDING)
     {
-        NI_comm->phase++;
-        if (NI_comm->phase == WINDOW_COUNT)
+        ++NI_comm->phase;
+        if (NI_comm->phase == 4)
             NI_comm->phase = 0;
     }
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
         gRfuLinkStatus->LLFReadyFlag = 1;
     else
         gRfuLinkStatus->LLFReadyFlag |= 1 << bm_slot_id;
-    return payloadSize + fs->headerSize;
+    return size + llsf->frameSize;
 }
 
 static u16 rfu_STC_UNI_constructLLSF(u8 bm_slot_id, u8 **dest_p)
 {
-    const struct RfuSubframeFormat *fs;
-    struct UNISend *uniSend;
-    u8 *headerBytes;
+    const struct LLSFStruct *llsf;
+    const u8 *src_p;
+    u32 frame;
+    u8 *frame8_p;
     u8 i;
-    u32 header;
-    const u8 *payload;
+    struct UNISend *UNI_send = &gRfuSlotStatusUNI[bm_slot_id]->send;
 
-    uniSend = &gRfuSlotStatusUNI[bm_slot_id]->send;
-
-    if (uniSend->dataReadyFlag == 0 || uniSend->bmSlot == 0)
+    if (!UNI_send->dataReadyFlag || !UNI_send->bmSlot)
         return 0;
-    fs = &llsf_struct[gRfuLinkStatus->parentChild];
-    header = (uniSend->state & 0xF) << fs->commandShift
-         | uniSend->payloadSize;
+    llsf = &llsf_struct[gRfuLinkStatus->parentChild];
+    frame = (UNI_send->state & 0xF) << llsf->slotStateShift
+         | UNI_send->payloadSize;
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
-        header |= uniSend->bmSlot << 18;
-    headerBytes = (u8 *)&header;
-    for (i = 0; i < fs->headerSize; i++)
-        *(*dest_p)++ = *headerBytes++;
-    payload = uniSend->src;
-    gRfuFixed->fastCopyPtr(&payload, dest_p, uniSend->payloadSize);
+        frame |= UNI_send->bmSlot << 18;
+    frame8_p = (u8 *)&frame;
+    for (i = 0; i < llsf->frameSize; ++i)
+        *(*dest_p)++ = *frame8_p++;
+    src_p = UNI_send->src;
+    gRfuFixed->fastCopyPtr(&src_p, dest_p, UNI_send->payloadSize);
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
         gRfuLinkStatus->LLFReadyFlag = 16;
     else
         gRfuLinkStatus->LLFReadyFlag |= 16 << bm_slot_id;
-    return fs->headerSize + uniSend->payloadSize;
+    return llsf->frameSize + UNI_send->payloadSize;
 }
 
 void rfu_REQ_recvData(void)
@@ -1902,25 +1820,27 @@ void rfu_REQ_recvData(void)
 static void rfu_CB_recvData(u8 reqCommand, u16 reqResult)
 {
     u8 i;
+    struct RfuSlotStatusNI *slotStatusNI;
     struct NIComm *NI_comm;
 
-    if (reqResult == 0 && ((u8 *)gRfuFixed->STWIBuffer)[1])
+    if (reqResult == 0 && gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[1])
     {
         gRfuStatic->NIEndRecvFlag = 0;
         if (gRfuLinkStatus->parentChild == MODE_PARENT)
             rfu_STC_PARENT_analyzeRecvPacket();
         else
             rfu_STC_CHILD_analyzeRecvPacket();
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        for (i = 0; i < RFU_CHILD_MAX; ++i)
         {
-            if (gRfuSlotStatusNI[i]->recv.state == SLOT_STATE_RECV_LAST && ((gRfuStatic->NIEndRecvFlag >> i) & 1) == 0)
+            slotStatusNI = gRfuSlotStatusNI[i];
+            if (slotStatusNI->recv.state == SLOT_STATE_RECV_LAST && !((gRfuStatic->NIEndRecvFlag >> i) & 1))
             {
-                NI_comm = &gRfuSlotStatusNI[i]->recv;
-                if (NI_comm->dataType == NI_DATA_GAME_ID)
+                NI_comm = &slotStatusNI->recv;
+                if (NI_comm->dataType == 1)
                     gRfuLinkStatus->getNameFlag |= 1 << i;
                 rfu_STC_releaseFrame(i, 1, NI_comm);
                 gRfuLinkStatus->recvSlotNIFlag &= ~NI_comm->bmSlot;
-                NI_comm->state = SLOT_STATE_RECV_SUCCESS;
+                slotStatusNI->recv.state = SLOT_STATE_RECV_SUCCESS;
             }
         }
         if (gRfuStatic->recvErrorFlag)
@@ -1931,196 +1851,205 @@ static void rfu_CB_recvData(u8 reqCommand, u16 reqResult)
 
 static void rfu_STC_PARENT_analyzeRecvPacket(void)
 {
-    u8 i;
-    u8 slotLengths[RFU_CHILD_MAX];
-    u8 *recv;
-    u8 subframeSize;
-    u32 packedLengths;
+    u32 frames32;
+    u8 bm_slot_id;
+    u8 frame_counts[RFU_CHILD_MAX];
+    u8 *packet_p;
 
-    packedLengths = gRfuFixed->STWIBuffer[1] >> 8;
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    frames32 = gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket32.data[0] >> 8;
+    for (bm_slot_id = 0; bm_slot_id < RFU_CHILD_MAX; ++bm_slot_id)
     {
-        slotLengths[i] = packedLengths & 0x1F;
-        packedLengths >>= 5;
-        if (slotLengths[i] == 0)
-            gRfuStatic->NIEndRecvFlag |= 1 << i;
+        frame_counts[bm_slot_id] = frames32 & 0x1F;
+        frames32 >>= 5;
+        if (frame_counts[bm_slot_id] == 0)
+            gRfuStatic->NIEndRecvFlag |= 1 << bm_slot_id;
     }
-    recv = (u8 *)&gRfuFixed->STWIBuffer[2];
-    for (i = 0; i < RFU_CHILD_MAX; i++)
+    packet_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[8];
+    for (bm_slot_id = 0; bm_slot_id < RFU_CHILD_MAX; ++bm_slot_id)
     {
-        while (slotLengths[i])
+        if (frame_counts[bm_slot_id])
         {
-            subframeSize = rfu_STC_analyzeLLSF(i, recv, slotLengths[i]);
-            recv += subframeSize;
-            slotLengths[i] -= subframeSize;
-            if (slotLengths[i] & 0x80)
-                break;
+            u8 *frames_p = &frame_counts[bm_slot_id];
+
+            do
+            {
+                u8 analyzed_frames = rfu_STC_analyzeLLSF(bm_slot_id, packet_p, *frames_p);
+
+                packet_p += analyzed_frames;
+                *frames_p -= analyzed_frames;
+            } while (!(*frames_p & 0x80) && (*frames_p));
         }
     }
 }
 
 static void rfu_STC_CHILD_analyzeRecvPacket(void)
 {
-    u8 *recv;
-    u16 packetSize;
-    u16 subframeSize;
+    u16 frames_remaining;
+    u8 *packet_p;
+    u16 analyzed_frames;
 
-    packetSize = *(u16 *)&gRfuFixed->STWIBuffer[1] & 0x7F;
-    recv = (u8 *)&gRfuFixed->STWIBuffer[2];
-    if (packetSize == 0)
+    frames_remaining = *(u16 *)&gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[4] & 0x7F;
+    packet_p = &gRfuFixed->STWIBuffer->rxPacketAlloc.rfuPacket8.data[8];
+    if (frames_remaining == 0)
         gRfuStatic->NIEndRecvFlag = 15;
-    while (packetSize)
+    do
     {
-        subframeSize = rfu_STC_analyzeLLSF(0, recv, packetSize);
-        recv += subframeSize;
-        packetSize -= subframeSize;
-        if (packetSize & 0x8000)
+        if (frames_remaining == 0)
             break;
-    }
+        analyzed_frames = rfu_STC_analyzeLLSF(0, packet_p, frames_remaining);
+        packet_p += analyzed_frames;
+        frames_remaining -= analyzed_frames;
+    } while (!(frames_remaining & 0x8000));
 }
 
-static u16 rfu_STC_analyzeLLSF(u8 slot_id, u8 *src, u16 last_frame)
+static u16 rfu_STC_analyzeLLSF(u8 slot_id, const u8 *src, u16 last_frame)
 {
-    const struct RfuSubframeFormat *fs;
-    struct RfuSubframeHeader subframeHeader;
-    u8 enabledSlots;
+    struct RfuLocalStruct llsf_NI;
+    const struct LLSFStruct *llsf_p;
+    u32 frames;
     u8 i;
-    u16 subframeSize;
-    u32 header;
+    u16 retVal;
 
-    // Decode the header using the sender's format.
-    fs = &llsf_struct[~gRfuLinkStatus->parentChild & 1];
-    if (last_frame < fs->headerSize)
+    llsf_p = &llsf_struct[~gRfuLinkStatus->parentChild & (MODE_NEUTRAL & MODE_PARENT)];
+    if (last_frame < llsf_p->frameSize)
         return last_frame;
-    header = 0;
-    for (i = 0; i < fs->headerSize; i++)
-        header |= *src++ << 8 * i;
-    subframeHeader.lver = (header >> fs->lverShift) & fs->lverMask;
-    subframeHeader.connSlotFlag = (header >> fs->connSlotFlagShift) & fs->connSlotFlagMask;
-    subframeHeader.command = (header >> fs->commandShift) & fs->commandMask;
-    subframeHeader.ack = (header >> fs->ackShift) & fs->ackMask;
-    subframeHeader.phase = (header >> fs->phaseShift) & fs->phaseMask;
-    subframeHeader.n = (header >> fs->nShift) & fs->nMask;
-    subframeHeader.length = fs->lengthMask & header;
-    subframeSize = subframeHeader.length + fs->headerSize;
-    if (subframeHeader.lver == 0)
+    frames = 0;
+    for (i = 0; i < llsf_p->frameSize; ++i)
+        frames |= *src++ << 8 * i;
+    llsf_NI.recvFirst = (frames >> llsf_p->recvFirstShift) & llsf_p->recvFirstMask;
+    llsf_NI.connSlotFlag = (frames >> llsf_p->connSlotFlagShift) & llsf_p->connSlotFlagMask;
+    llsf_NI.slotState = (frames >> llsf_p->slotStateShift) & llsf_p->slotStateMask;
+    llsf_NI.ack = (frames >> llsf_p->ackShift) & llsf_p->ackMask;
+    llsf_NI.phase = (frames >> llsf_p->phaseShift) & llsf_p->phaseMask;
+    llsf_NI.n = (frames >> llsf_p->nShift) & llsf_p->nMask;
+    llsf_NI.frame = (frames  & llsf_p->framesMask) & frames;
+    retVal = llsf_NI.frame + llsf_p->frameSize;
+    if (llsf_NI.recvFirst == 0)
     {
         if (gRfuLinkStatus->parentChild == MODE_PARENT)
         {
             if ((gRfuLinkStatus->connSlotFlag >> slot_id) & 1)
             {
-                if (subframeHeader.command == LCOM_UNI)
+                if (llsf_NI.slotState == LCOM_UNI)
                 {
-                    rfu_STC_UNI_receive(slot_id, &subframeHeader, src);
+                    rfu_STC_UNI_receive(slot_id, &llsf_NI, src);
                 }
-                else if (subframeHeader.ack == 0)
+                else if (llsf_NI.ack == 0)
                 {
-                    rfu_STC_NI_receive_Receiver(slot_id, &subframeHeader, src);
+                    rfu_STC_NI_receive_Receiver(slot_id, &llsf_NI, src);
                 }
                 else
                 {
-                    for (i = 0; i < RFU_CHILD_MAX; i++)
+                    for (i = 0; i < RFU_CHILD_MAX; ++i)
                         if (((gRfuSlotStatusNI[i]->send.bmSlot >> slot_id) & 1)
                          && ((gRfuLinkStatus->sendSlotNIFlag >> slot_id) & 1))
                             break;
                     if (i < RFU_CHILD_MAX)
-                        rfu_STC_NI_receive_Sender(i, slot_id, &subframeHeader, src);
+                        rfu_STC_NI_receive_Sender(i, slot_id, &llsf_NI, src);
                 }
             }
         }
         else
         {
-            enabledSlots = gRfuLinkStatus->connSlotFlag & subframeHeader.connSlotFlag;
-            if (enabledSlots)
+            s32 conSlots = gRfuLinkStatus->connSlotFlag & llsf_NI.connSlotFlag;
+
+            if (conSlots)
             {
-                for (i = 0; i < RFU_CHILD_MAX; i++)
+                for (i = 0; i < RFU_CHILD_MAX; ++i)
                 {
-                    if ((enabledSlots >> i) & 1)
+                    if ((conSlots >> i) & 1)
                     {
-                        if (subframeHeader.command == LCOM_UNI)
-                            rfu_STC_UNI_receive(i, &subframeHeader, src);
-                        else if (subframeHeader.ack == 0)
-                            rfu_STC_NI_receive_Receiver(i, &subframeHeader, src);
+                        if (llsf_NI.slotState == LCOM_UNI)
+                            rfu_STC_UNI_receive(i, &llsf_NI, src);
+                        else if (llsf_NI.ack == 0)
+                            rfu_STC_NI_receive_Receiver(i, &llsf_NI, src);
                         else if ((gRfuLinkStatus->sendSlotNIFlag >> i) & 1)
-                            rfu_STC_NI_receive_Sender(i, i, &subframeHeader, src);
+                            rfu_STC_NI_receive_Sender(i, i, &llsf_NI, src);
                     }
                 }
             }
         }
     }
-    return subframeSize;
+    return retVal;
 }
 
-static void rfu_STC_UNI_receive(u8 bm_slot_id, const struct RfuSubframeHeader *subframeHeader, const u8 *src)
+static void rfu_STC_UNI_receive(u8 bm_slot_id, const struct RfuLocalStruct *llsf_NI, const u8 *src)
 {
-    struct UNIRecv *uniRecv;
-    u8 *buffer;
-    u16 length;
+    u8 *dest;
+    u32 size;
+    struct RfuSlotStatusUNI *slotStatusUNI = gRfuSlotStatusUNI[bm_slot_id];
+    struct UNIRecv *UNI_recv = &slotStatusUNI->recv;
 
-    uniRecv = &gRfuSlotStatusUNI[bm_slot_id]->recv;
-    uniRecv->errorCode = 0;
-    if (gRfuSlotStatusUNI[bm_slot_id]->recvBufferSize < subframeHeader->length)
+    UNI_recv->errorCode = 0;
+    if (gRfuSlotStatusUNI[bm_slot_id]->recvBufferSize < llsf_NI->frame)
     {
-        uniRecv->state = SLOT_STATE_RECV_IGNORE;
-        uniRecv->errorCode = ERR_RECV_BUFF_OVER;
-    }
-    else if (uniRecv->dataBlockFlag && uniRecv->newDataFlag)
-    {
-        uniRecv->errorCode = ERR_RECV_UNK;
+        slotStatusUNI->recv.state = SLOT_STATE_RECV_IGNORE;
+        UNI_recv->errorCode = ERR_RECV_BUFF_OVER;
     }
     else
     {
-        if (uniRecv->newDataFlag)
-            uniRecv->errorCode = ERR_RECV_DATA_OVERWRITED;
-        uniRecv->state = SLOT_STATE_RECEIVING;
-        uniRecv->dataSize = subframeHeader->length;
-        length = subframeHeader->length;
-        buffer = gRfuSlotStatusUNI[bm_slot_id]->recvBuffer;
-        gRfuFixed->fastCopyPtr(&src, &buffer, length);
-        uniRecv->newDataFlag = 1;
-        uniRecv->state = SLOT_STATE_READY;
+        if (UNI_recv->dataBlockFlag)
+        {
+            if (UNI_recv->newDataFlag)
+            {
+                UNI_recv->errorCode = ERR_RECV_UNK;
+                goto force_tail_merge;
+            }
+        }
+        else
+        {
+            if (UNI_recv->newDataFlag)
+                UNI_recv->errorCode = ERR_RECV_DATA_OVERWRITED;
+        }
+        UNI_recv->state = SLOT_STATE_RECEIVING;
+        size = UNI_recv->dataSize = llsf_NI->frame;
+        dest = gRfuSlotStatusUNI[bm_slot_id]->recvBuffer;
+        gRfuFixed->fastCopyPtr(&src, &dest, size);
+        UNI_recv->newDataFlag = 1;
+        UNI_recv->state = 0;
     }
-    if (uniRecv->errorCode)
+force_tail_merge:
+    if (UNI_recv->errorCode)
         gRfuStatic->recvErrorFlag |= 16 << bm_slot_id;
 }
 
-static void rfu_STC_NI_receive_Sender(u8 NI_slot, u8 bm_flag, const struct RfuSubframeHeader *subframeHeader, const u8 *data_p)
+static void rfu_STC_NI_receive_Sender(u8 NI_slot, u8 bm_flag, const struct RfuLocalStruct *llsf_NI, const u8 *data_p)
 {
     struct NIComm *NI_comm = &gRfuSlotStatusNI[NI_slot]->send;
     u16 state = NI_comm->state;
-    u16 imeBak;
-    u8 n = NI_comm->n[subframeHeader->phase];
+    u8 n = NI_comm->n[llsf_NI->phase];
     u8 i;
+    u16 imeBak;
 
-    if ((subframeHeader->command == LCOM_NI && state == SLOT_STATE_SENDING)
-     || (subframeHeader->command == LCOM_NI_START && state == SLOT_STATE_SEND_START)
-     || (subframeHeader->command == LCOM_NI_END && state == SLOT_STATE_SEND_LAST))
+    if ((llsf_NI->slotState == LCOM_NI && state == SLOT_STATE_SENDING)
+     || (llsf_NI->slotState == LCOM_NI_START && state == SLOT_STATE_SEND_START)
+     || (llsf_NI->slotState == LCOM_NI_END && state == SLOT_STATE_SEND_LAST))
     {
-        if (NI_comm->n[subframeHeader->phase] == subframeHeader->n)
-            NI_comm->recvAckFlag[subframeHeader->phase] |= 1 << bm_flag;
+        if (NI_comm->n[llsf_NI->phase] == llsf_NI->n)
+            NI_comm->recvAckFlag[llsf_NI->phase] |= 1 << bm_flag;
     }
-    if ((NI_comm->recvAckFlag[subframeHeader->phase] & NI_comm->bmSlot) == NI_comm->bmSlot)
+    if ((NI_comm->recvAckFlag[llsf_NI->phase] & NI_comm->bmSlot) == NI_comm->bmSlot)
     {
-        NI_comm->n[subframeHeader->phase] = (NI_comm->n[subframeHeader->phase] + 1) & 3;
-        NI_comm->recvAckFlag[subframeHeader->phase] = 0;
-        if (NI_comm->state == SLOT_STATE_SEND_START || NI_comm->state == SLOT_STATE_SENDING)
+        NI_comm->n[llsf_NI->phase] = (NI_comm->n[llsf_NI->phase] + 1) & 3;
+        NI_comm->recvAckFlag[llsf_NI->phase] = 0;
+        if ((u16)(NI_comm->state + ~SLOT_STATE_SEND_NULL) <= 1)
         {
             if (NI_comm->state == SLOT_STATE_SEND_START)
-                NI_comm->now_p[subframeHeader->phase] += NI_comm->payloadSize;
+                NI_comm->now_p[llsf_NI->phase] += NI_comm->payloadSize;
             else
-                NI_comm->now_p[subframeHeader->phase] += NI_comm->payloadSize * WINDOW_COUNT;
+                NI_comm->now_p[llsf_NI->phase] += NI_comm->payloadSize << 2;
             NI_comm->remainSize -= NI_comm->payloadSize;
-
-            // remainSize is u32; bit 31 is set after underflow from -= payloadSize.
-            if (NI_comm->remainSize == 0 || (NI_comm->remainSize & 0x80000000))
+            switch (NI_comm->remainSize)
             {
+            default:
+            case 0:
                 NI_comm->phase = 0;
                 if (NI_comm->state == SLOT_STATE_SEND_START)
                 {
-                    for (i = 0; i < WINDOW_COUNT; i++)
+                    for (i = 0; i < WINDOW_COUNT; ++i)
                     {
                         NI_comm->n[i] = 1;
-                        NI_comm->now_p[i] = (u8 *)NI_comm->src + NI_comm->payloadSize * i;
+                        NI_comm->now_p[i] = NI_comm->src + NI_comm->payloadSize * i;
                     }
                     NI_comm->remainSize = NI_comm->dataSize;
                     NI_comm->state = SLOT_STATE_SENDING;
@@ -2131,6 +2060,9 @@ static void rfu_STC_NI_receive_Sender(u8 NI_slot, u8 bm_flag, const struct RfuSu
                     NI_comm->remainSize = 0;
                     NI_comm->state = SLOT_STATE_SEND_LAST;
                 }
+                break;
+            case 1 ... INT_MAX:
+                break;
             }
         }
         else if (NI_comm->state == SLOT_STATE_SEND_LAST)
@@ -2139,8 +2071,8 @@ static void rfu_STC_NI_receive_Sender(u8 NI_slot, u8 bm_flag, const struct RfuSu
         }
     }
     if (NI_comm->state != state
-     || NI_comm->n[subframeHeader->phase] != n
-     || (NI_comm->recvAckFlag[subframeHeader->phase] >> bm_flag) & 1)
+     || NI_comm->n[llsf_NI->phase] != n
+     || (NI_comm->recvAckFlag[llsf_NI->phase] >> bm_flag) & 1)
     {
         imeBak = REG_IME;
         REG_IME = 0;
@@ -2150,65 +2082,61 @@ static void rfu_STC_NI_receive_Sender(u8 NI_slot, u8 bm_flag, const struct RfuSu
     }
 }
 
-static void rfu_STC_NI_receive_Receiver(u8 bm_slot_id, const struct RfuSubframeHeader *subframeHeader, const u8 *data_p)
+static void rfu_STC_NI_receive_Receiver(u8 bm_slot_id, const struct RfuLocalStruct *llsf_NI, const u8 *data_p)
 {
-    struct NIComm *recvSlot;
-    u16 state;
     u16 imeBak;
-    u8 n;
-    bool8 checkSequence;
+    u32 state_check = 0;
+    struct RfuSlotStatusNI *slotStatus_NI = gRfuSlotStatusNI[bm_slot_id];
+    struct NIComm *recvSlot = &slotStatus_NI->recv;
+    u16 state = slotStatus_NI->recv.state;
+    u8 n = slotStatus_NI->recv.n[llsf_NI->phase];
 
-    checkSequence = FALSE;
-    recvSlot = &gRfuSlotStatusNI[bm_slot_id]->recv;
-    state = recvSlot->state;
-    n = recvSlot->n[subframeHeader->phase];
-
-    if (subframeHeader->command == LCOM_NI_END)
+    if (llsf_NI->slotState == LCOM_NI_END)
     {
         gRfuStatic->NIEndRecvFlag |= 1 << bm_slot_id;
-        if (recvSlot->state == SLOT_STATE_RECEIVING)
+        if (slotStatus_NI->recv.state == SLOT_STATE_RECEIVING)
         {
-            recvSlot->phase = 0;
-            recvSlot->n[0] = 0;
-            recvSlot->state = SLOT_STATE_RECV_LAST;
+            slotStatus_NI->recv.phase = 0;
+            slotStatus_NI->recv.n[0] = 0;
+            slotStatus_NI->recv.state = SLOT_STATE_RECV_LAST;
         }
     }
-    else if (subframeHeader->command == LCOM_NI)
+    else if (llsf_NI->slotState == LCOM_NI)
     {
-        if (state == SLOT_STATE_RECV_START && recvSlot->remainSize == 0)
+        if (state == SLOT_STATE_RECV_START && !recvSlot->remainSize)
             rfu_STC_NI_initSlot_asRecvDataEntity(bm_slot_id, recvSlot);
         if (recvSlot->state == SLOT_STATE_RECEIVING)
-            checkSequence = TRUE;
+            state_check = 1;
     }
-    else if (subframeHeader->command == LCOM_NI_START)
+    else if (llsf_NI->slotState == LCOM_NI_START)
     {
         if (state == SLOT_STATE_RECV_START)
         {
-            checkSequence = TRUE;
+            state_check = 1;
         }
         else
         {
             rfu_STC_NI_initSlot_asRecvControllData(bm_slot_id, recvSlot);
-            if (recvSlot->state != SLOT_STATE_RECV_START)
+            if (slotStatus_NI->recv.state != SLOT_STATE_RECV_START)
                 return;
-            checkSequence = TRUE;
+            state_check = 1;
         }
     }
-    if (checkSequence)
+    if (state_check != 0)
     {
-        if (subframeHeader->n == ((recvSlot->n[subframeHeader->phase] + 1) & 3))
+        if (llsf_NI->n == ((recvSlot->n[llsf_NI->phase] + 1) & 3))
         {
-            gRfuFixed->fastCopyPtr(&data_p, &recvSlot->now_p[subframeHeader->phase], subframeHeader->length);
+            gRfuFixed->fastCopyPtr(&data_p, (u8 **)&recvSlot->now_p[llsf_NI->phase], llsf_NI->frame);
             if (recvSlot->state == SLOT_STATE_RECEIVING)
-                recvSlot->now_p[subframeHeader->phase] += (WINDOW_COUNT - 1) * recvSlot->payloadSize;
-            recvSlot->remainSize -= subframeHeader->length;
-            recvSlot->n[subframeHeader->phase] = subframeHeader->n;
+                recvSlot->now_p[llsf_NI->phase] += 3 * recvSlot->payloadSize;
+            recvSlot->remainSize -= llsf_NI->frame;
+            recvSlot->n[llsf_NI->phase] = llsf_NI->n;
         }
     }
     if (recvSlot->errorCode == 0)
     {
-        recvSlot->phase = subframeHeader->phase;
-        if (recvSlot->state != state || recvSlot->n[subframeHeader->phase] != n || recvSlot->n[subframeHeader->phase] == subframeHeader->n)
+        recvSlot->phase = llsf_NI->phase;
+        if (recvSlot->state != state || recvSlot->n[llsf_NI->phase] != n || recvSlot->n[llsf_NI->phase] == llsf_NI->n)
         {
             imeBak = REG_IME;
             REG_IME = 0;
@@ -2221,60 +2149,59 @@ static void rfu_STC_NI_receive_Receiver(u8 bm_slot_id, const struct RfuSubframeH
 
 static void rfu_STC_NI_initSlot_asRecvControllData(u8 bm_slot_id, struct NIComm *NI_comm)
 {
-    u8 headerSize;
-    u8 *remainingFrameSize;
-    u8 mask;
+    u8 *llFrameSize_p;
+    u32 llFrameSize;
+    u8 bm_slot_flag;
 
     if (gRfuLinkStatus->parentChild == MODE_PARENT)
     {
-        headerSize = LLSF_P_HEADER_SIZE;
-        remainingFrameSize = &gRfuLinkStatus->remainLLFrameSizeParent;
+        llFrameSize = 3;
+        llFrameSize_p = &gRfuLinkStatus->remainLLFrameSizeParent;
     }
     else
     {
-        headerSize = LLSF_C_HEADER_SIZE;
-        remainingFrameSize = &gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id];
+        llFrameSize = 2;
+        llFrameSize_p = &gRfuLinkStatus->remainLLFrameSizeChild[bm_slot_id];
     }
-    mask = 1 << bm_slot_id;
-    if (NI_comm->state == SLOT_STATE_READY)
+    bm_slot_flag = 1 << bm_slot_id;
+    if (NI_comm->state == 0)
     {
-        if (*remainingFrameSize < headerSize)
+        if (*llFrameSize_p < llFrameSize)
         {
             NI_comm->state = SLOT_STATE_RECV_IGNORE;
             NI_comm->errorCode = ERR_RECV_REPLY_SUBFRAME_SIZE;
-            gRfuStatic->recvErrorFlag |= mask;
+            gRfuStatic->recvErrorFlag |= bm_slot_flag;
         }
         else
         {
             NI_comm->errorCode = 0;
-            *remainingFrameSize -= headerSize;
+            *llFrameSize_p -= llFrameSize;
             NI_comm->now_p[0] = &NI_comm->dataType;
-            NI_comm->remainSize = NI_CONTROL_SIZE;
+            NI_comm->remainSize = 7;
             NI_comm->ack = 1;
             NI_comm->payloadSize = 0;
-            NI_comm->bmSlot = mask;
+            NI_comm->bmSlot = bm_slot_flag;
             NI_comm->state = SLOT_STATE_RECV_START;
-            gRfuLinkStatus->recvSlotNIFlag |= mask;
+            gRfuLinkStatus->recvSlotNIFlag |= bm_slot_flag;
         }
     }
 }
 
 static void rfu_STC_NI_initSlot_asRecvDataEntity(u8 bm_slot_id, struct NIComm *NI_comm)
 {
-    u8 i;
-    u8 mask;
+    u8 bm_slot_flag, win_id;
 
-    if (NI_comm->dataType == NI_DATA_GAME_ID)
+    if (NI_comm->dataType == 1)
     {
-        NI_comm->now_p[0] = (u8 *)&gRfuLinkStatus->partner[bm_slot_id].serialNo;
+        NI_comm->now_p[0] = (void *)&gRfuLinkStatus->partner[bm_slot_id].serialNo;
     }
     else
     {
         if (NI_comm->dataSize > gRfuSlotStatusNI[bm_slot_id]->recvBufferSize)
         {
-            mask = 1 << bm_slot_id;
-            gRfuStatic->recvErrorFlag |= mask;
-            gRfuLinkStatus->recvSlotNIFlag &= ~mask;
+            bm_slot_flag = 1 << bm_slot_id;
+            gRfuStatic->recvErrorFlag |= bm_slot_flag;
+            gRfuLinkStatus->recvSlotNIFlag &= ~bm_slot_flag;
             NI_comm->errorCode = ERR_RECV_BUFF_OVER;
             NI_comm->state = SLOT_STATE_RECV_FAILED;
             rfu_STC_releaseFrame(bm_slot_id, 1, NI_comm);
@@ -2282,44 +2209,37 @@ static void rfu_STC_NI_initSlot_asRecvDataEntity(u8 bm_slot_id, struct NIComm *N
         }
         NI_comm->now_p[0] = gRfuSlotStatusNI[bm_slot_id]->recvBuffer;
     }
-    for (i = 0; i < WINDOW_COUNT; i++)
+    for (win_id = 0; win_id < WINDOW_COUNT; ++win_id)
     {
-        NI_comm->n[i] = 0;
-        NI_comm->now_p[i] = &NI_comm->now_p[0][NI_comm->payloadSize * i];
+        NI_comm->n[win_id] = 0;
+        NI_comm->now_p[win_id] = &NI_comm->now_p[0][NI_comm->payloadSize * win_id];
     }
     NI_comm->remainSize = NI_comm->dataSize;
     NI_comm->state = SLOT_STATE_RECEIVING;
 }
 
-void rfu_NI_checkCommFailCounter(void)
+static void rfu_NI_checkCommFailCounter(void)
 {
-    u8 i;
-    u8 mask;
-    u8 recvRenewalReplyFlags;
     u16 imeBak;
+    u32 recvRenewalFlag;
+    u8 bm_slot_flag, bm_slot_id;
 
     if (gRfuLinkStatus->sendSlotNIFlag | gRfuLinkStatus->recvSlotNIFlag)
     {
         imeBak = REG_IME;
         REG_IME = 0;
-        recvRenewalReplyFlags = gRfuStatic->recvRenewalFlag >> 4;
-        for (i = 0; i < RFU_CHILD_MAX; i++)
+        recvRenewalFlag = gRfuStatic->recvRenewalFlag >> 4;
+        for (bm_slot_id = 0; bm_slot_id < RFU_CHILD_MAX; ++bm_slot_id)
         {
-            mask = 1 << i;
-            if (gRfuLinkStatus->sendSlotNIFlag & mask
-             && (gRfuStatic->recvRenewalFlag & mask) == 0)
-                gRfuSlotStatusNI[i]->send.failCounter++;
-            if (gRfuLinkStatus->recvSlotNIFlag & mask
-             && (recvRenewalReplyFlags & mask) == 0)
-                gRfuSlotStatusNI[i]->recv.failCounter++;
+            bm_slot_flag = 1 << bm_slot_id;
+            if (gRfuLinkStatus->sendSlotNIFlag & bm_slot_flag
+             && !(gRfuStatic->recvRenewalFlag & bm_slot_flag))
+                ++gRfuSlotStatusNI[bm_slot_id]->send.failCounter;
+            if (gRfuLinkStatus->recvSlotNIFlag & bm_slot_flag
+             && !(recvRenewalFlag & bm_slot_flag))
+                ++gRfuSlotStatusNI[bm_slot_id]->recv.failCounter;
         }
         gRfuStatic->recvRenewalFlag = 0;
         REG_IME = imeBak;
     }
-}
-
-void rfu_REQ_noise(void)
-{
-    STWI_set_Callback_M(rfu_STC_REQ_callback);
-    STWI_send_TestModeREQ(1, 0);
 }

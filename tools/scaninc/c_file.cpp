@@ -20,6 +20,7 @@
 
 #include <cstring>
 #include "c_file.h"
+#include "../../include/config/overworld.h"
 
 CFile::CFile(std::string path)
 {
@@ -220,10 +221,10 @@ void CFile::CheckIncbin()
         return;
     }
 
-    std::string idents[3] = { "INCBIN_U8", "INCBIN_U16", "INCBIN_U32" };
+    std::string idents[4] = { "INCBIN_U8", "INCBIN_U16", "INCBIN_U32", "INCBIN_COMP"};
     int incbinType = -1;
 
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
     {
         if (CheckIdentifier(idents[i]))
         {
@@ -257,6 +258,10 @@ void CFile::CheckIncbin()
 
         std::string path = ReadPath();
 
+        // INCBIN_COMP; include *compressed* version of file
+        if (incbinType == 3)
+            path = path.append(".smol");
+
         SkipWhitespace();
 
         m_incbins.emplace(path);
@@ -288,10 +293,10 @@ void CFile::CheckIncgfx()
         return;
     }
 
-    std::string idents[3] = { "INCGFX_U8", "INCGFX_U16", "INCGFX_U32" };
+    std::string idents[4] = { "INCGFX_U8", "INCGFX_U16", "INCGFX_U32", "INCGFX_COMP" };
     int incgfxType = -1;
 
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < 4; i++)
     {
         if (CheckIdentifier(idents[i]))
         {
@@ -327,6 +332,14 @@ void CFile::CheckIncgfx()
 
     SkipWhitespace();
     std::string extensions = ReadString();
+    if (incgfxType == 3)
+    {
+#if OW_GFX_COMPRESS == OGC_FAST
+        extensions += ".rlfast";
+#elif OW_GFX_COMPRESS == OGC_SMALL
+        extensions += ".smol";
+#endif
+    }
 
     SkipWhitespace();
     std::string arguments;

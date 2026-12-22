@@ -5,4 +5,6 @@
 	.align 2
 	.global gTitleFilm
 gTitleFilm:
-	.incbin "graphics/title_film/film.bin"
+@ Only the palette and the repeating part (frames 230 to 319) go in: see src/title_film.c
+	.incbin "graphics/title_film/film.bin", 0, 512
+	.incbin "graphics/title_film/film.bin", 512 + 230 * 38400, 90 * 38400

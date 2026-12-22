@@ -1,9 +1,9 @@
 #ifndef GUARD_BATTLE_DOME_H
 #define GUARD_BATTLE_DOME_H
 
-extern u32 gPlayerPartyLostHP;
+#include "constants/battle_dome.h"
 
-int GetDomeTrainerSelectedMons(u16 tournamentTrainerId);
-int TrainerIdToDomeTournamentId(u16 trainerId);
+void PickDomeFacilityMons(u16 trainerId);
+u32 GetDomeTrainerSelectedMons(u16 trainerId);
 
 #endif // GUARD_BATTLE_DOME_H

@@ -2,6 +2,7 @@
   "id": "MAP_KURONIA_TOWN",
   "name": "KuroniaTown",
   "layout": "LAYOUT_KURONIA_TOWN",
+  "region": "REGION_HOENN",
   "music": "MUS_LITTLEROOT",
   "region_map_section": "MAPSEC_LITTLEROOT_TOWN",
   "requires_flash": false,

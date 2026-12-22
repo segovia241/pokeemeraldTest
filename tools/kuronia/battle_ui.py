@@ -184,7 +184,7 @@ if __name__ == '__main__':
 
 
 # ---- A lower band: 32 pixels instead of 48, so the scene is 16 pixels taller and the player's side stands 16 lower.
-KURONIA_ENVIRONMENTS = ('plain',)
+KURONIA_ENVIRONMENTS = ('plain', 'tall_grass')
 
 
 def low_band(root='.'):
@@ -269,9 +269,14 @@ if __name__ == '__main__':
     health_boxes()
 
 
+# The third palette of an environment is not the background's: the animation that slides in at the start of a battle
+# uses it, and the game's flashes of the background leave it alone. It is kept as it was.
+ENTRY_COLORS = {'plain': [(0, 0, 0), (74, 189, 65), (172, 230, 172), (106, 205, 90), (131, 213, 115), (156, 213, 148), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)]}
+
+
 # ---- A battle environment's background: Tessera's sky-and-grass backdrop with Emerald's own two floors on it
 # (the far one where Emerald has it, the near one two tile rows lower, with the low band).
-# Three palettes of 15 colors, one for each third of the height; a fixed dither keeps each row of tiles repeating.
+# Two palettes of 15 colors (the game's two for a background), each for a run of tile rows.
 def environment(name='plain', root='.'):
     import os
     T = os.path.join(root, 'tools/kuronia/tessera')
@@ -281,8 +286,8 @@ def environment(name='plain', root='.'):
     far = Image.open(os.path.join(T, 'emerald_floor_far.png')); near = Image.open(os.path.join(T, 'emerald_floor_near.png'))
     canvas.alpha_composite(far, (113, 49)); canvas.alpha_composite(near, (5, 128 - near.height))
     rgb = np.asarray(canvas.convert('RGB')).astype(float)
-    # Three palettes of 15 colors, each for a run of tile rows. Where the runs are cut is chosen so that the colors
-    # fit best (the horizon changes fast, the sky and the grass slowly); every pixel then takes its nearest color.
+    # Two palettes of 15 colors, each for a run of tile rows. Where the run is cut is chosen so that the colors
+    # fit best; every pixel then takes its nearest color.
     def fit(y0, y1):
         part = rgb[y0:y1]
         q = Image.fromarray(part.astype(np.uint8)).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE, kmeans=8)
@@ -291,15 +296,20 @@ def environment(name='plain', root='.'):
         d = ((part[:, :, None, :] - pal[None, None]) ** 2).sum(-1)
         return pal, d.argmin(-1) + 1, np.sqrt(d.min(-1)).sum()
     best = None
-    for a in range(2, 9):
-        for b in range(a + 1, 14):
-            parts = [fit(0, a * 8), fit(a * 8, b * 8), fit(b * 8, 128)]
-            err = sum(p[2] for p in parts)
-            if best is None or err < best[0]: best = (err, a, b, parts)
-    _, cut_a, cut_b, parts = best
+    for a in range(2, 12):
+        parts = [fit(0, a * 8), fit(a * 8, 128)]
+        err = sum(p[2] for p in parts)
+        if best is None or err < best[0]: best = (err, a, parts)
+    _, cut_a, parts = best; cut_b = 16
     idx = np.zeros((128, 256), np.uint8); pals = []
-    for (pal, ix, _), (y0, y1) in zip(parts, ((0, cut_a * 8), (cut_a * 8, cut_b * 8), (cut_b * 8, 128))):
+    for (pal, ix, _), (y0, y1) in zip(parts, ((0, cut_a * 8), (cut_a * 8, 128))):
         idx[y0:y1] = ix; pals.append(np.vstack([[0, 0, 0], pal]))
+    if name in ENTRY_COLORS:
+        third = ENTRY_COLORS[name]
+    else:                                                        # still in the file: this tool always writes it back as it was
+        old = open(os.path.join(root, 'graphics/battle_environment', name, 'palette.pal')).read().replace('\r', '').split('\n')
+        third = [tuple(int(v) for v in l.split()) for l in old[3 + 32:3 + 48]]
+    pals.append(np.array(third, float))                          # the third palette stays the entry animation's
     seen = {bytes(64): 0}; tiles = [np.zeros((8, 8), np.uint8)]; m = np.zeros((2, 32, 32), '<u2')
     for ty in range(16):
         band = 0 if ty < cut_a else 1 if ty < cut_b else 2
@@ -315,11 +325,11 @@ def environment(name='plain', root='.'):
     m.tofile(os.path.join(d, 'map.bin'))
     lines = ['JASC-PAL', '0100', '48'] + ['%d %d %d' % tuple(int(v) for v in c) for p in pals for c in p]
     open(os.path.join(d, 'palette.pal'), 'w').write('\r\n'.join(lines) + '\r\n')
-    print(name, len(tiles), 'tiles; palettes change at tile rows', cut_a, cut_b)
+    print(name, len(tiles), 'tiles; the palette changes at tile row', cut_a, '; mean error', round(best[0] / (128 * 256), 2))
 
 
 if __name__ == '__main__':
-    environment('plain')
+    for _name in KURONIA_ENVIRONMENTS: environment(_name)
 
 
 # ---- The band's lit upper edge, as sprites over the text: three 32x8 pieces (the tab's start, its slanted end, the

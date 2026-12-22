@@ -25,8 +25,8 @@ class Font:
         vals, counts = np.unique(self.img, return_counts=True)
         a = cell('A'); av, ac = np.unique(a, return_counts=True)
         self.bg = {int(v) for v in av[np.argsort(-ac)][:2]}                    # sheet filler and the glyph's paper
-        ink = sorted((int(v) for v in av if int(v) not in self.bg), key=lambda v: -(a == v).sum())
-        self.fg = ink[0]
+        ink = [int(v) for v in av if int(v) not in self.bg]              # the stroke, and its shadow down and to the right
+        self.fg = min(ink, key=lambda v: sum(c.mean() for c in np.nonzero(a == v)))
 
     def draw(self, im, x, y, text, color, shadow=None):
         px = im.load()

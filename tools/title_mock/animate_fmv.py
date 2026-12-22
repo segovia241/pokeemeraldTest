@@ -5,7 +5,8 @@ cut down to what the console's 240x160, 256-color bitmap mode shows (15-bit
 color, a fixed dither pattern), at 20 frames per second. The logo and PRESS
 START are sprites over the film. Art: the game's own Rayquaza outline and logos;
 everything else is computed. No art from Kuronia.
-Usage: animate_fmv.py <pokeemerald dir> <out dir> [--rom]   (--rom also writes the film into the game)"""
+Usage: animate_fmv.py <pokeemerald dir> <out dir> [--neutral] [--rom]
+(--neutral: black, white and greys; --rom also writes the film into the game)"""
 import sys, os, math, subprocess
 import numpy as np
 from PIL import Image, ImageFilter
@@ -28,7 +29,7 @@ blur = lambda a, r: ndimage.gaussian_filter(a, r)
 def noise(shape, scale, seed):
     """Smooth noise that repeats at its edges."""
     r = np.random.default_rng(seed).random((max(2, shape[0] // scale), max(2, shape[1] // scale)))
-    return ndimage.zoom(r, (shape[0] / r.shape[0], shape[1] / r.shape[1]), order=3, mode='grid-wrap')
+    return ndimage.zoom(r, (shape[0] / r.shape[0], shape[1] / r.shape[1]), order=3, mode='grid-wrap', grid_mode=True)
 
 
 def fbm(shape, seed):
@@ -68,6 +69,10 @@ def film(t):
     cx = HW / 2
     sun = ease(span(t, 3.6, 7.2))
     sy = hz - lerp(-80, 74, sun)
+    rise = ease(span(t, 5.0, 8.0))
+    dy = int(round(lerp(170, -66, rise) + (4 * math.sin(t * 0.9) if SUBJECT == 'rayquaza' else 0)))
+    if SUBJECT == 'eclipse':
+        sy, sun = BODY_Y + dy, ease(span(t, 4.6, 7.4))               # the light is behind the dark world and comes up with it
     burst = ease(span(t, 8.3, 8.7)) * (1 - ease(span(t, 8.8, 10.2)))
     d = np.hypot(xx - cx, yy - sy)
     # --- sky
@@ -88,7 +93,7 @@ def film(t):
     img += beams[..., None] * C(110, 255, 190) * 0.10
     img += np.exp(-(d / 150) ** 2)[..., None] * C(50, 200, 150) * sun * 0.10
     img += np.exp(-(d / 74) ** 2)[..., None] * C(160, 230, 170) * sun * 0.16
-    disc = np.clip((50 * (1 + 0.02 * math.sin(t * 3)) - d) / 3, 0, 1) * sun * 0.8
+    disc = np.clip((50 * (1 + 0.02 * math.sin(t * 3)) - d) / 3, 0, 1) * sun * (0.8 if SUBJECT == 'rayquaza' else 0)
     img = img * (1 - disc[..., None]) + C(150, 200, 170) * disc[..., None]
     # --- clouds low on the horizon, lit from behind
     cl = CLOUD[np.clip((yy - hz + 150) * 0.9, 0, 255).astype(int), ((xx * 0.8 + t * 7) % 1024).astype(int)]
@@ -98,10 +103,9 @@ def film(t):
     img = img * (1 - cloud[..., None] * 0.82) + cloud[..., None] * C(6, 34, 46)
     img += edge[..., None] * C(120, 255, 205) * (0.25 + 0.75 * sun) * np.exp(-d / 330)[..., None]
     # --- Rayquaza rises in front of the sun: dark body, light wrapping round its edge
-    rise = ease(span(t, 5.0, 8.0))
+    warm = 0
     if rise > 0:
-        dy = int(round(lerp(170, -66, rise) + 4 * math.sin(t * 0.9)))
-        live = ease(span(t, 6.0, 8.0))                              # it comes alive as it clears the water
+        live = ease(span(t, 6.0, 8.0)) * (SUBJECT == 'rayquaza')      # it comes alive as it clears the water
         py = yy - dy                                                # where each point of the screen is on the figure
         head = np.exp(-(((xx - cx) / 70) ** 2 + ((py - HEAD_Y) / 60) ** 2))
         tail = np.clip((xx - cx - 90) / 90, 0, 1)
@@ -120,6 +124,13 @@ def film(t):
         inner = np.clip(m - blur(m, 4), 0, 1) * np.exp(-d / 150)            # a thin lit edge on the body itself
         img = img * (1 - m[..., None]) + (C(2, 12, 18) + C(10, 60, 52) * np.exp(-d / 120)[..., None]) * m[..., None]
         img += rim[..., None] * C(170, 255, 200) * 0.22 + inner[..., None] * C(70, 255, 190) * 1.3
+        if SUBJECT == 'eclipse':                                    # a ring of light round the dark world, and one bead of sun on its edge
+            ring = np.clip(1 - np.abs(d - R_BODY) / 2.2, 0, 1) * melt
+            img += ring[..., None] * C(230, 255, 240) * 1.1 + np.exp(-((d - R_BODY) / 16) ** 2)[..., None] * C(90, 220, 170) * 0.5 * melt[..., None] * (d > R_BODY - 2)[..., None]
+            bx, by = cx + R_BODY * 0.64, sy - R_BODY * 0.77
+            db = np.hypot(xx - bx, yy - by); bead = ease(span(t, 7.4, 8.2)) * (0.85 + 0.15 * math.sin(t * 2.2))
+            warm = (np.exp(-(db / 5) ** 2) * 2.2 + np.exp(-(db / 22) ** 2) * 0.7
+                    + np.exp(-((yy - by) / 1.8) ** 2) * np.exp(-((xx - bx) / 90) ** 2) * 0.9) * bead
         # a texture of light flows over the whole body, two layers at different speeds, and now and then a band sweeps across
         f1 = FLOW[(py * 1.1 - t * 34).astype(int) % 512, (xx * 1.1 + t * 52).astype(int) % 512]
         f2 = FLOW[(py * 0.7 + t * 21 + 190).astype(int) % 512, (xx * 0.7 - t * 17 + 90).astype(int) % 512]
@@ -166,10 +177,25 @@ def film(t):
     if burst > 0:
         img += np.clip(1.3 * burst - d / 420, 0, 1)[..., None] * 150 * burst
     vig = 1 - 0.34 * (((xx - cx) / cx) ** 2 + ((yy - HH / 2) / (HH / 2)) ** 2)
-    return np.clip(img * vig[..., None], 0, 255)
+    img = img * vig[..., None]
+    if GRADE == 'cool':                                              # mostly drained of color, night blue in the dark, ice in the light
+        g = img @ np.array([0.30, 0.50, 0.20])
+        img = (img * 0.30 + g[..., None] * 0.70) * C(0.80, 0.96, 1.22) + C(4, 7, 16)
+        img = img + np.asarray(warm)[..., None] * C(255, 214, 150) if np.ndim(warm) else img   # the one warm light
+    if GRADE == 'neutral':                                           # black, white and greys, a breath of cold blue in the lights
+        g = img @ np.array([0.30, 0.50, 0.20]) * 1.25
+        k = np.clip(g / 255, 0, 1)[..., None]
+        img = g[..., None] * (C(0.86, 0.92, 1.06) * (1 - k) + C(1.0, 1.0, 1.0) * k)
+    return np.clip(img, 0, 255)
 
 
 fbm_line = fbm((2, 2048), 60)[0]
+GRADE = 'cool' if '--cool' in sys.argv else 'neutral' if '--neutral' in sys.argv else 'emerald'
+SUBJECT = 'eclipse' if '--eclipse' in sys.argv else 'rayquaza'
+R_BODY, BODY_Y = 122, 228                 # the eclipse: a dark world, its size and where its middle is in the figure's own picture
+if SUBJECT == 'eclipse':
+    SIL = np.clip((R_BODY - np.hypot(xx - HW / 2, yy - BODY_Y)) / 2, 0, 1)
+    EYE_SHARP = np.zeros_like(SIL)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.5
 
 
@@ -209,40 +235,45 @@ def overlay(im, t):
     return im.convert('RGB')
 
 
-os.makedirs(os.path.join(OUT, 'f'), exist_ok=True)
-for f in os.listdir(os.path.join(OUT, 'f')): os.remove(os.path.join(OUT, 'f', f))
-times = [i / FPS for i in range(FPS * SECONDS)]
-frames = [small(film(t)) for t in times]
-n, first, k = len(frames), int(LOOP_AT * FPS), int(FADE * FPS)
-for i in range(k):                        # the last second melts into the second before the loop: no jump when it repeats
-    w = (i + 1) / k
-    frames[n - k + i] = frames[n - k + i] * (1 - w) + frames[first - k + i] * w
-pictures = [overlay(Image.fromarray(dithered(f)), t) for t, f in zip(times, frames)]
-sample = np.concatenate([np.asarray(p)[::2, ::2].reshape(-1, 3) for p in pictures[::5]]).astype(int)   # the film's 256 colors
-pal = Image.fromarray(((sample >> 3) * 255 // 31).reshape(-1, 1, 3).astype(np.uint8)).quantize(256, method=Image.MEDIANCUT, dither=Image.NONE)
-indexed = [p.quantize(palette=pal, dither=Image.NONE) for p in pictures]
-shown = [im.convert('RGB') for im in indexed]
-for i, im in enumerate(shown + shown[first:]):          # the preview plays the loop twice
-    im.resize((W * 3, H * 3), Image.NEAREST).save(os.path.join(OUT, 'f', f'{i:04d}.png'))
-keys = [0.8, 2.6, 4.6, 6.6, 8.2, 8.6, 9.6, 13.0]
-sheet = Image.new('RGB', (4 * (W * 2 + 6) + 6, 2 * (H * 2 + 6) + 6), (16, 16, 24))
-for i, t in enumerate(keys):
-    sheet.paste(shown[int(t * FPS)].resize((W * 2, H * 2), Image.NEAREST), (6 + (i % 4) * (W * 2 + 6), 6 + (i // 4) * (H * 2 + 6)))
-sheet.save(os.path.join(OUT, 'titulo_pelicula_cuadros.png'))
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(OUT, 'f', '%04d.png'),
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '14', os.path.join(OUT, 'titulo_pelicula.mp4')], check=True)
-print('frames', n, 'at', FPS, 'fps; loop from frame', first)
+def main():
+    os.makedirs(os.path.join(OUT, 'f'), exist_ok=True)
+    for f in os.listdir(os.path.join(OUT, 'f')): os.remove(os.path.join(OUT, 'f', f))
+    times = [i / FPS for i in range(FPS * SECONDS)]
+    frames = [small(film(t)) for t in times]
+    n, first, k = len(frames), int(LOOP_AT * FPS), int(FADE * FPS)
+    for i in range(k):                        # the last second melts into the second before the loop: no jump when it repeats
+        w = (i + 1) / k
+        frames[n - k + i] = frames[n - k + i] * (1 - w) + frames[first - k + i] * w
+    pictures = [overlay(Image.fromarray(dithered(f)), t) for t, f in zip(times, frames)]
+    sample = np.concatenate([np.asarray(p)[::2, ::2].reshape(-1, 3) for p in pictures[::5]]).astype(int)   # the film's 256 colors
+    pal = Image.fromarray(((sample >> 3) * 255 // 31).reshape(-1, 1, 3).astype(np.uint8)).quantize(256, method=Image.MEDIANCUT, dither=Image.NONE)
+    indexed = [p.quantize(palette=pal, dither=Image.NONE) for p in pictures]
+    shown = [im.convert('RGB') for im in indexed]
+    for i, im in enumerate(shown + shown[first:]):          # the preview plays the loop twice
+        im.resize((W * 3, H * 3), Image.NEAREST).save(os.path.join(OUT, 'f', f'{i:04d}.png'))
+    keys = [0.8, 2.6, 4.6, 6.6, 8.2, 8.6, 9.6, 13.0]
+    sheet = Image.new('RGB', (4 * (W * 2 + 6) + 6, 2 * (H * 2 + 6) + 6), (16, 16, 24))
+    for i, t in enumerate(keys):
+        sheet.paste(shown[int(t * FPS)].resize((W * 2, H * 2), Image.NEAREST), (6 + (i % 4) * (W * 2 + 6), 6 + (i // 4) * (H * 2 + 6)))
+    sheet.save(os.path.join(OUT, 'titulo_pelicula_cuadros.png'))
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(OUT, 'f', '%04d.png'),
+                    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '14', os.path.join(OUT, 'titulo_pelicula.mp4')], check=True)
+    print('frames', n, 'at', FPS, 'fps; loop from frame', first)
 
-if len(sys.argv) > 3 and sys.argv[3] == '--rom':
-    # For the game: the 256 colors (15-bit), then every frame as it goes to the screen, one byte per pixel.
-    rgb = np.array(pal.getpalette()[:768]).reshape(256, 3) >> 3
-    colors = (rgb[:, 0] | (rgb[:, 1] << 5) | (rgb[:, 2] << 10)).astype('<u2')
-    d = os.path.join(ROOT, 'graphics/title_film'); os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, 'film.bin'), 'wb') as f:
-        f.write(colors.tobytes())
-        for im in indexed: f.write(np.asarray(im).astype(np.uint8).tobytes())
-    open(os.path.join(ROOT, 'src/data/title_film.h'), 'w').write(
-        '// Written by tools/title_mock/animate_fmv.py together with graphics/title_film/film.bin\n'
-        f'#define TITLE_FILM_FRAMES {n}\n#define TITLE_FILM_LOOP_START {first}\n'
-        f'#define TITLE_FILM_VBLANKS_PER_FRAME {60 // FPS}\n')
-    print('film.bin', os.path.getsize(os.path.join(d, 'film.bin')), 'bytes')
+    if '--rom' in sys.argv:
+        # For the game: the 256 colors (15-bit), then every frame as it goes to the screen, one byte per pixel.
+        rgb = np.array(pal.getpalette()[:768]).reshape(256, 3) >> 3
+        colors = (rgb[:, 0] | (rgb[:, 1] << 5) | (rgb[:, 2] << 10)).astype('<u2')
+        d = os.path.join(ROOT, 'graphics/title_film'); os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, 'film.bin'), 'wb') as f:
+            f.write(colors.tobytes())
+            for im in indexed: f.write(np.asarray(im).astype(np.uint8).tobytes())
+        open(os.path.join(ROOT, 'src/data/title_film.h'), 'w').write(
+            '// Written by tools/title_mock/animate_fmv.py together with graphics/title_film/film.bin\n'
+            f'#define TITLE_FILM_FRAMES {n}\n#define TITLE_FILM_LOOP_START {first}\n'
+            f'#define TITLE_FILM_VBLANKS_PER_FRAME {60 // FPS}\n')
+        print('film.bin', os.path.getsize(os.path.join(d, 'film.bin')), 'bytes')
+
+
+if __name__ == '__main__':
+    main()

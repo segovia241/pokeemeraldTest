@@ -57,7 +57,7 @@ def team_big_cards(im, d):
             im.paste(ic, (x - 2, y - 10), ic); nx = m.text(im, x + 30, y - 3, name, 'narrow', INK)
             if gender: d.rectangle((nx + 2, y + 3, nx + 6, y + 7), outline=(90, 170, 255)); d.line((nx + 6, y + 3, nx + 8, y + 1), fill=(90, 170, 255))
             t = 'Lv%d' % lv; m.text(im, x + 102 - m.width(t), y - 3, t, 'small', GOLD)
-            m.hp(d, x + 31, y + 14, 34, cur, mx, (70, 74, 90)); t = '%d/%d' % (cur, mx); m.text(im, x + 102 - m.width(t), y + 8, t, 'small', SOFT)
+            m.hp(d, x + 31, y + 14, 26, cur, mx, (70, 74, 90)); t = '%d/%d' % (cur, mx); m.text(im, x + 102 - m.width(t), y + 8, t, 'small', SOFT)
             if status: d.rounded_rectangle((x + 4, y + 13, x + 26, y + 20), 2, fill=(214, 170, 40)); m.text(im, x + 6, y + 9, status, 'small', (30, 24, 8))
         else:
             d.rounded_rectangle((x, y, x + 104, y + 21), 5, outline=(60, 68, 90))

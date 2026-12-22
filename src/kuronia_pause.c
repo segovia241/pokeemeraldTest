@@ -25,6 +25,7 @@
 #include "trig.h"
 #include "window.h"
 #include "constants/songs.h"
+#include "constants/weather.h"
 
 // See kuronia_pause.h. The map is darkened through its palettes (the menu's own sprites must stay bright, so the
 // hardware's darkening of all sprites would not do); what the palettes were is kept and put back on closing.
@@ -42,12 +43,13 @@ extern bool8 gKuroniaLightHidden;
 #define WHEEL_STEP          32          // of 256 in a turn: 45 degrees between options
 
 #define CARD_W              64
-#define CARD_H              40
+#define CARD_H              44
 #define CARD_PITCH_X        68
 #define CARD_PITCH_Y        48
 #define TEAM_LEFT           13          // in tiles
 #define TEAM_X0             2           // the first card's left edge inside the window
 
+#define SLIDE_FRAMES        4
 #define DIM_STEPS           4
 #define DIM_LEVEL           7           // of 16: how bright the map stays
 #define FADE_STEPS          6
@@ -139,6 +141,9 @@ struct KuroniaPause
     bool8 open;
     bool8 dimmed;               // the map's palettes have been darkened (sSaved holds what they were)
     u8 dimStep;
+    u8 slide;                   // frames left of the chosen option's name coming in from the side
+    bool8 blending;             // the neighbors are drawn half seen through (the blend's weights are ours meanwhile)
+    u16 bldAlpha;
     u8 fadeStep;
     u8 count;
     u8 options[KPAUSE_OPTION_COUNT];
@@ -230,16 +235,14 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     headPalette[c1] = Darker(sTypeColors[type1 < NUMBER_OF_MON_TYPES ? type1 : TYPE_NORMAL], 11);
     headPalette[c2] = Darker(sTypeColors[type2 < NUMBER_OF_MON_TYPES ? type2 : TYPE_NORMAL], 10);
 
-    // Header: the first type's color at the left, the second's at the right, woven together in the middle.
-    FillWindowPixelRect(win, c1, x0, y0, 40, 16);
-    FillWindowPixelRect(win, c2, x0 + 56, y0, 8, 16);
+    // Header: the first type's color, and the second's from a slanted cut near the right end.
+    FillWindowPixelRect(win, c1, x0, y0, CARD_W, 16);
     for (y = 0; y < 16; y++)
     {
-        for (x = 40; x < 56; x++)
-        {
-            static const u8 sWeave[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
-            Px(win, x0 + x, y0 + y, (u32)(x - 40) > sWeave[y & 3][x & 3] ? c2 : c1);
-        }
+        s32 from = 50 - y / 2;
+
+        FillWindowPixelRect(win, c2, x0 + from, y0 + y, CARD_W - from, 1);
+        Px(win, x0 + from - 1, y0 + y, H_EDGE);
     }
     // Body.
     FillWindowPixelRect(win, C_CARD, x0, y0 + 16, CARD_W, CARD_H - 16);
@@ -264,7 +267,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     for (y = 0; y < 21; y++)
     {
         static const u8 sHalf[21] = { 6, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 14, 14, 14, 13, 13, 12, 11, 10, 9, 6 };
-        FillWindowPixelRect(win, C_MEDAL, x0 + 16 - sHalf[y], y0 + 17 + y, sHalf[y] * 2, 1);
+        FillWindowPixelRect(win, C_MEDAL, x0 + 16 - sHalf[y], y0 + 20 + y, sHalf[y] * 2, 1);
     }
 
     // Name.
@@ -279,23 +282,24 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
 
     // Level, and the state at its right.
     x = x0 + 35;
-    Print(win, FONT_SMALL_NARROW, x, y0 + 14, C_GOLD, 0, sText_Lv);
+    Print(win, FONT_SMALL_NARROW, x, y0 + 16, C_GOLD, 0, sText_Lv);
     ConvertIntToDecimalStringN(text, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
-    Print(win, FONT_SMALL_NARROW, x + GetStringWidth(FONT_SMALL_NARROW, sText_Lv, 0), y0 + 14, C_GOLD, 0, text);
+    Print(win, FONT_SMALL_NARROW, x + GetStringWidth(FONT_SMALL_NARROW, sText_Lv, 0), y0 + 16, C_GOLD, 0, text);
+    // The state, or else the gender, at the header's right end.
     if (StatusName(mon) != NULL)
     {
-        w = GetStringWidth(FONT_SMALL_NARROW, StatusName(mon), 0);
-        FillWindowPixelRect(win, GetMonData(mon, MON_DATA_HP) == 0 ? C_RED : C_YELLOW, x0 + CARD_W - 5 - w, y0 + 17, w + 2, 8);
-        Print(win, FONT_SMALL_NARROW, x0 + CARD_W - 4 - w, y0 + 14, C_DARK, 0, StatusName(mon));
+        w = GetStringWidth(FONT_SMALL_NARROWER, StatusName(mon), 0);
+        FillWindowPixelRect(win, H_EDGE, x0 + CARD_W - 5 - w, y0 + 4, w + 3, 9);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 2, GetMonData(mon, MON_DATA_HP) == 0 ? H_WHITE : H_GOLD, 0, StatusName(mon));
     }
     else
     {
         u32 gender = GetMonGender(mon);
 
         if (gender == MON_MALE)
-            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 14, C_ACCENT, 0, gText_MaleSymbol);
+            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 2, H_WHITE, 0, gText_MaleSymbol);
         else if (gender == MON_FEMALE)
-            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 14, C_RED, 0, gText_FemaleSymbol);
+            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 2, H_WHITE, 0, gText_FemaleSymbol);
     }
 
     // HP in numbers, then as a bar; the line under it is the way to the next level.
@@ -310,7 +314,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         *end++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
         w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
-        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 22, C_WHITE, 0, text);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 24, C_WHITE, 0, text);
 
         if (maxHp == 0)
             maxHp = 1;
@@ -318,9 +322,9 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         if (hp != 0 && fill == 0)
             fill = 1;
         color = hp * 2 > maxHp ? C_GREEN : hp * 5 > maxHp ? C_YELLOW : C_RED;
-        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 33, barW, 3);
-        FillWindowPixelRect(win, color, x0 + 35, y0 + 33, fill, 3);
-        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 37, barW, 1);
+        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 36, barW, 3);
+        FillWindowPixelRect(win, color, x0 + 35, y0 + 36, fill, 3);
+        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 40, barW, 1);
         if (level >= MAX_LEVEL)
             fill = barW;
         else
@@ -332,7 +336,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
             if (fill > barW)
                 fill = barW;
         }
-        FillWindowPixelRect(win, C_EXP, x0 + 35, y0 + 37, fill, 1);
+        FillWindowPixelRect(win, C_EXP, x0 + 35, y0 + 40, fill, 1);
     }
     (void)species;
 }
@@ -362,7 +366,7 @@ static void DrawTeam(void)
         sPause->monSpecies[i] = species;
         sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
                                               TEAM_LEFT * 8 + TEAM_X0 + (i % 2) * CARD_PITCH_X + 15,
-                                              (i / 2) * CARD_PITCH_Y + 25, 0, personality);
+                                              (i / 2) * CARD_PITCH_Y + 27, 0, personality);
         if (sPause->monSprites[i] != MAX_SPRITES)
             gSprites[sPause->monSprites[i]].oam.priority = 0;
     }
@@ -479,13 +483,14 @@ static void DrawWheelText(void)
     u32 option = OptionAt(chosen);
     u8 text[32];
     s32 w;
+    s32 x = 30 - 3 * sPause->slide;
 
     FillWindowPixelBuffer(win, PIXEL_FILL(0));
     w = GetStringWidth(FONT_NARROW, OptionName(option), 0);
-    Print(win, FONT_NARROW, 30, 37, C_WHITE, C_DARK, OptionName(option));
-    FillWindowPixelRect(win, C_ACCENT, 30, 54, w < 36 ? 36 : w, 1);
+    Print(win, FONT_NARROW, x, 37, C_WHITE, C_DARK, OptionName(option));
+    FillWindowPixelRect(win, C_ACCENT, x, 54, w < 36 ? 36 : w, 1);
     OptionInfo(option, text);
-    Print(win, FONT_SMALL_NARROW, 30, 54, C_INFO, C_DARK, text);
+    Print(win, FONT_SMALL_NARROW, x, 54, C_INFO, C_DARK, text);
     if (sPause->count > 2)
         Print(win, FONT_SMALL_NARROW, 0, 2, C_SOFT, C_DARK, OptionName(OptionAt(chosen - 1)));
     if (sPause->count > 1)
@@ -533,11 +538,13 @@ static void PlaceWheel(void)
         {
             sprite->oam.tileNum = sprite->data[0] + 16;
             sprite->oam.paletteNum = sPause->palettes[1];
+            sprite->oam.objMode = ST_OAM_OBJ_NORMAL;
         }
         else
         {
             sprite->oam.tileNum = sprite->data[0];
             sprite->oam.paletteNum = sPause->palettes[0];
+            sprite->oam.objMode = sPause->blending ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
         }
     }
 }
@@ -660,6 +667,11 @@ static void Task_KuroniaPause(u8 taskId)
         sPause->pos += step;
     }
     PlaceWheel();
+    if (sPause->slide != 0)
+    {
+        sPause->slide--;
+        DrawWheelText();
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -689,6 +701,15 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     sPause->pos = sPause->target = sRemembered << 8;
     sPause->open = TRUE;
     gKuroniaLightHidden = TRUE;
+    // With a clear sky the map's blend is only its shadows', so its weights can be borrowed to show the neighbors
+    // half seen through.
+    if ((GetCurrentWeather() == WEATHER_NONE || GetCurrentWeather() == WEATHER_SUNNY)
+     && (GetGpuReg(REG_OFFSET_BLDCNT) & BLDCNT_EFFECT_DARKEN) == BLDCNT_EFFECT_BLEND)
+    {
+        sPause->blending = TRUE;
+        sPause->bldAlpha = GetGpuReg(REG_OFFSET_BLDALPHA);
+        SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(12, 4));
+    }
 
     LoadPalette(sBodyPalette, BG_PLTT_ID(PAL_BODY), PLTT_SIZE_4BPP);
     sPause->teamWindow = AddWindow(&sTeamWindow);
@@ -703,6 +724,8 @@ void KuroniaPause_Open(const u8 *options, u32 count)
 
 static void Release(void)
 {
+    if (sPause != NULL && sPause->blending)
+        SetGpuReg(REG_OFFSET_BLDALPHA, sPause->bldAlpha);
     if (sSaved != NULL)
     {
         Free(sSaved);
@@ -766,12 +789,14 @@ u32 KuroniaPause_Input(void)
     {
         PlaySE(SE_SELECT);
         sPause->target -= 0x100;
+        sPause->slide = SLIDE_FRAMES;
         DrawWheelText();
     }
     else if (JOY_NEW(DPAD_DOWN))
     {
         PlaySE(SE_SELECT);
         sPause->target += 0x100;
+        sPause->slide = SLIDE_FRAMES;
         DrawWheelText();
     }
     if (JOY_NEW(L_BUTTON))

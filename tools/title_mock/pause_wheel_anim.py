@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Sketch of the pause menu's wheel in motion (a GIF and a still). Run from the project's root. A sketch only."""
-import importlib.util
+import importlib.util, math
 import numpy as np
 from PIL import Image, ImageDraw
 spec = importlib.util.spec_from_file_location('m', 'tools/title_mock/pause_menu_mock.py'); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
@@ -24,7 +24,7 @@ def wheel(im, pos):
         o = (i - pos + n / 2) % n - n / 2; a = abs(o)
         if a > 1.9: continue
         k = min(a, 1); scale = lerp(2, 0.75, k); alpha = lerp(1, 0.85, k) * (1 if a <= 1 else max(0, 1.9 - a) / 0.9)
-        size = int(32 * scale + 0.5); y = CY + o * lerp(50, 44, k); x = lerp(-3, 3, k)
+        size = int(32 * scale + 0.5); ang = math.radians(o * 50); y = CY + 60 * math.sin(ang); x = -31 + 60 * math.cos(ang) - size / 2   # around a hub beyond the left edge, as a clock's hand goes
         ic = ICONS[OPTIONS[i][1] + ('_selected' if a < 0.5 else '')].resize((size, size), Image.NEAREST)   # squeezed as the console would, no smoothing
         arr = np.asarray(ic).copy(); arr[..., 3] = (arr[..., 3] * alpha).astype(np.uint8); lay.alpha_composite(Image.fromarray(arr), (int(x), int(y - size / 2)))
         t = Image.new('RGBA', im.size, (0, 0, 0, 0)); td = ImageDraw.Draw(t); name = OPTIONS[i][0]
@@ -52,9 +52,7 @@ def team(im, d):
     """Each card: a header in the colors of its types with the name; below, the icon on a medallion, level, HP in numbers and bar, EXP."""
     for i in range(6):
         x = 106 + (i % 2) * 67; y = 2 + (i // 2) * 46; w = 64; h = 43
-        if i >= len(MONS):
-            d.rounded_rectangle((x, y, x + w, y + h), 6, outline=(50, 58, 80)); d.ellipse((x + w // 2 - 6, y + h // 2 - 6, x + w // 2 + 6, y + h // 2 + 6), outline=(50, 58, 80))
-            d.line((x + w // 2 - 6, y + h // 2, x + w // 2 + 6, y + h // 2), fill=(50, 58, 80)); continue
+        if i >= len(MONS): continue      # empty places are not drawn
         name, lv, cur, mx, ic, gender, status, t1, t2, exp = MONS[i]
         d.rounded_rectangle((x + 1, y + 2, x + w + 1, y + h + 2), 6, fill=(4, 6, 12))
         d.rounded_rectangle((x, y, x + w, y + h), 6, fill=CARD)
@@ -83,14 +81,14 @@ def frame(pos):
     return Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8))
 
 def main():
-    frame(2).resize((720, 480), Image.NEAREST).save('previews/menu/menu_pausa_ruleta_v8.png')
+    frame(2).resize((720, 480), Image.NEAREST).save('previews/menu/menu_pausa_ruleta_v9.png')
     frames = []; times = []
     for step in range(5):
         frames.append(frame(2 + step)); times.append(700)
-        for k in range(1, 8):
-            t = k / 8; e = 1 - (1 - t) ** 3; frames.append(frame(2 + step + e)); times.append(33)
+        for k in range(1, 10):
+            t = k / 10; e = 1 - (1 - t) ** 3; frames.append(frame(2 + step + e)); times.append(33)
     frames = [f.resize((480, 320), Image.NEAREST) for f in frames]
-    frames[0].save('previews/menu/menu_pausa_ruleta_giro.gif', save_all=True, append_images=frames[1:], duration=times, loop=0)
+    frames[0].save('previews/menu/menu_pausa_ruleta_giro_reloj.gif', save_all=True, append_images=frames[1:], duration=times, loop=0)
 
 if __name__ == '__main__':
     main()

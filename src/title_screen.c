@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "title_film.h"
 #include "title_screen.h"
 #include "sprite.h"
 #include "gba/m4a_internal.h"
@@ -569,6 +570,10 @@ static void VBlankCB(void)
 
 void CB2_InitTitleScreen(void)
 {
+#ifdef TITLE_FILM
+    SetMainCallback2(CB2_InitTitleFilm);
+    return;
+#endif
     switch (gMain.state)
     {
     default:

@@ -60,4 +60,8 @@
 // normal start back.
 #define KURONIA_TILE_TEST
 
+// The title screen is a film played from the cartridge (src/title_film.c, made by
+// tools/title_mock/animate_fmv.py). Remove this line to get the original title screen back.
+#define TITLE_FILM
+
 #endif // GUARD_CONFIG_H

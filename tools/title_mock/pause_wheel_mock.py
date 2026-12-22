@@ -15,13 +15,13 @@ def keycap(im, d, x, y, label):
 def base(sel):
     w = m.world(); im = Image.fromarray((np.asarray(w).astype(float) * 0.5).astype(np.uint8)); d = ImageDraw.Draw(im)
     cx, cy, r = -46, 73, 98
-    d.ellipse((cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2), fill=ACCENT); d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CARD)
+    d.ellipse((cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2), fill=(58, 68, 94)); d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=CARD)
     d.ellipse((cx - r + 16, cy - r + 16, cx + r - 16, cy + r - 16), outline=(44, 52, 72))
     # the chosen option: a lit band across the wheel that goes on as a tag with its name
     name = OPTIONS[sel][0]; tw = m.width(name, 'narrow')
-    d.rectangle((0, cy - 19, cx + r - 1, cy + 19), fill=SEL)
-    d.polygon([(cx + r - 1, cy - 9), (cx + r + tw + 12, cy - 9), (cx + r + tw + 18, cy), (cx + r + tw + 12, cy + 9), (cx + r - 1, cy + 9)], fill=SEL)
-    d.line((0, cy - 19, cx + r - 2, cy - 19), fill=(120, 200, 255)); d.line((0, cy + 19, cx + r - 2, cy + 19), fill=(120, 200, 255))
+    # no fill behind it: the chosen one is the bright one, with its name on a dark tag beside the wheel
+    d.polygon([(cx + r + 1, cy - 9), (cx + r + tw + 12, cy - 9), (cx + r + tw + 18, cy), (cx + r + tw + 12, cy + 9), (cx + r + 1, cy + 9)], fill=CARD)
+    d.line((cx + r + 4, cy + 9, cx + r + tw + 12, cy + 9), fill=ACCENT)
     ic = Image.open(D + OPTIONS[sel][1] + '_selected.png').convert('RGBA'); im.paste(ic, (-1, cy - 16), ic)
     m.text(im, cx + r + 6, cy - 8, name, 'narrow', (255, 255, 255))
     # the one before and the one after: on the wheel, half seen through
@@ -39,14 +39,14 @@ def base(sel):
 
 def team_two_columns(im, d):
     for i in range(6):
-        x = 150 + (i % 2) * 44; y = 6 + (i // 2) * 46
+        x = 128 + (i % 2) * 56; y = 5 + (i // 2) * 46
         if i < len(MONS):
             name, lv, cur, mx, ic, gender, status = MONS[i]
-            d.rounded_rectangle((x, y, x + 40, y + 42), 5, fill=CARD)
-            im.paste(ic, (x + 4, y - 5), ic); t = 'Lv%d' % lv; m.text(im, x + 20 - m.width(t) // 2, y + 19, t, 'small', GOLD)
-            m.hp(d, x + 5, y + 36, 30, cur, mx, (70, 74, 90))
+            d.rounded_rectangle((x, y, x + 52, y + 42), 5, fill=CARD)
+            im.paste(ic, (x, y - 6), ic); t = 'Lv%d' % lv; m.text(im, x + 50 - m.width(t), y + 2, t, 'small', GOLD)
+            m.text(im, x + 5, y + 19, name, 'small', INK); m.hp(d, x + 5, y + 36, 42, cur, mx, (70, 74, 90))
         else:
-            d.rounded_rectangle((x, y, x + 40, y + 42), 5, outline=(60, 68, 90))
+            d.rounded_rectangle((x, y, x + 52, y + 42), 5, outline=(60, 68, 90))
 
 def team_big_cards(im, d):
     for i in range(6):
@@ -64,12 +64,12 @@ def team_big_cards(im, d):
 
 def main():
     pics = []
-    for title, team in (('Equipo en 2 columnas', team_two_columns), ('Equipo en 1 columna, tarjetas grandes', team_big_cards)):
+    for title, team in (('Equipo en 2 columnas anchas, sin fondo azul en la ruleta', team_two_columns),):
         im, d = base(2); team(im, d); pics.append((title, im))
-    out = Image.new('RGB', (2 * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
+    out = Image.new('RGB', (len(pics) * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
     for i, (n, im) in enumerate(pics):
         im = Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)); dd.text((8 + i * 488, 6), n, fill=(240, 240, 240)); out.paste(im.resize((480, 320), Image.NEAREST), (8 + i * 488, 28))
-    out.save('previews/menu/menu_pausa_ruleta_v2.png')
+    out.save('previews/menu/menu_pausa_ruleta_v3.png')
 
 if __name__ == '__main__':
     main()

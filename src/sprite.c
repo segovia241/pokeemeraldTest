@@ -370,6 +370,15 @@ void BuildOamBuffer(void)
             }
         }
 
+        // Kuronia: the sprites that live on the map are compared by their lower edge, where they stand, not by their
+        // upper one: a tall one (a big follower Pokémon) whose feet are lower is in front of a short one beside it.
+        if (sprite->coordOffsetEnabled)
+        {
+            y -= 2 * sprite->centerToCornerVecY;
+            if (y > DISPLAY_HEIGHT - 1)
+                y = DISPLAY_HEIGHT - 1;
+        }
+
         // y in [-128...159], so (159 - y) in [0..287].
         spritePriorities[toSort++]
             = (sprite->oam.priority << 30)

@@ -725,7 +725,7 @@ static void PlaceWheel(void)
         near = far > 0x100 ? 0x100 : far;
         scale = 0x140 - ((0x40 * near) >> 8);
         sprite->x = x + ((16 * scale) >> 8);
-        sprite->y = CARO_TOP + y + h / 2;
+        sprite->y = CARO_TOP + y + h / 2 - 2;      // the pictures sit low in their squares
         matrix = 0x10000 / scale;
         SetOamMatrix(sprite->oam.matrixNum, matrix, 0, 0, matrix);
         if (far < 0x80)

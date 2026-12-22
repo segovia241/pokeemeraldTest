@@ -3874,18 +3874,59 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     gKuroniaCornerArrowWindow = 0;
     if (windowId == B_WIN_MSG && gBattleScripting.windowsType == B_WIN_TYPE_NORMAL)
     {
-        // Kuronia: the message starts 12 from the screen's edge; one line alone sits in the middle of the band
-        const u8 *c;
-        bool32 oneLine = TRUE;
+        // Kuronia: the band is 32 pixels high. A message starts 12 from the screen's edge and is one line in the
+        // middle of the band whenever it fits, in a narrower font if it must (same height of letters). Only what
+        // is still too long goes on two lines, in the short font, whose lines are made to stand 13 apart.
+        static const u8 sOneLineFonts[] = {FONT_NORMAL, FONT_NARROW};
+        static EWRAM_DATA u8 sMessage[sizeof(gDisplayedStringBattle)] = {0};
+        const u32 room = BATTLE_MSG_MAX_WIDTH + 4;
+        bool32 pages = FALSE, lines = FALSE, oneLine = FALSE;
+        u32 i;
 
-        for (c = text; *c != EOS; c++)
+        for (i = 0; text[i] != EOS && i < sizeof(sMessage) - 1; i++)
         {
-            if (*c == CHAR_NEWLINE || *c == CHAR_PROMPT_SCROLL)
-                oneLine = FALSE;
+            sMessage[i] = text[i];
+            if (text[i] == CHAR_PROMPT_CLEAR && text[i + 1] != EOS)
+                pages = TRUE;
+            if (text[i] == CHAR_NEWLINE || text[i] == CHAR_PROMPT_SCROLL)
+                lines = TRUE;
+        }
+        sMessage[i] = EOS;
+
+        if (!pages)
+        {
+            if (lines)                    // as one run of words again
+            {
+                for (i = 0; sMessage[i] != EOS; i++)
+                {
+                    if (sMessage[i] == CHAR_NEWLINE || sMessage[i] == CHAR_PROMPT_SCROLL)
+                        sMessage[i] = CHAR_SPACE;
+                }
+            }
+            for (i = 0; i < ARRAY_COUNT(sOneLineFonts) && !oneLine; i++)
+            {
+                if (GetStringWidth(sOneLineFonts[i], sMessage, printerTemplate.letterSpacing) <= room)
+                {
+                    printerTemplate.fontId = sOneLineFonts[i];
+                    oneLine = TRUE;
+                }
+            }
+            if (!oneLine)
+                BreakStringAutomatic(sMessage, room, BATTLE_MSG_MAX_LINES, FONT_SHORT, SHOW_SCROLL_PROMPT);
+            text = sMessage;
+            printerTemplate.currentChar = text;
         }
         printerTemplate.x = printerTemplate.currentX = printerTemplate.x + 4;
-        printerTemplate.y = printerTemplate.currentY = printerTemplate.y + (oneLine ? 9 : 2);
-        printerTemplate.lineSpacing = (u8)-2;      // two lines are 14 apart (the printer adds this to the font's 16), to fit the band
+        if (oneLine)
+        {
+            printerTemplate.y = printerTemplate.currentY = printerTemplate.y + 9;
+        }
+        else
+        {
+            printerTemplate.fontId = FONT_SHORT;
+            printerTemplate.y = printerTemplate.currentY = printerTemplate.y + 3;
+            printerTemplate.lineSpacing = (u8)-1;      // the printer adds this to the font's 14
+        }
         gKuroniaCornerArrowWindow = windowId + 1;
     }
 

@@ -249,6 +249,11 @@ void NewGameInitData(void)
     SetMonMoveSlot(&gPlayerParty[0], MOVE_CRUNCH, 3);
     ScriptGiveMon(SPECIES_KYUREM, 68, ITEM_NONE);
     FlagSet(FLAG_SYS_POKEMON_GET);
+    {
+        u32 badge;      // all eight badges, so that the team obeys
+        for (badge = FLAG_BADGE01_GET; badge <= FLAG_BADGE08_GET; badge++)
+            FlagSet(badge);
+    }
 #endif
 }
 

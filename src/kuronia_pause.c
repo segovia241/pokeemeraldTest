@@ -42,12 +42,12 @@ extern bool8 gKuroniaLightHidden;
 #define WHEEL_RADIUS        96
 #define WHEEL_STEP          22          // of 256 in a turn: some 31 degrees between options
 
-#define CARD_W              66
-#define CARD_H              44
+#define CARD_W              64
+#define CARD_H              42
 #define CARD_PITCH_X        68
 #define CARD_PITCH_Y        48
 #define TEAM_LEFT           13          // in tiles
-#define TEAM_X0             1           // the first card's left edge inside the window
+#define TEAM_X0             2           // the first card's left edge inside the window
 
 #define SLIDE_FRAMES        4
 #define DIM_STEPS           4
@@ -55,16 +55,16 @@ extern bool8 gKuroniaLightHidden;
 #define FADE_STEPS          6
 
 // The body's colors (palette PAL_BODY).
-enum { C_NONE, C_CARD, C_EDGE, C_WHITE, C_SOFT, C_GOLD, C_GREEN, C_YELLOW, C_RED, C_DARK, C_EXP, C_PURPLE, C_ACCENT, C_KEY, C_ORANGE, C_INFO };
+enum { C_NONE, C_CARD, C_EDGE, C_WHITE, C_SOFT, C_GREEN_D, C_GREEN, C_YELLOW, C_RED, C_DARK, C_EXP, C_PURPLE, C_ACCENT, C_KEY, C_YELLOW_D, C_RED_D };
 // The header's (palette PAL_HEAD): 1 + 2 * slot and 2 + 2 * slot are that card's types.
 enum { H_WHITE = 13, H_GOLD = 14, H_EDGE = 15 };
 
 static const u16 sBodyPalette[16] =
 {
     [C_NONE] = RGB(0, 31, 0), [C_CARD] = RGB(2, 3, 4), [C_EDGE] = RGB(12, 14, 19), [C_WHITE] = RGB(30, 30, 31),
-    [C_SOFT] = RGB(19, 20, 23), [C_GOLD] = RGB(31, 27, 11), [C_GREEN] = RGB(8, 26, 14), [C_YELLOW] = RGB(30, 24, 6),
-    [C_RED] = RGB(29, 9, 8), [C_DARK] = RGB(1, 1, 2), [C_EXP] = RGB(10, 24, 31), [C_PURPLE] = RGB(22, 11, 26),
-    [C_ACCENT] = RGB(7, 19, 29), [C_KEY] = RGB(7, 8, 12), [C_ORANGE] = RGB(31, 17, 6), [C_INFO] = RGB(21, 25, 30),
+    [C_SOFT] = RGB(19, 20, 23), [C_GREEN_D] = RGB(0, 17, 5), [C_GREEN] = RGB(0, 31, 9), [C_YELLOW] = RGB(30, 22, 0),
+    [C_RED] = RGB(31, 6, 8), [C_DARK] = RGB(1, 1, 2), [C_EXP] = RGB(10, 24, 31), [C_PURPLE] = RGB(22, 11, 26),
+    [C_ACCENT] = RGB(7, 19, 29), [C_KEY] = RGB(7, 8, 12), [C_YELLOW_D] = RGB(19, 12, 2), [C_RED_D] = RGB(18, 4, 6),
 };
 
 static const u16 sTypeColors[NUMBER_OF_MON_TYPES] =
@@ -204,7 +204,7 @@ static const u8 *StatusName(struct Pokemon *mon, u32 *color)
     *color = 0;
     if (GetMonData(mon, MON_DATA_HP) == 0)
     {
-        *color = C_RED;
+        *color = C_RED_D;
         return sText_Fnt;
     }
     if (status & STATUS1_PSN_ANY)
@@ -229,13 +229,13 @@ static const u8 *StatusName(struct Pokemon *mon, u32 *color)
     }
     if (status & STATUS1_BURN)
     {
-        *color = C_ORANGE;
+        *color = C_RED;
         return sText_Brn;
     }
     return NULL;
 }
 
-#define EXP_W 27
+#define EXP_W 25
 
 // How much of the line to the next level is filled.
 static u32 ExpFill(struct Pokemon *mon, u32 width)
@@ -277,7 +277,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     FillWindowPixelRect(win, c1, x0, y0, CARD_W, 16);
     for (y = 0; y < 16; y++)
     {
-        s32 from = 48 - y / 2;
+        s32 from = 46 - y / 2;
 
         FillWindowPixelRect(win, c2, x0 + from, y0 + y, CARD_W - from, 1);
         Px(win, x0 + from - 1, y0 + y, H_EDGE);
@@ -305,7 +305,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     for (y = 0; y < 21; y++)
     {
         static const u8 sHalf[21] = { 6, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 14, 14, 14, 13, 13, 12, 11, 10, 9, 6 };
-        FillWindowPixelRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 20 + y, sHalf[y] * 2, 1);
+        FillWindowPixelRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 19 + y, sHalf[y] * 2, 1);
     }
 
     // Header: the name, and the level at the right end.
@@ -327,7 +327,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
 
     // Body, right of the icon. First row: HP's label, the gender, and the state as a tag in its color.
     x = x0 + 36;
-    Print(win, FONT_SMALL_NARROW, x, y0 + 16, C_SOFT, 0, sText_HP);
+    Print(win, FONT_SMALL_NARROW, x, y0 + 15, C_SOFT, 0, sText_HP);
     {
         u32 gender = GetMonGender(mon);
         u32 stateColor;
@@ -336,39 +336,42 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         if (state != NULL)
         {
             w = GetStringWidth(FONT_SMALL_NARROWER, state, 0);
-            FillWindowPixelRect(win, stateColor, x0 + CARD_W - 6 - w, y0 + 18, w + 3, 9);
-            Px(win, x0 + CARD_W - 6 - w, y0 + 18, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 18, C_CARD);
-            Px(win, x0 + CARD_W - 6 - w, y0 + 26, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 26, C_CARD);
-            Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 4 - w, y0 + 16, stateColor == C_RED ? C_WHITE : C_DARK, 0, state);
+            FillWindowPixelRect(win, stateColor, x0 + CARD_W - 6 - w, y0 + 17, w + 3, 8);
+            Px(win, x0 + CARD_W - 6 - w, y0 + 17, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 17, C_CARD);
+            Px(win, x0 + CARD_W - 6 - w, y0 + 24, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 24, C_CARD);
+            Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 4 - w, y0 + 14, stateColor == C_RED_D ? C_WHITE : C_DARK, 0, state);
         }
         else if (gender == MON_MALE)
-            Print(win, FONT_SMALL, x0 + CARD_W - 10, y0 + 16, C_ACCENT, 0, gText_MaleSymbol);
+            Print(win, FONT_SMALL, x0 + CARD_W - 10, y0 + 15, C_ACCENT, 0, gText_MaleSymbol);
         else if (gender == MON_FEMALE)
-            Print(win, FONT_SMALL, x0 + CARD_W - 10, y0 + 16, C_RED, 0, gText_FemaleSymbol);
+            Print(win, FONT_SMALL, x0 + CARD_W - 10, y0 + 15, C_RED, 0, gText_FemaleSymbol);
     }
 
     // Second row: HP in numbers. Then its bar, and under it the way to the next level.
     {
         u32 hp = GetMonData(mon, MON_DATA_HP), maxHp = GetMonData(mon, MON_DATA_MAX_HP);
-        u32 fill, color, barW = EXP_W;
+        u32 fill, color, edge, barW = EXP_W;
         u8 *end;
 
         end = ConvertIntToDecimalStringN(text, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
         *end++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
         w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
-        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 25, C_WHITE, 0, text);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 22, C_WHITE, 0, text);
 
         if (maxHp == 0)
             maxHp = 1;
         fill = hp * barW / maxHp;
         if (hp != 0 && fill == 0)
             fill = 1;
+        // As in battle: a bright line between two darker ones.
         color = hp * 2 > maxHp ? C_GREEN : hp * 5 > maxHp ? C_YELLOW : C_RED;
-        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 36, barW, 3);
-        FillWindowPixelRect(win, color, x0 + 36, y0 + 36, fill, 3);
-        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 40, barW, 1);
-        FillWindowPixelRect(win, C_EXP, x0 + 36, y0 + 40, ExpFill(mon, barW), 1);
+        edge = hp * 2 > maxHp ? C_GREEN_D : hp * 5 > maxHp ? C_YELLOW_D : C_RED_D;
+        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 34, barW, 3);
+        FillWindowPixelRect(win, edge, x0 + 36, y0 + 34, fill, 3);
+        FillWindowPixelRect(win, color, x0 + 36, y0 + 35, fill, 1);
+        FillWindowPixelRect(win, C_DARK, x0 + 36, y0 + 38, barW, 1);
+        FillWindowPixelRect(win, C_EXP, x0 + 36, y0 + 38, ExpFill(mon, barW), 1);
     }
     (void)species;
 }
@@ -383,7 +386,7 @@ static void DrawTeam(void)
     for (i = 0; i < 16; i++)
         headPalette[i] = 0;
     headPalette[H_WHITE] = sBodyPalette[C_WHITE];
-    headPalette[H_GOLD] = sBodyPalette[C_GOLD];
+    headPalette[H_GOLD] = RGB(31, 27, 11);
     headPalette[H_EDGE] = sBodyPalette[C_EDGE];
 
     FillWindowPixelBuffer(sPause->teamWindow, PIXEL_FILL(0));
@@ -398,7 +401,7 @@ static void DrawTeam(void)
         sPause->monSpecies[i] = species;
         sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
                                               TEAM_LEFT * 8 + TEAM_X0 + (i % 2) * CARD_PITCH_X + 18,
-                                              (i / 2) * CARD_PITCH_Y + 28, 0, personality);
+                                              (i / 2) * CARD_PITCH_Y + 27, 0, personality);
         if (sPause->monSprites[i] != MAX_SPRITES)
             gSprites[sPause->monSprites[i]].oam.priority = 0;
     }
@@ -442,23 +445,17 @@ static void DrawBar(void)
     FillWindowPixelBuffer(win, PIXEL_FILL(0));
     FillWindowPixelRect(win, C_ACCENT, 0, 4, 240, 1);
     FillWindowPixelRect(win, C_DARK, 0, 5, 240, 19);
-    // The third row of cards ends below the team's window: its last four lines are drawn here, above the bar.
+    // The third row of cards ends below the team's window: its last two lines are drawn here, above the bar.
     for (x = 4; x < (s32)CalculatePlayerPartyCount() && x < PARTY_SIZE; x++)
     {
         s32 x0 = TEAM_LEFT * 8 + TEAM_X0 + (x % 2) * CARD_PITCH_X;
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][x];
 
-        FillWindowPixelRect(win, C_CARD, x0, 0, CARD_W, 3);
-        FillWindowPixelRect(win, C_EDGE, x0, 0, 1, 3);
-        FillWindowPixelRect(win, C_EDGE, x0 + CARD_W - 1, 0, 1, 3);
-        FillWindowPixelRect(win, C_EDGE, x0, 3, CARD_W, 1);
-        Px(win, x0, 3, 0); Px(win, x0 + 1, 3, 0); Px(win, x0, 2, 0); Px(win, x0 + 1, 2, C_EDGE);
-        Px(win, x0 + CARD_W - 1, 3, 0); Px(win, x0 + CARD_W - 2, 3, 0); Px(win, x0 + CARD_W - 1, 2, 0); Px(win, x0 + CARD_W - 2, 2, C_EDGE);
-        if (!GetMonData(mon, MON_DATA_IS_EGG))
-        {
-            FillWindowPixelRect(win, C_DARK, x0 + 36, 0, EXP_W, 1);
-            FillWindowPixelRect(win, C_EXP, x0 + 36, 0, ExpFill(mon, EXP_W), 1);
-        }
+        FillWindowPixelRect(win, C_CARD, x0, 0, CARD_W, 1);
+        FillWindowPixelRect(win, C_EDGE, x0, 1, CARD_W, 1);
+        Px(win, x0, 1, 0); Px(win, x0 + 1, 1, 0); Px(win, x0, 0, 0); Px(win, x0 + 1, 0, C_EDGE);
+        Px(win, x0 + CARD_W - 1, 1, 0); Px(win, x0 + CARD_W - 2, 1, 0); Px(win, x0 + CARD_W - 1, 0, 0); Px(win, x0 + CARD_W - 2, 0, C_EDGE);
+        (void)mon;
     }
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     Print(win, FONT_NARROW, 6, 6, C_WHITE, 0, text);
@@ -540,7 +537,7 @@ static void DrawWheelText(void)
     Print(win, FONT_NARROW, x, 37, C_WHITE, C_DARK, OptionName(option));
     FillWindowPixelRect(win, C_ACCENT, x, 54, w < 36 ? 36 : w, 1);
     OptionInfo(option, text);
-    Print(win, FONT_SMALL_NARROW, x, 54, C_INFO, C_DARK, text);
+    Print(win, FONT_SMALL_NARROW, x, 54, C_EXP, C_DARK, text);
     if (sPause->count > 2)
         Print(win, FONT_SMALL_NARROW, 2, 0, C_SOFT, C_DARK, OptionName(OptionAt(chosen - 1)));
     if (sPause->count > 1)

@@ -37,6 +37,7 @@
 #include "script.h"
 #include "sound.h"
 #include "start_menu.h"
+#include "kuronia_pause.h"
 #include "strings.h"
 #include "string_util.h"
 #include "task.h"
@@ -87,6 +88,8 @@ COMMON_DATA bool8 (*gMenuCallback)(void) = NULL;
 EWRAM_DATA static u8 sSafariBallsWindowId = 0;
 EWRAM_DATA static u8 sBattlePyramidFloorWindowId = 0;
 EWRAM_DATA static u8 sStartMenuCursorPos = 0;
+EWRAM_DATA static bool8 sKuroniaPause = 0;                // the menu is the wheel over the map (kuronia_pause.c)
+EWRAM_DATA static bool8 (*sKuroniaNext)(void) = NULL;     // what follows once the screen has gone black
 EWRAM_DATA static u8 sNumStartMenuActions = 0;
 EWRAM_DATA static u8 sCurrentStartMenuActions[9] = {0};
 EWRAM_DATA static s8 sInitStartMenuData[2] = {0};
@@ -119,6 +122,9 @@ static bool8 BattlePyramidRetireStartCallback(void);
 static bool8 BattlePyramidRetireReturnCallback(void);
 static bool8 BattlePyramidRetireCallback(void);
 static bool8 HandleStartMenuInput(void);
+static bool8 HandleKuroniaPauseInput(void);
+static bool8 KuroniaPauseLeaveCallback(void);
+static void OpenKuroniaPause(void);
 
 // Save dialog callbacks
 static u8 SaveConfirmSaveCallback(void);
@@ -283,6 +289,7 @@ static void HideStartMenuDebug(void);
 static void BuildStartMenuActions(void)
 {
     sNumStartMenuActions = 0;
+    sKuroniaPause = FALSE;
 
     if (IsOverworldLinkActive() == TRUE)
     {
@@ -313,7 +320,10 @@ static void BuildStartMenuActions(void)
         if (DEBUG_OVERWORLD_MENU == TRUE && DEBUG_OVERWORLD_IN_MENU == TRUE)
             BuildDebugStartMenu();
         else
+        {
             BuildNormalStartMenu();
+            sKuroniaPause = TRUE;
+        }
     }
 }
 
@@ -517,6 +527,11 @@ static bool32 InitStartMenuStep(void)
         sInitStartMenuData[0]++;
         break;
     case 2:
+        if (sKuroniaPause)
+        {
+            OpenKuroniaPause();
+            return TRUE;
+        }
         LoadMessageBoxAndBorderGfx();
         DrawStdWindowFrame(AddStartMenuWindow(sNumStartMenuActions), FALSE);
         sInitStartMenuData[1] = 0;
@@ -616,8 +631,74 @@ void ShowStartMenu(void)
     LockPlayerFieldControls();
 }
 
+// The wheel's options, in the order of the menu's list; saving, the options and leaving are keys of their own.
+static const u8 sKuroniaPauseActions[KPAUSE_OPTION_COUNT] =
+{
+    [KPAUSE_POKEDEX] = MENU_ACTION_POKEDEX, [KPAUSE_DEXNAV] = MENU_ACTION_DEXNAV, [KPAUSE_POKEMON] = MENU_ACTION_POKEMON,
+    [KPAUSE_BAG] = MENU_ACTION_BAG, [KPAUSE_POKENAV] = MENU_ACTION_POKENAV, [KPAUSE_PLAYER] = MENU_ACTION_PLAYER,
+};
+
+static void OpenKuroniaPause(void)
+{
+    u8 options[KPAUSE_OPTION_COUNT];
+    u32 i, j, count = 0;
+
+    for (i = 0; i < sNumStartMenuActions; i++)
+    {
+        for (j = 0; j < KPAUSE_OPTION_COUNT; j++)
+        {
+            if (sKuroniaPauseActions[j] == sCurrentStartMenuActions[i])
+                options[count++] = j;
+        }
+    }
+    KuroniaPause_Open(options, count);
+}
+
+static bool8 KuroniaPauseLeaveCallback(void)
+{
+    if (KuroniaPause_FadeOut())
+        gMenuCallback = sKuroniaNext;
+    return FALSE;
+}
+
+static bool8 HandleKuroniaPauseInput(void)
+{
+    u32 action;
+
+    switch (KuroniaPause_Input())
+    {
+    case KPAUSE_INPUT_CHOSE:
+        action = sKuroniaPauseActions[KuroniaPause_Chosen()];
+        PlaySE(SE_SELECT);
+        if (action == MENU_ACTION_POKEDEX && GetNationalPokedexCount(FLAG_GET_SEEN) == 0)
+            return FALSE;
+        if (action == MENU_ACTION_DEXNAV && MapHasNoEncounterData())
+            return FALSE;
+        sKuroniaNext = sStartMenuItems[action].func.u8_void;
+        gMenuCallback = KuroniaPauseLeaveCallback;
+        return FALSE;
+    case KPAUSE_INPUT_OPTIONS:
+        PlaySE(SE_SELECT);
+        sKuroniaNext = StartMenuOptionCallback;
+        gMenuCallback = KuroniaPauseLeaveCallback;
+        return FALSE;
+    case KPAUSE_INPUT_SAVE:
+        PlaySE(SE_SELECT);
+        KuroniaPause_Close();       // the save's own windows take over; if it is called off, the menu opens again
+        gMenuCallback = StartMenuSaveCallback;
+        return FALSE;
+    case KPAUSE_INPUT_CLOSE:
+        HideStartMenu();
+        return TRUE;
+    }
+    return FALSE;
+}
+
 static bool8 HandleStartMenuInput(void)
 {
+    if (sKuroniaPause)
+        return HandleKuroniaPauseInput();
+
     if (JOY_NEW(DPAD_UP))
     {
         PlaySE(SE_SELECT);
@@ -1472,6 +1553,13 @@ void SaveForBattleTowerLink(void)
 
 static void HideStartMenuWindow(void)
 {
+    if (sKuroniaPause)
+    {
+        KuroniaPause_Close();
+        ScriptUnfreezeObjectEvents();
+        UnlockPlayerFieldControls();
+        return;
+    }
     ClearStdWindowAndFrame(GetStartMenuWindowId(), TRUE);
     RemoveStartMenuWindow();
     ScriptUnfreezeObjectEvents();

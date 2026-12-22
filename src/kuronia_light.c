@@ -60,6 +60,7 @@ static const s16 sClouds[CLOUDS][3] = {{40, 30, FALSE}, {250, 150, TRUE}, {330, 
 static EWRAM_DATA u8 sSprites[CLOUD_SPRITES] = {0};
 static EWRAM_DATA bool8 sSpritesMade = FALSE;
 static EWRAM_DATA bool8 sCloudsShown = FALSE;
+EWRAM_DATA bool8 gKuroniaLightHidden = FALSE;     // the pause menu is up: its own sprites must not be shaded
 static EWRAM_DATA bool8 sOnScreen = FALSE;      // the registers on screen are this file's
 static EWRAM_DATA u32 sClock = 0;
 
@@ -121,7 +122,8 @@ static bool32 CloudsBelong(void)
 {
     u32 weather = GetCurrentWeather();
 
-    return IsMapTypeOutdoors(gMapHeader.mapType)
+    return !gKuroniaLightHidden
+        && IsMapTypeOutdoors(gMapHeader.mapType)
         && (weather == WEATHER_NONE || weather == WEATHER_SUNNY)
         && gTimeOfDay != TIME_NIGHT;
 }

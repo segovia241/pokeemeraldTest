@@ -1,0 +1,816 @@
+#include "global.h"
+#include "kuronia_pause.h"
+#include "bg.h"
+#include "constants/rgb.h"
+#include "data.h"
+#include "event_data.h"
+#include "field_weather.h"
+#include "gpu_regs.h"
+#include "item.h"
+#include "main.h"
+#include "malloc.h"
+#include "menu.h"
+#include "overworld.h"
+#include "palette.h"
+#include "pokedex.h"
+#include "pokemon.h"
+#include "pokemon_icon.h"
+#include "region_map.h"
+#include "sound.h"
+#include "sprite.h"
+#include "string_util.h"
+#include "strings.h"
+#include "task.h"
+#include "text.h"
+#include "trig.h"
+#include "window.h"
+#include "constants/songs.h"
+
+// See kuronia_pause.h. The map is darkened through its palettes (the menu's own sprites must stay bright, so the
+// hardware's darkening of all sprites would not do); what the palettes were is kept and put back on closing.
+
+extern bool8 gKuroniaLightHidden;
+
+#define POKE_ICON_BASE_PAL_TAG 56000      // as in pokemon_icon.c
+#define TAG_WHEEL           0xD7F0      // tiles: + the option; palettes: + 0 plain, + 1 chosen
+#define PAL_BODY            13
+#define PAL_HEAD            14
+
+#define WHEEL_HUB_X         (-33)
+#define WHEEL_HUB_Y         70
+#define WHEEL_RADIUS        64
+#define WHEEL_STEP          32          // of 256 in a turn: 45 degrees between options
+
+#define CARD_W              64
+#define CARD_H              40
+#define CARD_PITCH_X        68
+#define CARD_PITCH_Y        48
+#define TEAM_LEFT           13          // in tiles
+#define TEAM_X0             2           // the first card's left edge inside the window
+
+#define DIM_STEPS           4
+#define DIM_LEVEL           7           // of 16: how bright the map stays
+#define FADE_STEPS          6
+
+// The body's colors (palette PAL_BODY).
+enum { C_NONE, C_CARD, C_EDGE, C_WHITE, C_SOFT, C_GOLD, C_GREEN, C_YELLOW, C_RED, C_DARK, C_EXP, C_MEDAL, C_ACCENT, C_KEY, C_BAR, C_INFO };
+// The header's (palette PAL_HEAD): 1 + 2 * slot and 2 + 2 * slot are that card's types.
+enum { H_WHITE = 13, H_GOLD = 14, H_EDGE = 15 };
+
+static const u16 sBodyPalette[16] =
+{
+    [C_NONE] = RGB(0, 31, 0), [C_CARD] = RGB(2, 3, 4), [C_EDGE] = RGB(12, 14, 19), [C_WHITE] = RGB(30, 30, 31),
+    [C_SOFT] = RGB(19, 20, 23), [C_GOLD] = RGB(31, 27, 11), [C_GREEN] = RGB(8, 26, 14), [C_YELLOW] = RGB(30, 24, 6),
+    [C_RED] = RGB(29, 9, 8), [C_DARK] = RGB(1, 1, 2), [C_EXP] = RGB(10, 24, 31), [C_MEDAL] = RGB(4, 5, 8),
+    [C_ACCENT] = RGB(7, 19, 29), [C_KEY] = RGB(9, 10, 14), [C_BAR] = RGB(2, 2, 3), [C_INFO] = RGB(21, 25, 30),
+};
+
+static const u16 sTypeColors[NUMBER_OF_MON_TYPES] =
+{
+    [TYPE_NORMAL] = RGB(21, 21, 15), [TYPE_FIGHTING] = RGB(24, 6, 5), [TYPE_FLYING] = RGB(21, 18, 30),
+    [TYPE_POISON] = RGB(20, 8, 20), [TYPE_GROUND] = RGB(28, 24, 13), [TYPE_ROCK] = RGB(23, 20, 7),
+    [TYPE_BUG] = RGB(21, 23, 4), [TYPE_GHOST] = RGB(14, 11, 19), [TYPE_STEEL] = RGB(23, 23, 26),
+    [TYPE_MYSTERY] = RGB(13, 20, 18), [TYPE_FIRE] = RGB(30, 16, 6), [TYPE_WATER] = RGB(13, 18, 30),
+    [TYPE_GRASS] = RGB(15, 25, 10), [TYPE_ELECTRIC] = RGB(31, 26, 6), [TYPE_PSYCHIC] = RGB(31, 11, 17),
+    [TYPE_ICE] = RGB(19, 27, 27), [TYPE_DRAGON] = RGB(14, 11, 27), [TYPE_DARK] = RGB(14, 11, 9),
+    [TYPE_FAIRY] = RGB(29, 19, 22),
+};
+
+static const u32 sIconGfx_Pokedex[] = INCBIN_U32("graphics/kuronia/pause/pokedex.4bpp");
+static const u32 sIconGfx_DexNav[] = INCBIN_U32("graphics/kuronia/pause/dexnav.4bpp");
+static const u32 sIconGfx_Pokemon[] = INCBIN_U32("graphics/kuronia/pause/pokemon.4bpp");
+static const u32 sIconGfx_Bag[] = INCBIN_U32("graphics/kuronia/pause/bag.4bpp");
+static const u32 sIconGfx_PokeNav[] = INCBIN_U32("graphics/kuronia/pause/town_map.4bpp");
+static const u32 sIconGfx_Player[] = INCBIN_U32("graphics/kuronia/pause/trainer_card.4bpp");
+static const u16 sIconPal_Plain[] = INCBIN_U16("graphics/kuronia/pause/pause_plain.gbapal");
+static const u16 sIconPal_Chosen[] = INCBIN_U16("graphics/kuronia/pause/pause_chosen.gbapal");
+
+static const u32 *const sIconGfx[KPAUSE_OPTION_COUNT] =
+{
+    [KPAUSE_POKEDEX] = sIconGfx_Pokedex, [KPAUSE_DEXNAV] = sIconGfx_DexNav, [KPAUSE_POKEMON] = sIconGfx_Pokemon,
+    [KPAUSE_BAG] = sIconGfx_Bag, [KPAUSE_POKENAV] = sIconGfx_PokeNav, [KPAUSE_PLAYER] = sIconGfx_Player,
+};
+
+static const u8 sText_Pokedex[] = _("Pokédex");
+static const u8 sText_DexNav[] = _("DexNav");
+static const u8 sText_Pokemon[] = _("Pokémon");
+static const u8 sText_Bag[] = _("Bag");
+static const u8 sText_PokeNav[] = _("PokéNav");
+static const u8 sText_Seen[] = _("Seen ");
+static const u8 sText_InTeam[] = _(" in team");
+static const u8 sText_Items[] = _(" items");
+static const u8 sText_Badges[] = _(" badges");
+static const u8 sText_Lv[] = _("Lv");
+static const u8 sText_HP[] = _("HP");
+static const u8 sText_Egg[] = _("Egg");
+static const u8 sText_Sel[] = _("SEL");
+static const u8 sText_L[] = _("L");
+static const u8 sText_B[] = _("B");
+static const u8 sText_Save[] = _("Save");
+static const u8 sText_Opt[] = _("Opt.");
+static const u8 sText_Close[] = _("Close");
+static const u8 sText_Psn[] = _("PSN");
+static const u8 sText_Par[] = _("PAR");
+static const u8 sText_Slp[] = _("SLP");
+static const u8 sText_Frz[] = _("FRZ");
+static const u8 sText_Brn[] = _("BRN");
+static const u8 sText_Fnt[] = _("FNT");
+
+static const u8 *const sOptionNames[KPAUSE_OPTION_COUNT] =
+{
+    [KPAUSE_POKEDEX] = sText_Pokedex, [KPAUSE_DEXNAV] = sText_DexNav, [KPAUSE_POKEMON] = sText_Pokemon,
+    [KPAUSE_BAG] = sText_Bag, [KPAUSE_POKENAV] = sText_PokeNav, [KPAUSE_PLAYER] = NULL,
+};
+
+static const struct OamData sWheelOam =
+{
+    .affineMode = ST_OAM_AFFINE_DOUBLE,
+    .shape = SPRITE_SHAPE(32x32),
+    .size = SPRITE_SIZE(32x32),
+    .priority = 0,
+};
+
+static const struct WindowTemplate sTeamWindow = { .bg = 0, .tilemapLeft = TEAM_LEFT, .tilemapTop = 0, .width = 17, .height = 17, .paletteNum = PAL_BODY, .baseBlock = 1 };
+static const struct WindowTemplate sWheelWindow = { .bg = 0, .tilemapLeft = 4, .tilemapTop = 2, .width = 9, .height = 14, .paletteNum = PAL_BODY, .baseBlock = 1 + 17 * 17 };
+static const struct WindowTemplate sBarWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 3, .paletteNum = PAL_BODY, .baseBlock = 1 + 17 * 17 + 9 * 14 };
+
+struct KuroniaPause
+{
+    bool8 open;
+    bool8 dimmed;               // the map's palettes have been darkened (sSaved holds what they were)
+    u8 dimStep;
+    u8 fadeStep;
+    u8 count;
+    u8 options[KPAUSE_OPTION_COUNT];
+    u8 sprites[KPAUSE_OPTION_COUNT];
+    u8 monSprites[PARTY_SIZE];
+    u16 monSpecies[PARTY_SIZE];
+    u8 palettes[2];             // plain, chosen
+    u8 teamWindow;
+    u8 wheelWindow;
+    u8 barWindow;
+    u8 taskId;
+    s32 pos;                    // 8.8: which option is in the middle
+    s32 target;
+    u32 dimMask;                // the palettes that are darkened: bits 0-15 the backgrounds', 16-31 the sprites'
+};
+
+static EWRAM_DATA struct KuroniaPause *sPause = NULL;
+static EWRAM_DATA u16 *sSaved = NULL;
+static EWRAM_DATA u8 sRemembered = 0;       // the option the wheel was left on
+
+static void Task_KuroniaPause(u8 taskId);
+
+// ---------------------------------------------------------------------------------------------------------------
+// Drawing on the windows
+// ---------------------------------------------------------------------------------------------------------------
+
+static void Px(u32 window, s32 x, s32 y, u32 color)
+{
+    u32 w = gWindows[window].window.width;
+    u8 *p;
+
+    if (x < 0 || y < 0 || x >= (s32)(w * 8) || y >= gWindows[window].window.height * 8)
+        return;
+    p = &gWindows[window].tileData[((y >> 3) * w + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)];
+    if (x & 1)
+        *p = (*p & 0x0F) | (color << 4);
+    else
+        *p = (*p & 0xF0) | color;
+}
+
+static void Print(u32 window, u32 font, s32 x, s32 y, u32 fg, u32 shadow, const u8 *str)
+{
+    u8 colors[3] = { 0, fg, shadow };
+
+    AddTextPrinterParameterized3(window, font, x, y, colors, TEXT_SKIP_DRAW, str);
+}
+
+static u16 Darker(u16 color, u32 sixteenths)
+{
+    return RGB(GET_R(color) * sixteenths >> 4, GET_G(color) * sixteenths >> 4, GET_B(color) * sixteenths >> 4);
+}
+
+static const u8 *StatusName(struct Pokemon *mon)
+{
+    u32 status = GetMonData(mon, MON_DATA_STATUS);
+
+    if (GetMonData(mon, MON_DATA_HP) == 0)
+        return sText_Fnt;
+    if (status & STATUS1_PSN_ANY)
+        return sText_Psn;
+    if (status & STATUS1_PARALYSIS)
+        return sText_Par;
+    if (status & STATUS1_SLEEP)
+        return sText_Slp;
+    if (status & STATUS1_FREEZE)
+        return sText_Frz;
+    if (status & STATUS1_BURN)
+        return sText_Brn;
+    return NULL;
+}
+
+// One card: a header in the colors of the two types with the name; below, level, state, HP and experience. The
+// icon is a sprite laid over its left half.
+static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
+{
+    u32 win = sPause->teamWindow;
+    s32 x0 = TEAM_X0 + (slot % 2) * CARD_PITCH_X;
+    s32 y0 = (slot / 2) * CARD_PITCH_Y;
+    u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+    bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
+    u32 realSpecies = GetMonData(mon, MON_DATA_SPECIES);
+    u32 c1 = 1 + 2 * slot, c2 = 2 + 2 * slot;
+    u32 type1 = gSpeciesInfo[realSpecies].types[0], type2 = gSpeciesInfo[realSpecies].types[1];
+    u8 text[32];
+    s32 x, y, w;
+
+    if (isEgg)
+        type1 = type2 = TYPE_NORMAL;
+    headPalette[c1] = Darker(sTypeColors[type1 < NUMBER_OF_MON_TYPES ? type1 : TYPE_NORMAL], 11);
+    headPalette[c2] = Darker(sTypeColors[type2 < NUMBER_OF_MON_TYPES ? type2 : TYPE_NORMAL], 10);
+
+    // Header: the first type's color at the left, the second's at the right, woven together in the middle.
+    FillWindowPixelRect(win, c1, x0, y0, 40, 16);
+    FillWindowPixelRect(win, c2, x0 + 56, y0, 8, 16);
+    for (y = 0; y < 16; y++)
+    {
+        for (x = 40; x < 56; x++)
+        {
+            static const u8 sWeave[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
+            Px(win, x0 + x, y0 + y, (u32)(x - 40) > sWeave[y & 3][x & 3] ? c2 : c1);
+        }
+    }
+    // Body.
+    FillWindowPixelRect(win, C_CARD, x0, y0 + 16, CARD_W, CARD_H - 16);
+    // The edge, with the corners cut round. The header's edge is drawn in the header's palette, the body's in its own.
+    FillWindowPixelRect(win, H_EDGE, x0, y0, CARD_W, 1);
+    FillWindowPixelRect(win, H_EDGE, x0, y0, 1, 16);
+    FillWindowPixelRect(win, H_EDGE, x0 + CARD_W - 1, y0, 1, 16);
+    FillWindowPixelRect(win, C_EDGE, x0, y0 + 16, 1, CARD_H - 16);
+    FillWindowPixelRect(win, C_EDGE, x0 + CARD_W - 1, y0 + 16, 1, CARD_H - 16);
+    FillWindowPixelRect(win, C_EDGE, x0, y0 + CARD_H - 1, CARD_W, 1);
+    for (x = 0; x < 2; x++)
+    {
+        s32 left = x0, right = x0 + CARD_W - 1, top = y0, bottom = y0 + CARD_H - 1;
+        s32 cx = x ? right : left, in = x ? -1 : 1;
+
+        Px(win, cx, top, 0); Px(win, cx + in, top, 0); Px(win, cx, top + 1, 0);
+        Px(win, cx + in, top + 1, H_EDGE);
+        Px(win, cx, bottom, 0); Px(win, cx + in, bottom, 0); Px(win, cx, bottom - 1, 0);
+        Px(win, cx + in, bottom - 1, C_EDGE);
+    }
+    // A stand behind the icon.
+    for (y = 0; y < 21; y++)
+    {
+        static const u8 sHalf[21] = { 6, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 14, 14, 14, 13, 13, 12, 11, 10, 9, 6 };
+        FillWindowPixelRect(win, C_MEDAL, x0 + 16 - sHalf[y], y0 + 17 + y, sHalf[y] * 2, 1);
+    }
+
+    // Name.
+    if (isEgg)
+    {
+        Print(win, FONT_SMALL, x0 + 5, y0 + 2, H_WHITE, H_EDGE, sText_Egg);
+        return;
+    }
+    GetMonData(mon, MON_DATA_NICKNAME, text);
+    StringGet_Nickname(text);
+    Print(win, FONT_SMALL_NARROW, x0 + 5, y0 + 2, H_WHITE, H_EDGE, text);
+
+    // Level, and the state at its right.
+    x = x0 + 35;
+    Print(win, FONT_SMALL_NARROW, x, y0 + 14, C_GOLD, 0, sText_Lv);
+    ConvertIntToDecimalStringN(text, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+    Print(win, FONT_SMALL_NARROW, x + GetStringWidth(FONT_SMALL_NARROW, sText_Lv, 0), y0 + 14, C_GOLD, 0, text);
+    if (StatusName(mon) != NULL)
+    {
+        w = GetStringWidth(FONT_SMALL_NARROW, StatusName(mon), 0);
+        FillWindowPixelRect(win, GetMonData(mon, MON_DATA_HP) == 0 ? C_RED : C_YELLOW, x0 + CARD_W - 5 - w, y0 + 17, w + 2, 8);
+        Print(win, FONT_SMALL_NARROW, x0 + CARD_W - 4 - w, y0 + 14, C_DARK, 0, StatusName(mon));
+    }
+    else
+    {
+        u32 gender = GetMonGender(mon);
+
+        if (gender == MON_MALE)
+            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 14, C_ACCENT, 0, gText_MaleSymbol);
+        else if (gender == MON_FEMALE)
+            Print(win, FONT_SMALL, x0 + CARD_W - 9, y0 + 14, C_RED, 0, gText_FemaleSymbol);
+    }
+
+    // HP in numbers, then as a bar; the line under it is the way to the next level.
+    {
+        u32 hp = GetMonData(mon, MON_DATA_HP), maxHp = GetMonData(mon, MON_DATA_MAX_HP);
+        u32 level = GetMonData(mon, MON_DATA_LEVEL);
+        u32 growth = gSpeciesInfo[realSpecies].growthRate;
+        u32 fill, color, barW = 26;
+        u8 *end;
+
+        end = ConvertIntToDecimalStringN(text, hp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        *end++ = CHAR_SLASH;
+        ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 3);
+        w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 22, C_WHITE, 0, text);
+
+        if (maxHp == 0)
+            maxHp = 1;
+        fill = hp * barW / maxHp;
+        if (hp != 0 && fill == 0)
+            fill = 1;
+        color = hp * 2 > maxHp ? C_GREEN : hp * 5 > maxHp ? C_YELLOW : C_RED;
+        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 33, barW, 3);
+        FillWindowPixelRect(win, color, x0 + 35, y0 + 33, fill, 3);
+        FillWindowPixelRect(win, C_DARK, x0 + 35, y0 + 37, barW, 1);
+        if (level >= MAX_LEVEL)
+            fill = barW;
+        else
+        {
+            u32 from = gExperienceTables[growth][level], to = gExperienceTables[growth][level + 1];
+            u32 exp = GetMonData(mon, MON_DATA_EXP);
+
+            fill = (to > from && exp > from) ? (exp - from) * barW / (to - from) : 0;
+            if (fill > barW)
+                fill = barW;
+        }
+        FillWindowPixelRect(win, C_EXP, x0 + 35, y0 + 37, fill, 1);
+    }
+    (void)species;
+}
+
+static void DrawTeam(void)
+{
+    u16 headPalette[16];
+    u16 *map;
+    u32 i, count = CalculatePlayerPartyCount();
+    s32 x, y;
+
+    for (i = 0; i < 16; i++)
+        headPalette[i] = 0;
+    headPalette[H_WHITE] = sBodyPalette[C_WHITE];
+    headPalette[H_GOLD] = sBodyPalette[C_GOLD];
+    headPalette[H_EDGE] = sBodyPalette[C_EDGE];
+
+    FillWindowPixelBuffer(sPause->teamWindow, PIXEL_FILL(0));
+    for (i = 0; i < count && i < PARTY_SIZE; i++)
+    {
+        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+        u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+        u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
+
+        DrawCard(i, mon, headPalette);
+        LoadMonIconPalettePersonality(species, personality);
+        sPause->monSpecies[i] = species;
+        sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
+                                              TEAM_LEFT * 8 + TEAM_X0 + (i % 2) * CARD_PITCH_X + 15,
+                                              (i / 2) * CARD_PITCH_Y + 25, 0, personality);
+        if (sPause->monSprites[i] != MAX_SPRITES)
+            gSprites[sPause->monSprites[i]].oam.priority = 0;
+    }
+    LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
+
+    PutWindowTilemap(sPause->teamWindow);
+    // The headers' rows are drawn with the header's palette.
+    map = GetBgTilemapBuffer(0);
+    for (i = 0; i < 3; i++)
+    {
+        for (y = 0; y < 2; y++)
+        {
+            for (x = 0; x < sTeamWindow.width; x++)
+            {
+                u16 *entry = &map[(i * (CARD_PITCH_Y / 8) + y) * 32 + TEAM_LEFT + x];
+                *entry = (*entry & 0x0FFF) | (PAL_HEAD << 12);
+            }
+        }
+    }
+    CopyWindowToVram(sPause->teamWindow, COPYWIN_FULL);
+}
+
+static void DrawKey(u32 win, s32 *x, const u8 *key, const u8 *label)
+{
+    s32 w = GetStringWidth(FONT_SMALL_NARROW, key, 0);
+
+    FillWindowPixelRect(win, C_KEY, *x, 10, w + 5, 9);
+    Px(win, *x, 10, C_BAR); Px(win, *x + w + 4, 10, C_BAR); Px(win, *x, 18, C_BAR); Px(win, *x + w + 4, 18, C_BAR);
+    Print(win, FONT_SMALL_NARROW, *x + 3, 7, C_WHITE, 0, key);
+    *x += w + 7;
+    Print(win, FONT_SMALL_NARROW, *x, 7, C_SOFT, 0, label);
+    *x += GetStringWidth(FONT_SMALL_NARROW, label, 0) + 5;
+}
+
+static void DrawBar(void)
+{
+    u32 win = sPause->barWindow;
+    u8 text[32];
+    s32 x;
+
+    FillWindowPixelBuffer(win, PIXEL_FILL(0));
+    FillWindowPixelRect(win, C_ACCENT, 0, 4, 240, 1);
+    FillWindowPixelRect(win, C_BAR, 0, 5, 240, 19);
+    GetMapName(text, gMapHeader.regionMapSectionId, 0);
+    Print(win, FONT_NARROW, 6, 6, C_WHITE, 0, text);
+    x = 236 - (GetStringWidth(FONT_SMALL_NARROW, sText_Sel, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_L, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_B, 0)
+             + GetStringWidth(FONT_SMALL_NARROW, sText_Save, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Opt, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Close, 0)
+             + 3 * 7 + 2 * 5);
+    DrawKey(win, &x, sText_Sel, sText_Save);
+    DrawKey(win, &x, sText_L, sText_Opt);
+    DrawKey(win, &x, sText_B, sText_Close);
+    PutWindowTilemap(win);
+    CopyWindowToVram(win, COPYWIN_FULL);
+}
+
+static const u8 *OptionName(u32 option)
+{
+    return option == KPAUSE_PLAYER ? gSaveBlock2Ptr->playerName : sOptionNames[option];
+}
+
+// A line about the chosen option; empty for those with nothing to say.
+static void OptionInfo(u32 option, u8 *dest)
+{
+    u32 i, n = 0;
+
+    dest[0] = EOS;
+    switch (option)
+    {
+    case KPAUSE_POKEDEX:
+        dest = StringCopy(dest, sText_Seen);
+        ConvertIntToDecimalStringN(dest, IsNationalPokedexEnabled() ? GetNationalPokedexCount(FLAG_GET_SEEN) : GetHoennPokedexCount(FLAG_GET_SEEN), STR_CONV_MODE_LEFT_ALIGN, 4);
+        break;
+    case KPAUSE_POKEMON:
+        dest = ConvertIntToDecimalStringN(dest, CalculatePlayerPartyCount(), STR_CONV_MODE_LEFT_ALIGN, 1);
+        StringCopy(dest, sText_InTeam);
+        break;
+    case KPAUSE_BAG:
+        for (i = 0; i < POCKETS_COUNT; i++)
+        {
+            u32 j;
+            for (j = 0; j < gBagPockets[i].capacity; j++)
+            {
+                if (GetBagItemId(i, j) != ITEM_NONE)
+                    n++;
+            }
+        }
+        dest = ConvertIntToDecimalStringN(dest, n, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringCopy(dest, sText_Items);
+        break;
+    case KPAUSE_PLAYER:
+        for (i = 0; i < NUM_BADGES; i++)
+        {
+            if (FlagGet(FLAG_BADGE01_GET + i))
+                n++;
+        }
+        dest = ConvertIntToDecimalStringN(dest, n, STR_CONV_MODE_LEFT_ALIGN, 1);
+        StringCopy(dest, sText_Badges);
+        break;
+    }
+}
+
+static u32 OptionAt(s32 index)
+{
+    s32 n = sPause->count;
+
+    return sPause->options[((index % n) + n) % n];
+}
+
+// The chosen option's name and line at the middle; the neighbors' names beside them, quieter.
+static void DrawWheelText(void)
+{
+    u32 win = sPause->wheelWindow;
+    s32 chosen = sPause->target >> 8;
+    u32 option = OptionAt(chosen);
+    u8 text[32];
+    s32 w;
+
+    FillWindowPixelBuffer(win, PIXEL_FILL(0));
+    w = GetStringWidth(FONT_NARROW, OptionName(option), 0);
+    Print(win, FONT_NARROW, 30, 37, C_WHITE, C_DARK, OptionName(option));
+    FillWindowPixelRect(win, C_ACCENT, 30, 54, w < 36 ? 36 : w, 1);
+    OptionInfo(option, text);
+    Print(win, FONT_SMALL_NARROW, 30, 54, C_INFO, C_DARK, text);
+    if (sPause->count > 2)
+        Print(win, FONT_SMALL_NARROW, 0, 2, C_SOFT, C_DARK, OptionName(OptionAt(chosen - 1)));
+    if (sPause->count > 1)
+        Print(win, FONT_SMALL_NARROW, 0, 92, C_SOFT, C_DARK, OptionName(OptionAt(chosen + 1)));
+    PutWindowTilemap(win);
+    CopyWindowToVram(win, COPYWIN_FULL);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The wheel
+// ---------------------------------------------------------------------------------------------------------------
+
+static void PlaceWheel(void)
+{
+    s32 n8 = sPause->count << 8;
+    u32 i;
+
+    for (i = 0; i < sPause->count; i++)
+    {
+        struct Sprite *sprite;
+        s32 o, far, near, scale, angle, matrix;
+
+        if (sPause->sprites[i] == MAX_SPRITES)
+            continue;
+        sprite = &gSprites[sPause->sprites[i]];
+        // How far from the middle this option is, in options (8.8), by the shorter way round.
+        o = (s32)(i << 8) - sPause->pos;
+        o = ((o % n8) + n8 + n8 / 2) % n8 - n8 / 2;
+        far = o < 0 ? -o : o;
+        if (far > 0x1E0 || (sPause->count == 2 && o > 0x80 && FALSE))
+        {
+            sprite->invisible = TRUE;
+            continue;
+        }
+        sprite->invisible = FALSE;
+        angle = (o * WHEEL_STEP) >> 8;
+        sprite->x = WHEEL_HUB_X + ((WHEEL_RADIUS * gSineTable[(angle + 64) & 0xFF]) >> 8);
+        sprite->y = WHEEL_HUB_Y + ((WHEEL_RADIUS * gSineTable[angle & 0xFF]) >> 8);
+        // Twice its size in the middle, three quarters at a neighbor's place.
+        near = far > 0x100 ? 0x100 : far;
+        scale = 0x200 - ((0x140 * near) >> 8);
+        matrix = 0x10000 / scale;
+        SetOamMatrix(sprite->oam.matrixNum, matrix, 0, 0, matrix);
+        if (far < 0x80)
+        {
+            sprite->oam.tileNum = sprite->data[0] + 16;
+            sprite->oam.paletteNum = sPause->palettes[1];
+        }
+        else
+        {
+            sprite->oam.tileNum = sprite->data[0];
+            sprite->oam.paletteNum = sPause->palettes[0];
+        }
+    }
+}
+
+static void MakeWheel(void)
+{
+    struct SpriteTemplate template =
+    {
+        .paletteTag = TAG_WHEEL,
+        .oam = &sWheelOam,
+        .anims = gDummySpriteAnimTable,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    };
+    struct SpritePalette palette;
+    u32 i;
+
+    palette.data = sIconPal_Plain;
+    palette.tag = TAG_WHEEL;
+    sPause->palettes[0] = LoadSpritePalette(&palette);
+    palette.data = sIconPal_Chosen;
+    palette.tag = TAG_WHEEL + 1;
+    sPause->palettes[1] = LoadSpritePalette(&palette);
+
+    for (i = 0; i < sPause->count; i++)
+    {
+        struct SpriteSheet sheet = { (const u8 *)sIconGfx[sPause->options[i]], 32 * 64 / 2, TAG_WHEEL + sPause->options[i] };
+        u32 id;
+
+        sPause->sprites[i] = MAX_SPRITES;
+        if (LoadSpriteSheet(&sheet) == 0)
+            continue;
+        template.tileTag = sheet.tag;
+        id = CreateSprite(&template, -64, WHEEL_HUB_Y, 0);
+        if (id == MAX_SPRITES)
+            continue;
+        sPause->sprites[i] = id;
+        gSprites[id].data[0] = gSprites[id].oam.tileNum;
+    }
+    PlaceWheel();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The map's light
+// ---------------------------------------------------------------------------------------------------------------
+
+// Every palette at `all` sixteenths of what it was; the map's at `map` sixteenths of that.
+static void ApplyLevels(u32 map, u32 all)
+{
+    u32 pal, i;
+
+    for (pal = 0; pal < 32; pal++)
+    {
+        u32 level = (sPause->dimMask & (1 << pal)) ? (map * all) >> 4 : all;
+        const u16 *src = &sSaved[pal * 16];
+        u16 *dst = &gPlttBufferFaded[pal * 16];
+
+        if (level >= 16)
+        {
+            for (i = 0; i < 16; i++)
+                dst[i] = src[i];
+            continue;
+        }
+        for (i = 0; i < 16; i++)
+        {
+            u32 c = src[i];
+            dst[i] = RGB(GET_R(c) * level >> 4, GET_G(c) * level >> 4, GET_B(c) * level >> 4);
+        }
+    }
+}
+
+static bool32 KeepPalettes(void)
+{
+    u32 i;
+
+    if (sSaved != NULL)
+        return TRUE;
+    sSaved = Alloc(PLTT_SIZE);
+    if (sSaved == NULL)
+        return FALSE;
+    CpuCopy16(gPlttBufferFaded, sSaved, PLTT_SIZE);
+    // The map's palettes: the backgrounds' but the menu's own, and the sprites' but the menu's own.
+    sPause->dimMask = 0x1FFF;
+    for (i = 0; i < 16; i++)
+    {
+        u32 tag = GetSpritePaletteTagByPaletteNum(i);
+
+        if (tag != TAG_WHEEL && tag != TAG_WHEEL + 1 && !(tag >= POKE_ICON_BASE_PAL_TAG && tag < POKE_ICON_BASE_PAL_TAG + 6))
+            sPause->dimMask |= 1 << (16 + i);
+    }
+    return TRUE;
+}
+
+static void Task_KuroniaPause(u8 taskId)
+{
+    s32 d;
+
+    if (sPause == NULL || !sPause->open)
+    {
+        DestroyTask(taskId);
+        return;
+    }
+    // The map goes dark once nothing else is fading it.
+    if (sPause->fadeStep == 0 && sPause->dimStep < DIM_STEPS && !gPaletteFade.active
+     && gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_IDLE && KeepPalettes())
+    {
+        sPause->dimStep++;
+        sPause->dimmed = TRUE;
+        ApplyLevels(16 - (16 - DIM_LEVEL) * sPause->dimStep / DIM_STEPS, 16);
+    }
+    // The wheel turns toward the chosen option, slowing as it arrives.
+    d = sPause->target - sPause->pos;
+    if (d != 0)
+    {
+        s32 step = d / 3;
+
+        if (step == 0)
+            step = d > 0 ? (d > 8 ? 8 : d) : (d < -8 ? -8 : d);
+        sPause->pos += step;
+    }
+    PlaceWheel();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Opening, closing, input
+// ---------------------------------------------------------------------------------------------------------------
+
+void KuroniaPause_Open(const u8 *options, u32 count)
+{
+    u32 i;
+
+    if (sPause != NULL && sPause->open)
+        return;
+    if (sPause == NULL)
+        sPause = AllocZeroed(sizeof(*sPause));
+    if (sPause == NULL || count == 0)
+        return;
+    memset(sPause, 0, sizeof(*sPause));
+    if (count > KPAUSE_OPTION_COUNT)
+        count = KPAUSE_OPTION_COUNT;
+    sPause->count = count;
+    for (i = 0; i < count; i++)
+        sPause->options[i] = options[i];
+    for (i = 0; i < PARTY_SIZE; i++)
+        sPause->monSprites[i] = MAX_SPRITES;
+    if (sRemembered >= count)
+        sRemembered = 0;
+    sPause->pos = sPause->target = sRemembered << 8;
+    sPause->open = TRUE;
+    gKuroniaLightHidden = TRUE;
+
+    LoadPalette(sBodyPalette, BG_PLTT_ID(PAL_BODY), PLTT_SIZE_4BPP);
+    sPause->teamWindow = AddWindow(&sTeamWindow);
+    sPause->wheelWindow = AddWindow(&sWheelWindow);
+    sPause->barWindow = AddWindow(&sBarWindow);
+    MakeWheel();
+    DrawTeam();
+    DrawWheelText();
+    DrawBar();
+    sPause->taskId = CreateTask(Task_KuroniaPause, 0x51);
+}
+
+static void Release(void)
+{
+    if (sSaved != NULL)
+    {
+        Free(sSaved);
+        sSaved = NULL;
+    }
+    if (sPause != NULL)
+    {
+        Free(sPause);
+        sPause = NULL;
+    }
+    gKuroniaLightHidden = FALSE;
+}
+
+void KuroniaPause_Close(void)
+{
+    u32 i;
+
+    if (sPause == NULL || !sPause->open)
+        return;
+    sRemembered = (((sPause->target >> 8) % sPause->count) + sPause->count) % sPause->count;
+    for (i = 0; i < sPause->count; i++)
+    {
+        if (sPause->sprites[i] != MAX_SPRITES)
+        {
+            FreeSpriteOamMatrix(&gSprites[sPause->sprites[i]]);
+            DestroySprite(&gSprites[sPause->sprites[i]]);
+        }
+        FreeSpriteTilesByTag(TAG_WHEEL + sPause->options[i]);
+    }
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (sPause->monSprites[i] != MAX_SPRITES)
+        {
+            FreeAndDestroyMonIconSprite(&gSprites[sPause->monSprites[i]]);
+            SafeFreeMonIconPalette(sPause->monSpecies[i]);
+        }
+    }
+    if (sPause->dimmed)
+        ApplyLevels(16, 16);
+    FreeSpritePaletteByTag(TAG_WHEEL);
+    FreeSpritePaletteByTag(TAG_WHEEL + 1);
+
+    ClearWindowTilemap(sPause->teamWindow);
+    ClearWindowTilemap(sPause->wheelWindow);
+    ClearWindowTilemap(sPause->barWindow);
+    RemoveWindow(sPause->barWindow);
+    RemoveWindow(sPause->wheelWindow);
+    RemoveWindow(sPause->teamWindow);
+    ScheduleBgCopyTilemapToVram(0);
+    LoadMessageBoxAndBorderGfx();
+    if (FuncIsActiveTask(Task_KuroniaPause))
+        DestroyTask(sPause->taskId);
+    Release();
+}
+
+u32 KuroniaPause_Input(void)
+{
+    if (sPause == NULL || !sPause->open)
+        return KPAUSE_INPUT_CLOSE;
+    if (JOY_NEW(DPAD_UP))
+    {
+        PlaySE(SE_SELECT);
+        sPause->target -= 0x100;
+        DrawWheelText();
+    }
+    else if (JOY_NEW(DPAD_DOWN))
+    {
+        PlaySE(SE_SELECT);
+        sPause->target += 0x100;
+        DrawWheelText();
+    }
+    if (JOY_NEW(L_BUTTON))
+        return KPAUSE_INPUT_OPTIONS;
+    if (JOY_NEW(A_BUTTON))
+        return KPAUSE_INPUT_CHOSE;
+    if (JOY_NEW(SELECT_BUTTON))
+        return KPAUSE_INPUT_SAVE;
+    if (JOY_NEW(B_BUTTON | START_BUTTON))
+        return KPAUSE_INPUT_CLOSE;
+    return KPAUSE_INPUT_NONE;
+}
+
+u32 KuroniaPause_Chosen(void)
+{
+    if (sPause == NULL)
+        return KPAUSE_BAG;
+    return OptionAt(sPause->target >> 8);
+}
+
+// Everything goes to black, the menu with it; the screen that follows sets up its own. The windows' buffers are
+// freed by that screen's way out of the map, and the sprites by its start.
+bool32 KuroniaPause_FadeOut(void)
+{
+    if (sPause == NULL || !sPause->open)
+        return TRUE;
+    if (!KeepPalettes())
+        sPause->fadeStep = FADE_STEPS;
+    else
+    {
+        sPause->fadeStep++;
+        ApplyLevels(sPause->dimmed ? 16 - (16 - DIM_LEVEL) * sPause->dimStep / DIM_STEPS : 16, 16 - 16 * sPause->fadeStep / FADE_STEPS);
+    }
+    if (sPause->fadeStep < FADE_STEPS)
+        return FALSE;
+    CpuFill16(RGB_BLACK, gPlttBufferFaded, PLTT_SIZE);
+    sRemembered = (((sPause->target >> 8) % sPause->count) + sPause->count) % sPause->count;
+    if (FuncIsActiveTask(Task_KuroniaPause))
+        DestroyTask(sPause->taskId);
+    Release();
+    return TRUE;
+}

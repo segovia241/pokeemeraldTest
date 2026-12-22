@@ -87,10 +87,9 @@ La búsqueda de traducción está puesta en los puntos por donde pasa casi todo 
 No se traducen solos:
 
 - Textos dibujados como **imagen** (el logo, los botones de combate de Kuronia, la pantalla de título).
-- Nombres de especies, movimientos, objetos, habilidades y sus descripciones: están en tablas de datos
-  (`src/data/...`) y se imprimen por su puntero, así que **sí** funcionan con este sistema, pero hay que hacer
-  global cada texto o, mejor, añadir más adelante una tabla por idioma para esos datos. Es el trabajo grande que
-  queda.
+- Nombres de especies, movimientos, objetos y habilidades, y sus descripciones: no son textos con etiqueta
+  propia, sino campos dentro de tablas de datos (`src/data/...`), así que no se pueden poner en `es.txt`.
+  Necesitarán su propio mecanismo (una tabla de datos por idioma). Es el trabajo grande que queda y no está hecho.
 - Textos que el código arma letra a letra en memoria.
 
 Dentro del código, si alguna vez hace falta la traducción a mano: `Tr(texto)` devuelve el texto en el idioma

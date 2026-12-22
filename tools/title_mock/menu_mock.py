@@ -2,12 +2,13 @@
 """Pictures of the planned main menu (240x160), in the style of the title film:
 the film's scene, dimmed and out of focus, behind panels of dark glass with an
 emerald edge; the game's own font. Two states: with a saved game and without.
-Usage: menu_mock.py <pokeemerald dir> <a frame of the film (png)> <out dir>"""
+Usage: menu_mock.py <pokeemerald dir> <a frame of the film (png)> <out dir> [trainer frames.png]"""
 import sys, os, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT, FRAME, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+HERO = sys.argv[4] if len(sys.argv) > 4 else None     # a trainer's frames.png from Tessera (addons/tessera_pokebw2/battle/trainers/front)
 W, H = 240, 160
 
 
@@ -126,10 +127,69 @@ def console(im):
 
 
 os.makedirs(OUT, exist_ok=True)
+def keyed(path, box=None):
+    im = Image.open(os.path.join(ROOT, path)).convert('RGBA')
+    if box: im = im.crop(box)
+    a = np.array(im); a[(a[..., :3] == a[0, 0][:3]).all(-1)] = 0
+    return Image.fromarray(a)
+
+
+def small_text(im, x, y, text, color):
+    return SMALL.draw(im, x, y, text, color, None)
+
+
+def dimmed(sprite, k):
+    a = np.array(sprite).astype(float); a[..., :3] *= k; return Image.fromarray(a.astype(np.uint8))
+
+
+TEAM = [('grovyle', 18), ('taillow', 15), ('ralts', 14), ('marill', 13), ('aron', 12), ('wingull', 12)]
+
+
+def with_team(sel=0, team=TEAM):
+    """With a saved game: the player on the left, the team on the right, the choices below the team."""
+    im = backdrop()
+    on = sel == 0
+    # the player
+    card(im, (8, 8, 100, 151), on)
+    if HERO:                                        # the Black 2 / White 2 protagonist of Tessera: his standing pose
+        hero = Image.open(HERO).convert('RGBA').crop((37, 0, 73, 70))
+        im.alpha_composite(hero if on else dimmed(hero, 0.55), (36, 11))
+    else:
+        hero = keyed('graphics/trainers/front_pics/brendan.png')
+        im.alpha_composite(hero if on else dimmed(hero, 0.55), (22, 12))
+    name = 'JOAQUIN'
+    F.draw(im, 54 - F.width(name) // 2, 81, name, T['text'] if on else T['dim'], T['text_sh'] if on else T['dim_sh'])
+    ImageDraw.Draw(im).line([18, 98, 90, 98], fill=(T['sel_edge'] if on else T['edge']) + (255,))
+    for i, (k, v) in enumerate((('TIME', '12:34'), ('POKéDEX', '23'))):
+        F.draw(im, 18, 100 + i * 15, k, T['key'] if on else T['dim'], None)
+        F.draw(im, 90 - F.width(v), 100 + i * 15, v, T['text'] if on else T['dim'], None)
+    d = ImageDraw.Draw(im)
+    for b in range(8):
+        x = 20 + b * 9; y = 135
+        d.polygon([(x + 3, y), (x + 6, y + 5), (x + 3, y + 10), (x, y + 5)], fill=(T['badge'] if b < 2 else T['badge_off']) + (255,))
+    # the team: six places, empty ones stay as outlines
+    card(im, (106, 8, 232, 88), on)
+    for i in range(6):
+        x, y = 112 + (i % 3) * 40, 12 + (i // 3) * 38
+        if i < len(team):
+            sp, lv = team[i]
+            icon = keyed(f'graphics/pokemon/{sp}/icon.png', (0, 0, 32, 32))
+            im.alpha_composite(icon if on else dimmed(icon, 0.55), (x + 2, y - 2))
+            t = f'Lv{lv}'
+            F.draw(im, x + 18 - F.width(t) // 2, y + 22, t, T['text'] if on else T['dim'], None)
+        else:
+            d.ellipse([x + 10, y + 8, x + 26, y + 24], outline=T['edge'] + (255,))
+    # the choices
+    for i, text in enumerate(('CONTINUE', 'NEW GAME', 'OPTION')):
+        y = 92 + i * 20
+        card(im, (106, y, 232, y + 18), sel == i); label(im, 118, y + 1, text, sel == i)
+    return im
+
+
 title = Image.open(FRAME).convert('RGB').resize((W, H), Image.LANCZOS)
-sheet = Image.new('RGB', (3 * (W * 2 + 8) + 8, 2 * (H * 2 + 8) + 8), (16, 16, 24))
-for row, name in enumerate(('negro', 'grafito')):
-    T = THEMES[name]
-    for i, im in enumerate((title, console(with_save(0)), console(without_save(0)))):
-        sheet.paste(im.resize((W * 2, H * 2), Image.NEAREST), (8 + i * (W * 2 + 8), 8 + row * (H * 2 + 8)))
-sheet.save(os.path.join(OUT, 'menu_preview_propuesta.png'))
+T = THEMES['negro'] = dict(THEMES['negro'], keep=0.5)
+sheet = Image.new('RGB', (3 * (W * 2 + 8) + 8, H * 2 + 16), (16, 16, 24))
+for i, im in enumerate((title, console(with_team(0)), console(with_team(1, TEAM[:3])))):
+    sheet.paste(im.resize((W * 2, H * 2), Image.NEAREST), (8 + i * (W * 2 + 8), 8))
+sheet.save(os.path.join(OUT, 'menu_equipo_preview.png'))
+console(with_team(0)).resize((W * 4, H * 4), Image.NEAREST).save(os.path.join(OUT, 'menu_equipo_grande.png'))

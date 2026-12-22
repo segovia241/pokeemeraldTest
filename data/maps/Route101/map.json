@@ -17,11 +17,6 @@
       "map": "MAP_OLDALE_TOWN",
       "offset": 0,
       "direction": "up"
-    },
-    {
-      "map": "MAP_LITTLEROOT_TOWN",
-      "offset": 0,
-      "direction": "down"
     }
   ],
   "object_events": [
@@ -106,7 +101,22 @@
       "flag": "FLAG_HIDE_ROUTE_101_BOY"
     }
   ],
-  "warp_events": [],
+  "warp_events": [
+    {
+      "x": 10,
+      "y": 19,
+      "elevation": 0,
+      "dest_map": "MAP_LITTLEROOT_TOWN",
+      "dest_warp_id": "3"
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "elevation": 0,
+      "dest_map": "MAP_LITTLEROOT_TOWN",
+      "dest_warp_id": "4"
+    }
+  ],
   "coord_events": [
     {
       "type": "trigger",

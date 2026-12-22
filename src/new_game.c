@@ -126,7 +126,11 @@ static void ClearFrontierRecord(void)
 
 static void WarpToTruck(void)
 {
+#ifdef KURONIA_TILE_TEST
+    SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN), WARP_ID_NONE, 18, 16);
+#else
     SetWarpDestination(MAP_GROUP(MAP_INSIDE_OF_TRUCK), MAP_NUM(MAP_INSIDE_OF_TRUCK), WARP_ID_NONE, -1, -1);
+#endif
     WarpIntoMap();
 }
 

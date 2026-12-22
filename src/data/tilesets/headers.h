@@ -825,3 +825,47 @@ const struct Tileset gTileset_UnionRoom =
     .metatileAttributes = gMetatileAttributes_UnionRoom,
     .callback = NULL,
 };
+
+const struct Tileset gTileset_KuroniaA =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaA,
+    .palettes = gTilesetPalettes_KuroniaA,
+    .metatiles = gMetatiles_KuroniaA,
+    .metatileAttributes = gMetatileAttributes_KuroniaA,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaB =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaB,
+    .palettes = gTilesetPalettes_KuroniaB,
+    .metatiles = gMetatiles_KuroniaB,
+    .metatileAttributes = gMetatileAttributes_KuroniaB,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaLittlerootA =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaLittlerootA,
+    .palettes = gTilesetPalettes_KuroniaLittlerootA,
+    .metatiles = gMetatiles_KuroniaLittlerootA,
+    .metatileAttributes = gMetatileAttributes_KuroniaLittlerootA,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaLittlerootB =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaLittlerootB,
+    .palettes = gTilesetPalettes_KuroniaLittlerootB,
+    .metatiles = gMetatiles_KuroniaLittlerootB,
+    .metatileAttributes = gMetatileAttributes_KuroniaLittlerootB,
+    .callback = NULL,
+};

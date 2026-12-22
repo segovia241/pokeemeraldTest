@@ -14,7 +14,8 @@ Route101_OnFrame:
 Route101_EventScript_HideMapNamePopup::
 	setflag FLAG_HIDE_MAP_NAME_POPUP
 	setvar VAR_ROUTE101_STATE, 1
-	end
+	@ The player now arrives by warp, standing on the cell whose step trigger started the rescue
+	goto Route101_EventScript_StartBirchRescue
 
 Route101_EventScript_StartBirchRescue::
 	lockall

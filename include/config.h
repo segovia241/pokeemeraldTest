@@ -55,4 +55,9 @@
 #endif
 #endif
 
+// Test of the Kuronia tiles (tools/kuronia): a new game starts standing in the
+// remade Littleroot Town instead of the moving truck. Remove this line to get the
+// normal start back.
+#define KURONIA_TILE_TEST
+
 #endif // GUARD_CONFIG_H

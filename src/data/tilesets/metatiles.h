@@ -207,3 +207,15 @@ const u16 gMetatileAttributes_MysteryEventsHouse[] = INCBIN_U16("data/tilesets/s
 
 const u16 gMetatiles_UnionRoom[] = INCBIN_U16("data/tilesets/secondary/union_room/metatiles.bin");
 const u16 gMetatileAttributes_UnionRoom[] = INCBIN_U16("data/tilesets/secondary/union_room/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaA[] = INCBIN_U16("data/tilesets/primary/kuronia_a/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaA[] = INCBIN_U16("data/tilesets/primary/kuronia_a/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaB[] = INCBIN_U16("data/tilesets/secondary/kuronia_b/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaB[] = INCBIN_U16("data/tilesets/secondary/kuronia_b/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaLittlerootA[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot_a/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaLittlerootA[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot_a/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaLittlerootB[] = INCBIN_U16("data/tilesets/secondary/kuronia_littleroot_b/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaLittlerootB[] = INCBIN_U16("data/tilesets/secondary/kuronia_littleroot_b/metatile_attributes.bin");

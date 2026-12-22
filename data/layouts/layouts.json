@@ -94,10 +94,10 @@
     {
       "id": "LAYOUT_LITTLEROOT_TOWN",
       "name": "LittlerootTown_Layout",
-      "width": 20,
-      "height": 20,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Petalburg",
+      "width": 36,
+      "height": 41,
+      "primary_tileset": "gTileset_KuroniaLittlerootA",
+      "secondary_tileset": "gTileset_KuroniaLittlerootB",
       "border_filepath": "data/layouts/LittlerootTown/border.bin",
       "blockdata_filepath": "data/layouts/LittlerootTown/map.bin"
     },
@@ -4410,6 +4410,16 @@
       "secondary_tileset": "gTileset_MysteryEventsHouse",
       "border_filepath": "data/layouts/SootopolisCity_MysteryEventsHouse_1F_StairsUnblocked/border.bin",
       "blockdata_filepath": "data/layouts/SootopolisCity_MysteryEventsHouse_1F_StairsUnblocked/map.bin"
+    },
+    {
+      "id": "LAYOUT_KURONIA_TOWN",
+      "name": "KuroniaTown_Layout",
+      "width": 36,
+      "height": 31,
+      "primary_tileset": "gTileset_KuroniaA",
+      "secondary_tileset": "gTileset_KuroniaB",
+      "border_filepath": "data/layouts/KuroniaTown/border.bin",
+      "blockdata_filepath": "data/layouts/KuroniaTown/map.bin"
     }
   ]
 }

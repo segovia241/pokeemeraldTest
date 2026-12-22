@@ -87,3 +87,35 @@ saltarán POKéMON salvajes!
 [LittlerootTown_Text_DangerousIfYouDontHavePokemon]
 Es peligroso si no tienes\n
 tu propio POKéMON.
+
+# --- Pantalla de guardar (src/kuronia_save.c)
+[gKSaveText_Title]
+Guardar
+[gKSaveText_Location]
+Lugar
+[gKSaveText_PlayTime]
+Tiempo
+[gKSaveText_LastSaved]
+Guardado
+[gKSaveText_Badges]
+Medallas
+[gKSaveText_Pokedex]
+Pokédex
+[gKSaveText_Ask]
+¿Guardar tu aventura hasta aquí?
+[gKSaveText_Yes]
+Guardar tu progreso
+[gKSaveText_No]
+Volver a la aventura
+[gKSaveText_Different]
+Hay otra aventura guardada. ¿Guardar encima?
+[gKSaveText_DifferentYes]
+Guardar encima
+[gKSaveText_DifferentNo]
+Conservar la anterior
+[gKSaveText_Saving]
+Guardando… No apagues la consola.
+[gKSaveText_Saved]
+¡{PLAYER} ha guardado la aventura!
+[gKSaveText_Failed]
+No se ha podido guardar la aventura.

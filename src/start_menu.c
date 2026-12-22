@@ -38,6 +38,7 @@
 #include "sound.h"
 #include "start_menu.h"
 #include "kuronia_pause.h"
+#include "kuronia_save.h"
 #include "strings.h"
 #include "string_util.h"
 #include "task.h"
@@ -89,6 +90,8 @@ EWRAM_DATA static u8 sSafariBallsWindowId = 0;
 EWRAM_DATA static u8 sBattlePyramidFloorWindowId = 0;
 EWRAM_DATA static u8 sStartMenuCursorPos = 0;
 EWRAM_DATA static bool8 sKuroniaPause = 0;                // the menu is the wheel over the map (kuronia_pause.c)
+EWRAM_DATA static u8 sKuroniaSaveState = 0;
+EWRAM_DATA static u8 sKuroniaSaveTimer = 0;
 EWRAM_DATA static bool8 (*sKuroniaNext)(void) = NULL;     // what follows once the screen has gone black
 EWRAM_DATA static u8 sNumStartMenuActions = 0;
 EWRAM_DATA static u8 sCurrentStartMenuActions[9] = {0};
@@ -124,6 +127,7 @@ static bool8 BattlePyramidRetireCallback(void);
 static bool8 HandleStartMenuInput(void);
 static bool8 HandleKuroniaPauseInput(void);
 static bool8 KuroniaPauseLeaveCallback(void);
+static bool8 KuroniaSaveCallback(void);
 static void OpenKuroniaPause(void);
 
 // Save dialog callbacks
@@ -662,6 +666,104 @@ static bool8 KuroniaPauseLeaveCallback(void)
     return FALSE;
 }
 
+// Saving from the pause menu, on the save screen (kuronia_save.c): one question, a second one only when the
+// saved game is another adventure, then the saving and its outcome.
+enum { KSAVE_OPEN, KSAVE_ASK, KSAVE_ASK_DIFFERENT, KSAVE_SAVING, KSAVE_DO, KSAVE_DONE };
+
+static bool8 KuroniaSaveCallOff(void)
+{
+    KuroniaSave_Close();
+    InitStartMenu();
+    gMenuCallback = HandleStartMenuInput;
+    return FALSE;
+}
+
+static bool8 KuroniaSaveCallback(void)
+{
+    u8 saveStatus;
+
+    switch (sKuroniaSaveState)
+    {
+    case KSAVE_OPEN:
+        SaveMapView();
+        KuroniaSave_Open();
+        KuroniaSave_Show(gKSaveText_Ask, gKSaveText_Yes, gKSaveText_No, 0);
+        sKuroniaSaveState = KSAVE_ASK;
+        break;
+    case KSAVE_ASK:
+        switch (KuroniaSave_Input())
+        {
+        case 0:
+            if (gDifferentSaveFile == TRUE && gSaveFileStatus != SAVE_STATUS_EMPTY && gSaveFileStatus != SAVE_STATUS_CORRUPT)
+            {
+                KuroniaSave_Show(gKSaveText_Different, gKSaveText_DifferentYes, gKSaveText_DifferentNo, 1);
+                sKuroniaSaveState = KSAVE_ASK_DIFFERENT;
+            }
+            else
+                sKuroniaSaveState = KSAVE_SAVING;
+            break;
+        case 1:
+            return KuroniaSaveCallOff();
+        }
+        break;
+    case KSAVE_ASK_DIFFERENT:
+        switch (KuroniaSave_Input())
+        {
+        case 0:
+            sKuroniaSaveState = KSAVE_SAVING;
+            break;
+        case 1:
+            return KuroniaSaveCallOff();
+        }
+        break;
+    case KSAVE_SAVING:
+        KuroniaSave_Show(gKSaveText_Saving, NULL, NULL, 0);
+        sKuroniaSaveTimer = 4;      // the message is on the screen before the saving holds everything
+        sKuroniaSaveState = KSAVE_DO;
+        break;
+    case KSAVE_DO:
+        if (--sKuroniaSaveTimer != 0)
+            break;
+        IncrementGameStat(GAME_STAT_SAVED_GAME);
+        PausePyramidChallenge();
+        if (gDifferentSaveFile == TRUE)
+        {
+            saveStatus = TrySavingData(SAVE_OVERWRITE_DIFFERENT_FILE);
+            gDifferentSaveFile = FALSE;
+        }
+        else
+            saveStatus = TrySavingData(SAVE_NORMAL);
+        if (saveStatus == SAVE_STATUS_OK)
+        {
+            KuroniaSave_NoteSaved();
+            StringExpandPlaceholders(gStringVar4, gKSaveText_Saved);
+            KuroniaSave_Show(gStringVar4, NULL, NULL, 0);
+            PlaySE(SE_SAVE);
+        }
+        else
+        {
+            KuroniaSave_Show(gKSaveText_Failed, NULL, NULL, 0);
+            PlaySE(SE_BOO);
+        }
+        sKuroniaSaveTimer = 90;
+        sKuroniaSaveState = KSAVE_DONE;
+        break;
+    case KSAVE_DONE:
+        if (sKuroniaSaveTimer != 0)
+            sKuroniaSaveTimer--;
+        if (sKuroniaSaveTimer == 0 || (sKuroniaSaveTimer < 70 && JOY_NEW(A_BUTTON | B_BUTTON)))
+        {
+            KuroniaSave_Close();
+            ScriptUnfreezeObjectEvents();
+            UnlockPlayerFieldControls();
+            SoftResetInBattlePyramid();
+            return TRUE;
+        }
+        break;
+    }
+    return FALSE;
+}
+
 static bool8 HandleKuroniaPauseInput(void)
 {
     u32 action;
@@ -677,8 +779,9 @@ static bool8 HandleKuroniaPauseInput(void)
             return FALSE;
         if (action == MENU_ACTION_SAVE)
         {
-            KuroniaPause_Close();       // the save's own windows take over; if it is called off, the menu opens again
-            gMenuCallback = StartMenuSaveCallback;
+            KuroniaPause_Close();       // the save screen takes over; if it is called off, the menu opens again
+            sKuroniaSaveState = 0;
+            gMenuCallback = KuroniaSaveCallback;
             return FALSE;
         }
         sKuroniaNext = sStartMenuItems[action].func.u8_void;

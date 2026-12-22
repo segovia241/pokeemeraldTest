@@ -39,6 +39,21 @@ KTr_es_Start:
 	.4byte LittlerootTown_Text_BirchSpendsDaysInLab, KTr_es_31
 	.4byte LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut, KTr_es_32
 	.4byte LittlerootTown_Text_DangerousIfYouDontHavePokemon, KTr_es_33
+	.4byte gKSaveText_Title, KTr_es_34
+	.4byte gKSaveText_Location, KTr_es_35
+	.4byte gKSaveText_PlayTime, KTr_es_36
+	.4byte gKSaveText_LastSaved, KTr_es_37
+	.4byte gKSaveText_Badges, KTr_es_38
+	.4byte gKSaveText_Pokedex, KTr_es_39
+	.4byte gKSaveText_Ask, KTr_es_40
+	.4byte gKSaveText_Yes, KTr_es_41
+	.4byte gKSaveText_No, KTr_es_42
+	.4byte gKSaveText_Different, KTr_es_43
+	.4byte gKSaveText_DifferentYes, KTr_es_44
+	.4byte gKSaveText_DifferentNo, KTr_es_45
+	.4byte gKSaveText_Saving, KTr_es_46
+	.4byte gKSaveText_Saved, KTr_es_47
+	.4byte gKSaveText_Failed, KTr_es_48
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -114,4 +129,34 @@ KTr_es_32: @ LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut
 	.string "¡Eh, eh, eh!\p¡Si sales y te metes en la hierba,\nsaltarán POKéMON salvajes!$"
 KTr_es_33: @ LittlerootTown_Text_DangerousIfYouDontHavePokemon
 	.string "Es peligroso si no tienes\ntu propio POKéMON.$"
+KTr_es_34: @ gKSaveText_Title
+	.string "Guardar$"
+KTr_es_35: @ gKSaveText_Location
+	.string "Lugar$"
+KTr_es_36: @ gKSaveText_PlayTime
+	.string "Tiempo$"
+KTr_es_37: @ gKSaveText_LastSaved
+	.string "Guardado$"
+KTr_es_38: @ gKSaveText_Badges
+	.string "Medallas$"
+KTr_es_39: @ gKSaveText_Pokedex
+	.string "Pokédex$"
+KTr_es_40: @ gKSaveText_Ask
+	.string "¿Guardar tu aventura hasta aquí?$"
+KTr_es_41: @ gKSaveText_Yes
+	.string "Guardar tu progreso$"
+KTr_es_42: @ gKSaveText_No
+	.string "Volver a la aventura$"
+KTr_es_43: @ gKSaveText_Different
+	.string "Hay otra aventura guardada. ¿Guardar encima?$"
+KTr_es_44: @ gKSaveText_DifferentYes
+	.string "Guardar encima$"
+KTr_es_45: @ gKSaveText_DifferentNo
+	.string "Conservar la anterior$"
+KTr_es_46: @ gKSaveText_Saving
+	.string "Guardando… No apagues la consola.$"
+KTr_es_47: @ gKSaveText_Saved
+	.string "¡{PLAYER} ha guardado la aventura!$"
+KTr_es_48: @ gKSaveText_Failed
+	.string "No se ha podido guardar la aventura.$"
 

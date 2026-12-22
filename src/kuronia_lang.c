@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_lang.h"
+#include "kuronia_save.h"
 #include "bg.h"
 #include "gpu_regs.h"
 #include "intro.h"
@@ -193,6 +194,8 @@ void CB2_KuroniaLanguageGate(void)
     if (gKuroniaLanguage == KLANG_UNSET && gSaveFileStatus != SAVE_STATUS_EMPTY && gSaveFileStatus != SAVE_STATUS_CORRUPT
      && gSaveBlock2Ptr->kuroniaLanguage < KLANG_COUNT)
         gKuroniaLanguage = gSaveBlock2Ptr->kuroniaLanguage;
+    if (gSaveFileStatus != SAVE_STATUS_EMPTY && gSaveFileStatus != SAVE_STATUS_CORRUPT)
+        KuroniaSave_NoteSaved();        // the loaded game's play time is when it was last saved
     if (gKuroniaLanguage != KLANG_UNSET && !JOY_HELD(SELECT_BUTTON))
         KuroniaStartIntro();
     else

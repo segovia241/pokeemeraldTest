@@ -383,13 +383,35 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     }
     GetMonData(mon, MON_DATA_NICKNAME, text);
     StringGet_Nickname(text);
-    Print(win, GetStringWidth(FONT_SMALL_NARROW, text, 0) > 38 ? FONT_SMALL_NARROWER : FONT_SMALL_NARROW, x0 + 5, y0 + 2, H_WHITE, H_EDGE, text);
     {
-        u8 *end = StringCopy(text, sText_Lv);
+        // The level stands at the right end; a name too long to share the header with it gets the narrower
+        // letters, then the level loses its "Lv", and what still does not fit is cut off cleanly at the level.
+        u8 level[8];
+        u8 *end = StringCopy(level, sText_Lv);
+        s32 nameW = GetStringWidth(FONT_SMALL_NARROW, text, 0);
+        u32 font = FONT_SMALL_NARROW;
+        const u8 *shown = level;
+        s32 room, nameX = 5, pad = 3;
 
         ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
-        w = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
-        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 2, H_GOLD, H_EDGE, text);
+        w = GetStringWidth(FONT_SMALL_NARROWER, level, 0);
+        room = CARD_W - 5 - 3 - w - 2;
+        if (nameW > room)
+        {
+            font = FONT_SMALL_NARROWER;
+            nameW = GetStringWidth(FONT_SMALL_NARROWER, text, 0);
+            if (nameW > room)
+            {
+                shown = end;
+                w = GetStringWidth(FONT_SMALL_NARROWER, shown, 0);
+                nameX = 4;
+                pad = 2;
+            }
+        }
+        Print(win, font, x0 + nameX, y0 + 2, H_WHITE, H_EDGE, text);
+        if (nameX + nameW > CARD_W - pad - w - 1)
+            FillWindowPixelRect(win, c2, x0 + CARD_W - pad - w - 1, y0 + 1, w + pad, 15);
+        Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - pad - w, y0 + 2, H_GOLD, H_EDGE, shown);
     }
 
     // Body, right of the icon. First row: the gender, or the state as a tag in its color.

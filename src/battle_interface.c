@@ -40,6 +40,7 @@
 #define HEALTHBOX_CLEAR_INDEX 0   // Kuronia: the name and the level stand free above the plate, on nothing
 
 #include "type_icons.h"
+#include "kuronia_battle_status.h"
 #include "data/kuronia_healthbox.h"
 
 // Kuronia: the singles boxes are Tessera's plates (tools/kuronia/battle_ui.py, tessera_boxes). Where the HP line of
@@ -2707,6 +2708,7 @@ bool32 IsAnyAbilityPopUpActive(void)
 
 void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isDoubleBattle)
 {
+    KuroniaStatus_NoteAbilityShown(battler);      // from now on the status menu names it
     u8 *spriteIds;
     u32 xSlide, tileTag;
     enum BattlerPosition battlerPosition = GetBattlerPosition(battler);
@@ -3772,7 +3774,7 @@ static void KuroniaUpdateTypeTabs(void);
 void KuroniaBattleFrame(void)
 {
     bool32 moves = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
-    u16 accent = moves && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
+    u16 accent = moves && !gKuroniaStatusOpen && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
     u32 i, palette;
 
     if (!KuroniaEdgeIsThere())
@@ -3793,9 +3795,10 @@ void KuroniaBattleFrame(void)
     {
         SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_EFFECT_DARKEN | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_TGT2_BG0);
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(16, 0));
-        SetGpuReg(REG_OFFSET_BLDY, 7);
         sKuroniaDimmed = TRUE;
     }
+    if (sKuroniaDimmed && moves)
+        SetGpuReg(REG_OFFSET_BLDY, gKuroniaStatusOpen ? 9 : 7);     // darker behind the status menu
     else if (!moves && sKuroniaDimmed)
     {
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
@@ -3808,6 +3811,8 @@ void KuroniaBattleFrame(void)
         if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
             gSprites[sKuroniaEdgeSprites[i]].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
     }
+    if (gKuroniaStatusOpen && gKuroniaStatusIconSprite < MAX_SPRITES)        // the status menu's icon stays bright too
+        gSprites[gKuroniaStatusIconSprite].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
 }
 
 

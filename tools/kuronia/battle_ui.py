@@ -574,3 +574,99 @@ def exact_plates(root='.'):
 
 if __name__ == '__main__':
     exact_plates()
+
+
+# ---- Tessera's battle status menu and the move band's category mark: what the game draws from.
+# The menu's windows use one palette (BG palette 10) that the game fills: 1 white, 2 near black, 3 the panel,
+# 4 the lighter row, 5 yellow, 6 a middle grey, 7 red, 8 blue, 9 and 10 the HP gauge (full, empty), 11 and 12 the first
+# type label's two colors, 13 and 14 the second's, 15 the status mark's.
+def status_menu(root='.'):
+    import os
+    from PIL import ImageDraw
+    T = os.path.join(root, 'tools/kuronia/tessera')
+    rgba = lambda *p: np.array(Image.open(os.path.join(T, *p) + '.png').convert('RGBA')).astype(int)
+    c_bytes = lambda a: ', '.join(str(int(v)) for v in np.asarray(a).flatten())
+    rgb5 = lambda c: 'RGB(%d, %d, %d)' % tuple(int(v) >> 3 for v in c[:3])
+    lines = ['// Written by tools/kuronia/battle_ui.py (status_menu): pieces of the battle status menu, from Tessera', '']
+
+    # a type's label, 32x12: 0 nothing, 1 white, 2 its color, 3 its darker color, 6 the grey rim
+    def label(a):
+        out = np.zeros(a.shape[:2], np.uint8); cols = np.unique(a[a[..., 3] > 127][:, :3], axis=0)
+        own = sorted([tuple(c) for c in cols if not (c > 240).all() and not (abs(c - 82) < 6).all()], key=sum)
+        dark, body = (own[0], own[-1]) if own else ((60, 60, 60), (120, 120, 120))
+        for y in range(a.shape[0]):
+            for x in range(a.shape[1]):
+                p = a[y, x]
+                if p[3] <= 127: continue
+                c = tuple(p[:3])
+                out[y, x] = 1 if min(c) > 240 else 6 if max(abs(v - 82) for v in c) < 6 else 2 if sum(abs(c[k] - body[k]) for k in range(3)) <= sum(abs(c[k] - dark[k]) for k in range(3)) else 3
+        return out, body, dark
+
+    import sys
+    sys.argv = [sys.argv[0], root, '/tmp/_f0.png', '/tmp/_unused']; Image.new('RGB', (240, 160)).save('/tmp/_f0.png')
+    sys.path.insert(0, os.path.join(root, 'tools/title_mock'))
+    import menu_mock as U
+    small = U.Font('latin_small_narrow', 'gFontSmallNarrowLatinGlyphWidths') if os.path.exists(os.path.join(root, 'graphics/fonts/latin_small_narrow.png')) else U.Font('latin_small', 'gFontSmallLatinGlyphWidths')
+    gfx = ['static const u8 sKuroniaTypeLabels[NUMBER_OF_MON_TYPES][12 * 32] =', '{']
+    cols = ['// a label\'s color and its darker one', 'static const u16 sKuroniaTypeLabelColors[NUMBER_OF_MON_TYPES][2] =', '{']
+    for name, c in TYPE_COLORS.items():
+        f = os.path.join(T, 'type_labels', name.lower() + '.png')
+        if os.path.exists(f) and os.path.getsize(f) > 0:
+            ix, body, dark = label(rgba('type_labels', name.lower()))
+        else:                                   # Tessera's set is Black 2's, with no Fairy: the same frame, the type's color
+            ix, _, _ = label(rgba('type_labels', 'normal')); ix[ix == 1] = 2
+            body, dark = c, tuple(int(v * 0.6) for v in c)
+            t = Image.new('RGBA', (32, 12), (0, 0, 0, 0)); w = small.width(name)
+            small.draw(t, (32 - w) // 2, -1, name, (255, 255, 255), None)
+            ta = np.array(t); ix[(ta[..., 3] > 127)] = 1
+        gfx.append(f'    [TYPE_{name}] = {{' + c_bytes(ix) + '},')
+        cols.append(f'    [TYPE_{name}] = {{{rgb5(body)}, {rgb5(dark)}}},')
+    lines += ['// a type\'s label, 32x12: 0 nothing, 1 white, 2 the type\'s color, 3 its darker color, 6 the rim'] + gfx + ['};', ''] + cols + ['};', '']
+
+    # the status marks, 32x8: 0 nothing, 1 white, 2 near black (the mark's dark rim), 15 its color
+    order = ('brn', 'frz', 'par', 'psn', 'slp', 'tox', 'fnt')
+    lines += ['// the status marks, 32x8, in this order: ' + ', '.join(order), 'static const u8 sKuroniaStatusMarks[%d][8 * 32] =' % len(order), '{']
+    scol = []
+    for s in order:
+        a = rgba('status', s); out = np.zeros(a.shape[:2], np.uint8); solid = a[..., 3] > 127
+        own = sorted({tuple(p[:3]) for p in a[solid] if min(p[:3]) < 240}, key=sum)
+        for y in range(a.shape[0]):
+            for x in range(a.shape[1]):
+                if not solid[y, x]: continue
+                c = tuple(a[y, x, :3]); out[y, x] = 1 if min(c) > 240 else 15 if c == own[-1] else 2
+        lines.append('    {' + c_bytes(out) + '},'); scol.append(rgb5(own[-1]))
+    lines += ['};', 'static const u16 sKuroniaStatusMarkColors[] = {' + ', '.join(scol) + '};', '']
+
+    g = rgba('hp_gauge'); out = np.zeros(g.shape[:2], np.uint8)
+    out[(g[..., 3] > 127)] = 6; out[(g[..., 3] > 127) & (g[..., 0] > 200)] = 1; out[(g[..., 3] > 127) & (g[..., 0] < 60)] = 2
+    lines += ['// the HP gauge\'s frame, 50x5', 'static const u8 sKuroniaStatusGauge[5 * 50] = {' + c_bytes(out) + '};', '']
+    lines += ['// the gender signs, 8x10 (male, female): 0 nothing, 2 near black, 7 red, 8 blue', 'static const u8 sKuroniaStatusGender[2][80] =', '{']
+    for n, light in (('male', 8), ('female', 7)):
+        a = rgba('gender_' + n); out = np.zeros(a.shape[:2], np.uint8); solid = a[..., 3] > 127
+        out[solid] = light; out[solid & (a[..., :3].sum(-1) < 120)] = 2
+        lines.append('    {' + c_bytes(out) + '},')
+    lines += ['};', '']
+    open(os.path.join(root, 'src/data/kuronia_status.h'), 'w').write('\n'.join(lines))
+
+    # the category marks of the move band, 32x16 tiles (the mark is 28x14) in the text palette (BG palette 5):
+    # 5 and 6 physical, 7 and 8 special, 9 and 10 status; 13 white, 14 the band, 15 near black
+    pal, out = {}, bytearray()
+    for k, n in enumerate(('physical', 'special', 'status')):
+        a = rgba('categories', n); px = a.reshape(-1, 4)[:, :3]
+        lum = px.sum(1); mid = px[(lum > 250) & (px.min(1) < 235)]              # the mark's two main colors; its dark rim is near black
+        q = Image.fromarray(mid.reshape(1, -1, 3).astype(np.uint8)).quantize(2, method=Image.MEDIANCUT, dither=Image.NONE)
+        qp = np.array((q.getpalette() + [0] * 6)[:6]).reshape(2, 3)
+        cell = np.full((16, 32), 14, np.uint8)
+        for y in range(14):
+            for x in range(28):
+                c = a[y, x, :3]
+                if a[y, x, 3] <= 127: continue
+                cell[y + 1, x] = 13 if c.min() >= 235 else 15 if c.sum() <= 250 else 5 + 2 * k + int(((c - qp) ** 2).sum(1).argmin())
+        pal[5 + 2 * k], pal[6 + 2 * k] = tuple(int(v) for v in qp[0]), tuple(int(v) for v in qp[1])
+        out += tiles4(cell)
+    jasc(os.path.join(root, D, 'text.pal'), pal)
+    open(os.path.join(root, D, 'kuronia_categories.bin'), 'wb').write(bytes(out))
+
+
+if __name__ == '__main__':
+    status_menu()

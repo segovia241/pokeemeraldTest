@@ -53,6 +53,24 @@
 #include "pokedex.h"
 #include "test/battle.h"
 
+#include "kuronia_battle_status.h"
+
+static void HandleInputChooseAction(enum BattlerId battler);
+
+static void HandleInputKuroniaStatus(enum BattlerId battler)
+{
+    if (KuroniaStatus_HandleInput())
+    {
+        gBattle_BG0_X = 0;
+        gBattle_BG0_Y = DISPLAY_HEIGHT;       // back to the commands' page
+        TryRestoreLastUsedBall();
+        ShowWeatherIndicator(B_INSTANT_WEATHER_INDICATORS);
+        gBattlerControllerFuncs[battler] = HandleInputChooseAction;
+    }
+}
+
+static const u32 sKuroniaCategories[] = INCBIN_U32("graphics/battle_interface/kuronia_categories.bin");
+
 static void PlayerHandleLoadMonSprite(enum BattlerId battler);
 static void PlayerHandleDrawTrainerPic(enum BattlerId battler);
 static void PlayerHandleTrainerSlide(enum BattlerId battler);
@@ -306,6 +324,17 @@ static void HandleInputChooseAction(enum BattlerId battler)
             }
             return;
         }
+    }
+
+    // Kuronia: the L Button opens Tessera's battle status menu over the scene
+    if (gKuroniaActionPills && JOY_NEW(L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode != OPTIONS_BUTTON_MODE_L_EQUALS_A
+     && KuroniaStatus_Open(battler))
+    {
+        PlaySE(SE_SELECT);
+        TryHideLastUsedBallAndBattleInfoMenu();
+        HideWeatherIndicator(TRUE);          // it would stand on the panel
+        gBattlerControllerFuncs[battler] = HandleInputKuroniaStatus;
+        return;
     }
 
     if (B_INFO_ENABLED
@@ -1829,14 +1858,9 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
 static const u8 sKuroniaBandGrey[] = {14, 11, 14};
 static EWRAM_DATA u8 sKuroniaEffectiveness[8] = {0};     // the mark of how well the chosen move does, if it is shown
 
+// (the band no longer has room for a "B Back" hint: the move's power and accuracy are there)
 static void MoveSelectionDisplayPPString(enum BattlerId battler)
 {
-    static const u8 sText_Back[] = _("B  Back");
-
-    FillWindowPixelBuffer(B_WIN_PP, PIXEL_FILL(14));
-    AddTextPrinterParameterized4(B_WIN_PP, FONT_SMALL, 52 - GetStringWidth(FONT_SMALL, sText_Back, 0), 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Back);
-    PutWindowTilemap(B_WIN_PP);
-    CopyWindowToVram(B_WIN_PP, COPYWIN_FULL);
 }
 
 static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
@@ -1844,11 +1868,34 @@ static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
     u8 *txtPtr;
     struct ChooseMoveStruct *moveInfo;
 
-    // Kuronia: the type's window holds the PP too: "PP" small and grey, then the numbers, red when low
-    static const u8 sText_PP[] = _("PP");
-    static const u8 sNumberColors[] = {14, 12, 15};
+    // Kuronia: the type's window is the whole band from the type on: the move's category (Tessera's mark), its
+    // power and accuracy, and the PP. Labels small and grey, numbers white (the PP's red when low).
+    static const u8 sText_PP[] = _("PP"), sText_Pow[] = _("POW"), sText_Acc[] = _("ACC"), sText_Dash[] = _("---");
+    static const u8 sNumberColors[] = {14, 12, 15}, sWhite[] = {14, 13, 15};
+    enum Move shownMove = ((struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]))->moves[gMoveSelectionCursor[battler]];
+    u32 power = GetMovePower(shownMove), accuracy = GetMoveAccuracy(shownMove);
+    enum DamageCategory category = GetBattleMoveCategory(shownMove);
+    u8 number[8];
+    s32 x;
 
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 80, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_PP);
+    if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX || IsGimmickSelected(battler, GIMMICK_DYNAMAX))
+    {
+        power = GetMaxMovePower(shownMove, shownMove);
+        accuracy = 0;
+    }
+    BlitBitmapToWindow(B_WIN_MOVE_TYPE, (const u8 *)sKuroniaCategories + (category == DAMAGE_CATEGORY_PHYSICAL ? 0 : category == DAMAGE_CATEGORY_SPECIAL ? 1 : 2) * 8 * 32, 46, 0, 32, 16);
+    x = 77 + GetStringWidth(FONT_SMALL, sText_Pow, 0) + 3;
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 77, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Pow);
+    if (power >= 2)
+        ConvertIntToDecimalStringN(number, power, STR_CONV_MODE_LEFT_ALIGN, 3);
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, power >= 2 ? number : sText_Dash);
+    x = 117 + GetStringWidth(FONT_SMALL, sText_Acc, 0) + 3;
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 117, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Acc);
+    if (accuracy >= 2)
+        ConvertIntToDecimalStringN(number, accuracy, STR_CONV_MODE_LEFT_ALIGN, 3);
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, accuracy >= 2 ? number : sText_Dash);
+
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 158, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_PP);
     if (gBattleResources->bufferA[battler][2] == TRUE) // check if we didn't want to display PP number
         return;
 
@@ -1857,12 +1904,9 @@ static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
     txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, moveInfo->currentPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
     *(txtPtr)++ = CHAR_SLASH;
     txtPtr = ConvertIntToDecimalStringN(txtPtr, moveInfo->maxPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
-    if (B_SHOW_EFFECTIVENESS && sKuroniaEffectiveness[0] != EOS)
-    {
-        *(txtPtr)++ = CHAR_SPACE;
-        StringCopy(txtPtr, sKuroniaEffectiveness);
-    }
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NORMAL, 96, 1, 0, 0, sNumberColors, TEXT_SKIP_DRAW, gDisplayedStringBattle);
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, 158 + GetStringWidth(FONT_SMALL, sText_PP, 0) + 3, 1, 0, 0, sNumberColors, TEXT_SKIP_DRAW, gDisplayedStringBattle);
+    if (B_SHOW_EFFECTIVENESS && sKuroniaEffectiveness[0] != EOS)      // how well the move does, at the band's end
+        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 199, 3, 0, 0, sWhite, TEXT_SKIP_DRAW, sKuroniaEffectiveness);
 }
 
 static void MoveSelectionDisplayMoveType(enum BattlerId battler)
@@ -1910,7 +1954,7 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
         static const u8 sNameColors[] = {14, 13, 15};
 
         FillWindowPixelBuffer(B_WIN_MOVE_TYPE, PIXEL_FILL(14));
-        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, GetFontIdToFit(txtPtr, FONT_NORMAL, 0, 74), 2, 1, 0, 0, sNameColors, TEXT_SKIP_DRAW, txtPtr);
+        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, GetFontIdToFit(txtPtr, FONT_NORMAL, 0, 43), 2, 1, 0, 0, sNameColors, TEXT_SKIP_DRAW, txtPtr);
         MoveSelectionDisplayPPNumber(battler);
         PutWindowTilemap(B_WIN_MOVE_TYPE);
         CopyWindowToVram(B_WIN_MOVE_TYPE, COPYWIN_FULL);

@@ -5,6 +5,7 @@
 #include "battle_ai_record.h"
 #include "battle_arena.h"
 #include "battle_controllers.h"
+#include "kuronia_battle_status.h"
 #include "battle_end_turn.h"
 #include "battle_hold_effects.h"
 #include "battle_interface.h"
@@ -511,6 +512,7 @@ void CB2_InitBattle(void)
 
 static void CB2_InitBattleInternal(void)
 {
+    KuroniaStatus_BattleStart();
     s32 i;
 
     SetHBlankCallback(NULL);

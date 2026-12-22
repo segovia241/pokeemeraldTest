@@ -25,8 +25,9 @@ def frame(theme, message, chosen=0, choices=True):
     mark = Image.open(S + 'k_watermark.png').convert('RGBA').resize((112, 112), Image.BILINEAR); a = np.asarray(mark).copy(); a[..., 3] = (a[..., 3] * t['mark']).astype(np.uint8)
     im.alpha_composite(Image.fromarray(a), (150, 70)); d = ImageDraw.Draw(im)
     # title
-    ic = Image.open(S + 'k_icon.png').convert('RGBA').resize((24, 24), Image.NEAREST); im.alpha_composite(ic, (5, 1)); d = ImageDraw.Draw(im)
-    m.text(im, 33, 4, 'Save', 'narrow', t['ink']); s = 'Day 12   3:17'; m.text(im, 234 - m.width(s), 6, s, 'small', t['soft'])
+    # the menu's own save icon, flush with the screen's left edge (its cut side)
+    ic = Image.open('tools/kuronia/tessera/menu_icons/save_selected.png').convert('RGBA').crop((1, 3, 32, 29)); im.alpha_composite(ic, (0, 0)); d = ImageDraw.Draw(im)
+    m.text(im, 36, 4, 'Save', 'narrow', t['ink']); s = 'Day 12   3:17'; m.text(im, 234 - m.width(s), 6, s, 'small', t['soft'])
     # message
     d.rounded_rectangle((5, 27, 234, 46), 4, fill=t['box'], outline=t['slant']); m.text(im, 12, 28, message, 'narrow', t['box_ink'])
     # report: the party on its stands, then captions beside values
@@ -39,19 +40,20 @@ def frame(theme, message, chosen=0, choices=True):
     rows = [(12, 91, 'Location', 'LITTLEROOT TOWN'), (12, 105, 'Play time', '0:03'), (12, 119, 'Last saved', '0:01'), (136, 105, 'Badges', '0'), (136, 119, 'Pokédex', '2')]
     for x, y, cap, val in rows:
         m.text(im, x, y, cap, 'small', t['soft']); m.text(im, x + (62 if x < 100 else 50), y, val, 'small', t['ink'])
-    # choices: they say what they do
+    # choices: two cards like the pause menu's options (a cut corner; the chosen one lit), saying what they do
     if choices:
-        for i, s in enumerate(('Save your progress', 'Back to your adventure')):
-            on = i == chosen; x = 5 + i * 117
-            pill(d, x, 139, 112, 17, t['chosen'] if on else t['pill'], t['slant'] if on else t['edge'])
-            if on: cur = Image.open(S + 'k_cursor.png').convert('RGBA').resize((8, 12), Image.NEAREST); im.alpha_composite(cur, (x + 5, 142)); d = ImageDraw.Draw(im)
-            m.text(im, x + (16 if on else 10), 139, s, 'small', t['chosen_ink'] if on else t['pill_ink'])
+        for i, (s_, icon) in enumerate((('Save your progress', 'save'), ('Back to your adventure', 'retire'))):
+            on = i == chosen; x = 4 + i * 118; y = 138; w = 114; h = 19
+            shape = [(x, y), (x + w - 6, y), (x + w, y + 6), (x + w, y + h), (x, y + h)]
+            d.polygon([(q[0] + 1, q[1] + 1) for q in shape], fill=(4, 6, 10)); d.polygon(shape, fill=(26, 70, 120) if on else (20, 24, 36))
+            if on: d.polygon([(x, y), (x + w - 6, y), (x + w, y + 6), (x, y + 6)], fill=(40, 100, 160))
+            d.line(shape + [shape[0]], fill=(140, 205, 255) if on else (64, 74, 100))
+            tw = m.width(s_, 'small'); m.text(im, x + (w - tw) // 2, y + 2, s_, 'small', (255, 255, 255) if on else (170, 178, 198))
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
 def main():
-    out = Image.new('RGB', (720 * 2 + 24, 480 + 40), (18, 18, 22)); dd = ImageDraw.Draw(out)
-    dd.text((8, 6), 'A: oscuro, como el menu de pausa', fill=(240, 240, 240)); dd.text((736, 6), 'B: claro, como el de Tessera Kuronia', fill=(240, 240, 240))
-    out.paste(frame('dark', 'Save your adventure so far').resize((720, 480), Image.NEAREST), (8, 28)); out.paste(frame('light', 'Save your adventure so far').resize((720, 480), Image.NEAREST), (736, 28))
+    out = Image.new('RGB', (720 + 8 + 240 + 16, 480 + 16), (18, 18, 22)); out.paste(frame('dark', 'Save your adventure so far').resize((720, 480), Image.NEAREST), (8, 8))
+    out.paste(frame('dark', 'Save your adventure so far', chosen=1), (736, 8)); out.paste(frame('dark', 'JOAQUIN saved the adventure!', choices=False), (736, 176))
     out.save('previews/menu/guardar_mejorado_boceto.png')
 
 if __name__ == '__main__':

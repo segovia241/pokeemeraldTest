@@ -64,14 +64,36 @@ def team_big_cards(im, d):
         else:
             d.rounded_rectangle((x, y, x + 104, y + 21), 5, outline=(60, 68, 90))
 
+TYPES = [((112, 88, 216), (248, 208, 48)), ((112, 88, 216), (150, 216, 216))]
+
+def team_rich_cards(im, d):
+    """Two columns; each card: a band in the colors of its types, a lit panel behind the icon, the level on a tab, HP as bar and number."""
+    for i in range(6):
+        x = 126 + (i % 2) * 57; y = 3 + (i // 2) * 45; w = 54; h = 42
+        if i >= len(MONS):
+            d.rounded_rectangle((x, y, x + w, y + h), 5, outline=(52, 60, 82)); d.ellipse((x + w // 2 - 5, y + h // 2 - 5, x + w // 2 + 5, y + h // 2 + 5), outline=(52, 60, 82))
+            d.line((x + w // 2 - 5, y + h // 2, x + w // 2 + 5, y + h // 2), fill=(52, 60, 82)); continue
+        name, lv, cur, mx, ic, gender, status = MONS[i]; t1, t2 = TYPES[i]
+        d.rounded_rectangle((x + 1, y + 2, x + w + 1, y + h + 2), 5, fill=(6, 8, 14))           # drop shadow
+        d.rounded_rectangle((x, y, x + w, y + h), 5, fill=CARD, outline=(70, 84, 116) if i else ACCENT)
+        d.polygon([(x + 4, y + 1), (x + 34, y + 1), (x + 24, y + 22), (x + 4, y + 22)], fill=(40, 48, 70))   # lit panel behind the icon
+        d.rectangle((x + 1, y + 5, x + 3, y + 20), fill=t1); d.rectangle((x + 1, y + 21, x + 3, y + h - 5), fill=t2)  # the types' band
+        im.paste(ic, (x + 1, y - 7), ic)
+        t = 'Lv%d' % lv; tw = m.width(t); d.rounded_rectangle((x + w - tw - 5, y + 3, x + w - 2, y + 12), 3, fill=(14, 16, 26)); m.text(im, x + w - tw - 3, y, t, 'small', GOLD)
+        if status: sw = m.width(status); d.rounded_rectangle((x + w - sw - 5, y + 14, x + w - 2, y + 22), 2, fill=(214, 170, 40)); m.text(im, x + w - sw - 3, y + 10, status, 'small', (30, 24, 8))
+        m.text(im, x + 7, y + 20, name, 'small', INK)
+        d.rounded_rectangle((x + 6, y + 34, x + w - 4, y + 38), 2, fill=(12, 14, 22)); fill = max(1, (w - 12) * cur // mx)
+        col = (64, 208, 112) if cur * 2 > mx else (240, 190, 50) if cur * 5 > mx else (232, 72, 64)
+        d.rectangle((x + 7, y + 35, x + 7 + fill, y + 37), fill=col); d.line((x + 7, y + 35, x + 7 + fill, y + 35), fill=tuple(min(255, c + 60) for c in col))
+
 def main():
     pics = []
-    for title, arc in (('A: sin fondo, solo iconos', False), ('B: sin fondo, con un arco fino', True)):
-        im, d = base(2, arc); team_two_columns(im, d); pics.append((title, im))
+    for title, team in (('Antes', team_two_columns), ('Tarjetas nuevas', team_rich_cards)):
+        im, d = base(2, False); team(im, d); pics.append((title, im))
     out = Image.new('RGB', (len(pics) * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
     for i, (n, im) in enumerate(pics):
         im = Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)); dd.text((8 + i * 488, 6), n, fill=(240, 240, 240)); out.paste(im.resize((480, 320), Image.NEAREST), (8 + i * 488, 28))
-    out.save('previews/menu/menu_pausa_ruleta_v4.png')
+    out.save('previews/menu/menu_pausa_ruleta_v5.png')
 
 if __name__ == '__main__':
     main()

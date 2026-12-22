@@ -14,7 +14,6 @@ static void LoadTypeIconsPerBattler(enum BattlerId, u32);
 
 static bool32 UseDoubleBattleCoords(u32);
 
-static enum Type GetMonPublicType(enum BattlerId, u32);
 static bool32 ShouldHideUncaughtType(enum Species species);
 static bool32 ShouldHideUnseenType(enum Species species);
 static enum Type GetMonDefensiveTeraType(struct Pokemon *, struct Pokemon *, enum BattlerId, u32, enum Species, enum Species);
@@ -291,7 +290,7 @@ static bool32 UseDoubleBattleCoords(u32 position)
     return TRUE;
 }
 
-static enum Type GetMonPublicType(enum BattlerId battlerId, u32 typeNum)
+enum Type GetMonPublicType(enum BattlerId battlerId, u32 typeNum)
 {
     struct Pokemon *mon = GetBattlerMon(battlerId);
     enum Species monSpecies = GetMonData(mon,MON_DATA_SPECIES,NULL);

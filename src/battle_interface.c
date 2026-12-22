@@ -39,6 +39,21 @@
 #define HEALTHBOX_BG_INDEX 2
 #define HEALTHBOX_CLEAR_INDEX 0   // Kuronia: the name and the level stand free above the plate, on nothing
 
+#include "type_icons.h"
+#include "data/kuronia_healthbox.h"
+
+// Kuronia: the singles boxes are Tessera's plates (tools/kuronia/battle_ui.py, tessera_boxes). Where the HP line of
+// the plate is, against where the game's gauge was.
+#define KURONIA_PLAYER_GAUGE_SHIFT 7
+#define KURONIA_FOE_GAUGE_SHIFT    0
+#define KURONIA_PLAYER_PLATE_W 114
+#define KURONIA_FOE_PLATE_W    104
+
+static EWRAM_DATA u8 sKuroniaShownLevel[MAX_BATTLERS_COUNT] = {0};
+static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon);
+static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp);
+
+
 enum
 {   // Corresponds to gHealthboxElementsGfxTable (and the tables after it) in graphics.c
     // These are indexes into the tables, which are filled with 8x8 square pixel data.
@@ -743,7 +758,7 @@ static void SpriteCB_HealthBar(struct Sprite *sprite)
     switch (sprite->hBar_Data6)
     {
     case 0:
-        sprite->x = gSprites[healthboxSpriteId].x + 16;
+        sprite->x = gSprites[healthboxSpriteId].x + 16 + KURONIA_PLAYER_GAUGE_SHIFT;
         sprite->y = gSprites[healthboxSpriteId].y;
         break;
     case 1:
@@ -752,7 +767,7 @@ static void SpriteCB_HealthBar(struct Sprite *sprite)
         break;
     case 2:
     default:
-        sprite->x = gSprites[healthboxSpriteId].x + 8;
+        sprite->x = gSprites[healthboxSpriteId].x + 8 + (IsDoubleBattle() ? 0 : KURONIA_FOE_GAUGE_SHIFT);
         sprite->y = gSprites[healthboxSpriteId].y;
         break;
     }
@@ -847,8 +862,9 @@ static const s16 sBattlerHealthboxCoords[BATTLE_COORDS_COUNT][MAX_BATTLERS_COUNT
 {
     [BATTLE_COORDS_SINGLES] =
     {
-        [B_POSITION_PLAYER_LEFT]   = { 158, 88 + KURONIA_BAND_DROP },
-        [B_POSITION_OPPONENT_LEFT] = { 44,  (B_HP_PERCENTAGE_DISPLAY ? 22 : 30)},
+        // Kuronia: where Tessera's plates go (the box's sprite starts 32 left of and 16 above these)
+        [B_POSITION_PLAYER_LEFT]   = { 150, 85 + KURONIA_BAND_DROP },
+        [B_POSITION_OPPONENT_LEFT] = { 36,  (B_HP_PERCENTAGE_DISPLAY ? 22 : 21)},
     },
     [BATTLE_COORDS_DOUBLES] =
     {
@@ -878,15 +894,24 @@ void InitBattlerHealthboxCoords(enum BattlerId battler)
 
 // Kuronia: the name and the level stand free over the scene, so they get a dark edge all round:
 // the same words printed in the outline's color one pixel to each side, then in white on top.
+// x counts along the two sprites of a box together; a text that starts on the second sprite is printed on that one.
 static void PrintOutlinedOnHealthbox(u32 spriteId, u32 fontId, s32 x, s32 y, const u8 *text)
 {
-    static const union TextColor sOutline = {.background = 0, .foreground = 3, .shadow = 3, .accent = 0};
-    static const s8 sOffsets[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    static const union TextColor sOutline = {.background = 0, .foreground = 3, .shadow = 0, .accent = 0};
+    static const s8 sOffsets[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {0, 0}};
+    u32 spriteId2 = gSprites[spriteId].data[1];
     u32 i;
 
     for (i = 0; i < ARRAY_COUNT(sOffsets); i++)
-        AddSpriteTextPrinterParameterized6(spriteId, fontId, x + sOffsets[i][0], y + sOffsets[i][1], 0, 0, sOutline, 0, text);
-    AddSpriteTextPrinterParameterized6(spriteId, fontId, x, y, 0, 0, sHealthBoxTextColor, 0, text);
+    {
+        s32 px = x + sOffsets[i][0];
+        union TextColor color = (i == ARRAY_COUNT(sOffsets) - 1) ? sHealthBoxTextColor : sOutline;
+
+        if (px >= 64 && spriteId2 < MAX_SPRITES)
+            AddSpriteTextPrinterParameterized6(spriteId2, fontId, px - 64, y + sOffsets[i][1], 0, 0, color, 0, text);
+        else
+            AddSpriteTextPrinterParameterized6(spriteId, fontId, px, y + sOffsets[i][1], 0, 0, color, 0, text);
+    }
 }
 
 static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
@@ -913,7 +938,12 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 
     u32 width = GetStringWidth(FONT_SMALL, text, 0);
 
-    if (IsOnPlayerSide(battler))
+    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+    {
+        sKuroniaShownLevel[battler] = lvl;
+        KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
+    }
+    else if (IsOnPlayerSide(battler))
     {
         FillSpriteRectColor(spriteId, 7, 4, 26, 12, HEALTHBOX_CLEAR_INDEX);
         PrintOutlinedOnHealthbox(spriteId, FONT_SMALL, 32 - width, 3, text);
@@ -1107,7 +1137,7 @@ void UpdateHpTextInHealthbox(u32 healthboxSpriteId, u32 maxOrCurrent, s16 currHp
     {
         if (IsOnPlayerSide(battler)) // Player
         {
-            PrintHpOnHealthbox(healthboxSpriteId, currHp, maxHp, HEALTHBOX_BG_INDEX, 0, 16);
+            KuroniaDrawHpNumbers(healthboxSpriteId, currHp, maxHp);
         }
         else // Opponent
         {
@@ -1838,7 +1868,14 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 
     u32 fontId = GetFontIdToFit(gDisplayedStringBattle, FONT_SMALL, 0, 55);
 
-    if (IsOnPlayerSide(gSprites[healthboxSpriteId].data[6]))
+    if (GetBattlerCoordsIndex(gSprites[healthboxSpriteId].hMain_Battler) == BATTLE_COORDS_SINGLES)
+    {
+        gSprites[healthboxSpriteId].data[1] = savedValue1;
+        gSprites[healthboxSpriteId2].data[1] = savedValue2;
+        KuroniaDrawNameStrip(healthboxSpriteId, mon);
+        return;
+    }
+    else if (IsOnPlayerSide(gSprites[healthboxSpriteId].data[6]))
     {
         FillSpriteRectColor(healthboxSpriteId, 15, 4, 57, 12, HEALTHBOX_CLEAR_INDEX);
         PrintOutlinedOnHealthbox(healthboxSpriteId, fontId, 16, 3, gDisplayedStringBattle);
@@ -1897,7 +1934,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
         switch (GetBattlerCoordsIndex(battler))
         {
         case BATTLE_COORDS_SINGLES:
-            tileNumAdder = 0x1A;
+            tileNumAdder = KURONIA_PLAYER_STATUS_TILE;     // Kuronia: over the plate's "HP" letters (was 0x1A)
             break;
         default:
             tileNumAdder = 0x12;
@@ -1908,6 +1945,8 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     {
         if (B_HP_PERCENTAGE_DISPLAY && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
             tileNumAdder = 0x19;
+        else if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+            tileNumAdder = KURONIA_FOE_STATUS_TILE;        // Kuronia: over the plate's "HP" letters
         else
             tileNumAdder = 0x11;
     }
@@ -1947,7 +1986,11 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
         statusGfxPtr = GetHealthboxElementGfxPtr(HEALTHBOX_GFX_39);
 
         for (i = 0; i < 3; i++)
+        {
+            if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES && !B_HP_PERCENTAGE_DISPLAY)     // Kuronia: the plate's own picture comes back
+                statusGfxPtr = (const u8 *)sKuroniaStatusTiles[!IsOnPlayerSide(battler)][i];
             CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder + i) * TILE_SIZE_4BPP), 32);
+        }
 
         if (ShouldShowHealthbar(battler))
             CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 64);
@@ -2159,7 +2202,7 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
     }
 }
 
-#define B_EXPBAR_PIXELS 64
+#define B_EXPBAR_PIXELS 80     // Kuronia: was 64; Tessera's plate has a longer EXP line
 #define B_HEALTHBAR_PIXELS 48
 
 s32 MoveBattleBar(enum BattlerId battler, u8 healthboxSpriteId, u8 whichBar, u8 unused)
@@ -2202,7 +2245,7 @@ s32 MoveBattleBar(enum BattlerId battler, u8 healthboxSpriteId, u8 whichBar, u8 
 
 static void MoveBattleBarGraphically(enum BattlerId battler, u8 whichBar)
 {
-    u8 array[8];
+    u8 array[B_EXPBAR_PIXELS / 8];
     u8 level;
     u8 barElementId;
     u8 i;
@@ -2273,10 +2316,10 @@ static void MoveBattleBarGraphically(enum BattlerId battler, u8 whichBar)
         level = GetMonData(GetBattlerMon(battler), MON_DATA_LEVEL);
         if (level >= MAX_LEVEL)
         {
-            for (i = 0; i < 8; i++)
+            for (i = 0; i < B_EXPBAR_PIXELS / 8; i++)
                 array[i] = 0;
         }
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < B_EXPBAR_PIXELS / 8; i++)
         {
             if (i < 4)
                 CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_12) + array[i] * 32,
@@ -3723,6 +3766,8 @@ static void KuroniaMakeEdge(void)
     }
 }
 
+static void KuroniaUpdateTypeTabs(void);
+
 void KuroniaBattleFrame(void)
 {
     bool32 moves = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
@@ -3731,6 +3776,7 @@ void KuroniaBattleFrame(void)
 
     if (!KuroniaEdgeIsThere())
         KuroniaMakeEdge();
+    KuroniaUpdateTypeTabs();
 
     palette = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);
     if (palette != 0xFF)
@@ -3760,5 +3806,352 @@ void KuroniaBattleFrame(void)
     {
         if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
             gSprites[sKuroniaEdgeSprites[i]].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Kuronia: what is drawn on Tessera's plates. A box is two sprites 64 wide side by side; x and y below are places
+// on the two together.
+static void KuroniaPutPixel(u32 leftSpriteId, u32 x, u32 y, u32 color)
+{
+    u32 spriteId = (x < 64) ? leftSpriteId : gSprites[leftSpriteId].oam.affineParam;
+    u8 *tile = (u8 *)(OBJ_VRAM0 + (gSprites[spriteId].oam.tileNum + (y / 8) * 8 + ((x & 63) / 8)) * TILE_SIZE_4BPP);
+    u16 *word = (u16 *)&tile[(y & 7) * 4 + ((x & 7) >> 2) * 2];      // sprite tiles take no writes of single bytes
+    u32 shift = (x & 3) * 4;
+
+    *word = (*word & ~(0xF << shift)) | (color << shift);
+}
+
+// The name at the left, the level at the right with the gender's sign before it: all free above the plate.
+static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
+{
+    static const u8 sText_Lv[] = _("Lv");
+    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
+    bool32 player = IsOnPlayerSide(battler);
+    s32 nameX = player ? KURONIA_PLAYER_PLATE_X + 16 : KURONIA_FOE_PLATE_X + 12;
+    s32 right = player ? KURONIA_PLAYER_PLATE_X + KURONIA_PLAYER_PLATE_W - 14 : KURONIA_FOE_PLATE_X + KURONIA_FOE_PLATE_W - 18;
+    struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
+    u8 name[POKEMON_NAME_LENGTH + 1], text[12], *ptr;
+    enum Species species;
+    u32 gender, level, fontId, width, x, y;
+    s16 saved1, saved2;
+
+    if (illusionMon != NULL)
+        mon = illusionMon;
+    GetMonData(mon, MON_DATA_NICKNAME, name);
+    StringGet_Nickname(name);
+    gender = GetMonGender(mon);
+    species = GetMonData(mon, MON_DATA_SPECIES);
+    if ((species == SPECIES_NIDORAN_F || species == SPECIES_NIDORAN_M) && StringCompare(name, GetSpeciesName(species)) == 0)
+        gender = MON_GENDERLESS;
+    if (!player && IsGhostBattleWithoutScope())
+        gender = MON_GENDERLESS;
+    level = sKuroniaShownLevel[battler] != 0 ? sKuroniaShownLevel[battler] : GetMonData(GetBattlerMon(battler), MON_DATA_LEVEL);
+
+    ptr = text;
+    if (GetIndicatorPalTag(battler) == TAG_NONE)      // a gimmick's mark takes the place of "Lv"
+        ptr = StringCopy(text, sText_Lv);
+    ConvertIntToDecimalStringN(ptr, level, STR_CONV_MODE_LEFT_ALIGN, 3);
+
+    saved1 = gSprites[healthboxSpriteId].data[1];
+    saved2 = gSprites[healthboxSpriteId2].data[1];
+    gSprites[healthboxSpriteId].data[1] = healthboxSpriteId2;
+    gSprites[healthboxSpriteId2].data[1] = SPRITE_NONE;
+
+    FillSpriteRectColor(healthboxSpriteId, nameX - 1, 0, 64 - (nameX - 1), 13, HEALTHBOX_CLEAR_INDEX);
+    FillSpriteRectColor(healthboxSpriteId2, 0, 0, right + 2 - 64, 13, HEALTHBOX_CLEAR_INDEX);
+
+    fontId = GetFontIdToFit(name, FONT_SMALL, 0, 50);
+    PrintOutlinedOnHealthbox(healthboxSpriteId, fontId, nameX, 1, name);
+    width = GetStringWidth(FONT_SMALL, text, 0);
+    PrintOutlinedOnHealthbox(healthboxSpriteId, FONT_SMALL, right - width, 1, text);
+
+    gSprites[healthboxSpriteId].data[1] = saved1;
+    gSprites[healthboxSpriteId2].data[1] = saved2;
+
+    if (gender == MON_MALE || gender == MON_FEMALE)
+    {
+        const u8 *sign = sKuroniaGender[gender == MON_FEMALE];
+        for (y = 0; y < 10; y++)
+        {
+            for (x = 0; x < 8; x++)
+            {
+                if (sign[y * 8 + x] != 0)
+                    KuroniaPutPixel(healthboxSpriteId, right - width - 10 + x, 3 + y, sign[y * 8 + x]);
+            }
+        }
+    }
+}
+
+// The player's HP in Tessera's own numbers, on the plate under the gauge, ending 16 before the plate's end.
+static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp)
+{
+    u32 healthboxSpriteId2 = gSprites[healthboxSpriteId].oam.affineParam;
+    u8 text[12], *end;
+    u32 i, x, y, count;
+    s32 at;
+
+    for (i = 0; i < 16; i++)       // the plate's row with no numbers on it
+    {
+        u32 spriteId = (i < 8) ? healthboxSpriteId : healthboxSpriteId2;
+        CpuCopy32(sKuroniaPlayerNumberRow[i], (void *)(OBJ_VRAM0 + (gSprites[spriteId].oam.tileNum + 3 * 8 + (i & 7)) * TILE_SIZE_4BPP), TILE_SIZE_4BPP);
+    }
+    end = ConvertIntToDecimalStringN(text, currHp, STR_CONV_MODE_LEFT_ALIGN, 4);
+    *end++ = CHAR_SLASH;
+    end = ConvertIntToDecimalStringN(end, maxHp, STR_CONV_MODE_LEFT_ALIGN, 4);
+    count = end - text;
+    at = KURONIA_PLAYER_PLATE_X + KURONIA_PLAYER_PLATE_W - 16 - 7 * count;
+    for (i = 0; i < count; i++, at += 7)
+    {
+        const u8 *glyph = sKuroniaHpDigits[text[i] == CHAR_SLASH ? 10 : text[i] - CHAR_0];
+        for (y = 0; y < 8; y++)
+        {
+            for (x = 0; x < 8; x++)
+            {
+                if (glyph[y * 8 + x] != 0 && at + (s32)x >= 0)
+                    KuroniaPutPixel(healthboxSpriteId, at + x, KURONIA_PLAYER_PLATE_Y + 13 + y, glyph[y * 8 + x]);
+            }
+        }
+    }
+}
+
+// The Pokémon's types: tabs in each type's color with its symbol, as Tessera's Kuronia battle scene has them. The
+// foe's hang at the right end of its plate, one behind the other; the player's is one tab at the left end, split in
+// two colors for two types. Each battler's tabs are one sprite under its plate that follows the box.
+#define TAG_KURONIA_TYPE_TAB 0xD7F1     // and the three after it: one for each battler
+#define TAB_NOTHING 0xFFFF
+
+static EWRAM_DATA u8 sKuroniaTabSprites[MAX_BATTLERS_COUNT] = {0};
+static EWRAM_DATA u16 sKuroniaTabShown[MAX_BATTLERS_COUNT] = {0};
+static EWRAM_DATA u8 sKuroniaTabPixels[16 * 64] = {0};
+static EWRAM_DATA u32 sKuroniaTabTiles[32 * 8] = {0};        // 64x32 in tiles; the lower half stays empty
+static EWRAM_DATA u16 sKuroniaTabColors[16] = {0};
+static EWRAM_DATA u8 sKuroniaTabClock = 0;
+static EWRAM_DATA u8 sKuroniaTabColorsWait = 0;    // battlers whose tab colors are not on screen yet (a fade was running)
+
+static bool32 KuroniaIsSinglesBox(enum BattlerId battler)
+{
+    struct Sprite *box = &gSprites[gHealthboxSpriteIds[battler]];
+
+    return gHealthboxSpriteIds[battler] < MAX_SPRITES && box->inUse && box->hMain_Battler == battler
+        && (box->template == &sHealthboxPlayerSpriteTemplates[0] || box->template == &sHealthboxOpponentSpriteTemplates[0])
+        && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES;
+}
+
+static void SpriteCB_KuroniaTypeTab(struct Sprite *sprite)
+{
+    enum BattlerId battler = sprite->data[0];
+    struct Sprite *box = &gSprites[gHealthboxSpriteIds[battler]];
+
+    if (!KuroniaIsSinglesBox(battler))
+    {
+        sprite->invisible = TRUE;
+        return;
+    }
+    // the tabs' picture starts (85, 16) from the foe's box, and (-14, 16) from the player's; the sprite is 64x32
+    sprite->x = box->x - 32 + (IsOnPlayerSide(battler) ? KURONIA_PLAYER_PLATE_X - 14 : KURONIA_FOE_PLATE_X + 85) + 32;
+    sprite->y = box->y - 16 + (IsOnPlayerSide(battler) ? KURONIA_PLAYER_PLATE_Y : KURONIA_FOE_PLATE_Y) + 8 + 16;
+    sprite->x2 = box->x2;
+    sprite->y2 = box->y2;
+    sprite->oam.priority = box->oam.priority;
+    sprite->invisible = box->invisible || sKuroniaTabShown[battler] == TAB_NOTHING;
+}
+
+static const struct OamData sKuroniaTabOam =
+{
+    .shape = SPRITE_SHAPE(64x32),
+    .size = SPRITE_SIZE(64x32),
+    .priority = 1,
+};
+
+static void KuroniaTabPiece(const u8 *map, u32 at, u32 slot)
+{
+    u32 x, y;
+
+    for (y = 0; y < 16; y++)
+    {
+        for (x = 0; x < 32; x++)
+        {
+            u32 v = map[y * 32 + x];
+            if (v == 0)
+                continue;
+            if (v >= 7)
+                v = 9 + (v - 7);
+            else if (v >= 3)
+                v = (slot ? 9 : 3) + (v - 3);
+            sKuroniaTabPixels[y * 64 + at + x] = v;
+        }
+    }
+}
+
+static void KuroniaTabIcon(enum Type type, u32 atX, u32 atY, u32 slot)
+{
+    u32 x, y;
+
+    for (y = 0; y < 8; y++)
+    {
+        for (x = 0; x < 8; x++)
+        {
+            u32 v = sKuroniaSmallIcons[type][y * 8 + x];
+            if (v != 0)
+                sKuroniaTabPixels[(atY + y) * 64 + atX + x] = (slot ? 13 : 7) + v - 1;
+        }
+    }
+}
+
+static void KuroniaTabTypeColors(enum Type type, u32 slot)
+{
+    u32 i, base = slot ? 9 : 3;
+    u16 color = sKuroniaTabTypeColors[type];
+
+    for (i = 0; i < 4; i++)
+    {
+        u32 r = (GET_R(color) * sKuroniaTabShades[i]) >> 8, g = (GET_G(color) * sKuroniaTabShades[i]) >> 8, b = (GET_B(color) * sKuroniaTabShades[i]) >> 8;
+        sKuroniaTabColors[base + i] = RGB(r, g, b);
+    }
+    sKuroniaTabColors[base + 4] = sKuroniaSmallIconColors[type][0];
+    sKuroniaTabColors[base + 5] = sKuroniaSmallIconColors[type][1];
+}
+
+// Draws a battler's tabs into sKuroniaTabTiles and sKuroniaTabColors.
+static void KuroniaComposeTabs(enum BattlerId battler, enum Type type1, enum Type type2)
+{
+    bool32 two = (type2 != type1);
+    u32 x, y;
+
+    memset(sKuroniaTabPixels, 0, sizeof(sKuroniaTabPixels));
+    memset(sKuroniaTabColors, 0, sizeof(sKuroniaTabColors));
+    sKuroniaTabColors[1] = RGB(2, 2, 2);
+    sKuroniaTabColors[2] = RGB(9, 10, 10);
+    KuroniaTabTypeColors(type1, 0);
+    if (two)
+        KuroniaTabTypeColors(type2, 1);
+
+    if (IsOnPlayerSide(battler))
+    {
+        KuroniaTabPiece(sKuroniaTypeTabs[two ? 3 : 2], 0, 0);
+        if (two)
+        {
+            KuroniaTabIcon(type1, 2, 0, 0);
+            KuroniaTabIcon(type2, 8, 5, 1);
+        }
+        else
+        {
+            KuroniaTabIcon(type1, 5, 2, 0);
+        }
+    }
+    else
+    {
+        if (two)                       // the second type's tab is behind the first's
+        {
+            KuroniaTabPiece(sKuroniaTypeTabs[1], 10, 1);
+            KuroniaTabIcon(type2, 10 + 18, 0, 1);
+        }
+        KuroniaTabPiece(sKuroniaTypeTabs[two ? 0 : 1], 0, 0);
+        KuroniaTabIcon(type1, 18, 0, 0);
+    }
+
+    memset(sKuroniaTabTiles, 0, sizeof(sKuroniaTabTiles));
+    for (y = 0; y < 16; y++)
+    {
+        for (x = 0; x < 64; x++)
+            sKuroniaTabTiles[((y / 8) * 8 + x / 8) * 8 + (y & 7)] |= sKuroniaTabPixels[y * 64 + x] << ((x & 7) * 4);
+    }
+}
+
+static bool32 KuroniaTabIsThere(enum BattlerId battler)
+{
+    struct Sprite *sprite = &gSprites[sKuroniaTabSprites[battler]];
+
+    return sKuroniaTabSprites[battler] < MAX_SPRITES && sprite->inUse && sprite->callback == SpriteCB_KuroniaTypeTab
+        && sprite->data[0] == battler && GetSpriteTileStartByTag(TAG_KURONIA_TYPE_TAB + battler) != 0xFFFF
+        && IndexOfSpritePaletteTag(TAG_KURONIA_TYPE_TAB + battler) != 0xFF;
+}
+
+static void KuroniaUpdateTypeTabs(void)
+{
+    enum BattlerId battler;
+
+    sKuroniaTabClock++;
+    for (battler = 0; battler < gBattlersCount && battler < MAX_BATTLERS_COUNT; battler++)
+    {
+        enum Type type1, type2;
+        u16 shown;
+        u32 palette;
+
+        if (!KuroniaIsSinglesBox(battler))
+            continue;
+        if (KuroniaTabIsThere(battler) && ((sKuroniaTabClock + battler * 4) & 7) != 0 && !(sKuroniaTabColorsWait & (1u << battler)))
+            continue;                                  // the types are looked at again every eight frames
+
+        if ((gAbsentBattlerFlags & (1u << battler)) || gBattleMons[battler].species == SPECIES_NONE)
+        {
+            shown = TAB_NOTHING;
+        }
+        else
+        {
+            type1 = GetMonPublicType(battler, 0);
+            type2 = GetMonPublicType(battler, 1);
+            if (type1 >= NUMBER_OF_MON_TYPES || sKuroniaTabTypeColors[type1] == 0)
+                type1 = TYPE_NORMAL;
+            if (type2 >= NUMBER_OF_MON_TYPES || sKuroniaTabTypeColors[type2] == 0)
+                type2 = type1;
+            shown = type1 | (type2 << 8);
+        }
+
+        if (!KuroniaTabIsThere(battler))
+        {
+            struct SpriteSheet sheet = {(const u8 *)sKuroniaTabTiles, sizeof(sKuroniaTabTiles), TAG_KURONIA_TYPE_TAB + battler};
+            struct SpritePalette pal = {sKuroniaTabColors, TAG_KURONIA_TYPE_TAB + battler};
+            struct SpriteTemplate template =
+            {
+                .tileTag = TAG_KURONIA_TYPE_TAB + battler,
+                .paletteTag = TAG_KURONIA_TYPE_TAB + battler,
+                .oam = &sKuroniaTabOam,
+                .anims = gDummySpriteAnimTable,
+                .images = NULL,
+                .affineAnims = gDummySpriteAffineAnimTable,
+                .callback = SpriteCB_KuroniaTypeTab,
+            };
+            u32 i;
+
+            for (i = 0; i < MAX_SPRITES; i++)
+            {
+                if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_KuroniaTypeTab && gSprites[i].data[0] == battler)
+                    DestroySprite(&gSprites[i]);
+            }
+            memset(sKuroniaTabTiles, 0, sizeof(sKuroniaTabTiles));
+            memset(sKuroniaTabColors, 0, sizeof(sKuroniaTabColors));
+            if (GetSpriteTileStartByTag(sheet.tag) == 0xFFFF && LoadSpriteSheet(&sheet) == 0)
+                continue;
+            if (LoadSpritePalette(&pal) == 0xFF)
+                continue;
+            sKuroniaTabSprites[battler] = CreateSprite(&template, DISPLAY_WIDTH + 64, 0, 2);
+            if (sKuroniaTabSprites[battler] >= MAX_SPRITES)
+                continue;
+            gSprites[sKuroniaTabSprites[battler]].data[0] = battler;
+            sKuroniaTabShown[battler] = TAB_NOTHING;
+        }
+
+        if (shown != sKuroniaTabShown[battler])
+        {
+            sKuroniaTabShown[battler] = shown;
+            if (shown != TAB_NOTHING)
+            {
+                KuroniaComposeTabs(battler, shown & 0xFF, shown >> 8);
+                CpuCopy32(sKuroniaTabTiles, (void *)(OBJ_VRAM0 + GetSpriteTileStartByTag(TAG_KURONIA_TYPE_TAB + battler) * TILE_SIZE_4BPP), sizeof(sKuroniaTabTiles));
+                palette = IndexOfSpritePaletteTag(TAG_KURONIA_TYPE_TAB + battler);
+                CpuCopy16(sKuroniaTabColors, &gPlttBufferUnfaded[OBJ_PLTT_ID(palette)], sizeof(sKuroniaTabColors));
+                sKuroniaTabColorsWait |= 1u << battler;
+            }
+        }
+        if ((sKuroniaTabColorsWait & (1u << battler)) && !gPaletteFade.active)
+        {
+            palette = IndexOfSpritePaletteTag(TAG_KURONIA_TYPE_TAB + battler);
+            CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(palette)], &gPlttBufferFaded[OBJ_PLTT_ID(palette)], PLTT_SIZE_4BPP);
+            sKuroniaTabColorsWait &= ~(1u << battler);
+        }
     }
 }

@@ -341,3 +341,149 @@ def message_details(root='.'):
 
 if __name__ == '__main__':
     message_details()
+
+
+# ---- The HP boxes with Tessera's own plates (this replaces what health_boxes() drew).
+# The plate's picture goes into the box's sprite as it is; the name, level and gender stand free above it.
+#   player: 128x64 sheet, plate at (6, 11)      foe: 128x32 sheet, plate at (2, 11)
+# so that the HP line (the plate's row 10) is row 21 of the sheet for both, the player's numbers fill the tile
+# row 24..31 and the EXP line is in the tile row under it, starting on a tile's edge.
+# The box palette: 1 white, 3 near black, 6 the mesh's dark, 11 its light, 8 grey, 4 the plate's shadow,
+# 9 and 14 the two blues, 5 an empty gauge, 10 and 15 the two reds (the female sign).
+# (12 and 13 are left alone: the game recolors them for the status marks of the two battlers.)
+BOX_COLORS = {(246, 246, 246): 1, (16, 16, 16): 3, (24, 24, 24): 6, (49, 49, 49): 11, (156, 148, 156): 8, (74, 82, 82): 4,
+              (0, 189, 246): 9, (0, 123, 156): 14, (40, 40, 44): 5, (255, 49, 65): 10, (148, 32, 49): 15}
+PLAYER_PLATE_AT, FOE_PLATE_AT = (6, 11), (2, 11)
+
+
+def tessera_boxes(root='.'):
+    import os
+    T = os.path.join(root, 'tools/kuronia/tessera')
+    rgba = lambda n: np.array(Image.open(os.path.join(T, n + '.png')).convert('RGBA')).astype(int)
+
+    def indexed(a):
+        out = np.zeros(a.shape[:2], np.uint8)
+        for y in range(a.shape[0]):
+            for x in range(a.shape[1]):
+                if a[y, x, 3] > 127: out[y, x] = BOX_COLORS[tuple(a[y, x, :3])]
+        return out
+
+    for name in ('ball_status_bar', 'healthbox_singles_player', 'healthbox_singles_opponent', 'healthbox_singles_opponent_large',
+                 'healthbox_doubles_player', 'healthbox_doubles_opponent', 'healthbox_safari'):
+        png_palette(os.path.join(root, D, name + '.png'), {i: c for c, i in BOX_COLORS.items()})
+
+    def sheet(name, plate, at, h):
+        a = np.zeros((h, 128), np.uint8); p = indexed(rgba(plate))
+        a[at[1]:at[1] + p.shape[0], at[0]:at[0] + p.shape[1]] = p
+        f = os.path.join(root, D, name); im = Image.open(f)
+        out = Image.fromarray(a, 'P'); out.putpalette(im.getpalette()); out.save(f)
+        return a
+
+    player = sheet('healthbox_singles_player.png', 'hpbox_player', PLAYER_PLATE_AT, 64)
+    sheet('healthbox_singles_opponent.png', 'hpbox_foe', FOE_PLATE_AT, 32)
+
+    # the EXP bar: ten tiles of the sheet's row 32..39, from x = 32. Its nine pictures (0 to 8 pixels full) are the
+    # plate's own column there with the two rows of the line drawn: full (blue over near black) or empty.
+    px, py = PLAYER_PLATE_AT
+    column = player[32:40, 40].copy()
+    assert (player[32:40, 32:112] == column[:, None]).all(), 'the EXP bar is not the same all along'
+    line = [r for r in range(8) if column[r] == 1]; assert len(line) == 2, line
+    e = np.zeros((8, 72), np.uint8)
+    for n in range(9):
+        t8 = np.repeat(column[:, None], 8, axis=1)
+        t8[line[0]] = 5; t8[line[1]] = 5; t8[line[0], :n] = 14; t8[line[1], :n] = 3
+        e[:, n * 8:n * 8 + 8] = t8
+    f = os.path.join(root, D, 'expbar.png'); im = Image.open(f)
+    out = Image.fromarray(e, 'P'); out.putpalette(im.getpalette()); out.save(f)
+
+    # the HP gauge: its sprite lies over the plate, so its tiles hold the one line of the gauge and nothing else
+    # (no "HP" letters and no frame of their own: those are the plate's). Row 5 of the tile = row 21 of the sheet.
+    row = py + 10 - 16
+    fills = {}
+    for n in ('green', 'yellow', 'red'):
+        fills[n] = tuple(int(v) for v in rgba('hp_fill_' + n)[4, 0, :3])
+    png_palette(os.path.join(root, D, 'ball_display.png'), {5: (40, 40, 44), 10: fills['green'], 12: fills['yellow'], 14: fills['red']})
+    for name, colors, lead in (('hpbar.png', (10,), 3), ('hpbar_anim.png', (12, 14), 0)):
+        f = os.path.join(root, D, name); im = Image.open(f); a = np.zeros((8, im.width), np.uint8)
+        for k, c in enumerate(colors):
+            for n in range(9):
+                x = (lead + k * 9 + n) * 8
+                a[row, x:x + 8] = 5; a[row, x:x + n] = c
+        pal = Image.open(os.path.join(root, D, 'ball_display.png')).getpalette()
+        out = Image.fromarray(a, 'P'); out.putpalette(pal); out.save(f)
+
+    # what the code draws itself: the HP numbers, the gender sign, the type tabs
+    def c_bytes(a): return ', '.join(str(int(v)) for v in np.asarray(a).flatten())
+    lines = ['// Written by tools/kuronia/battle_ui.py: pieces of the HP boxes that the game draws itself (from Tessera)', '',
+             '#define KURONIA_PLAYER_PLATE_X %d' % px, '#define KURONIA_PLAYER_PLATE_Y %d' % py,
+             '#define KURONIA_FOE_PLATE_X %d' % FOE_PLATE_AT[0], '#define KURONIA_FOE_PLATE_Y %d' % FOE_PLATE_AT[1], '']
+    d = indexed(rgba('hp_digits'))
+    lines += ['// the HP numbers: 0 to 9 and the slash, 8x8 each, in the box palette', 'static const u8 sKuroniaHpDigits[11][64] =', '{']
+    lines += ['    {' + c_bytes(d[:, i * 8:i * 8 + 8]) + '},' for i in range(11)] + ['};', '']
+    lines += ['// the gender signs, 8x10: male, female', 'static const u8 sKuroniaGender[2][80] =', '{']
+    lines += ['    {' + c_bytes(indexed(rgba('gender_' + n))) + '},' for n in ('male', 'female')] + ['};', '']
+    # the player's numbers stand on the sheet's tile row 24..31: that row as it is with no numbers, to put back
+    def tile_words(t8): return '{' + ', '.join('0x%08X' % sum(int(t8[r, c]) << (4 * c) for c in range(8)) for r in range(8)) + '}'
+    lines += ['// the player\'s box, row 24 to 31, with no numbers on it (16 tiles of 4bpp)', 'static const u32 sKuroniaPlayerNumberRow[16][8] =', '{']
+    lines += ['    ' + tile_words(player[24:32, tx * 8:tx * 8 + 8]) + ',' for tx in range(16)] + ['};', '']
+    # a status mark covers the plate's "HP" letters (three tiles of the row 16..23): those tiles as they are without it
+    foe = np.asarray(Image.open(os.path.join(root, D, 'healthbox_singles_opponent.png')))
+    lines += ['#define KURONIA_PLAYER_STATUS_TILE (2 * 8 + 4)', '#define KURONIA_FOE_STATUS_TILE (2 * 8 + 2)',
+              '// the three tiles a status mark covers, without it: the player\'s, the foe\'s', 'static const u32 sKuroniaStatusTiles[2][3][8] =', '{']
+    lines += ['    {' + ', '.join(tile_words(sh[16:24, x:x + 8]) for x in range(x0, x0 + 24, 8)) + '},' for sh, x0 in ((player, 32), (foe, 16))] + ['};', '']
+    # the status marks' letters: white (they were the old box's light inside, color 2)
+    for name in ('status', 'status2', 'status3', 'status4'):
+        f = os.path.join(root, D, name + '.png')
+        if not os.path.exists(f): continue
+        im = Image.open(f); sa = np.asarray(im).copy()
+        if im.mode == 'P' and (sa == 2).any():
+            sa[sa == 2] = 1; out = Image.fromarray(sa, 'P'); out.putpalette(im.getpalette()); out.save(f)
+
+    # the type tabs. A pixel of a tab: 0 nothing, 1 near black, 2 the shadow's grey, 3 to 6 the first type's color in
+    # four shades (plain, under the mesh, at the edge, both), 7 to 10 the second type's (the player's split tab).
+    TB = os.path.join(T, 'type_tabs'); piece = lambda n: np.array(Image.open(os.path.join(TB, n + '.png')).convert('RGBA')).astype(int)
+    SHADES = [1.0, 0.84, 0.7, 0.84 * 0.7]
+
+    def tab(back, low, mesh, edge, border, split=None, split_edge=None):
+        a = np.zeros((16, 32), np.uint8)
+        factor = np.ones((16, 32)); slot = np.zeros((16, 32), int) - 1
+        slot[piece(back)[..., 3] > 127] = 0
+        if low: slot[piece(low)[..., 3] > 127] = 1
+        dark = np.zeros((16, 32), bool)
+        if split: dark |= piece(split)[..., 3] > 127
+        if split_edge: factor[piece(split_edge)[..., 3] > 127] *= 0.7
+        factor[piece(mesh)[..., 3] > 127] *= 0.84; factor[piece(edge)[..., 3] > 127] *= 0.7
+        for y in range(16):
+            for x in range(32):
+                if slot[y, x] >= 0:
+                    shade = int(np.argmin([abs(factor[y, x] - s) for s in SHADES]))
+                    a[y, x] = 3 + 4 * slot[y, x] + shade
+                if dark[y, x]: a[y, x] = 1
+        b = piece(border)
+        a[(b[..., 3] > 127) & (b[..., 0] < 40)] = 1; a[(b[..., 3] > 127) & (b[..., 0] >= 40)] = 2
+        return a
+
+    tabs = [tab('back_foe', None, 'mesh_foe', 'edge_foe', 'border_foe'), tab('back_foe', None, 'mesh_foe', 'edge_foe', 'border_foe_last'),
+            tab('back_player', None, 'mesh_player', 'edge_player', 'border_player'),
+            tab('back_player', 'back_player_low', 'mesh_player', 'edge_player', 'border_player', 'split_player', 'split_edge_player')]
+    lines += ['// the tabs, 32x16: the foe\'s (with another behind it), the foe\'s last, the player\'s of one type, the player\'s split in two',
+              'static const u8 sKuroniaTypeTabs[4][16 * 32] =', '{'] + ['    {' + c_bytes(t) + '},' for t in tabs] + ['};', '',
+              '// the four shades of a tab, in 256ths of the type\'s color', 'static const u16 sKuroniaTabShades[4] = {%s};' % ', '.join(str(int(round(s * 256))) for s in SHADES), '']
+    small = ['// a type\'s symbol at half size, 8x8: 0 nothing, 1 and 2 its two colors', 'static const u8 sKuroniaSmallIcons[NUMBER_OF_MON_TYPES][64] =', '{']
+    pals = ['static const u16 sKuroniaSmallIconColors[NUMBER_OF_MON_TYPES][2] =', '{']
+    cols = ['static const u16 sKuroniaTabTypeColors[NUMBER_OF_MON_TYPES] =', '{']
+    for name, c in TYPE_COLORS.items():
+        icon = Image.open(os.path.join(T, 'type_icons', name.lower() + '.png')).convert('RGBA').resize((8, 8), Image.LANCZOS)
+        ia = np.array(icon).astype(int); solid = ia[..., 3] > 110
+        q = Image.fromarray(ia[..., :3].astype(np.uint8)).quantize(2, method=Image.MEDIANCUT, dither=Image.NONE)
+        qa = np.asarray(q).astype(int); qp = (q.getpalette() + [0] * 6)[:6]
+        if len(set(qa[solid].tolist())) < 2: qp[3:6] = qp[0:3]
+        small.append(f'    [TYPE_{name}] = {{' + c_bytes(np.where(solid, qa + 1, 0)) + '},')
+        pals.append(f'    [TYPE_{name}] = {{RGB({qp[0] >> 3}, {qp[1] >> 3}, {qp[2] >> 3}), RGB({qp[3] >> 3}, {qp[4] >> 3}, {qp[5] >> 3})}},')
+        cols.append(f'    [TYPE_{name}] = RGB({c[0] >> 3}, {c[1] >> 3}, {c[2] >> 3}),')
+    lines += small + ['};', ''] + pals + ['};', ''] + cols + ['};', '']
+    open(os.path.join(root, 'src/data/kuronia_healthbox.h'), 'w').write('\n'.join(lines))
+
+
+if __name__ == '__main__':
+    tessera_boxes()

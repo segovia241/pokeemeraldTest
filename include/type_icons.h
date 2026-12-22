@@ -15,4 +15,6 @@ void LoadTypeIcons(enum BattlerId battler);
 #define TYPE_ICON_1_FRAME(monType) ((monType - 1) * 2)
 #define TYPE_ICON_2_FRAME(monType) ((monType - 11) * 2)
 
+enum Type GetMonPublicType(enum BattlerId battlerId, u32 typeNum);   // Kuronia: the type tabs of the HP boxes use it too
+
 #endif // GUARD_TYPE_ICONS_H

@@ -1766,10 +1766,16 @@ static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
     enum Type type = sKuroniaPlateType[slot] < NUMBER_OF_MON_TYPES ? sKuroniaPlateType[slot] : TYPE_NONE;
 
     memcpy(&colors[1], sKuroniaPlatePals[type][chosen ? 1 : 0], sizeof(sKuroniaPlatePals[0][0]));
-    colors[8] = chosen ? RGB(31, 31, 31) : RGB(23, 23, 24);
+    if (!chosen)        // the plates that are not chosen stand back: their colors at about half, their words grey
+    {
+        u32 i;
+        for (i = 1; i <= 7; i++)
+            colors[i] = RGB(GET_R(colors[i]) * 9 / 16, GET_G(colors[i]) * 9 / 16, GET_B(colors[i]) * 9 / 16);
+    }
+    colors[8] = chosen ? RGB(31, 31, 31) : RGB(15, 15, 16);
     colors[9] = RGB(2, 2, 2);
-    colors[10] = RGB(31, 12, 10);       // a low PP
-    colors[11] = RGB(18, 19, 20);
+    colors[10] = chosen ? RGB(31, 12, 10) : RGB(19, 7, 6);       // a low PP
+    colors[11] = chosen ? RGB(18, 19, 20) : RGB(11, 11, 12);
     colors[12] = colors[13] = RGB(31, 31, 31);
     colors[14] = colors[2];
     colors[15] = RGB(1, 1, 1);

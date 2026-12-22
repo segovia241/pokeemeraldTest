@@ -38,19 +38,25 @@ extern bool8 gKuroniaLightHidden;
 #define PAL_BODY            13
 #define PAL_HEAD            14
 
-#define WHEEL_HUB_X         (-72)       // far enough left that the icons' own cut edge stays off the screen
-#define WHEEL_HUB_Y         70
-#define WHEEL_RADIUS        96
-#define WHEEL_STEP          22          // of 256 in a turn: some 31 degrees between options
+#define PAL_CARO            15          // the dialogs' palette, borrowed: closing the menu loads theirs again
+
+// The carousel of options at the foot: the chosen one's card in the middle, its neighbors peeking in from the sides.
+#define CARO_TOP            104         // the window's top on the screen
+#define CARO_PITCH          126         // from one card's middle to the next's
+#define CARO_W_CHOSEN       124
+#define CARO_W_SIDE         104
+#define CARO_H_CHOSEN       38
+#define CARO_H_SIDE         32
 
 #define CARD_W              64
 #define CARD_H              42
 #define CARD_PITCH_X        68
 #define CARD_PITCH_Y        48
-#define TEAM_LEFT           13          // in tiles
-#define TEAM_X0             2           // the first card's left edge inside the window
+#define TEAM_LEFT           2           // in tiles
+#define TEAM_TOP            1
+#define TEAM_COLS           3           // cards across
+#define TEAM_X0             4           // the first card's left edge inside the window
 
-#define SLIDE_FRAMES        4
 #define DIM_STEPS           4
 #define DIM_LEVEL           7           // of 16: how bright the map stays
 #define FADE_STEPS          6
@@ -132,16 +138,24 @@ static const struct OamData sWheelOam =
     .priority = 0,
 };
 
-static const struct WindowTemplate sTeamWindow = { .bg = 0, .tilemapLeft = TEAM_LEFT, .tilemapTop = 0, .width = 17, .height = 17, .paletteNum = PAL_BODY, .baseBlock = 1 };
-static const struct WindowTemplate sWheelWindow = { .bg = 0, .tilemapLeft = 3, .tilemapTop = 2, .width = 9, .height = 14, .paletteNum = PAL_BODY, .baseBlock = 1 + 17 * 17 };
-static const struct WindowTemplate sBarWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 3, .paletteNum = PAL_BODY, .baseBlock = 1 + 17 * 17 + 9 * 14 };
+static const struct WindowTemplate sTeamWindow = { .bg = 0, .tilemapLeft = TEAM_LEFT, .tilemapTop = TEAM_TOP, .width = 26, .height = 12, .paletteNum = PAL_BODY, .baseBlock = 1 };
+static const struct WindowTemplate sCaroWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = CARO_TOP / 8, .width = 30, .height = 5, .paletteNum = PAL_CARO, .baseBlock = 1 + 26 * 12 };
+static const struct WindowTemplate sBarWindow = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = PAL_BODY, .baseBlock = 1 + 26 * 12 + 30 * 5 };
+
+// The carousel's colors (palette PAL_CARO).
+enum { K_NONE, K_CARD, K_EDGE, K_LIT, K_BAND, K_LIT_EDGE, K_WHITE, K_SOFT, K_INFO, K_SHADOW };
+static const u16 sCaroPalette[16] =
+{
+    [K_NONE] = RGB(0, 31, 0), [K_CARD] = RGB(2, 3, 4), [K_EDGE] = RGB(8, 9, 12), [K_LIT] = RGB(3, 9, 15), [K_BAND] = RGB(5, 12, 20),
+    [K_LIT_EDGE] = RGB(17, 25, 31), [K_WHITE] = RGB(31, 31, 31), [K_SOFT] = RGB(19, 20, 23), [K_INFO] = RGB(19, 25, 31), [K_SHADOW] = RGB(1, 1, 2),
+};
 
 struct KuroniaPause
 {
     bool8 open;
     bool8 dimmed;               // the map's palettes have been darkened (sSaved holds what they were)
     u8 dimStep;
-    u8 slide;                   // frames left of the chosen option's name coming in from the side
+    bool8 moving;               // the carousel was drawn mid slide last frame
     bool8 blending;             // the neighbors are drawn half seen through (the blend's weights are ours meanwhile)
     u16 bldAlpha;
     u8 fadeStep;
@@ -154,7 +168,7 @@ struct KuroniaPause
     u16 monSpecies[PARTY_SIZE];
     u8 palettes[2];             // plain, chosen
     u8 teamWindow;
-    u8 wheelWindow;
+    u8 caroWindow;
     u8 barWindow;
     u8 taskId;
     s32 pos;                    // 8.8: which option is in the middle
@@ -317,8 +331,8 @@ static void MakeHpSprite(u32 slot, struct Pokemon *mon)
     if (LoadSpriteSheet(&sheet) == 0)
         return;
     sPause->hpSprites[slot] = CreateSprite(&template,
-                                           TEAM_LEFT * 8 + TEAM_X0 + (slot % 2) * CARD_PITCH_X + HP_SPRITE_X + 16,
-                                           (slot / 2) * CARD_PITCH_Y + HP_SPRITE_Y + 4, 0);
+                                           TEAM_LEFT * 8 + TEAM_X0 + (slot % TEAM_COLS) * CARD_PITCH_X + HP_SPRITE_X + 16,
+                                           TEAM_TOP * 8 + (slot / TEAM_COLS) * CARD_PITCH_Y + HP_SPRITE_Y + 4, 0);
 }
 
 #define TEXT_SPRITE_X       30      // inside the card: the corner of what MakeTextSprite copies (32x16)
@@ -349,8 +363,8 @@ static void MakeTextSprite(u32 slot)
     };
     u32 win = sPause->teamWindow;
     u32 winW = gWindows[win].window.width;
-    s32 x0 = TEAM_X0 + (slot % 2) * CARD_PITCH_X + TEXT_SPRITE_X;
-    s32 y0 = (slot / 2) * CARD_PITCH_Y + TEXT_SPRITE_Y;
+    s32 x0 = TEAM_X0 + (slot % TEAM_COLS) * CARD_PITCH_X + TEXT_SPRITE_X;
+    s32 y0 = (slot / TEAM_COLS) * CARD_PITCH_Y + TEXT_SPRITE_Y;
     s32 x, y;
 
     memset(tiles, 0, sizeof(tiles));
@@ -368,7 +382,7 @@ static void MakeTextSprite(u32 slot)
     }
     if (LoadSpriteSheet(&sheet) == 0)
         return;
-    sPause->textSprites[slot] = CreateSprite(&template, TEAM_LEFT * 8 + x0 + 16, y0 + 8, 0);
+    sPause->textSprites[slot] = CreateSprite(&template, TEAM_LEFT * 8 + x0 + 16, TEAM_TOP * 8 + y0 + 8, 0);
 }
 
 // One card: a header in the colors of the two types with the name; below, level, state, HP and experience. The
@@ -376,8 +390,8 @@ static void MakeTextSprite(u32 slot)
 static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
 {
     u32 win = sPause->teamWindow;
-    s32 x0 = TEAM_X0 + (slot % 2) * CARD_PITCH_X;
-    s32 y0 = (slot / 2) * CARD_PITCH_Y;
+    s32 x0 = TEAM_X0 + (slot % TEAM_COLS) * CARD_PITCH_X;
+    s32 y0 = (slot / TEAM_COLS) * CARD_PITCH_Y;
     u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
     bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
     u32 realSpecies = GetMonData(mon, MON_DATA_SPECIES);
@@ -535,8 +549,8 @@ static void DrawTeam(void)
         LoadMonIconPalettePersonality(species, personality);
         sPause->monSpecies[i] = species;
         sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
-                                              TEAM_LEFT * 8 + TEAM_X0 + (i % 2) * CARD_PITCH_X + 18,
-                                              (i / 2) * CARD_PITCH_Y + 25, 1, personality);
+                                              TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 18,
+                                              TEAM_TOP * 8 + (i / TEAM_COLS) * CARD_PITCH_Y + 25, 1, personality);
         if (sPause->monSprites[i] != MAX_SPRITES)
             gSprites[sPause->monSprites[i]].oam.priority = 0;
         if (!GetMonData(mon, MON_DATA_IS_EGG))
@@ -551,13 +565,13 @@ static void DrawTeam(void)
     PutWindowTilemap(sPause->teamWindow);
     // The headers' rows are drawn with the header's palette.
     map = GetBgTilemapBuffer(0);
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < 2; i++)
     {
         for (y = 0; y < 2; y++)
         {
             for (x = 0; x < sTeamWindow.width; x++)
             {
-                u16 *entry = &map[(i * (CARD_PITCH_Y / 8) + y) * 32 + TEAM_LEFT + x];
+                u16 *entry = &map[(TEAM_TOP + i * (CARD_PITCH_Y / 8) + y) * 32 + TEAM_LEFT + x];
                 *entry = (*entry & 0x0FFF) | (PAL_HEAD << 12);
             }
         }
@@ -569,11 +583,11 @@ static void DrawKey(u32 win, s32 *x, const u8 *key, const u8 *label)
 {
     s32 w = GetStringWidth(FONT_SMALL_NARROW, key, 0);
 
-    FillWindowPixelRect(win, C_KEY, *x, 10, w + 5, 9);
-    Px(win, *x, 10, C_DARK); Px(win, *x + w + 4, 10, C_DARK); Px(win, *x, 18, C_DARK); Px(win, *x + w + 4, 18, C_DARK);
-    Print(win, FONT_SMALL_NARROW, *x + 3, 7, C_WHITE, 0, key);
+    FillWindowPixelRect(win, C_KEY, *x, 4, w + 5, 9);
+    Px(win, *x, 4, C_DARK); Px(win, *x + w + 4, 4, C_DARK); Px(win, *x, 12, C_DARK); Px(win, *x + w + 4, 12, C_DARK);
+    Print(win, FONT_SMALL_NARROW, *x + 3, 1, C_WHITE, 0, key);
     *x += w + 7;
-    Print(win, FONT_SMALL_NARROW, *x, 7, C_SOFT, 0, label);
+    Print(win, FONT_SMALL_NARROW, *x, 1, C_SOFT, 0, label);
     *x += GetStringWidth(FONT_SMALL_NARROW, label, 0) + 5;
 }
 
@@ -583,20 +597,10 @@ static void DrawBar(void)
     u8 text[32];
     s32 x;
 
-    FillWindowPixelBuffer(win, PIXEL_FILL(0));
-    FillWindowPixelRect(win, C_ACCENT, 0, 4, 240, 1);
-    FillWindowPixelRect(win, C_DARK, 0, 5, 240, 19);
-    // The third row of cards ends below the team's window: its last two lines are drawn here, above the bar.
-    for (x = 4; x < (s32)CalculatePlayerPartyCount() && x < PARTY_SIZE; x++)
-    {
-        s32 x0 = TEAM_LEFT * 8 + TEAM_X0 + (x % 2) * CARD_PITCH_X;
-        FillWindowPixelRect(win, C_CARD, x0, 0, CARD_W, 1);
-        FillWindowPixelRect(win, C_EDGE, x0, 1, CARD_W, 1);
-        Px(win, x0, 1, 0); Px(win, x0 + 1, 1, 0); Px(win, x0, 0, 0); Px(win, x0 + 1, 0, C_EDGE);
-        Px(win, x0 + CARD_W - 1, 1, 0); Px(win, x0 + CARD_W - 2, 1, 0); Px(win, x0 + CARD_W - 1, 0, 0); Px(win, x0 + CARD_W - 2, 0, C_EDGE);
-    }
+    FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
+    FillWindowPixelRect(win, C_ACCENT, 0, 0, 240, 1);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
-    Print(win, FONT_NARROW, 6, 6, C_WHITE, 0, text);
+    Print(win, FONT_NARROW, 6, 0, C_WHITE, 0, text);
     x = 236 - (GetStringWidth(FONT_SMALL_NARROW, sText_Sel, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_L, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_B, 0)
              + GetStringWidth(FONT_SMALL_NARROW, sText_Save, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Opt, 0) + GetStringWidth(FONT_SMALL_NARROW, sText_Close, 0)
              + 3 * 7 + 2 * 5);
@@ -660,63 +664,141 @@ static u32 OptionAt(s32 index)
     return sPause->options[((index % n) + n) % n];
 }
 
-// The chosen option's name and line at the middle; the neighbors' names beside them, quieter.
-static void DrawWheelText(void)
+// How far option `i` is from the middle, in cards (8.8), by the shorter way round.
+static s32 OffsetOf(u32 i)
 {
-    u32 win = sPause->wheelWindow;
-    s32 chosen = sPause->target >> 8;
-    u32 option = OptionAt(chosen);
+    s32 n8 = sPause->count << 8;
+    s32 o = (s32)(i << 8) - sPause->pos;
+
+    return ((o % n8) + n8 + n8 / 2) % n8 - n8 / 2;
+}
+
+// The card of an option that far from the middle: where it is in the carousel's window and how big.
+static void CardAt(s32 o, s32 *x, s32 *y, s32 *w, s32 *h)
+{
+    s32 a = o < 0 ? -o : o;
+
+    if (a > 0x100)
+        a = 0x100;
+    *w = CARO_W_CHOSEN - (((CARO_W_CHOSEN - CARO_W_SIDE) * a) >> 8);
+    *h = CARO_H_CHOSEN - (((CARO_H_CHOSEN - CARO_H_SIDE) * a) >> 8);
+    *x = 120 + ((o * CARO_PITCH) >> 8) - *w / 2;
+    *y = 20 - *h / 2;
+}
+
+static void HLine(u32 win, s32 x0, s32 x1, s32 y, u32 color)
+{
+    if (x0 < 0)
+        x0 = 0;
+    if (x1 > 239)
+        x1 = 239;
+    if (x1 >= x0)
+        FillWindowPixelRect(win, color, x0, y, x1 - x0 + 1, 1);
+}
+
+static void DrawOptionCard(u32 win, u32 option, s32 o)
+{
+    bool32 chosen = (o < 0 ? -o : o) < 0x80;
+    u32 fill = chosen ? K_LIT : K_CARD, edge = chosen ? K_LIT_EDGE : K_EDGE;
+    s32 x, y, w, h, row, tx;
     u8 text[32];
-    s32 w;
-    s32 x = 30 - 3 * sPause->slide;     // the window starts at 24
+
+    CardAt(o, &x, &y, &w, &h);
+    if (x > 239 || x + w < 0)
+        return;
+    // A card with its upper right corner cut off; the left edge is the one that cuts the icon.
+    for (row = 0; row < h; row++)
+    {
+        s32 right = x + w - 1 - (row < 8 ? 8 - row : 0);
+
+        if (row == 0 || row == h - 1)
+            HLine(win, x, right, y + row, edge);
+        else
+        {
+            HLine(win, x, right, y + row, chosen && row < 10 ? K_BAND : fill);
+            Px(win, x, y + row, edge);
+            Px(win, right, y + row, edge);
+            if (row < 8)
+                Px(win, right - 1, y + row, edge);
+        }
+    }
+    if (chosen)
+    {
+        tx = x + 48;
+        if (tx >= 0 && tx < 200)
+        {
+            Print(win, FONT_NARROW, tx, y + 3, K_WHITE, K_SHADOW, OptionName(option));
+            OptionInfo(option, text);
+            Print(win, FONT_SMALL_NARROW, tx, y + 18, K_INFO, K_SHADOW, text);
+        }
+    }
+    else
+    {
+        tx = x + 38;
+        if (tx >= 0 && tx < 200)
+            Print(win, FONT_SMALL_NARROW, tx, y + h / 2 - 8, K_SOFT, 0, OptionName(option));
+    }
+}
+
+static void DrawCarousel(void)
+{
+    u32 win = sPause->caroWindow;
+    u32 i, pass;
 
     FillWindowPixelBuffer(win, PIXEL_FILL(0));
-    w = GetStringWidth(FONT_NARROW, OptionName(option), 0);
-    Print(win, FONT_NARROW, x, 37, C_WHITE, C_DARK, OptionName(option));
-    FillWindowPixelRect(win, C_ACCENT, x, 54, w < 36 ? 36 : w, 1);
-    OptionInfo(option, text);
-    Print(win, FONT_SMALL_NARROW, x, 54, C_EXP, C_DARK, text);
-    if (sPause->count > 2)
-        Print(win, FONT_SMALL_NARROW, 2, 0, C_SOFT, C_DARK, OptionName(OptionAt(chosen - 1)));
-    if (sPause->count > 1)
-        Print(win, FONT_SMALL_NARROW, 2, 97, C_SOFT, C_DARK, OptionName(OptionAt(chosen + 1)));
-    PutWindowTilemap(win);
-    CopyWindowToVram(win, COPYWIN_FULL);
+    for (pass = 0; pass < 2; pass++)        // the chosen one last, over its neighbors
+    {
+        for (i = 0; i < sPause->count; i++)
+        {
+            s32 o = OffsetOf(i);
+            bool32 chosen = (o < 0 ? -o : o) < 0x80;
+
+            if (chosen == pass)
+                DrawOptionCard(win, sPause->options[i], o);
+        }
+    }
+    if (sPause->pos == sPause->target && sPause->count > 1)
+    {
+        // At rest: an arrow at each side of the chosen card.
+        for (i = 0; i < 5; i++)
+        {
+            HLine(win, 55 - i, 55, 20 - (4 - i), K_LIT_EDGE); HLine(win, 55 - i, 55, 20 + (4 - i), K_LIT_EDGE);
+            HLine(win, 185, 185 + i, 20 - (4 - i), K_LIT_EDGE); HLine(win, 185, 185 + i, 20 + (4 - i), K_LIT_EDGE);
+        }
+    }
+    CopyWindowToVram(win, COPYWIN_GFX);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The wheel
+// The options' icons
 // ---------------------------------------------------------------------------------------------------------------
 
+// Each icon stands at its card's left edge, a quarter bigger on the chosen card.
 static void PlaceWheel(void)
 {
-    s32 n8 = sPause->count << 8;
     u32 i;
 
     for (i = 0; i < sPause->count; i++)
     {
         struct Sprite *sprite;
-        s32 o, far, near, scale, angle, matrix;
+        s32 o, far, near, scale, matrix, x, y, w, h;
 
         if (sPause->sprites[i] == MAX_SPRITES)
             continue;
         sprite = &gSprites[sPause->sprites[i]];
-        // How far from the middle this option is, in options (8.8), by the shorter way round.
-        o = (s32)(i << 8) - sPause->pos;
-        o = ((o % n8) + n8 + n8 / 2) % n8 - n8 / 2;
+        o = OffsetOf(i);
         far = o < 0 ? -o : o;
-        if (far > 0x1E0 || (sPause->count == 2 && o > 0x80 && FALSE))
+        CardAt(o, &x, &y, &w, &h);
+        if (x > 240 || x < -48)
         {
             sprite->invisible = TRUE;
             continue;
         }
         sprite->invisible = FALSE;
-        angle = (o * WHEEL_STEP) >> 8;
-        sprite->x = WHEEL_HUB_X + ((WHEEL_RADIUS * gSineTable[(angle + 64) & 0xFF]) >> 8);
-        sprite->y = WHEEL_HUB_Y + ((WHEEL_RADIUS * gSineTable[angle & 0xFF]) >> 8);
-        // Twice its size in the middle, three quarters at a neighbor's place.
         near = far > 0x100 ? 0x100 : far;
-        scale = 0x200 - ((0x140 * near) >> 8);
+        scale = 0x140 - ((0x40 * near) >> 8);
+        sprite->x = x + ((16 * scale) >> 8);
+        sprite->y = CARO_TOP + y + h / 2;
         matrix = 0x10000 / scale;
         SetOamMatrix(sprite->oam.matrixNum, matrix, 0, 0, matrix);
         if (far < 0x80)
@@ -764,7 +846,7 @@ static void MakeWheel(void)
         if (LoadSpriteSheet(&sheet) == 0)
             continue;
         template.tileTag = sheet.tag;
-        id = CreateSprite(&template, -64, WHEEL_HUB_Y, 0);
+        id = CreateSprite(&template, -64, CARO_TOP + 20, 0);
         if (id == MAX_SPRITES)
             continue;
         sPause->sprites[i] = id;
@@ -813,7 +895,7 @@ static bool32 KeepPalettes(void)
         return FALSE;
     CpuCopy16(gPlttBufferFaded, sSaved, PLTT_SIZE);
     // The map's palettes: the backgrounds' but the menu's own, and the sprites' but the menu's own.
-    sPause->dimMask = 0x1FFF;
+    sPause->dimMask = 0x1FFF;       // the tilesets' thirteen
     for (i = 0; i < 16; i++)
     {
         u32 tag = GetSpritePaletteTagByPaletteNum(i);
@@ -841,7 +923,7 @@ static void Task_KuroniaPause(u8 taskId)
         sPause->dimmed = TRUE;
         ApplyLevels(16 - (16 - DIM_LEVEL) * sPause->dimStep / DIM_STEPS, 16);
     }
-    // The wheel turns toward the chosen option, slowing as it arrives.
+    // The carousel slides toward the chosen option, slowing as it arrives.
     d = sPause->target - sPause->pos;
     if (d != 0)
     {
@@ -852,10 +934,10 @@ static void Task_KuroniaPause(u8 taskId)
         sPause->pos += step;
     }
     PlaceWheel();
-    if (sPause->slide != 0)
+    if (d != 0 || sPause->moving)
     {
-        sPause->slide--;
-        DrawWheelText();
+        sPause->moving = d != 0 && sPause->pos != sPause->target;
+        DrawCarousel();
     }
 }
 
@@ -897,12 +979,15 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     }
 
     LoadPalette(sBodyPalette, BG_PLTT_ID(PAL_BODY), PLTT_SIZE_4BPP);
+    LoadPalette(sCaroPalette, BG_PLTT_ID(PAL_CARO), PLTT_SIZE_4BPP);
     sPause->teamWindow = AddWindow(&sTeamWindow);
-    sPause->wheelWindow = AddWindow(&sWheelWindow);
+    sPause->caroWindow = AddWindow(&sCaroWindow);
     sPause->barWindow = AddWindow(&sBarWindow);
     MakeWheel();
     DrawTeam();
-    DrawWheelText();
+    PutWindowTilemap(sPause->caroWindow);
+    DrawCarousel();
+    CopyWindowToVram(sPause->caroWindow, COPYWIN_FULL);
     DrawBar();
     sPause->taskId = CreateTask(Task_KuroniaPause, 0x51);
 }
@@ -961,10 +1046,10 @@ void KuroniaPause_Close(void)
     FreeSpritePaletteByTag(TAG_HP);
 
     ClearWindowTilemap(sPause->teamWindow);
-    ClearWindowTilemap(sPause->wheelWindow);
+    ClearWindowTilemap(sPause->caroWindow);
     ClearWindowTilemap(sPause->barWindow);
     RemoveWindow(sPause->barWindow);
-    RemoveWindow(sPause->wheelWindow);
+    RemoveWindow(sPause->caroWindow);
     RemoveWindow(sPause->teamWindow);
     ScheduleBgCopyTilemapToVram(0);
     LoadMessageBoxAndBorderGfx();
@@ -977,19 +1062,15 @@ u32 KuroniaPause_Input(void)
 {
     if (sPause == NULL || !sPause->open)
         return KPAUSE_INPUT_CLOSE;
-    if (JOY_NEW(DPAD_UP))
+    if (JOY_NEW(DPAD_LEFT | DPAD_UP))
     {
         PlaySE(SE_SELECT);
         sPause->target -= 0x100;
-        sPause->slide = SLIDE_FRAMES;
-        DrawWheelText();
     }
-    else if (JOY_NEW(DPAD_DOWN))
+    else if (JOY_NEW(DPAD_RIGHT | DPAD_DOWN))
     {
         PlaySE(SE_SELECT);
         sPause->target += 0x100;
-        sPause->slide = SLIDE_FRAMES;
-        DrawWheelText();
     }
     if (JOY_NEW(L_BUTTON))
         return KPAUSE_INPUT_OPTIONS;

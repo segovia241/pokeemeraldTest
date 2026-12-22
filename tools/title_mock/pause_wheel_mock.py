@@ -86,14 +86,39 @@ def team_rich_cards(im, d):
         col = (64, 208, 112) if cur * 2 > mx else (240, 190, 50) if cur * 5 > mx else (232, 72, 64)
         d.rectangle((x + 7, y + 35, x + 7 + fill, y + 37), fill=col); d.line((x + 7, y + 35, x + 7 + fill, y + 35), fill=tuple(min(255, c + 60) for c in col))
 
+def team_wide_cards(im, d):
+    """The rich cards grown into the free middle of the screen: HP in numbers, gender and an EXP line as well."""
+    EXP = [0.62, 0.3]
+    for i in range(6):
+        x = 106 + (i % 2) * 67; y = 2 + (i // 2) * 46; w = 64; h = 43
+        if i >= len(MONS):
+            d.rounded_rectangle((x, y, x + w, y + h), 5, outline=(52, 60, 82)); d.ellipse((x + w // 2 - 6, y + h // 2 - 6, x + w // 2 + 6, y + h // 2 + 6), outline=(52, 60, 82))
+            d.line((x + w // 2 - 6, y + h // 2, x + w // 2 + 6, y + h // 2), fill=(52, 60, 82)); continue
+        name, lv, cur, mx, ic, gender, status = MONS[i]; t1, t2 = TYPES[i]
+        d.rounded_rectangle((x + 1, y + 2, x + w + 1, y + h + 2), 5, fill=(6, 8, 14))
+        d.rounded_rectangle((x, y, x + w, y + h), 5, fill=CARD, outline=(70, 84, 116) if i else ACCENT)
+        d.polygon([(x + 4, y + 1), (x + 40, y + 1), (x + 29, y + 20), (x + 4, y + 20)], fill=(40, 48, 70))
+        d.rectangle((x + 1, y + 5, x + 3, y + 20), fill=t1); d.rectangle((x + 1, y + 21, x + 3, y + h - 5), fill=t2)
+        im.paste(ic, (x + 3, y - 9), ic)
+        t = 'Lv%d' % lv; tw = m.width(t); d.rounded_rectangle((x + w - tw - 5, y + 3, x + w - 2, y + 12), 3, fill=(14, 16, 26)); m.text(im, x + w - tw - 3, y, t, 'small', GOLD)
+        if status: sw = m.width(status); d.rounded_rectangle((x + w - sw - 5, y + 13, x + w - 2, y + 21), 2, fill=(214, 170, 40)); m.text(im, x + w - sw - 3, y + 9, status, 'small', (30, 24, 8))
+        nx = m.text(im, x + 7, y + 18, name, 'small', INK)
+        if gender: d.rectangle((nx + 2, y + 25, nx + 5, y + 28), outline=(90, 170, 255)); d.line((nx + 5, y + 25, nx + 7, y + 23), fill=(90, 170, 255)); d.line((nx + 5, y + 23, nx + 7, y + 23), fill=(90, 170, 255)); d.line((nx + 7, y + 23, nx + 7, y + 25), fill=(90, 170, 255))
+        t = '%d/%d' % (cur, mx); tw = m.width(t); m.text(im, x + w - tw - 3, y + 27, t, 'small', SOFT)
+        bw = w - tw - 13; d.rounded_rectangle((x + 6, y + 32, x + 8 + bw, y + 36), 2, fill=(12, 14, 22)); fill = max(1, bw * cur // mx)
+        col = (64, 208, 112) if cur * 2 > mx else (240, 190, 50) if cur * 5 > mx else (232, 72, 64)
+        d.rectangle((x + 7, y + 33, x + 7 + fill, y + 35), fill=col); d.line((x + 7, y + 33, x + 7 + fill, y + 33), fill=tuple(min(255, c + 60) for c in col))
+        d.line((x + 7, y + 39, x + w - 4, y + 39), fill=(12, 14, 22)); d.line((x + 7, y + 39, x + 7 + int((w - 11) * EXP[i]), y + 39), fill=(80, 190, 250))
+
 def main():
-    pics = []
-    for title, team in (('Antes', team_two_columns), ('Tarjetas nuevas', team_rich_cards)):
+    pics = []; ref = np.asarray(base(2, False)[0]).astype(int)
+    for title, team in (('Antes', team_rich_cards), ('Aprovechando el espacio libre', team_wide_cards)):
         im, d = base(2, False); team(im, d); pics.append((title, im))
+        used = (np.abs(np.asarray(im).astype(int) - ref).sum(2) > 0)[:140]; print(title, 'team area: %d px, %.0f%% of the map zone' % (used.sum(), 100 * used.mean()))
     out = Image.new('RGB', (len(pics) * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
     for i, (n, im) in enumerate(pics):
         im = Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)); dd.text((8 + i * 488, 6), n, fill=(240, 240, 240)); out.paste(im.resize((480, 320), Image.NEAREST), (8 + i * 488, 28))
-    out.save('previews/menu/menu_pausa_ruleta_v5.png')
+    out.save('previews/menu/menu_pausa_ruleta_v6.png')
 
 if __name__ == '__main__':
     main()

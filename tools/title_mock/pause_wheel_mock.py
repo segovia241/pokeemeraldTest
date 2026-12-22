@@ -117,7 +117,7 @@ def base_big(sel):
     im, d = base(sel, False)
     w = m.world(); bg = Image.fromarray((np.asarray(w).astype(float) * 0.45).astype(np.uint8)); im.paste(bg.crop((0, 0, 104, 140)), (0, 0)); d = ImageDraw.Draw(im)
     cy = 70
-    for k, yy in ((-1, cy - 76), (1, cy + 28)):
+    for k, yy in ((-1, cy - 70), (1, cy + 26)):
         o = OPTIONS[(sel + k) % len(OPTIONS)]; ic = faded(o[1], 0.7, 1.5); im.paste(ic, (-12, yy), ic)
         ty = yy + 18 if k > 0 else yy + 22
         m.text(im, 41, ty + 1, o[0], 'small', (10, 12, 20)); m.text(im, 40, ty, o[0], 'small', (150, 160, 180))

@@ -20,6 +20,7 @@
 #include "item.h"
 #include "item_menu_icons.h"
 #include "item_use.h"
+#include "kuronia_bag.h"
 #include "lilycove_lady.h"
 #include "list_menu.h"
 #include "link.h"
@@ -102,6 +103,9 @@ enum {
     WIN_TMHM_INFO_ICONS,
     WIN_TMHM_INFO,
     WIN_MESSAGE, // Identical to ITEMWIN_MESSAGE. Unused?
+    WIN_ITEM_TOP, // The chosen item's count and name
+    WIN_POCKETS,
+    WIN_TITLE,
 };
 
 // Item list ID for toSwapPos to indicate an item is not currently being swapped
@@ -131,9 +135,6 @@ static bool8 LoadBagMenu_Graphics(void);
 static void LoadBagMenuTextWindows(void);
 static void AllocateBagItemListBuffers(void);
 static void LoadBagItemListBuffers(u8);
-static void PrintPocketNames(const u8 *, const u8 *);
-static void CopyPocketNameToWindow(u32);
-static void DrawPocketIndicatorSquare(u8, bool8);
 static void CreatePocketScrollArrowPair(void);
 static void CreatePocketSwitchArrowPair(void);
 static void DestroyPocketSwitchArrowPair(void);
@@ -160,11 +161,10 @@ static void Task_HandleSwappingItemsInput(u8);
 static void DoItemSwap(u8);
 static void CancelItemSwap(u8);
 static void PrintTMHMMoveData(enum Item itemId);
-static void PrintContextMenuItems(u8);
-static void PrintContextMenuItemGrid(u8, u8, u8);
 static void Task_ItemContext_SingleRow(u8);
-static void Task_ItemContext_MultipleRows(u8);
-static bool8 IsValidContextMenuPos(s8);
+static void OpenActions(void);
+static void DrawFoot(void);
+static void PrintPrompt(const u8 *);
 static void BagMenu_RemoveWindow(u8);
 static void PrintThereIsNoPokemon(u8);
 static void Task_ChooseHowManyToToss(u8);
@@ -192,9 +192,7 @@ static void UpdatePocketItemLists(void);
 static void InitPocketListPositions(void);
 static void InitPocketScrollPositions(void);
 static u8 CreateBagInputHandlerTask(u8);
-static void DrawItemListBgRow(u8);
 static void BagMenu_MoveCursorCallback(s32, bool8, struct ListMenu *);
-static void BagMenu_ItemPrintCallback(u8, u32, u8);
 static void ItemMenu_UseOutOfBattle(u8);
 static void ItemMenu_Toss(u8);
 static void ItemMenu_Register(u8);
@@ -257,7 +255,7 @@ static const struct BgTemplate sBgTemplates_ItemMenu[] =
     },
     {
         .bg = 2,
-        .charBaseIndex = 3,
+        .charBaseIndex = 2,
         .mapBaseIndex = 29,
         .screenSize = 0,
         .paletteMode = 0,
@@ -266,11 +264,13 @@ static const struct BgTemplate sBgTemplates_ItemMenu[] =
     },
 };
 
+// The list only keeps count of where the cursor is: its rows are drawn by DrawList, so it prints nothing itself
+// (the names it is given are empty, see LoadBagItemListBuffers).
 static const struct ListMenuTemplate sItemListMenu =
 {
     .items = NULL,
     .moveCursorFunc = BagMenu_MoveCursorCallback,
-    .itemPrintFunc = BagMenu_ItemPrintCallback,
+    .itemPrintFunc = NULL,
     .totalItems = 0,
     .maxShowed = 0,
     .windowId = WIN_ITEM_LIST,
@@ -284,30 +284,30 @@ static const struct ListMenuTemplate sItemListMenu =
     .lettersSpacing = 0,
     .itemVerticalPadding = 0,
     .scrollMultiple = LIST_NO_MULTIPLE_SCROLL,
-    .fontId = FONT_NARROW,
-    .cursorKind = CURSOR_BLACK_ARROW
+    .fontId = FONT_SMALL,
+    .cursorKind = CURSOR_INVISIBLE
 };
 
 static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
 static const struct MenuAction sItemMenuActions[] = {
-    [ACTION_USE]               = {gMenuText_Use,                {ItemMenu_UseOutOfBattle}},
-    [ACTION_TOSS]              = {gMenuText_Toss,               {ItemMenu_Toss}},
-    [ACTION_REGISTER]          = {gMenuText_Register,           {ItemMenu_Register}},
-    [ACTION_GIVE]              = {gMenuText_Give,               {ItemMenu_Give}},
-    [ACTION_CANCEL]            = {gText_Cancel2,                {ItemMenu_Cancel}},
-    [ACTION_BATTLE_USE]        = {gMenuText_Use,                {ItemMenu_UseInBattle}},
-    [ACTION_CHECK]             = {COMPOUND_STRING("CHECK"),     {ItemMenu_UseOutOfBattle}},
-    [ACTION_WALK]              = {COMPOUND_STRING("WALK"),      {ItemMenu_UseOutOfBattle}},
-    [ACTION_DESELECT]          = {COMPOUND_STRING("DESELECT"),  {ItemMenu_Register}},
-    [ACTION_CHECK_TAG]         = {COMPOUND_STRING("CHECK TAG"), {ItemMenu_CheckTag}},
-    [ACTION_CONFIRM]           = {gMenuText_Confirm,            {Task_FadeAndCloseBagMenu}},
-    [ACTION_SHOW]              = {COMPOUND_STRING("SHOW"),      {ItemMenu_Show}},
-    [ACTION_GIVE_FAVOR_LADY]   = {gMenuText_Give2,              {ItemMenu_GiveFavorLady}},
-    [ACTION_CONFIRM_QUIZ_LADY] = {gMenuText_Confirm,            {ItemMenu_ConfirmQuizLady}},
-    [ACTION_BY_NAME]           = {COMPOUND_STRING("Name"),      {ItemMenu_SortByName}},
-    [ACTION_BY_TYPE]           = {COMPOUND_STRING("Type"),      {ItemMenu_SortByType}},
-    [ACTION_BY_AMOUNT]         = {COMPOUND_STRING("Amount"),    {ItemMenu_SortByAmount}},
-    [ACTION_BY_INDEX]          = {COMPOUND_STRING("Index"),     {ItemMenu_SortByIndex}},
+    [ACTION_USE]               = {gKBagText_Use,                {ItemMenu_UseOutOfBattle}},
+    [ACTION_TOSS]              = {gKBagText_Toss,               {ItemMenu_Toss}},
+    [ACTION_REGISTER]          = {gKBagText_Register,           {ItemMenu_Register}},
+    [ACTION_GIVE]              = {gKBagText_Give,               {ItemMenu_Give}},
+    [ACTION_CANCEL]            = {gKBagText_Cancel,             {ItemMenu_Cancel}},
+    [ACTION_BATTLE_USE]        = {gKBagText_Use,                {ItemMenu_UseInBattle}},
+    [ACTION_CHECK]             = {gKBagText_Check,              {ItemMenu_UseOutOfBattle}},
+    [ACTION_WALK]              = {gKBagText_Walk,               {ItemMenu_UseOutOfBattle}},
+    [ACTION_DESELECT]          = {gKBagText_Deselect,           {ItemMenu_Register}},
+    [ACTION_CHECK_TAG]         = {gKBagText_CheckTag,           {ItemMenu_CheckTag}},
+    [ACTION_CONFIRM]           = {gKBagText_Confirm,            {Task_FadeAndCloseBagMenu}},
+    [ACTION_SHOW]              = {gKBagText_Show,               {ItemMenu_Show}},
+    [ACTION_GIVE_FAVOR_LADY]   = {gKBagText_Give,               {ItemMenu_GiveFavorLady}},
+    [ACTION_CONFIRM_QUIZ_LADY] = {gKBagText_Confirm,            {ItemMenu_ConfirmQuizLady}},
+    [ACTION_BY_NAME]           = {gKBagText_ByName,             {ItemMenu_SortByName}},
+    [ACTION_BY_TYPE]           = {gKBagText_ByType,             {ItemMenu_SortByType}},
+    [ACTION_BY_AMOUNT]         = {gKBagText_ByAmount,           {ItemMenu_SortByAmount}},
+    [ACTION_BY_INDEX]          = {gKBagText_ByIndex,            {ItemMenu_SortByIndex}},
     [ACTION_DUMMY]             = {gText_EmptyString2, {NULL}}
 };
 
@@ -390,22 +390,6 @@ static const struct YesNoFuncTable sYesNoTossFunctions = {ConfirmToss, CancelTos
 
 static const struct YesNoFuncTable sYesNoSellItemFunctions = {ConfirmSell, CancelSell};
 
-static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
-    .firstArrowType = SCROLL_ARROW_LEFT,
-    .firstX = 28,
-    .firstY = 16,
-    .secondArrowType = SCROLL_ARROW_RIGHT,
-    .secondX = 100,
-    .secondY = 16,
-    .fullyUpThreshold = -1,
-    .fullyDownThreshold = -1,
-    .tileTag = TAG_BAG_SCROLL_ARROW,
-    .palTag = TAG_BAG_SCROLL_ARROW,
-    .palNum = 0,
-};
-
-static const u8 sRegisteredSelect_Gfx[] = INCGFX_U8("graphics/bag/select_button.png", ".4bpp");
-
 enum {
     COLORID_NORMAL,
     COLORID_POCKET_NAME,
@@ -423,157 +407,36 @@ static const u8 sFontColorTable[][3] = {
     [COLORID_TMHM_INFO]   = {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_5,  TEXT_DYNAMIC_COLOR_1}
 };
 
+// What each window holds: include/kuronia_bag.h. Each has its own tiles (baseBlock), none shared with another
+// that can be on the screen at once.
 static const struct WindowTemplate sDefaultBagWindows[] =
 {
-    [WIN_ITEM_LIST] = {
-        .bg = 0,
-        .tilemapLeft = 14,
-        .tilemapTop = 2,
-        .width = 15,
-        .height = 16,
-        .paletteNum = 1,
-        .baseBlock = 0x27,
-    },
-    [WIN_DESCRIPTION] = {
-        .bg = 0,
-        .tilemapLeft = 0,
-        .tilemapTop = 13,
-        .width = 14,
-        .height = 6,
-        .paletteNum = 1,
-        .baseBlock = 0x117,
-    },
-    [WIN_POCKET_NAME] = {
-        .bg = 0,
-        .tilemapLeft = 4,
-        .tilemapTop = 1,
-        .width = 8,
-        .height = 2,
-        .paletteNum = 1,
-        .baseBlock = 0x1A1,
-    },
-    [WIN_TMHM_INFO_ICONS] = {
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 13,
-        .width = 5,
-        .height = 6,
-        .paletteNum = 12,
-        .baseBlock = 0x16B,
-    },
-    [WIN_TMHM_INFO] = {
-        .bg = 0,
-        .tilemapLeft = 7,
-        .tilemapTop = 13,
-        .width = 4,
-        .height = 6,
-        .paletteNum = 12,
-        .baseBlock = 0x189,
-    },
-    [WIN_MESSAGE] = {
-        .bg = 1,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 27,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x1B1,
-    },
+    [WIN_ITEM_LIST] = { .bg = 0, .tilemapLeft = 12, .tilemapTop = 4, .width = 18, .height = 14, .paletteNum = 1, .baseBlock = 0x27 },
+    [WIN_DESCRIPTION] = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 10, .width = 12, .height = 8, .paletteNum = 1, .baseBlock = 0x123 },
+    [WIN_POCKET_NAME] = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = 1, .baseBlock = 0x183 },
+    [WIN_TMHM_INFO_ICONS] = { .bg = 0, .tilemapLeft = 1, .tilemapTop = 10, .width = 5, .height = 6, .paletteNum = 12, .baseBlock = 0x1BF },
+    [WIN_TMHM_INFO] = { .bg = 0, .tilemapLeft = 7, .tilemapTop = 10, .width = 4, .height = 6, .paletteNum = 12, .baseBlock = 0x1DD },
+    [WIN_MESSAGE] = { .bg = 1, .tilemapLeft = 2, .tilemapTop = 15, .width = 27, .height = 4, .paletteNum = 15, .baseBlock = 0x1F5 },
+    [WIN_ITEM_TOP] = { .bg = 0, .tilemapLeft = 0, .tilemapTop = 4, .width = 12, .height = 6, .paletteNum = 1, .baseBlock = 0x261 },
+    [WIN_POCKETS] = { .bg = 0, .tilemapLeft = 12, .tilemapTop = 0, .width = 18, .height = 4, .paletteNum = 1, .baseBlock = 0x2A9 },
+    [WIN_TITLE] = { .bg = 0, .tilemapLeft = 4, .tilemapTop = 0, .width = 8, .height = 3, .paletteNum = 1, .baseBlock = 0x2F1 },
     DUMMY_WIN_TEMPLATE,
 };
 
+// ITEMWIN_1x1 is the box of what to do with an item, whatever the number of choices: its height and top are
+// set when it opens (OpenActions). The three after it are no longer used.
 static const struct WindowTemplate sContextMenuWindowTemplates[] =
 {
-    [ITEMWIN_1x1] = {
-        .bg = 1,
-        .tilemapLeft = 22,
-        .tilemapTop = 17,
-        .width = 7,
-        .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_1x2] = {
-        .bg = 1,
-        .tilemapLeft = 22,
-        .tilemapTop = 15,
-        .width = 7,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_2x2] = {
-        .bg = 1,
-        .tilemapLeft = 15,
-        .tilemapTop = 15,
-        .width = 14,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_2x3] = {
-        .bg = 1,
-        .tilemapLeft = 15,
-        .tilemapTop = 13,
-        .width = 14,
-        .height = 6,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_MESSAGE] = {
-        .bg = 1,
-        .tilemapLeft = 2,
-        .tilemapTop = 15,
-        .width = 27,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x1B1,
-    },
-    [ITEMWIN_YESNO_LOW] = { // Yes/No tucked in corner, for toss confirm
-        .bg = 1,
-        .tilemapLeft = 24,
-        .tilemapTop = 15,
-        .width = 5,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_YESNO_HIGH] = { // Yes/No higher up, positioned above a lower message box
-        .bg = 1,
-        .tilemapLeft = 21,
-        .tilemapTop = 9,
-        .width = 5,
-        .height = 4,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_QUANTITY] = { // Used for quantity of items to Toss/Deposit
-        .bg = 1,
-        .tilemapLeft = 24,
-        .tilemapTop = 17,
-        .width = 5,
-        .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 0x21D,
-    },
-    [ITEMWIN_QUANTITY_WIDE] = { // Used for quantity and price of items to Sell
-        .bg = 1,
-        .tilemapLeft = 18,
-        .tilemapTop = 11,
-        .width = 10,
-        .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 0x245,
-    },
-    [ITEMWIN_MONEY] = {
-        .bg = 1,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 10,
-        .height = 2,
-        .paletteNum = 15,
-        .baseBlock = 0x231,
-    },
+    [ITEMWIN_1x1] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 5, .width = 11, .height = 13, .paletteNum = 1, .baseBlock = 0x309 },
+    [ITEMWIN_1x2] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 5, .width = 11, .height = 13, .paletteNum = 1, .baseBlock = 0x309 },
+    [ITEMWIN_2x2] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 5, .width = 11, .height = 13, .paletteNum = 1, .baseBlock = 0x309 },
+    [ITEMWIN_2x3] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 5, .width = 11, .height = 13, .paletteNum = 1, .baseBlock = 0x309 },
+    [ITEMWIN_MESSAGE] = { .bg = 1, .tilemapLeft = 2, .tilemapTop = 15, .width = 27, .height = 4, .paletteNum = 15, .baseBlock = 0x1F5 },
+    [ITEMWIN_YESNO_LOW] = { .bg = 1, .tilemapLeft = 23, .tilemapTop = 12, .width = 5, .height = 4, .paletteNum = 15, .baseBlock = 0x398 },
+    [ITEMWIN_YESNO_HIGH] = { .bg = 1, .tilemapLeft = 21, .tilemapTop = 9, .width = 5, .height = 4, .paletteNum = 15, .baseBlock = 0x398 },
+    [ITEMWIN_QUANTITY] = { .bg = 1, .tilemapLeft = 23, .tilemapTop = 14, .width = 5, .height = 2, .paletteNum = 15, .baseBlock = 0x398 },
+    [ITEMWIN_QUANTITY_WIDE] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 11, .width = 10, .height = 2, .paletteNum = 15, .baseBlock = 0x3AC },
+    [ITEMWIN_MONEY] = { .bg = 1, .tilemapLeft = 1, .tilemapTop = 1, .width = 10, .height = 2, .paletteNum = 15, .baseBlock = 0x3C0 },
 };
 
 EWRAM_DATA struct BagMenu *gBagMenu = 0;
@@ -783,9 +646,10 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 13:
-        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], 0);
-        CopyPocketNameToWindow(0);
-        DrawPocketIndicatorSquare(gBagPosition.pocket, TRUE);
+        KBag_CreatePocketSprite(gBagPosition.pocket);
+        KBag_DrawTitle(WIN_TITLE);
+        KBag_DrawPockets(WIN_POCKETS, gBagPosition.pocket);
+        DrawFoot();
         gMain.state++;
         break;
     case 14:
@@ -796,7 +660,6 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 15:
-        AddBagVisualSprite(gBagPosition.pocket);
         gMain.state++;
         break;
     case 16:
@@ -851,32 +714,11 @@ static bool8 LoadBagMenu_Graphics(void)
     {
     case 0:
         ResetTempTileDataBuffers();
-        DecompressAndCopyTileDataToVram(2, gBagScreen_Gfx, 0, 0, 0);
+        KBag_LoadBackdrop(gBagMenu->tilemapBuffer);
         gBagMenu->graphicsLoadState++;
         break;
     case 1:
-        if (FreeTempTileDataBuffersIfPossible() != TRUE)
-        {
-            DecompressDataWithHeaderWram(gBagScreen_GfxTileMap, gBagMenu->tilemapBuffer);
-            gBagMenu->graphicsLoadState++;
-        }
-        break;
-    case 2:
-        if (!IsWallysBag() && gSaveBlock2Ptr->playerGender != MALE)
-            LoadPalette(gBagScreenFemale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        else
-            LoadPalette(gBagScreenMale_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 3:
-        if (IsWallysBag() == TRUE || gSaveBlock2Ptr->playerGender == MALE)
-            LoadCompressedSpriteSheet(&gBagMaleSpriteSheet);
-        else
-            LoadCompressedSpriteSheet(&gBagFemaleSpriteSheet);
-        gBagMenu->graphicsLoadState++;
-        break;
-    case 4:
-        LoadSpritePalette(&gBagPaletteTable);
+        KBag_LoadSprites();
         gBagMenu->graphicsLoadState++;
         break;
     default:
@@ -914,12 +756,12 @@ static void LoadBagItemListBuffers(u8 pocketId)
         {
             GetItemNameFromPocket(sListBuffer2->name[i], GetBagItemId(pocketId, i));
             subBuffer = sListBuffer1->subBuffers;
-            subBuffer[i].name = sListBuffer2->name[i];
+            subBuffer[i].name = gText_EmptyString2;
             subBuffer[i].id = i;
         }
-        StringCopy(sListBuffer2->name[i], gText_CloseBag);
+        StringCopy(sListBuffer2->name[i], gKBagText_Close);
         subBuffer = sListBuffer1->subBuffers;
-        subBuffer[i].name = sListBuffer2->name[i];
+        subBuffer[i].name = gText_EmptyString2;
         subBuffer[i].id = LIST_CANCEL;
     }
     else
@@ -928,7 +770,7 @@ static void LoadBagItemListBuffers(u8 pocketId)
         {
             GetItemNameFromPocket(sListBuffer2->name[i], GetBagItemId(pocketId, i));
             subBuffer = sListBuffer1->subBuffers;
-            subBuffer[i].name = sListBuffer2->name[i];
+            subBuffer[i].name = gText_EmptyString2;
             subBuffer[i].id = i;
         }
     }
@@ -945,12 +787,12 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     {
     case POCKET_TM_HM:
         end = StringCopy(gStringVar2, GetMoveName(ItemIdToBattleMoveId(itemId)));
-        PrependFontIdToFit(gStringVar2, end, FONT_NARROW, NUM_TECHNICAL_MACHINES >= 100 ? 60 : 65);
+        PrependFontIdToFit(gStringVar2, end, FONT_SMALL, NUM_TECHNICAL_MACHINES >= 100 ? 54 : 58);
         if (GetItemTMHMIndex(itemId) > NUM_TECHNICAL_MACHINES)
         {
             // Get HM number
             ConvertIntToDecimalStringN(gStringVar1, GetItemTMHMIndex(itemId) - NUM_TECHNICAL_MACHINES, STR_CONV_MODE_LEADING_ZEROS, 1);
-            StringExpandPlaceholders(dest, gText_NumberItem_HM);
+            StringExpandPlaceholders(dest, gKBagText_Hm);
         }
         else
         {
@@ -962,23 +804,80 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     case POCKET_BERRIES:
         ConvertIntToDecimalStringN(gStringVar1, ItemIdToBerryType(itemId), STR_CONV_MODE_LEADING_ZEROS, 2);
         end = CopyItemName(itemId, gStringVar2);
-        PrependFontIdToFit(gStringVar2, end, FONT_NARROW, 61);
+        PrependFontIdToFit(gStringVar2, end, FONT_SMALL, 58);
         StringExpandPlaceholders(dest, gText_NumberItem_TMBerry);
         break;
     default:
         end = CopyItemName(itemId, dest);
-        PrependFontIdToFit(dest, end, FONT_NARROW, 88);
+        PrependFontIdToFit(dest, end, FONT_SMALL, 84);
         break;
+    }
+}
+
+// Every row the list shows, the chosen one lit. Called whenever the cursor moves: the list's own printing is off.
+static void DrawList(struct ListMenu *list)
+{
+    u32 row;
+
+    KBag_ListBegin(WIN_ITEM_LIST);
+    for (row = 0; row < list->template.maxShowed && list->scrollOffset + row < list->template.totalItems; row++)
+    {
+        u32 index = list->scrollOffset + row;
+        s32 id = list->template.items[index].id;
+        u32 flags = (row == list->selectedRow) ? KBAG_ROW_CHOSEN : 0;
+        u32 count = 0;
+
+        if (gBagPosition.pocket == POCKET_KEY_ITEMS)
+            flags |= KBAG_ROW_INDENT;
+        if (id == LIST_CANCEL)
+        {
+            flags |= KBAG_ROW_CLOSE;
+        }
+        else
+        {
+            struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, id);
+
+            if (gBagMenu->toSwapPos == id)
+                flags |= KBAG_ROW_MOVING;
+            if (gBagPosition.pocket == POCKET_KEY_ITEMS)
+            {
+                flags |= KBAG_ROW_BOX;
+                if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
+                    flags |= KBAG_ROW_TICKED;
+            }
+            else if (!GetItemImportance(itemSlot.itemId))
+            {
+                flags |= KBAG_ROW_COUNT;
+                count = itemSlot.quantity;
+            }
+        }
+        KBag_ListRow(WIN_ITEM_LIST, row, sListBuffer2->name[index], flags, count);
+    }
+    KBag_ListEnd(WIN_ITEM_LIST, list->template.maxShowed, list->template.totalItems, list->scrollOffset);
+}
+
+// The chosen item's name and how many there are, over its description.
+static void DrawChosenItem(s32 itemIndex)
+{
+    if (itemIndex == LIST_CANCEL)
+    {
+        KBag_DrawItem(WIN_ITEM_TOP, gKBagText_Close, 0);
+    }
+    else
+    {
+        struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, itemIndex);
+        bool32 counted = gBagPosition.pocket != POCKET_KEY_ITEMS && !GetItemImportance(itemSlot.itemId);
+
+        CopyItemName(itemSlot.itemId, gStringVar1);
+        KBag_DrawItem(WIN_ITEM_TOP, gStringVar1, counted ? itemSlot.quantity : 0);
     }
 }
 
 static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)
 {
     if (onInit != TRUE)
-    {
         PlaySE(SE_SELECT);
-        ShakeBagSprite();
-    }
+    DrawList(list);
     if (gBagMenu->toSwapPos == NOT_SWAPPING)
     {
         RemoveBagItemIconSprite(gBagMenu->itemIconSlot ^ 1);
@@ -987,46 +886,9 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
         else
            AddBagItemIconSprite(ITEM_LIST_END, gBagMenu->itemIconSlot);
         gBagMenu->itemIconSlot ^= 1;
+        DrawChosenItem(itemIndex);
         if (!gBagMenu->inhibitItemDescriptionPrint)
             PrintItemDescription(itemIndex);
-    }
-}
-
-static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
-{
-    if (itemIndex != LIST_CANCEL)
-    {
-        s32 offset;
-
-        if (gBagMenu->toSwapPos != NOT_SWAPPING)
-        {
-            // Swapping items, draw cursor at original item's location
-            if (gBagMenu->toSwapPos == (u8)itemIndex)
-                BagMenu_PrintCursorAtPos(y, COLORID_GRAY_CURSOR);
-            else
-                BagMenu_PrintCursorAtPos(y, COLORID_NONE);
-        }
-
-        struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, itemIndex);
-
-        // Draw HM icon
-        if (gBagPosition.pocket == POCKET_TM_HM && GetItemTMHMIndex(itemSlot.itemId) > NUM_TECHNICAL_MACHINES)
-            BlitBitmapToWindow(windowId, gBagMenuHMIcon_Gfx, 8, y - 1, 16, 16);
-
-        if (gBagPosition.pocket != POCKET_KEY_ITEMS && GetItemImportance(itemSlot.itemId) == FALSE)
-        {
-            // Print item quantity
-            ConvertIntToDecimalStringN(gStringVar1, itemSlot.quantity, STR_CONV_MODE_RIGHT_ALIGN, MAX_ITEM_DIGITS);
-            StringExpandPlaceholders(gStringVar4, gText_xVar1);
-            offset = GetStringRightAlignXOffset(FONT_NARROW, gStringVar4, 119);
-            BagMenu_Print(windowId, FONT_NARROW, gStringVar4, offset, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
-        }
-        else
-        {
-            // Print registered icon
-            if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
-                BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, 96, y - 1, 24, 16);
-        }
     }
 }
 
@@ -1044,8 +906,27 @@ static void PrintItemDescription(int itemIndex)
         StringExpandPlaceholders(gStringVar4, gText_ReturnToVar1);
         str = gStringVar4;
     }
-    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, str, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    KBag_PrintDescription(WIN_DESCRIPTION, str, FALSE);
+}
+
+// What the bag asks or says about the picked item, where its description was.
+static void PrintPrompt(const u8 *str)
+{
+    KBag_PrintDescription(WIN_DESCRIPTION, str, TRUE);
+}
+
+// The foot: the open pocket's name, what SELECT does where items can be moved, and the money.
+static void DrawFootOf(u8 pocket)
+{
+    bool32 canMove = (gBagPosition.location == ITEMMENULOCATION_FIELD || gBagPosition.location == ITEMMENULOCATION_BATTLE)
+                  && pocket != POCKET_TM_HM && pocket != POCKET_BERRIES;
+
+    KBag_DrawFoot(WIN_POCKET_NAME, pocket, canMove);
+}
+
+static void DrawFoot(void)
+{
+    DrawFootOf(gBagPosition.pocket);
 }
 
 static void BagMenu_PrintCursor(u8 listTaskId, u8 colorIndex)
@@ -1055,25 +936,12 @@ static void BagMenu_PrintCursor(u8 listTaskId, u8 colorIndex)
 
 static void BagMenu_PrintCursorAtPos(u8 y, u8 colorIndex)
 {
-    if (colorIndex == COLORID_NONE)
-        FillWindowPixelRect(WIN_ITEM_LIST, PIXEL_FILL(0), 0, y, GetMenuCursorDimensionByFont(FONT_NORMAL, 0), GetMenuCursorDimensionByFont(FONT_NORMAL, 1));
-    else
-        BagMenu_Print(WIN_ITEM_LIST, FONT_NORMAL, gText_SelectorArrow2, 0, y, 0, 0, 0, colorIndex);
-
+    // The chosen row is lit by DrawList; there is no cursor to print.
 }
 
 static void CreatePocketScrollArrowPair(void)
 {
-    if (gBagMenu->pocketScrollArrowsTask == TASK_NONE)
-        gBagMenu->pocketScrollArrowsTask = AddScrollIndicatorArrowPairParameterized(
-            SCROLL_ARROW_UP,
-            172,
-            12,
-            148,
-            gBagMenu->numItemStacks[gBagPosition.pocket] - gBagMenu->numShownItems[gBagPosition.pocket],
-            TAG_POCKET_SCROLL_ARROW,
-            TAG_POCKET_SCROLL_ARROW,
-            &gBagPosition.scrollPosition[gBagPosition.pocket]);
+    // The bar at the list's right says where one is.
 }
 
 void BagDestroyPocketScrollArrowPair(void)
@@ -1088,8 +956,7 @@ void BagDestroyPocketScrollArrowPair(void)
 
 static void CreatePocketSwitchArrowPair(void)
 {
-    if (gBagMenu->pocketSwitchDisabled != TRUE && gBagMenu->pocketSwitchArrowsTask == TASK_NONE)
-        gBagMenu->pocketSwitchArrowsTask = AddScrollIndicatorArrowPair(&sBagScrollArrowsTemplate, &gBagPosition.pocketSwitchArrowPos);
+    // The foot has the arrows around the pocket's name.
 }
 
 static void DestroyPocketSwitchArrowPair(void)
@@ -1412,6 +1279,7 @@ static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseLis
     {
         ClearWindowTilemap(WIN_ITEM_LIST);
         ClearWindowTilemap(WIN_DESCRIPTION);
+        ClearWindowTilemap(WIN_ITEM_TOP);
         DestroyListMenuTask(tListTaskId, &gBagPosition.scrollPosition[gBagPosition.pocket], &gBagPosition.cursorPosition[gBagPosition.pocket]);
         ScheduleBgCopyTilemapToVram(0);
         gSprites[gBagMenu->spriteIds[ITEMMENUSPRITE_ITEM + (gBagMenu->itemIconSlot ^ 1)]].invisible = TRUE;
@@ -1419,23 +1287,8 @@ static void SwitchBagPocket(u8 taskId, s16 deltaBagPocketId, bool16 skipEraseLis
     }
     newPocket = gBagPosition.pocket;
     ChangeBagPocketId(&newPocket, deltaBagPocketId);
-    if (deltaBagPocketId == MENU_CURSOR_DELTA_RIGHT)
-    {
-        PrintPocketNames(gPocketNamesStringsTable[gBagPosition.pocket], gPocketNamesStringsTable[newPocket]);
-        CopyPocketNameToWindow(0);
-    }
-    else
-    {
-        PrintPocketNames(gPocketNamesStringsTable[newPocket], gPocketNamesStringsTable[gBagPosition.pocket]);
-        CopyPocketNameToWindow(8);
-    }
-    DrawPocketIndicatorSquare(gBagPosition.pocket, FALSE);
-    DrawPocketIndicatorSquare(newPocket, TRUE);
-    FillBgTilemapBufferRect_Palette0(2, 11, 14, 2, 15, 16);
-    ScheduleBgCopyTilemapToVram(2);
-    SetBagVisualPocketId(newPocket, TRUE);
-    RemoveBagSprite(ITEMMENUSPRITE_BALL);
-    AddSwitchPocketRotatingBallSprite(deltaBagPocketId);
+    KBag_DrawPockets(WIN_POCKETS, newPocket);
+    DrawFootOf(newPocket);
     SetTaskFuncWithFollowupFunc(taskId, Task_SwitchBagPocket, gTasks[taskId].func);
 }
 
@@ -1462,15 +1315,7 @@ static void Task_SwitchBagPocket(u8 taskId)
     switch (tPocketSwitchState)
     {
     case 0:
-        DrawItemListBgRow(tPocketSwitchTimer);
-        if (!(++tPocketSwitchTimer & 1))
-        {
-            if (tPocketSwitchDir == MENU_CURSOR_DELTA_RIGHT)
-                CopyPocketNameToWindow((u8)(tPocketSwitchTimer >> 1));
-            else
-                CopyPocketNameToWindow((u8)(8 - (tPocketSwitchTimer >> 1)));
-        }
-        if (tPocketSwitchTimer == 16)
+        if (++tPocketSwitchTimer == 4)
             tPocketSwitchState++;
         break;
     case 1:
@@ -1484,23 +1329,6 @@ static void Task_SwitchBagPocket(u8 taskId)
         CreatePocketSwitchArrowPair();
         SwitchTaskToFollowupFunc(taskId);
     }
-}
-
-// The background of the item list is a lighter color than the surrounding menu
-// When the pocket is switched this lighter background is redrawn row by row
-static void DrawItemListBgRow(u8 y)
-{
-    FillBgTilemapBufferRect_Palette0(2, 17, 14, y + 2, 15, 1);
-    ScheduleBgCopyTilemapToVram(2);
-}
-
-static void DrawPocketIndicatorSquare(u8 x, bool8 isCurrentPocket)
-{
-    if (!isCurrentPocket)
-        FillBgTilemapBufferRect_Palette0(2, 0x1017, x + 5, 3, 1, 1);
-    else
-        FillBgTilemapBufferRect_Palette0(2, 0x102B, x + 5, 3, 1, 1);
-    ScheduleBgCopyTilemapToVram(2);
 }
 
 static bool8 CanSwapItems(void)
@@ -1527,10 +1355,10 @@ static void StartItemSwap(u8 taskId)
     CopyItemName(GetBagItemId(gBagPosition.pocket, tListPosition), gStringVar1);
     StringExpandPlaceholders(gStringVar4, gText_MoveVar1Where);
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    PrintPrompt(gStringVar4);
     UpdateItemMenuSwapLinePos(tListPosition);
     DestroyPocketSwitchArrowPair();
-    BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
+    RedrawListMenu(tListTaskId);        // marks the item being moved
     gTasks[taskId].func = Task_HandleSwappingItemsInput;
 }
 
@@ -1742,107 +1570,76 @@ static void OpenContextMenu(u8 taskId)
     else
     {
         u8 *end = CopyItemName(gSpecialVar_ItemId, gStringVar1);
-        WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+        WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
         StringExpandPlaceholders(gStringVar4, gText_Var1IsSelected);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(gStringVar4);
     }
-    if (gBagMenu->contextMenuNumItems == 1)
-        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x1));
-    else if (gBagMenu->contextMenuNumItems == 2)
-        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
-    else if (gBagMenu->contextMenuNumItems == 4)
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x2), 2, 2);
-    else
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x3), 2, 3);
+    OpenActions();
 }
 
-static void PrintContextMenuItems(u8 windowId)
+// What can be done with the picked item, one under another (the tables above were written for two columns and
+// have gaps, which are left out here).
+static EWRAM_DATA u8 sActions[KBAG_ACTIONS_MAX] = {0};
+static EWRAM_DATA u8 sActionCount = 0;
+static EWRAM_DATA u8 sActionChosen = 0;
+
+static void DrawActions(void)
 {
-    PrintMenuActionTexts(windowId, FONT_NARROW, 8, 1, 0, 16, gBagMenu->contextMenuNumItems, sItemMenuActions, gBagMenu->contextMenuItemsPtr);
-    InitMenuInUpperLeftCornerNormal(windowId, gBagMenu->contextMenuNumItems, 0);
+    const u8 *texts[KBAG_ACTIONS_MAX];
+    u32 i;
+
+    for (i = 0; i < sActionCount; i++)
+        texts[i] = sItemMenuActions[sActions[i]].text;
+    KBag_DrawActions(gBagMenu->windowIds[ITEMWIN_1x1], texts, sActionCount, sActionChosen);
 }
 
-static void PrintContextMenuItemGrid(u8 windowId, u8 columns, u8 rows)
+static void OpenActions(void)
 {
-    PrintMenuActionGrid(windowId, FONT_NARROW, 8, 1, 56, columns, rows, sItemMenuActions, gBagMenu->contextMenuItemsPtr);
-    InitMenuActionGrid(windowId, 56, columns, rows, 0);
+    struct WindowTemplate template = sContextMenuWindowTemplates[ITEMWIN_1x1];
+    u32 i;
+
+    sActionCount = 0;
+    sActionChosen = 0;
+    for (i = 0; i < gBagMenu->contextMenuNumItems && sActionCount < KBAG_ACTIONS_MAX; i++)
+    {
+        if (gBagMenu->contextMenuItemsPtr[i] != ACTION_DUMMY)
+            sActions[sActionCount++] = gBagMenu->contextMenuItemsPtr[i];
+    }
+    template.height = KBag_ActionsHeight(sActionCount);
+    template.tilemapTop = 18 - template.height;
+    gBagMenu->windowIds[ITEMWIN_1x1] = AddWindow(&template);
+    PutWindowTilemap(gBagMenu->windowIds[ITEMWIN_1x1]);
+    DrawActions();
+    ScheduleBgCopyTilemapToVram(1);
 }
 
 static void Task_ItemContext_Normal(u8 taskId)
 {
     OpenContextMenu(taskId);
-
-    // Context menu width is never greater than 2 columns, so if
-    // there are more than 2 items then there are multiple rows
-    if (gBagMenu->contextMenuNumItems <= 2)
-        gTasks[taskId].func = Task_ItemContext_SingleRow;
-    else
-        gTasks[taskId].func = Task_ItemContext_MultipleRows;
+    gTasks[taskId].func = Task_ItemContext_SingleRow;
 }
 
 static void Task_ItemContext_SingleRow(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-        s8 selection = Menu_ProcessInputNoWrap();
-        switch (selection)
-        {
-        case MENU_NOTHING_CHOSEN:
-            break;
-        case MENU_B_PRESSED:
-            PlaySE(SE_SELECT);
-            sItemMenuActions[ACTION_CANCEL].func.void_u8(taskId);
-            break;
-        default:
-            PlaySE(SE_SELECT);
-            sItemMenuActions[gBagMenu->contextMenuItemsPtr[selection]].func.void_u8(taskId);
-            break;
-        }
-    }
-}
-
-static void Task_ItemContext_MultipleRows(u8 taskId)
-{
-    if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
-    {
-        s8 cursorPos = Menu_GetCursorPos();
         if (JOY_NEW(DPAD_UP))
         {
-            if (cursorPos > 0 && IsValidContextMenuPos(cursorPos - 2))
-            {
-                PlaySE(SE_SELECT);
-                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_UP);
-            }
+            PlaySE(SE_SELECT);
+            sActionChosen = (sActionChosen == 0) ? sActionCount - 1 : sActionChosen - 1;
+            DrawActions();
         }
         else if (JOY_NEW(DPAD_DOWN))
         {
-            if (cursorPos < (gBagMenu->contextMenuNumItems - 2) && IsValidContextMenuPos(cursorPos + 2))
-            {
-                PlaySE(SE_SELECT);
-                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_DOWN);
-            }
-        }
-        else if (JOY_NEW(DPAD_LEFT) || GetLRKeysPressed() == MENU_L_PRESSED)
-        {
-            if ((cursorPos & 1) && IsValidContextMenuPos(cursorPos - 1))
-            {
-                PlaySE(SE_SELECT);
-                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_LEFT, MENU_CURSOR_DELTA_NONE);
-            }
-        }
-        else if (JOY_NEW(DPAD_RIGHT) || GetLRKeysPressed() == MENU_R_PRESSED)
-        {
-            if (!(cursorPos & 1) && IsValidContextMenuPos(cursorPos + 1))
-            {
-                PlaySE(SE_SELECT);
-                ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_RIGHT, MENU_CURSOR_DELTA_NONE);
-            }
+            PlaySE(SE_SELECT);
+            sActionChosen = (sActionChosen + 1 >= sActionCount) ? 0 : sActionChosen + 1;
+            DrawActions();
         }
         else if (JOY_NEW(A_BUTTON))
         {
             PlaySE(SE_SELECT);
-            sItemMenuActions[gBagMenu->contextMenuItemsPtr[cursorPos]].func.void_u8(taskId);
+            sItemMenuActions[sActions[sActionChosen]].func.void_u8(taskId);
         }
         else if (JOY_NEW(B_BUTTON))
         {
@@ -1852,27 +1649,9 @@ static void Task_ItemContext_MultipleRows(u8 taskId)
     }
 }
 
-static bool8 IsValidContextMenuPos(s8 cursorPos)
-{
-    if (cursorPos < 0)
-        return FALSE;
-    if (cursorPos > gBagMenu->contextMenuNumItems)
-        return FALSE;
-    if (gBagMenu->contextMenuItemsPtr[cursorPos] == ACTION_DUMMY)
-        return FALSE;
-    return TRUE;
-}
-
 static void RemoveContextWindow(void)
 {
-    if (gBagMenu->contextMenuNumItems == 1)
-        BagMenu_RemoveWindow(ITEMWIN_1x1);
-    else if (gBagMenu->contextMenuNumItems == 2)
-        BagMenu_RemoveWindow(ITEMWIN_1x2);
-    else if (gBagMenu->contextMenuNumItems == 4)
-        BagMenu_RemoveWindow(ITEMWIN_2x2);
-    else
-        BagMenu_RemoveWindow(ITEMWIN_2x3);
+    BagMenu_RemoveWindow(ITEMWIN_1x1);
 }
 
 static void ItemMenu_UseOutOfBattle(u8 taskId)
@@ -1909,10 +1688,10 @@ static void ItemMenu_Toss(u8 taskId)
     else
     {
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
-        WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+        WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
         StringExpandPlaceholders(gStringVar4, gText_TossHowManyVar1s);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(gStringVar4);
         AddItemQuantityWindow(ITEMWIN_QUANTITY);
         gTasks[taskId].func = Task_ChooseHowManyToToss;
     }
@@ -1923,11 +1702,11 @@ static void AskTossItems(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
-    WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+    WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ConfirmTossItems);
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    PrintPrompt(gStringVar4);
     BagMenu_YesNo(taskId, ITEMWIN_YESNO_LOW, &sYesNoTossFunctions);
 }
 
@@ -1967,11 +1746,11 @@ static void ConfirmToss(u8 taskId)
     s16 *data = gTasks[taskId].data;
 
     u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
-    WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+    WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
     ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
     StringExpandPlaceholders(gStringVar4, gText_ThrewAwayVar2Var1s);
     FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+    PrintPrompt(gStringVar4);
     if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || FlagGet(FLAG_STORING_ITEMS_IN_PYRAMID_BAG) == TRUE)
         gTasks[taskId].func = Task_RemoveItemFromBag;
     else
@@ -2305,7 +2084,7 @@ static void SellItem(u8 taskId)
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
     BagMenu_PrintCursor(tListTaskId, COLORID_GRAY_CURSOR);
-    PrintMoneyAmountInMoneyBox(gBagMenu->windowIds[ITEMWIN_MONEY], GetMoney(&gSaveBlock1Ptr->money), 0);
+    DrawFoot();
     gTasks[taskId].func = WaitAfterItemSell;
 }
 
@@ -2331,10 +2110,10 @@ static void Task_ItemContext_Deposit(u8 taskId)
     else
     {
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
-        WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+        WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
         StringExpandPlaceholders(gStringVar4, sText_DepositHowManyVar1);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(gStringVar4);
         AddItemQuantityWindow(ITEMWIN_QUANTITY);
         gTasks[taskId].func = Task_ChooseHowManyToDeposit;
     }
@@ -2372,23 +2151,23 @@ static void TryDepositItem(u8 taskId)
     if (GetItemImportance(gSpecialVar_ItemId))
     {
         // Can't deposit important items
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_CantStoreImportantItems, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(sText_CantStoreImportantItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
     else if (AddPCItem(gSpecialVar_ItemId, tItemCount) == TRUE)
     {
         // Successfully deposited
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
-        WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(WIN_DESCRIPTION) - 10 - 6);
+        WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
         ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
         StringExpandPlaceholders(gStringVar4, sText_DepositedVar2Var1s);
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, gStringVar4, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(gStringVar4);
         gTasks[taskId].func = Task_RemoveItemFromBag;
     }
     else
     {
         // No room to deposit
-        BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, sText_NoRoomForItems, 3, 1, 0, 0, 0, COLORID_NORMAL);
+        PrintPrompt(sText_NoRoomForItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
 }
@@ -2546,52 +2325,14 @@ static void CB2_QuizLadyExitBagMenu(void)
     SetMainCallback2(CB2_ReturnToField);
 }
 
-static void PrintPocketNames(const u8 *pocketName1, const u8 *pocketName2)
-{
-    struct WindowTemplate window = {0};
-    u16 windowId;
-    int offset;
-
-    window.width = 16;
-    window.height = 2;
-    windowId = AddWindow(&window);
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-    offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName1, 0x40);
-    BagMenu_Print(windowId, FONT_NORMAL, pocketName1, offset, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    if (pocketName2)
-    {
-        offset = GetStringCenterAlignXOffset(FONT_NORMAL, pocketName2, 0x40);
-        BagMenu_Print(windowId, FONT_NORMAL, pocketName2, offset + 0x40, 1, 0, 0, TEXT_SKIP_DRAW, COLORID_POCKET_NAME);
-    }
-    CpuCopy32((u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA), gBagMenu->pocketNameBuffer, sizeof(gBagMenu->pocketNameBuffer));
-    RemoveWindow(windowId);
-}
-
-static void CopyPocketNameToWindow(u32 a)
-{
-    u8 (*tileDataBuffer)[32][32];
-    u8 *windowTileData;
-    int b;
-    if (a > 8)
-        a = 8;
-    tileDataBuffer = &gBagMenu->pocketNameBuffer;
-    windowTileData = (u8 *)GetWindowAttribute(2, WINDOW_TILE_DATA);
-    CpuCopy32(&tileDataBuffer[0][a], windowTileData, 0x100); // Top half of pocket name
-    b = a + 16;
-    CpuCopy32(&tileDataBuffer[0][b], windowTileData + 0x100, 0x100); // Bottom half of pocket name
-    CopyWindowToVram(WIN_POCKET_NAME, COPYWIN_GFX);
-}
-
 static void LoadBagMenuTextWindows(void)
 {
     u8 i;
 
     InitWindows(sDefaultBagWindows);
     DeactivateAllTextPrinters();
-    LoadUserWindowBorderGfx(0, 1, BG_PLTT_ID(14));
-    LoadMessageBoxGfx(0, 10, BG_PLTT_ID(13));
+    KBag_LoadFrames();
     ListMenuLoadStdPalAt(BG_PLTT_ID(12), 1);
-    LoadPalette(&gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
     for (i = 0; i <= WIN_POCKET_NAME; i++)
     {
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
@@ -2665,15 +2406,11 @@ void BagMenu_YesNo(u8 taskId, u8 windowType, const struct YesNoFuncTable *funcTa
 
 static void DisplayCurrentMoneyWindow(void)
 {
-    u8 windowId = BagMenu_AddWindow(ITEMWIN_MONEY);
-    PrintMoneyAmountInMoneyBoxWithBorder(windowId, 1, 14, GetMoney(&gSaveBlock1Ptr->money));
-    AddMoneyLabelObject(19, 11);
+    // The money is always at the foot.
 }
 
 static void RemoveMoneyWindow(void)
 {
-    BagMenu_RemoveWindow(ITEMWIN_MONEY);
-    RemoveMoneyLabelObject();
 }
 
 static void PrepareTMHMMoveWindow(void)
@@ -2806,24 +2543,15 @@ static void AddBagSortSubMenu(void)
     }
 
     StringExpandPlaceholders(gStringVar4, sText_SortItemsHow);
-    FillWindowPixelBuffer(1, PIXEL_FILL(0));
-    BagMenu_Print(1, 1, gStringVar4, 3, 1, 0, 0, 0, 0);
+    PrintPrompt(gStringVar4);
 
-    if (gBagMenu->contextMenuNumItems == 2)
-        PrintContextMenuItems(BagMenu_AddWindow(ITEMWIN_1x2));
-    else if (gBagMenu->contextMenuNumItems == 4)
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x2), 2, 2);
-    else
-        PrintContextMenuItemGrid(BagMenu_AddWindow(ITEMWIN_2x3), 2, 3);
+    OpenActions();
 }
 
 static void Task_LoadBagSortOptions(u8 taskId)
 {
     AddBagSortSubMenu();
-    if (gBagMenu->contextMenuNumItems <= 2)
-        gTasks[taskId].func = Task_ItemContext_SingleRow;
-    else
-        gTasks[taskId].func = Task_ItemContext_MultipleRows;
+    gTasks[taskId].func = Task_ItemContext_SingleRow;
 }
 
 #define tSortType data[2]

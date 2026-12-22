@@ -6,6 +6,7 @@
 #include "item_menu.h"
 #include "item_icon.h"
 #include "item_menu_icons.h"
+#include "kuronia_bag.h"
 #include "malloc.h"
 #include "menu_helpers.h"
 #include "menu.h"
@@ -480,8 +481,8 @@ void AddBagItemIconSprite(enum Item itemId, u8 id)
         if (iconSpriteId != MAX_SPRITES)
         {
             *spriteId = iconSpriteId;
-            gSprites[iconSpriteId].x2 = 24;
-            gSprites[iconSpriteId].y2 = 88;
+            gSprites[iconSpriteId].x2 = 27;     // on the stand of the bag's left panel (src/kuronia_bag.c)
+            gSprites[iconSpriteId].y2 = 46;
         }
     }
 }
@@ -518,7 +519,7 @@ void SetItemMenuSwapLineInvisibility(bool8 invisible)
 
 void UpdateItemMenuSwapLinePos(u8 y)
 {
-    UpdateSwapLineSpritesPos(&gBagMenu->spriteIds[ITEMMENUSPRITE_SWAP_LINE], ITEMMENU_SWAP_LINE_LENGTH | SWAP_LINE_HAS_MARGIN, 120, (y + 1) * 16);
+    UpdateSwapLineSpritesPos(&gBagMenu->spriteIds[ITEMMENUSPRITE_SWAP_LINE], ITEMMENU_SWAP_LINE_LENGTH | SWAP_LINE_HAS_MARGIN, 104, KBAG_LIST_TOP + y * KBAG_ROW_PITCH - 1);     // between two rows
 }
 
 static void ArrangeBerryGfx(void *src, void *dest)

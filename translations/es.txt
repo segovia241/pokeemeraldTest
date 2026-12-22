@@ -119,3 +119,63 @@ Guardando… No apagues la consola.
 ¡{PLAYER} ha guardado la aventura!
 [gKSaveText_Failed]
 No se ha podido guardar la aventura.
+
+# --- Mochila (src/kuronia_bag.c)
+[gKBagText_Title]
+Mochila
+[gKBagText_Items]
+Objetos
+[gKBagText_Balls]
+Poké Balls
+[gKBagText_TmHm]
+MT y MO
+[gKBagText_Berries]
+Bayas
+[gKBagText_KeyItems]
+Objetos clave
+[gKBagText_Close]
+Cerrar mochila
+[gKBagText_Move]
+Mover
+[gKBagText_Use]
+Usar
+[gKBagText_Give]
+Dar
+[gKBagText_Toss]
+Tirar
+[gKBagText_Register]
+Registrar
+[gKBagText_Deselect]
+Quitar registro
+[gKBagText_Cancel]
+Cancelar
+[gKBagText_Check]
+Ver
+[gKBagText_Walk]
+Caminar
+[gKBagText_CheckTag]
+Ver etiqueta
+[gKBagText_Confirm]
+Confirmar
+[gKBagText_Show]
+Mostrar
+[gKBagText_ByName]
+Nombre
+[gKBagText_ByType]
+Tipo
+[gKBagText_ByAmount]
+Cantidad
+[gKBagText_ByIndex]
+Número
+[gKBagText_Hm]
+MO{STR_VAR_1}{CLEAR 3}{STR_VAR_2}
+[gText_Var1IsSelected]
+Has elegido\n{STR_VAR_1}.
+[gText_MoveVar1Where]
+¿Adónde mover\n{STR_VAR_1}?
+[gText_TossHowManyVar1s]
+¿Cuántos tirar?\n{STR_VAR_1}
+[gText_ConfirmTossItems]
+¿Seguro que quieres\ntirar {STR_VAR_2}\n{STR_VAR_1}?
+[gText_ThrewAwayVar2Var1s]
+Has tirado {STR_VAR_2}\n{STR_VAR_1}.

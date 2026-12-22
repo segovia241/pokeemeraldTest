@@ -110,15 +110,35 @@ def team_wide_cards(im, d):
         d.rectangle((x + 7, y + 33, x + 7 + fill, y + 35), fill=col); d.line((x + 7, y + 33, x + 7 + fill, y + 33), fill=tuple(min(255, c + 60) for c in col))
         d.line((x + 7, y + 39, x + w - 4, y + 39), fill=(12, 14, 22)); d.line((x + 7, y + 39, x + 7 + int((w - 11) * EXP[i]), y + 39), fill=(80, 190, 250))
 
+INFO = ['Seen 212', '2 in team', '24 items', 'Map', '8 badges']
+
+def base_big(sel):
+    """The wheel grown into the free left half: the chosen icon at twice its size with a line about it, the neighbors bigger and named."""
+    im, d = base(sel, False)
+    w = m.world(); bg = Image.fromarray((np.asarray(w).astype(float) * 0.45).astype(np.uint8)); im.paste(bg.crop((0, 0, 104, 140)), (0, 0)); d = ImageDraw.Draw(im)
+    cy = 70
+    for k, yy in ((-1, cy - 76), (1, cy + 28)):
+        o = OPTIONS[(sel + k) % len(OPTIONS)]; ic = faded(o[1], 0.7, 1.5); im.paste(ic, (-12, yy), ic)
+        ty = yy + 18 if k > 0 else yy + 22
+        m.text(im, 41, ty + 1, o[0], 'small', (10, 12, 20)); m.text(im, 40, ty, o[0], 'small', (150, 160, 180))
+    ic = faded(OPTIONS[sel][1] + '_selected', 1, 2); im.paste(ic, (-3, cy - 32), ic)
+    name = OPTIONS[sel][0]; tw = m.width(name, 'narrow')
+    m.text(im, 63, cy - 15, name, 'narrow', (10, 12, 20)); m.text(im, 62, cy - 16, name, 'narrow', (255, 255, 255))
+    d.line((62, cy + 1, 62 + max(tw, 36), cy + 1), fill=ACCENT)
+    m.text(im, 63, cy + 1, INFO[sel], 'small', (10, 12, 20)); m.text(im, 62, cy, INFO[sel], 'small', (170, 200, 240))
+    d.polygon([(86, cy - 34), (90, cy - 29), (82, cy - 29)], fill=(120, 200, 255)); d.polygon([(86, cy + 34), (90, cy + 29), (82, cy + 29)], fill=(120, 200, 255))
+    d.rectangle((0, 140, 104, 160), fill=(16, 18, 28)); d.line((0, 140, 240, 140), fill=ACCENT); m.text(im, 6, 142, 'LITTLEROOT TOWN', 'narrow', INK)
+    return im, d
+
 def main():
-    pics = []; ref = np.asarray(base(2, False)[0]).astype(int)
-    for title, team in (('Antes', team_rich_cards), ('Aprovechando el espacio libre', team_wide_cards)):
-        im, d = base(2, False); team(im, d); pics.append((title, im))
-        used = (np.abs(np.asarray(im).astype(int) - ref).sum(2) > 0)[:140]; print(title, 'team area: %d px, %.0f%% of the map zone' % (used.sum(), 100 * used.mean()))
-    out = Image.new('RGB', (len(pics) * 488 + 8, 356), (18, 18, 22)); dd = ImageDraw.Draw(out)
-    for i, (n, im) in enumerate(pics):
-        im = Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)); dd.text((8 + i * 488, 6), n, fill=(240, 240, 240)); out.paste(im.resize((480, 320), Image.NEAREST), (8 + i * 488, 28))
-    out.save('previews/menu/menu_pausa_ruleta_v6.png')
+    pics = []
+    for sel in (2, 3, 4):
+        im, d = base_big(sel); team_wide_cards(im, d); pics.append(im)
+        print(OPTIONS[sel][0], m.width(OPTIONS[sel][0], 'narrow'))
+    big = Image.fromarray((np.asarray(pics[0]) >> 3 << 3).astype(np.uint8)).resize((720, 480), Image.NEAREST)
+    out = Image.new('RGB', (720 + 8 + 240 + 16, 480 + 16), (18, 18, 22)); out.paste(big, (8, 8))
+    for i, im in enumerate(pics[1:]): out.paste(Image.fromarray((np.asarray(im) >> 3 << 3).astype(np.uint8)), (736, 8 + i * 168))
+    out.save('previews/menu/menu_pausa_ruleta_v7.png')
 
 if __name__ == '__main__':
     main()

@@ -409,7 +409,7 @@ def tessera_boxes(root='.'):
     sheet('healthbox_singles_opponent.png', 'hpbox_foe', FOE_PLATE_AT, 32)
 
     # the EXP bar: ten tiles of the sheet's row 32..39, from x = 32. Its nine pictures (0 to 8 pixels full) are the
-    # plate's own column there with the two rows of the line drawn: full (blue over near black) or empty.
+    # plate's own column there with the two rows of the line drawn, full or empty.
     px, py = PLAYER_PLATE_AT
     column = player[32:40, 40].copy()
     assert (player[32:40, 32:112] == column[:, None]).all(), 'the EXP bar is not the same all along'
@@ -417,7 +417,10 @@ def tessera_boxes(root='.'):
     e = np.zeros((8, 72), np.uint8)
     for n in range(9):
         t8 = np.repeat(column[:, None], 8, axis=1)
-        t8[line[0]] = 5; t8[line[1]] = 5; t8[line[0], :n] = 14; t8[line[1], :n] = 3
+        # empty: Tessera's grey line; full: Tessera's own fill, dark and bright blue by turns along the line
+        t8[line[0]] = 4; t8[line[1]] = 4
+        for x in range(n):
+            t8[line[0], x] = t8[line[1], x] = 9 if x % 2 else 14
         e[:, n * 8:n * 8 + 8] = t8
     f = os.path.join(root, D, 'expbar.png'); im = Image.open(f)
     out = Image.fromarray(e, 'P'); out.putpalette(im.getpalette()); out.save(f)

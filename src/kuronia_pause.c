@@ -34,7 +34,7 @@ extern bool8 gKuroniaLightHidden;
 
 #define POKE_ICON_BASE_PAL_TAG 56000      // as in pokemon_icon.c
 #define TAG_WHEEL           0xD7F0      // tiles: + the option; palettes: + 0 plain, + 1 chosen
-#define TAG_HP              0xD7E8      // tiles: + the place in the team; palette: itself
+#define TAG_HP              0xD7C0      // tiles: + the place in the team; palette: itself
 #define PAL_BODY            13
 #define PAL_HEAD            14
 
@@ -149,6 +149,7 @@ struct KuroniaPause
     u8 options[KPAUSE_OPTION_COUNT];
     u8 sprites[KPAUSE_OPTION_COUNT];
     u8 monSprites[PARTY_SIZE];
+    u8 textSprites[PARTY_SIZE];  // each card's state and HP numbers again as a sprite, so that a wide icon does not cover them
     u8 hpSprites[PARTY_SIZE];    // the left end of each HP bar, with its label: a sprite, so that it lies over the icon
     u16 monSpecies[PARTY_SIZE];
     u8 palettes[2];             // plain, chosen
@@ -320,6 +321,56 @@ static void MakeHpSprite(u32 slot, struct Pokemon *mon)
                                            (slot / 2) * CARD_PITCH_Y + HP_SPRITE_Y + 4, 0);
 }
 
+#define TEXT_SPRITE_X       30      // inside the card: the corner of what MakeTextSprite copies (32x16)
+#define TEXT_SPRITE_Y       17
+
+static const struct OamData sTextOam =
+{
+    .shape = SPRITE_SHAPE(32x16),
+    .size = SPRITE_SIZE(32x16),
+    .priority = 0,
+};
+
+// The card's right side (state or gender, HP numbers) as it was just drawn on the window, copied without the
+// card's own color into a sprite that lies over the icon.
+static void MakeTextSprite(u32 slot)
+{
+    u8 tiles[8 * 32];
+    struct SpriteSheet sheet = { tiles, sizeof(tiles), TAG_HP + 8 + slot };
+    struct SpriteTemplate template =
+    {
+        .tileTag = TAG_HP + 8 + slot,
+        .paletteTag = TAG_HP,
+        .oam = &sTextOam,
+        .anims = gDummySpriteAnimTable,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    };
+    u32 win = sPause->teamWindow;
+    u32 winW = gWindows[win].window.width;
+    s32 x0 = TEAM_X0 + (slot % 2) * CARD_PITCH_X + TEXT_SPRITE_X;
+    s32 y0 = (slot / 2) * CARD_PITCH_Y + TEXT_SPRITE_Y;
+    s32 x, y;
+
+    memset(tiles, 0, sizeof(tiles));
+    for (y = 0; y < 16; y++)
+    {
+        for (x = 0; x < 32; x++)
+        {
+            s32 wx = x0 + x, wy = y0 + y;
+            u32 c = gWindows[win].tileData[((wy >> 3) * winW + (wx >> 3)) * 32 + (wy & 7) * 4 + ((wx & 7) >> 1)];
+
+            c = (wx & 1) ? c >> 4 : c & 0xF;
+            if (c != C_CARD && c != C_NONE && c != C_KEY)
+                tiles[((y >> 3) * 4 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)] |= c << ((x & 1) * 4);
+        }
+    }
+    if (LoadSpriteSheet(&sheet) == 0)
+        return;
+    sPause->textSprites[slot] = CreateSprite(&template, TEAM_LEFT * 8 + x0 + 16, y0 + 8, 0);
+}
+
 // One card: a header in the colors of the two types with the name; below, level, state, HP and experience. The
 // icon is a sprite laid over its left half.
 static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
@@ -448,7 +499,8 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 3 - w, y0 + 23, C_WHITE, 0, text);
 
         fill = HpFill(mon, &color, &edge);
-        FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 3);
+        if (hp != 0)    // a fainted one shows no bar at all
+            FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 3);
         if (fill > HP_BAR_IN_SPRITE)
         {
             FillWindowPixelRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 3);
@@ -488,7 +540,11 @@ static void DrawTeam(void)
         if (sPause->monSprites[i] != MAX_SPRITES)
             gSprites[sPause->monSprites[i]].oam.priority = 0;
         if (!GetMonData(mon, MON_DATA_IS_EGG))
-            MakeHpSprite(i, mon);
+        {
+            if (GetMonData(mon, MON_DATA_HP) != 0)
+                MakeHpSprite(i, mon);
+            MakeTextSprite(i);
+        }
     }
     LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
 
@@ -824,7 +880,7 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     for (i = 0; i < count; i++)
         sPause->options[i] = options[i];
     for (i = 0; i < PARTY_SIZE; i++)
-        sPause->monSprites[i] = sPause->hpSprites[i] = MAX_SPRITES;
+        sPause->monSprites[i] = sPause->hpSprites[i] = sPause->textSprites[i] = MAX_SPRITES;
     if (sRemembered >= count)
         sRemembered = 0;
     sPause->pos = sPause->target = sRemembered << 8;
@@ -893,7 +949,10 @@ void KuroniaPause_Close(void)
         }
         if (sPause->hpSprites[i] != MAX_SPRITES)
             DestroySprite(&gSprites[sPause->hpSprites[i]]);
+        if (sPause->textSprites[i] != MAX_SPRITES)
+            DestroySprite(&gSprites[sPause->textSprites[i]]);
         FreeSpriteTilesByTag(TAG_HP + i);
+        FreeSpriteTilesByTag(TAG_HP + 8 + i);
     }
     if (sPause->dimmed)
         ApplyLevels(16, 16);

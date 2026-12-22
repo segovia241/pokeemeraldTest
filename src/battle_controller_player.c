@@ -1717,66 +1717,70 @@ static EWRAM_DATA u8 sKuroniaPlateType[MAX_MON_MOVES] = {0};
 
 #define PLATE_PAL(slot)   (12 + (slot))     // BG palettes 12 to 15: one for each plate
 #define ICON_PAL          11
-#define PLATE_X(slot)     (1 + 15 * ((slot) & 1))
-#define PLATE_Y(slot)     (42 + 6 * ((slot) >> 1))
-#define PLATE_W 14
-#define PLATE_H 6
+#define PLATE_COLUMNS 15
+#define PLATE_ROWS(slot)  ((slot) < 2 ? 7 : 6)
 
-static u16 ScaleColor(u16 color, u32 sixteenths)
+// The four plates stand two by two with no gap, each in its own cell of tiles (15 wide; the upper two 7 tall from
+// the screen's row 1, the lower two 6 tall from row 8).
+static const u8 *KuroniaPlateMap(u32 slot)
 {
-    return RGB(GET_R(color) * sixteenths / 16, GET_G(color) * sixteenths / 16, GET_B(color) * sixteenths / 16);
+    static const u8 *const sMaps[] = {sKuroniaPlateMap_TopLeft, sKuroniaPlateMap_TopRight, sKuroniaPlateMap_BottomLeft, sKuroniaPlateMap_BottomRight};
+    return sMaps[slot & 3];
 }
 
-// The colors of a plate: 1 its frame, 2 the outline, 3 and 5 its woven inside, 4 the frame's shaded side,
-// 6 and 7 the move's name and its shadow. 11 to 15 are the text box's own, for what else is printed on a plate.
+// The colors of a plate: 1 to 7 are those of Tessera's plate of that type, quiet or lit; 8 and 9 the move's name
+// and its shadow. 11 to 15 are the text box's own, for what else is printed on a plate.
 static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
 {
     u16 colors[16] = {0};
-    u16 type = sKuroniaTypeColors[sKuroniaPlateType[slot]];
+    enum Type type = sKuroniaPlateType[slot] < NUMBER_OF_MON_TYPES ? sKuroniaPlateType[slot] : TYPE_NONE;
 
-    colors[1] = ScaleColor(type, chosen ? 16 : 9);
-    colors[2] = RGB(1, 1, 1);
-    colors[3] = RGB(6, 6, 6);
-    colors[4] = ScaleColor(type, chosen ? 9 : 5);
-    colors[5] = RGB(9, 9, 9);
-    colors[6] = chosen ? RGB(31, 31, 31) : RGB(23, 23, 24);
-    colors[7] = RGB(2, 2, 3);
+    memcpy(&colors[1], sKuroniaPlatePals[type][chosen ? 1 : 0], sizeof(sKuroniaPlatePals[0][0]));
+    colors[8] = chosen ? RGB(31, 31, 31) : RGB(23, 23, 24);
+    colors[9] = RGB(2, 2, 2);
     colors[11] = RGB(18, 19, 20);
     colors[12] = colors[13] = RGB(31, 31, 31);
-    colors[14] = RGB(6, 6, 6);
+    colors[14] = colors[2];
     colors[15] = RGB(1, 1, 1);
     LoadPalette(colors, BG_PLTT_ID(PLATE_PAL(slot)), sizeof(colors));
 }
 
 // A move's name in the middle of its plate. The window is a piece of the plate: it starts as a copy of the
-// plate's own weave and the letters are printed with nothing behind them.
+// plate's own tiles there and the letters are printed with nothing behind them.
 static void PrintKuroniaMoveName(u32 slot, const u8 *name)
 {
-    static const u8 sColors[] = {0, 6, 7};
+    static const u8 sColors[] = {0, 8, 9};
     u32 window = slot + B_WIN_MOVE_NAME_1;
     u8 *pixels = (u8 *)GetWindowAttribute(window, WINDOW_TILE_DATA);
-    u32 row, column, fontId, width;
+    const u8 *map = KuroniaPlateMap(slot);
+    bool32 right = slot & 1, top = slot < 2;
+    u32 row, column, fontId;
+    s32 width, x;
 
-    for (row = 0; row < 2; row++)
+    for (row = 0; row < (top ? 3 : 2); row++)
     {
         for (column = 0; column < 10; column++)
-            CpuCopy32((const u8 *)gKuroniaMovePlate_Gfx + ((2 + row) * PLATE_W + 2 + column) * 32, pixels + (row * 10 + column) * 32, 32);
+            CpuCopy32((const u8 *)gKuroniaMovePlate_Gfx + map[(2 + row) * PLATE_COLUMNS + (right ? 2 : 3) + column] * 32, pixels + (row * 10 + column) * 32, 32);
     }
     fontId = GetFontIdToFit(name, FONT_NORMAL, 0, 78);
     width = GetStringWidth(fontId, name, 0);
-    AddTextPrinterParameterized4(window, fontId, width < 80 ? (80 - width) / 2 : 0, 0, 0, 0, sColors, TEXT_SKIP_DRAW, name);
+    x = right ? (357 - width) / 2 - 136 : (125 - width) / 2 - 24;     // the plates are 116 wide, at 4 and at 120
+    if (x < 0)
+        x = 0;
+    AddTextPrinterParameterized4(window, fontId, x, top ? 6 : 0, 0, 0, sColors, TEXT_SKIP_DRAW, name);
     PutWindowTilemap(window);
     CopyWindowToVram(window, COPYWIN_FULL);
 }
 
 static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
 {
-    u16 map[PLATE_W * PLATE_H];
-    u32 i;
+    u16 map[PLATE_COLUMNS * 7];
+    const u8 *tiles = KuroniaPlateMap(slot);
+    u32 i, rows = PLATE_ROWS(slot);
 
-    for (i = 0; i < PLATE_W * PLATE_H; i++)
-        map[i] = hasMove ? KURONIA_PLATE_TILE + i : 0;
-    CopyToBgTilemapBufferRect_ChangePalette(0, map, PLATE_X(slot), PLATE_Y(slot), PLATE_W, PLATE_H, PLATE_PAL(slot));
+    for (i = 0; i < PLATE_COLUMNS * rows; i++)
+        map[i] = hasMove ? KURONIA_PLATE_TILE + tiles[i] : 0;
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, 40 + (slot < 2 ? 1 : 8), PLATE_COLUMNS, rows, PLATE_PAL(slot));
 }
 
 // The symbol of the chosen move's type, at the left of the band
@@ -1798,7 +1802,7 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
     gNumberOfMovesToChoose = 0;
 
     // the plate's tiles: loaded here each time, because other parts of the battle use this part of the tiles too
-    LoadBgTiles(0, gKuroniaMovePlate_Gfx, PLATE_W * PLATE_H * 32, KURONIA_PLATE_TILE);
+    LoadBgTiles(0, gKuroniaMovePlate_Gfx, KURONIA_PLATE_TILES * 32, KURONIA_PLATE_TILE);
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
         sKuroniaPlateType[i] = GetMoveType(moveInfo->moves[i]);
@@ -1912,7 +1916,7 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
         CopyWindowToVram(B_WIN_MOVE_TYPE, COPYWIN_FULL);
     }
     DrawKuroniaTypeIcon(type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL);
-    gKuroniaBandAccent = sKuroniaTypeColors[type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL];
+    gKuroniaBandAccent = sKuroniaPlatePals[type < NUMBER_OF_MON_TYPES ? type : TYPE_NONE][1][6];     // the lit plate's brightest
 }
 
 static void TryMoveSelectionDisplayMoveDescription(enum BattlerId battler)

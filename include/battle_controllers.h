@@ -536,8 +536,8 @@ void BtlCtrl_RemoveVoiceoverMessageFrame(void);
 extern bool8 gKuroniaActionPills;   // the player's commands are drawn as pills (src/battle_controller_player.c)
 
 // The move menu's plates (src/battle_controller_player.c): where their tiles are, after the windows' own
-#define KURONIA_PLATE_TILE 0x238
-#define KURONIA_ICON_TILE  (KURONIA_PLATE_TILE + 84)
+#define KURONIA_PLATE_TILE 0x10C      // the move plates' tiles: up to 0x1C0 is free
+#define KURONIA_ICON_TILE  0x28C
 extern const u32 gKuroniaMovePlate_Gfx[];
 extern u16 gKuroniaBandAccent;      // the color of the band's edge while a move is being chosen
 void KuroniaBattleFrame(void);

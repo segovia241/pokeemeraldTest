@@ -469,16 +469,24 @@ def tessera_boxes(root='.'):
     lines += ['// the tabs, 32x16: the foe\'s (with another behind it), the foe\'s last, the player\'s of one type, the player\'s split in two',
               'static const u8 sKuroniaTypeTabs[4][16 * 32] =', '{'] + ['    {' + c_bytes(t) + '},' for t in tabs] + ['};', '',
               '// the four shades of a tab, in 256ths of the type\'s color', 'static const u16 sKuroniaTabShades[4] = {%s};' % ', '.join(str(int(round(s * 256))) for s in SHADES), '']
-    small = ['// a type\'s symbol at half size, 8x8: 0 nothing, 1 and 2 its two colors', 'static const u8 sKuroniaSmallIcons[NUMBER_OF_MON_TYPES][64] =', '{']
+    small = ['// a type\'s symbol at half size, 8x8: 0 nothing, 1 and 2 its two colors, 3 white', 'static const u8 sKuroniaSmallIcons[NUMBER_OF_MON_TYPES][64] =', '{']
     pals = ['static const u16 sKuroniaSmallIconColors[NUMBER_OF_MON_TYPES][2] =', '{']
     cols = ['static const u16 sKuroniaTabTypeColors[NUMBER_OF_MON_TYPES] =', '{']
     for name, c in TYPE_COLORS.items():
         icon = Image.open(os.path.join(T, 'type_icons', name.lower() + '.png')).convert('RGBA').resize((8, 8), Image.LANCZOS)
         ia = np.array(icon).astype(int); solid = ia[..., 3] > 110
-        q = Image.fromarray(ia[..., :3].astype(np.uint8)).quantize(2, method=Image.MEDIANCUT, dither=Image.NONE)
-        qa = np.asarray(q).astype(int); qp = (q.getpalette() + [0] * 6)[:6]
-        if len(set(qa[solid].tolist())) < 2: qp[3:6] = qp[0:3]
-        small.append(f'    [TYPE_{name}] = {{' + c_bytes(np.where(solid, qa + 1, 0)) + '},')
+        # the symbol as it looks on the tab: laid over the type's color, as the scene does
+        over = ia[..., :3] * (ia[..., 3:] / 255.0) + np.array(c) * (1 - ia[..., 3:] / 255.0)
+        px = over[solid]; white = (px.min(1) > 200)
+        val = np.zeros(len(px), int); val[white] = 3; rest = px[~white]; qp = [0] * 6
+        if len(rest):
+            lum = rest.sum(1); cutoff = np.median(lum); hi = lum > cutoff
+            if hi.all() or not hi.any(): hi = np.zeros(len(rest), bool)
+            val[~white] = np.where(hi, 2, 1)
+            lo_c = rest[~hi].mean(0); hi_c = rest[hi].mean(0) if hi.any() else lo_c
+            qp = [int(v) for v in lo_c] + [int(v) for v in hi_c]
+        grid = np.zeros((8, 8), int); grid[solid] = val
+        small.append(f'    [TYPE_{name}] = {{' + c_bytes(grid) + '},')
         pals.append(f'    [TYPE_{name}] = {{RGB({qp[0] >> 3}, {qp[1] >> 3}, {qp[2] >> 3}), RGB({qp[3] >> 3}, {qp[4] >> 3}, {qp[5] >> 3})}},')
         cols.append(f'    [TYPE_{name}] = RGB({c[0] >> 3}, {c[1] >> 3}, {c[2] >> 3}),')
     lines += small + ['};', ''] + pals + ['};', ''] + cols + ['};', '']
@@ -487,3 +495,56 @@ def tessera_boxes(root='.'):
 
 if __name__ == '__main__':
     tessera_boxes()
+
+
+# ---- The move plates exactly as Tessera's: its plate pictures (one per type, quiet and lit; all the same picture in
+# other colors) made 116x48 by cutting out the middle, two by two with no gap: at (4, 14), (120, 14), (4, 64), (120, 64).
+# On the 8-pixel grid that is four different cells of tiles; their tiles are stored once (many repeat).
+# Colors 1 to 7 of a plate's palette are the picture's own seven, per type and state.
+def exact_plates(root='.'):
+    import os
+    T = os.path.join(root, 'tools/kuronia/tessera/move_plates')
+
+    def cut(name):
+        im = Image.open(os.path.join(T, name + '.png')).convert('RGBA'); W0, H0 = im.size; out = Image.new('RGBA', (116, 48))
+        out.paste(im.crop((0, 0, 58, 24)), (0, 0)); out.paste(im.crop((W0 - 58, 0, W0, 24)), (58, 0))
+        out.paste(im.crop((0, H0 - 24, 58, H0)), (0, 24)); out.paste(im.crop((W0 - 58, H0 - 24, W0, H0)), (58, 24))
+        return np.array(out).astype(int)
+
+    ref = cut('move_electric_normal')
+    colors, inv = np.unique(ref.reshape(-1, 4), axis=0, return_inverse=True); idx = inv.reshape(48, 116).astype(np.uint8)
+    assert len(colors) == 8 and colors[0][3] == 0
+    spots = [tuple(np.argwhere(idx == i)[0]) for i in range(1, 8)]                     # one pixel of each color
+
+    tiles, order, maps = {}, [], {}
+    for key, (h, ox, oy) in (('TopLeft', (56, 4, 6)), ('TopRight', (56, 0, 6)), ('BottomLeft', (48, 4, 0)), ('BottomRight', (48, 0, 0))):
+        cell = np.zeros((h, 120), np.uint8); cell[oy:oy + 48, ox:ox + 116] = idx; m = []
+        for ty in range(h // 8):
+            for tx in range(15):
+                t = cell[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]
+                if t.tobytes() not in tiles: tiles[t.tobytes()] = len(order); order.append(t)
+                m.append(tiles[t.tobytes()])
+        maps[key] = m
+    sheet = np.zeros((8, 8 * len(order)), np.uint8)
+    for i, t in enumerate(order): sheet[:, i * 8:i * 8 + 8] = t
+    open(os.path.join(root, D, 'kuronia_move_plate.bin'), 'wb').write(tiles4(sheet))
+
+    lines = ['', '// The move plates (tools/kuronia/battle_ui.py, exact_plates): the tiles of each of the four cells, and the',
+             '// seven colors of each type\'s plate, quiet and lit.', '#define KURONIA_PLATE_TILES %d' % len(order)]
+    for key, m in maps.items():
+        lines += ['static const u8 sKuroniaPlateMap_%s[] = {%s};' % (key, ', '.join(map(str, m)))]
+    lines += ['static const u16 sKuroniaPlatePals[NUMBER_OF_MON_TYPES][2][7] =', '{']
+    for name in ['NONE', 'MYSTERY', 'STELLAR'] + list(TYPE_COLORS):
+        art = 'none' if name in ('NONE', 'MYSTERY', 'STELLAR') else name.lower(); row = []
+        for state in ('normal', 'lit'):
+            a = cut('move_%s_%s' % (art, state))
+            row.append('{' + ', '.join('RGB(%d, %d, %d)' % tuple(int(v) >> 3 for v in a[y, x, :3]) for y, x in spots) + '}')
+        lines.append('    [TYPE_%s] = {%s},' % (name, ', '.join(row)))
+    lines += ['};', '']
+    f = os.path.join(root, 'src/data/kuronia_battle_ui.h'); s = open(f).read()
+    open(f, 'w').write(s.split('\n// The move plates (tools/kuronia/battle_ui.py, exact_plates)')[0].rstrip('\n') + '\n' + '\n'.join(lines))
+    print('plates:', len(order), 'tiles')
+
+
+if __name__ == '__main__':
+    exact_plates()

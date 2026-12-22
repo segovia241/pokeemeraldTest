@@ -3884,7 +3884,8 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
                 oneLine = FALSE;
         }
         printerTemplate.x = printerTemplate.currentX = printerTemplate.x + 4;
-        printerTemplate.y = printerTemplate.currentY = printerTemplate.y + (oneLine ? 7 : 0);
+        printerTemplate.y = printerTemplate.currentY = printerTemplate.y + (oneLine ? 9 : 2);
+        printerTemplate.lineSpacing = (u8)-2;      // two lines are 14 apart (the printer adds this to the font's 16), to fit the band
         gKuroniaCornerArrowWindow = windowId + 1;
     }
 

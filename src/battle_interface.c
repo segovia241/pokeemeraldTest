@@ -3978,9 +3978,9 @@ static void KuroniaTabPiece(const u8 *map, u32 at, u32 slot)
             if (v == 0)
                 continue;
             if (v >= 7)
-                v = 9 + (v - 7);
+                v = 10 + (v - 7);
             else if (v >= 3)
-                v = (slot ? 9 : 3) + (v - 3);
+                v = (slot ? 10 : 4) + (v - 3);
             sKuroniaTabPixels[y * 64 + at + x] = v;
         }
     }
@@ -3996,14 +3996,14 @@ static void KuroniaTabIcon(enum Type type, u32 atX, u32 atY, u32 slot)
         {
             u32 v = sKuroniaSmallIcons[type][y * 8 + x];
             if (v != 0)
-                sKuroniaTabPixels[(atY + y) * 64 + atX + x] = (slot ? 13 : 7) + v - 1;
+                sKuroniaTabPixels[(atY + y) * 64 + atX + x] = (v == 3) ? 3 : (slot ? 14 : 8) + v - 1;
         }
     }
 }
 
 static void KuroniaTabTypeColors(enum Type type, u32 slot)
 {
-    u32 i, base = slot ? 9 : 3;
+    u32 i, base = slot ? 10 : 4;
     u16 color = sKuroniaTabTypeColors[type];
 
     for (i = 0; i < 4; i++)
@@ -4025,6 +4025,7 @@ static void KuroniaComposeTabs(enum BattlerId battler, enum Type type1, enum Typ
     memset(sKuroniaTabColors, 0, sizeof(sKuroniaTabColors));
     sKuroniaTabColors[1] = RGB(2, 2, 2);
     sKuroniaTabColors[2] = RGB(9, 10, 10);
+    sKuroniaTabColors[3] = RGB(31, 31, 31);     // the symbols' white
     KuroniaTabTypeColors(type1, 0);
     if (two)
         KuroniaTabTypeColors(type2, 1);

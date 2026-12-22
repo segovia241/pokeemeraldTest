@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_light.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
 #include "battle_setup.h"
@@ -1686,12 +1687,13 @@ void CB1_Overworld(void)
         DoCB1_Overworld(gMain.newKeys, gMain.heldKeys);
 }
 
+#define TINT_DAY Q_8_8(0.996) | Q_8_8(0.945) << 8 | Q_8_8(0.84) << 16
 #define TINT_NIGHT Q_8_8(0.456) | Q_8_8(0.456) << 8 | Q_8_8(0.615) << 16
 
 const struct BlendSettings gTimeOfDayBlend[] =
 {
     [TIME_MORNING] = {.coeff = 4,  .blendColor = 0xA8B0E0,   .isTint = TRUE},
-    [TIME_DAY]     = {.coeff = 0,  .blendColor = 0,          .isTint = FALSE},
+    [TIME_DAY]     = {.coeff = 0,  .blendColor = TINT_DAY,   .isTint = TRUE},      // Kuronia: a warm daylight
     [TIME_EVENING] = {.coeff = 4,  .blendColor = 0xA8B0E0,   .isTint = TRUE},
     [TIME_NIGHT]   = {.coeff = 10, .blendColor = TINT_NIGHT, .isTint = TRUE},
 };
@@ -1856,6 +1858,7 @@ static void OverworldBasic(void)
     AnimateSprites();
     CameraUpdate();
     UpdateCameraPanning();
+    KuroniaLight_Update();
     BuildOamBuffer();
     UpdatePaletteFade();
     UpdateTilesetAnimations();
@@ -2212,6 +2215,7 @@ static void VBlankCB_Field(void)
     ProcessSpriteCopyRequests();
     ScanlineEffect_InitHBlankDmaTransfer();
     FieldUpdateBgTilemapScroll();
+    KuroniaLight_VBlank();
     TransferPlttBuffer();
     TransferTilesetAnimsBuffer();
 }
@@ -3855,6 +3859,7 @@ void Overworld_CreditsMainCB(void)
     AnimateSprites();
     CameraUpdateNoObjectRefresh();
     UpdateCameraPanning();
+    KuroniaLight_Update();
     BuildOamBuffer();
     UpdatePaletteFade();
     UpdateTilesetAnimations();

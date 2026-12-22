@@ -152,6 +152,8 @@ const struct BgTemplate gBattleBgTemplates[] =
     },
 };
 
+// Kuronia: the message window is 28x4 tiles and ends at tile 0xFE. Tile 0xFF must stay out of every window: it is the
+// empty tile of the layers that move animations put a Pokemon on (a window over it covers the whole scene).
 static const struct WindowTemplate sStandardBattleWindowTemplates[] =
 {
     [B_WIN_MSG] = {
@@ -161,7 +163,7 @@ static const struct WindowTemplate sStandardBattleWindowTemplates[] =
         .width = 28,
         .height = 4,
         .paletteNum = 0,
-        .baseBlock = 0x0090,
+        .baseBlock = 0x008f,
     },
     [B_WIN_ACTION_PROMPT] = {
         .bg = 0,
@@ -400,7 +402,7 @@ static const struct WindowTemplate sKantoTutorialBattleWindowTemplates[] =
         .width = 28,
         .height = 4,
         .paletteNum = 0,
-        .baseBlock = 0x0090,
+        .baseBlock = 0x008f,
     },
     [B_WIN_ACTION_PROMPT] = {
         .bg = 0,
@@ -639,7 +641,7 @@ static const struct WindowTemplate sBattleArenaWindowTemplates[] =
         .width = 28,
         .height = 4,
         .paletteNum = 0,
-        .baseBlock = 0x0090,
+        .baseBlock = 0x008f,
     },
     [B_WIN_ACTION_PROMPT] = {
         .bg = 0,

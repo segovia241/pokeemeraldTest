@@ -1786,6 +1786,19 @@ void LoadMoveBg(u16 bgId)
     {
         DecompressDataWithHeaderVram(gBattleAnimBackgroundTable[bgId].tilemap, (void *)BG_SCREEN_ADDR(26));
         DecompressDataWithHeaderVram(gBattleAnimBackgroundTable[bgId].image, (void *)BG_CHAR_ADDR(2));
+        // Kuronia: many move backgrounds are 14 tile rows tall, made for the old text box of 48 pixels. The band is 32
+        // now, so two more rows show: they continue the picture as its last two rows turned upside down.
+        if (GetDecompressedDataSize(gBattleAnimBackgroundTable[bgId].tilemap) == 14 * 32 * sizeof(u16))
+        {
+            u16 *map = (u16 *)BG_SCREEN_ADDR(26);
+            u32 row, column;
+
+            for (row = 14; row < 16; row++)
+            {
+                for (column = 0; column < 32; column++)
+                    map[row * 32 + column] = map[(27 - row) * 32 + column] ^ 0x800;
+            }
+        }
         LoadPalette(gBattleAnimBackgroundTable[bgId].palette, BG_PLTT_ID(2), PLTT_SIZE_4BPP);
     }
 }

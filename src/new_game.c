@@ -1,4 +1,5 @@
 #include "global.h"
+#include "script_pokemon_util.h"
 #include "clock.h"
 #include "new_game.h"
 #include "random.h"
@@ -239,6 +240,16 @@ void NewGameInitData(void)
     ResetItemFlags();
     ResetDexNav();
     ClearFollowerNPCData();
+#ifdef KURONIA_BATTLE_TEST
+    // A team to look at the battle screen with: see data/scripts/kuronia_test.inc
+    ScriptGiveMon(SPECIES_ZEKROM, 70, ITEM_NONE);
+    SetMonMoveSlot(&gPlayerParty[0], MOVE_BOLT_STRIKE, 0);
+    SetMonMoveSlot(&gPlayerParty[0], MOVE_DRAGON_CLAW, 1);
+    SetMonMoveSlot(&gPlayerParty[0], MOVE_FLY, 2);
+    SetMonMoveSlot(&gPlayerParty[0], MOVE_CRUNCH, 3);
+    ScriptGiveMon(SPECIES_KYUREM, 68, ITEM_NONE);
+    FlagSet(FLAG_SYS_POKEMON_GET);
+#endif
 }
 
 static void ResetMiniGamesRecords(void)

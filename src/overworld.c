@@ -1955,6 +1955,9 @@ void CB2_NewGame(void)
     SetFieldVBlankCallback();
     SetMainCallback1(CB1_Overworld);
     SetMainCallback2(CB2_Overworld);
+#ifdef KURONIA_BATTLE_TEST
+    ScriptContext_SetupScript(Kuronia_EventScript_TestBattle);
+#endif
 #if OW_USE_FAKE_RTC
     // Wall clock now track local time so we set it to 10AM to match initial wall clock time
     RtcCalcLocalTimeOffset(0, 10, 0, 0);

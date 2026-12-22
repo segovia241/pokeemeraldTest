@@ -1091,7 +1091,20 @@ static void Task_HandleMainMenuAPressed(u8 taskId)
 
             gPlttBufferUnfaded[0] = RGB_BLACK;
             gPlttBufferFaded[0] = RGB_BLACK;
+#ifdef KURONIA_BATTLE_TEST
+            // Straight into the game, without the professor's talk
+            gSaveBlock2Ptr->playerGender = MALE;
+            {
+                static const u8 sTestName[] = _("JOAQUIN");
+                StringCopy(gSaveBlock2Ptr->playerName, sTestName);
+            }
+            FreeAllWindowBuffers();
+            DestroyTask(taskId);
+            SetMainCallback2(CB2_NewGame);
+            return;
+#else
             gTasks[taskId].func = Task_NewGameBirchSpeech_Init;
+#endif
             break;
         case ACTION_CONTINUE:
             gPlttBufferUnfaded[0] = RGB_BLACK;

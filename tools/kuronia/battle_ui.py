@@ -37,10 +37,13 @@ for name in ('ball_status_bar', 'healthbox_singles_player', 'healthbox_singles_o
 
 # The text box and the frames of its menus
 jasc(D + 'textbox_0.pal', {15: BAND, 13: SLATE, 12: EDGE, 14: (44, 46, 54), 11: (30, 31, 37), 9: INK, 10: PLATE,
-                           3: SLATE, 4: EDGE, 7: PLATE, 8: (20, 22, 30)})
+                           7: PLATE, 8: (20, 22, 30),
+                           2: (255, 72, 64), 3: (255, 232, 72), 4: (72, 232, 255), 5: (200, 202, 210)})   # the pills: red, yellow, cyan, quiet letters
 jasc(D + 'textbox_1.pal', {1: (30, 31, 37), 2: SLATE, 3: EDGE, 5: BAND, 7: PLATE, 9: SLATE, 10: EDGE, 11: (44, 46, 54)})
 im = Image.open(D + 'textbox.png'); a = np.array(im)
+keep = a[0:8, 8:24].copy()                               # tiles 1 and 2 are the cursor: its arrow stays light (see below)
 a[(a == 1) | (a == 5)] = 15                              # the white insides of the menu frames: the band's own dark
+if (keep == 9).sum() == 0: a[0:8, 8:24] = keep            # (already redrawn by an earlier run)
 out = Image.fromarray(a, 'P'); out.putpalette(im.getpalette()); out.save(D + 'textbox.png')
 
 # The letters of the menus (they were dark on white)
@@ -51,3 +54,115 @@ t = Image.open(D + 'textbox.png'); b = np.array(t)
 cur = b[0:8, 8:24]; cur[cur == 9] = 1; cur[cur == 7] = 12
 out = Image.fromarray(b, 'P'); out.putpalette(t.getpalette()); out.save(D + 'textbox.png')
 # The menus' frame is graphics/battle_interface/kuronia_frame.png (loaded in src/battle_bg.c, LoadBattleMenuWindowGfx)
+
+
+# ---- The four commands as small pills (Tessera's art/pbs/ui/pill.png, see tools/title_mock/battle_mock.py):
+# each drawn twice, quiet and chosen, as 56x24 pictures in the text box's own palette, for the game to put
+# into its two command windows. Order: FIGHT, POKéMON, BAG, RUN; quiet then chosen.
+def pills(pill_png, root='.'):
+    import os, sys
+    sys.path.insert(0, os.path.join(root, 'tools/title_mock'))
+    sys.argv = [sys.argv[0], root, '/tmp/_f0.png', '/tmp/_menu_old']; Image.new('RGB', (240, 160)).save('/tmp/_f0.png')
+    import menu_mock as U
+    small = U.Font('latin_small', 'gFontSmallLatinGlyphWidths')
+    BODY, GRID, QUIET, LABEL_QUIET, WHITE_I, INK_I, CLEAR = 11, 14, 13, 5, 1, 9, 15
+    src = Image.open(pill_png).convert('RGBA')
+
+    def nine(im, w, h, mx, my):
+        W0, H0 = im.size; out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        xs = [(0, mx, 0, mx), (mx, W0 - mx, mx, w - mx), (W0 - mx, W0, w - mx, w)]
+        ys = [(0, my, 0, my), (my, H0 - my, my, h - my), (H0 - my, H0, h - my, h)]
+        for sx0, sx1, dx0, dx1 in xs:
+            for sy0, sy1, dy0, dy1 in ys:
+                piece = im.crop((sx0, sy0, sx1, sy1)); tile = Image.new('RGBA', (dx1 - dx0, dy1 - dy0))
+                for tx in range(0, tile.width, piece.width):
+                    for ty in range(0, tile.height, piece.height): tile.paste(piece, (tx, ty))
+                out.paste(tile, (dx0, dy0))
+        return out
+
+    shape = np.array(nine(src, 54, 20, 5, 6)).astype(int)
+    lum, solid = shape[..., :3].sum(2), shape[..., 3] > 127
+    out = bytearray()
+    for label, color in (('FIGHT', 2), ('POKéMON', 1), ('BAG', 3), ('RUN', 4)):
+        for chosen in (False, True):
+            a = np.full((24, 56), CLEAR, np.uint8)
+            body = np.full((20, 54), CLEAR, np.uint8)
+            if chosen:
+                body[solid] = BODY; body[solid & (lum > 130)] = GRID; body[solid & (lum > 500)] = color
+            else:
+                body[solid & (lum > 500)] = QUIET
+            a[2:22, 1:55] = body
+            ink = Image.new('RGBA', (56, 24), (0, 0, 0, 0))
+            x = 28 - small.width(label) // 2
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1), (1, 1)): small.draw(ink, x + dx, 6 + dy, label, (255, 0, 0), None)
+            small.draw(ink, x, 6, label, (0, 255, 0), None)
+            t = np.array(ink)
+            a[(t[..., 0] > 127) & (t[..., 3] > 127)] = INK_I
+            a[(t[..., 1] > 127) & (t[..., 3] > 127)] = WHITE_I if chosen else LABEL_QUIET
+            for ty in range(0, 24, 8):
+                for tx in range(0, 56, 8):
+                    tile = a[ty:ty + 8, tx:tx + 8]
+                    out += (tile[:, 0::2] | tile[:, 1::2] << 4).astype(np.uint8).tobytes()
+    open(os.path.join(root, D, 'kuronia_pills.bin'), 'wb').write(bytes(out))
+
+
+if __name__ == '__main__':
+    import sys
+    pills(sys.argv[1] if len(sys.argv) > 1 else 'tools/kuronia/tessera/pill.png')
+
+
+# ---- The move menu: Tessera's large plate (one drawing; the game colors its frame by the move's type), the
+# types' colors (Tessera's kuronia_battle_style.tres) and the types' 16x16 symbols (Tessera's Kuronia addon).
+TYPE_COLORS = {'BUG': (145, 161, 25), 'DARK': (98, 77, 78), 'DRAGON': (80, 96, 225), 'ELECTRIC': (250, 192, 0), 'FAIRY': (239, 112, 239),
+               'FIGHTING': (255, 128, 0), 'FIRE': (230, 40, 41), 'FLYING': (129, 185, 239), 'GHOST': (112, 65, 112), 'GRASS': (63, 161, 41),
+               'GROUND': (145, 81, 33), 'ICE': (61, 206, 243), 'NORMAL': (159, 161, 159), 'POISON': (145, 65, 203), 'PSYCHIC': (239, 65, 121),
+               'ROCK': (175, 169, 129), 'STEEL': (96, 161, 184), 'WATER': (41, 128, 239)}
+
+
+def tiles4(idx):
+    out = bytearray()
+    for ty in range(0, idx.shape[0], 8):
+        for tx in range(0, idx.shape[1], 8):
+            t = idx[ty:ty + 8, tx:tx + 8]
+            out += (t[:, 0::2] | t[:, 1::2] << 4).astype(np.uint8).tobytes()
+    return bytes(out)
+
+
+def move_menu(root='.'):
+    import os
+    T = os.path.join(root, 'tools/kuronia/tessera')
+    # the plate, 112x48 (its middle cut out): 0 clear, 1 frame, 2 outline, 3 body (the band's dark), 4 the frame's shaded side
+    im = Image.open(os.path.join(T, 'move_plate.png')).convert('RGBA'); W0, H0 = im.size
+    cut = Image.new('RGBA', (112, 48)); cut.paste(im.crop((0, 0, 56, 48)), (0, 0)); cut.paste(im.crop((W0 - 56, 0, W0, 48)), (56, 0))
+    a = np.array(cut).astype(int); rgb = a[..., :3]; solid = a[..., 3] > 127
+    sat, val = rgb.max(2) - rgb.min(2), rgb.max(2)
+    idx = np.zeros((48, 112), np.uint8)
+    idx[solid] = 3; idx[solid & (val < 40)] = 2
+    idx[solid & (sat > 70)] = 4; idx[solid & (sat > 70) & (val > 200)] = 1
+    open(os.path.join(root, D, 'kuronia_move_plate.bin'), 'wb').write(tiles4(idx))
+    # the types: color, symbol and the symbol's colors, by the game's own names for the types
+    lines = ['// Written by tools/kuronia/battle_ui.py: the types\' colors and 16x16 symbols for the battle screen (from Tessera)', '',
+             'static const u16 sKuroniaTypeColors[NUMBER_OF_MON_TYPES] =', '{']
+    for name, c in TYPE_COLORS.items(): lines.append(f'    [TYPE_{name}] = RGB({c[0] >> 3}, {c[1] >> 3}, {c[2] >> 3}),')
+    lines += ['};', '', 'static const u16 sKuroniaTypeIconPals[NUMBER_OF_MON_TYPES][16] =', '{']
+    gfx = ['static const u32 sKuroniaTypeIconGfx[NUMBER_OF_MON_TYPES][32] =', '{']
+    for name in TYPE_COLORS:
+        icon = Image.open(os.path.join(T, 'type_icons', name.lower() + '.png')).convert('RGBA'); a = np.array(icon); solid = a[..., 3] > 127
+        q = Image.fromarray(a[..., :3]).quantize(14, method=Image.MEDIANCUT, dither=Image.NONE)
+        ix = np.where(solid, np.asarray(q).astype(int) + 1, 15).astype(np.uint8)      # around the symbol: color 15, the band's dark
+        rgb = np.array(q.getpalette()[:42]).reshape(-1, 3) >> 3
+        pal = ([0] + [int(r | g << 5 | b << 10) for r, g, b in rgb] + [0] * 15)[:15] + [3 | 3 << 5 | 3 << 10]
+        lines.append(f'    [TYPE_{name}] = {{' + ', '.join('0x%04X' % v for v in pal) + '},')
+        words = np.frombuffer(tiles4(ix), '<u4')
+        gfx.append(f'    [TYPE_{name}] = {{' + ', '.join('0x%08X' % v for v in words) + '},')
+    lines += ['};', ''] + gfx + ['};', '']
+    open(os.path.join(root, 'src/data/kuronia_battle_ui.h'), 'w').write('\n'.join(lines))
+    # the band is one plain box on every page of the text box's tile map (the menus had frames of their own)
+    p = os.path.join(root, D, 'textbox_map.bin'); m = np.fromfile(p, dtype='<u2').reshape(-1, 32)
+    for page in (20, 40):
+        m[14 + page:20 + page] = m[14:20]; m[13 + page] = 0
+    m.tofile(p)
+
+
+if __name__ == '__main__':
+    move_menu()

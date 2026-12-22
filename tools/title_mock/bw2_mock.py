@@ -12,6 +12,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+ARGS = list(sys.argv)
 ROOT, OUT, HERO_PNG, WALK = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.argv = [sys.argv[0], ROOT, os.path.join(OUT, 'film'), '--cool', '--eclipse']
@@ -135,7 +136,7 @@ def panel(im, box, title, on=True):
     U.F.draw(im, box[0] + 12, box[1] + 0, title, WHITE if on else SOFT, INK)
 
 
-def menu(sel=0, team=None, saved=True):
+def menu(sel=0, team=None, saved=True, chrome=False):
     team = U.TEAM if team is None else team
     """One screen for what those games spread over two. The saved game is a card across the whole screen, and
     choosing it continues; under it the other entries, and the team along the bottom."""
@@ -152,17 +153,18 @@ def menu(sel=0, team=None, saved=True):
     panel(im, [M0, 4, M1, 78], 'CONTINUE', on)
     d = ImageDraw.Draw(im)
     walk = Image.open(WALK).convert('RGBA').crop((0, 0, 32, 32))
-    im.alpha_composite(walk if on else U.dimmed(walk, 0.6), (M0 + 3, 17))
-    U.F.draw(im, M0 + 35, 20, 'JOAQUIN', BLUE if on else (70, 110, 160), INK)
-    U.small_text(im, M0 + 35, 34, 'Littleroot Town', SOFT if on else (130, 132, 140))
+    if not chrome:                                       # what the game draws itself: the sprite, the name, the place
+        im.alpha_composite(walk if on else U.dimmed(walk, 0.6), (M0 + 3, 17))
+        U.F.draw(im, M0 + 35, 20, 'JOAQUIN', BLUE if on else (70, 110, 160), INK)
+        U.small_text(im, M0 + 35, 34, 'Littleroot Town', SOFT if on else (130, 132, 140))
     d.line([M0 + 8, 49, M0 + 104, 49], fill=(70, 72, 80))
     for i, (k, v) in enumerate((('Time', '12:34'), ('Pokédex', '23'))):
         y = 52 + i * 11
         U.small_text(im, M0 + 9, y, k, (150, 154, 166) if on else (100, 102, 112))
-        U.small_text(im, M0 + 104 - U.SMALL.width(v), y, v, WHITE if on else (150, 152, 160))
+        if not chrome: U.small_text(im, M0 + 104 - U.SMALL.width(v), y, v, WHITE if on else (150, 152, 160))
     d.line([M0 + 110, 23, M0 + 110, 71], fill=(70, 72, 80))
     # the team inside the card: its icons, three by two
-    for i in range(6):
+    for i in range(0 if chrome else 6):
         x, y = M0 + 113 + (i % 3) * 32, 17 + (i // 3) * 27
         if i < len(team):
             icon = U.keyed(f'graphics/pokemon/{team[i][0]}/icon.png', (0, 0, 32, 32))
@@ -170,6 +172,42 @@ def menu(sel=0, team=None, saved=True):
         else:
             d.ellipse([x + 11, y + 14, x + 20, y + 23], outline=(70, 72, 80))
     return U.console(im)
+
+
+def write_rom():
+    """For the game: the menu without what the game draws itself, in each of its states. One set of tiles and one
+    palette (colors 1..223) per case (with a saved game: 3 states; without: 2), and a tile map per state."""
+    import numpy as np
+    d = os.path.join(ROOT, 'graphics/kuronia_menu'); os.makedirs(d, exist_ok=True)
+    walk = Image.open(WALK).convert('RGBA')
+    for case, states in (('saved', [menu(i, chrome=True) for i in range(3)]), ('new', [menu(i, saved=False, chrome=True) for i in range(2)])):
+        strip = Image.new('RGB', (W, H * len(states)))
+        for i, im in enumerate(states): strip.paste(im, (0, i * H))
+        q = strip.quantize(223, method=Image.MEDIANCUT, dither=Image.NONE)
+        idx = np.asarray(q).astype(np.uint8) + 1
+        pal = np.zeros(256, '<u2'); rgb = np.array(q.getpalette()[:223 * 3]).reshape(-1, 3) >> 3
+        pal[1:1 + len(rgb)] = rgb[:, 0] | rgb[:, 1] << 5 | rgb[:, 2] << 10
+        seen, tiles, maps = {}, bytearray(), []
+        for i in range(len(states)):
+            m = np.zeros((32, 32), '<u2')
+            for ty in range(20):
+                for tx in range(30):
+                    t = idx[i * H + ty * 8:i * H + ty * 8 + 8, tx * 8:tx * 8 + 8].tobytes()
+                    if t not in seen: seen[t] = len(seen); tiles += t
+                    m[ty, tx] = seen[t]
+            maps.append(m.tobytes())
+        assert len(seen) <= 960, len(seen)
+        open(os.path.join(d, f'{case}_tiles.bin'), 'wb').write(bytes(tiles))
+        open(os.path.join(d, f'{case}_maps.bin'), 'wb').write(b''.join(maps))
+        open(os.path.join(d, f'{case}.pal.bin'), 'wb').write(pal.tobytes())
+        print(case, len(seen), 'tiles')
+    for name, sheet in (('nate', WALK), ('rosa', WALK.replace('nate', 'rosa'))):          # the walking sprite, facing the viewer
+        im = Image.open(sheet).convert('RGBA').crop((0, 0, 32, 32)); a = np.array(im); solid = a[..., 3] > 127
+        q = Image.fromarray(a[..., :3]).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE)
+        ix = (np.asarray(q).astype(int) + 1) * solid
+        pal = np.zeros(16, '<u2'); rgb = np.array(q.getpalette()[:45]).reshape(-1, 3) >> 3
+        pal[1:1 + len(rgb)] = rgb[:, 0] | rgb[:, 1] << 5 | rgb[:, 2] << 10
+        open(os.path.join(d, f'{name}.4bpp.bin'), 'wb').write(L.tiles4(ix)); open(os.path.join(d, f'{name}.pal.bin'), 'wb').write(pal.tobytes())
 
 
 def main():
@@ -182,3 +220,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    if '--rom' in ARGS: write_rom()

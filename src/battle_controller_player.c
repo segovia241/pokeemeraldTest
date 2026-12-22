@@ -342,6 +342,23 @@ static void HandleInputChooseAction(enum BattlerId battler)
         }
         BtlController_Complete(battler);
     }
+    else if (gKuroniaActionPills && JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+    {
+        // one row: left and right go to the neighbouring pill
+        static const u8 sRow[] = {0, 2, 1, 3};      // place in the row -> command
+        s32 slot = sRow[gActionSelectionCursor[battler] & 3] + (JOY_NEW(DPAD_RIGHT) ? 1 : -1);   // (the table is its own inverse)
+
+        if (slot >= 0 && slot < 4)
+        {
+            PlaySE(SE_SELECT);
+            ActionSelectionDestroyCursorAt(gActionSelectionCursor[battler]);
+            gActionSelectionCursor[battler] = sRow[slot];
+            ActionSelectionCreateCursorAt(gActionSelectionCursor[battler], 0);
+        }
+    }
+    else if (gKuroniaActionPills && JOY_NEW(DPAD_UP | DPAD_DOWN))
+    {
+    }
     else if (JOY_NEW(DPAD_LEFT))
     {
         if (gActionSelectionCursor[battler] & 1) // if is B_ACTION_USE_ITEM or B_ACTION_RUN
@@ -1699,15 +1716,78 @@ static void PlayerHandleYesNoInput(enum BattlerId battler)
     }
 }
 
+// Kuronia: each move is on a large plate, two by two over the scene; the plate's frame has the color of the
+// move's type and is bright on the chosen move. The band at the bottom tells about the chosen move: its type
+// (symbol and name) and its PP. Art and numbers: tools/kuronia/battle_ui.py.
+#include "data/kuronia_battle_ui.h"
+const u32 gKuroniaMovePlate_Gfx[] = INCBIN_U32("graphics/battle_interface/kuronia_move_plate.bin");
+static EWRAM_DATA u8 sKuroniaPlateType[MAX_MON_MOVES] = {0};
+
+#define PLATE_PAL(slot)   (12 + (slot))     // BG palettes 12 to 15: one for each plate
+#define ICON_PAL          11
+#define PLATE_X(slot)     (1 + 15 * ((slot) & 1))
+#define PLATE_Y(slot)     (41 + 7 * ((slot) >> 1))
+#define PLATE_W 14
+#define PLATE_H 6
+
+static u16 ScaleColor(u16 color, u32 sixteenths)
+{
+    return RGB(GET_R(color) * sixteenths / 16, GET_G(color) * sixteenths / 16, GET_B(color) * sixteenths / 16);
+}
+
+// The colors of a plate: 1 its frame, 2 the outline, 3 its inside (the band's dark), 4 the frame's shaded side
+static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
+{
+    u16 colors[5];
+    u16 type = sKuroniaTypeColors[sKuroniaPlateType[slot]];
+
+    colors[0] = RGB_BLACK;
+    colors[1] = ScaleColor(type, chosen ? 16 : 9);
+    colors[2] = RGB(1, 1, 1);
+    colors[3] = RGB(3, 3, 3);
+    colors[4] = ScaleColor(type, chosen ? 9 : 5);
+    LoadPalette(colors, BG_PLTT_ID(PLATE_PAL(slot)), sizeof(colors));
+}
+
+static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
+{
+    u16 map[PLATE_W * PLATE_H];
+    u32 i;
+
+    for (i = 0; i < PLATE_W * PLATE_H; i++)
+        map[i] = hasMove ? KURONIA_PLATE_TILE + i : 0;
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, PLATE_X(slot), PLATE_Y(slot), PLATE_W, PLATE_H, PLATE_PAL(slot));
+}
+
+// The symbol of the chosen move's type, at the left of the band
+static void DrawKuroniaTypeIcon(enum Type type)
+{
+    static const u16 sMap[] = {KURONIA_ICON_TILE, KURONIA_ICON_TILE + 1, KURONIA_ICON_TILE + 2, KURONIA_ICON_TILE + 3};
+
+    LoadBgTiles(0, sKuroniaTypeIconGfx[type], sizeof(sKuroniaTypeIconGfx[type]), KURONIA_ICON_TILE);
+    LoadPalette(sKuroniaTypeIconPals[type], BG_PLTT_ID(ICON_PAL), sizeof(sKuroniaTypeIconPals[type]));
+    CopyToBgTilemapBufferRect_ChangePalette(0, sMap, 1, 56, 2, 2, ICON_PAL);
+    CopyBgTilemapBufferToVram(0);
+}
+
 static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
 {
     s32 i;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     gNumberOfMovesToChoose = 0;
 
+    // the plate's tiles: loaded here each time, because other parts of the battle use this part of the tiles too
+    LoadBgTiles(0, gKuroniaMovePlate_Gfx, PLATE_W * PLATE_H * 32, KURONIA_PLATE_TILE);
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
+        sKuroniaPlateType[i] = GetMoveType(moveInfo->moves[i]);
+        DrawKuroniaPlate(i, moveInfo->moves[i] != MOVE_NONE);
         MoveSelectionDestroyCursorAt(i);
+        if (moveInfo->moves[i] == MOVE_NONE)
+        {
+            ClearWindowTilemap(i + B_WIN_MOVE_NAME_1);
+            continue;
+        }
         if (IsGimmickSelected(battler, GIMMICK_DYNAMAX) || GetActiveGimmick(battler) == GIMMICK_DYNAMAX)
             StringCopy(gDisplayedStringBattle, GetMoveName(GetMaxMove(battler, moveInfo->moves[i])));
         else
@@ -1717,6 +1797,7 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
         if (moveInfo->moves[i] != MOVE_NONE)
             gNumberOfMovesToChoose++;
     }
+    CopyBgTilemapBufferToVram(0);
 }
 
 static void MoveSelectionDisplayPPString(enum BattlerId battler)
@@ -1747,7 +1828,7 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
     u8 *txtPtr, *end;
     enum Species speciesId = gBattleMons[battler].species;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    txtPtr = StringCopy(gDisplayedStringBattle, gText_MoveInterfaceType);
+    txtPtr = gDisplayedStringBattle;     // Kuronia: the type's name alone; its symbol is drawn beside it
     enum Move move = moveInfo->moves[gMoveSelectionCursor[battler]];
     enum Type type = GetMoveType(move);
     enum BattleMoveEffects effect = GetMoveEffect(move);
@@ -1782,8 +1863,9 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
     }
     end = StringCopy(txtPtr, gTypesInfo[type].name);
 
-    PrependFontIdToFit(txtPtr, end, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_TYPE) - 25);
+    PrependFontIdToFit(txtPtr, end, FONT_NORMAL, WindowWidthPx(B_WIN_MOVE_TYPE));
     BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MOVE_TYPE);
+    DrawKuroniaTypeIcon(type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL);
 }
 
 static void TryMoveSelectionDisplayMoveDescription(enum BattlerId battler)
@@ -1850,27 +1932,44 @@ static void MoveSelectionDisplayMoveDescription(enum BattlerId battler)
 
 void MoveSelectionCreateCursorAt(enum MoveSlot cursorPosition, u8 baseTileNum)
 {
-    u16 src[2];
-    src[0] = baseTileNum + 1;
-    src[1] = baseTileNum + 2;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    SetKuroniaPlateColors(cursorPosition & 3, TRUE);
 }
 
 void MoveSelectionDestroyCursorAt(enum MoveSlot cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
+    SetKuroniaPlateColors(cursorPosition & 3, FALSE);
+}
 
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 9 * (cursorPosition & 1) + 1, 55 + (cursorPosition & 2), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+// Kuronia: the four commands are small pills in one row (graphics/battle_interface/kuronia_pills.bin, made by
+// tools/kuronia/battle_ui.py: FIGHT, POKéMON, BAG, RUN, each quiet and chosen). The game's own numbers for the
+// commands are kept (0 fight, 1 bag, 2 Pokémon, 3 run); only where each is drawn and how the cursor moves change.
+// Other battles' menus (Safari, the old man's...) still write their words and use the arrow.
+static const u32 sKuroniaPills[] = INCBIN_U32("graphics/battle_interface/kuronia_pills.bin");
+static const u8 sKuroniaPillSlot[] = {0, 2, 1, 3};     // command -> place in the row
+EWRAM_DATA bool8 gKuroniaActionPills = FALSE;
+
+#define PILL_WIDTH 56
+#define PILL_HEIGHT 24
+#define PILL_SIZE (PILL_WIDTH / 8 * PILL_HEIGHT / 8 * 32)
+
+static void DrawKuroniaPill(u32 command, bool32 chosen)
+{
+    u32 slot = sKuroniaPillSlot[command & 3];
+    u32 window = slot < 2 ? B_WIN_ACTION_PROMPT : B_WIN_ACTION_MENU;
+
+    BlitBitmapToWindow(window, (const u8 *)sKuroniaPills + (slot * 2 + chosen) * PILL_SIZE, (slot & 1) * PILL_WIDTH, 4, PILL_WIDTH, PILL_HEIGHT);
+    CopyWindowToVram(window, COPYWIN_GFX);
 }
 
 void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
 {
     u16 src[2];
+
+    if (gKuroniaActionPills)
+    {
+        DrawKuroniaPill(cursorPosition, TRUE);
+        return;
+    }
     src[0] = 1;
     src[1] = 2;
 
@@ -1881,6 +1980,12 @@ void ActionSelectionCreateCursorAt(u8 cursorPosition, u8 baseTileNum)
 void ActionSelectionDestroyCursorAt(u8 cursorPosition)
 {
     u16 src[2];
+
+    if (gKuroniaActionPills)
+    {
+        DrawKuroniaPill(cursorPosition, FALSE);
+        return;
+    }
     src[0] = 0x1016;
     src[1] = 0x1016;
 
@@ -2040,7 +2145,8 @@ static void HandleChooseActionAfterDma3(enum BattlerId battler)
                 // Clear old result once read out
                 gBattleStruct->aiDelayCycles = 0;
                 StringAppend(gDisplayedStringBattle, sCyclesText);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+                if (!gKuroniaActionPills)
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
             }
             gBattleStruct->aiDelayTimer = 0;
             gBattleStruct->aiDelayFrames = 0;
@@ -2055,7 +2161,13 @@ static void PlayerHandleChooseAction(enum BattlerId battler)
 
     gBattlerControllerFuncs[battler] = HandleChooseActionAfterDma3;
     BattleTv_ClearExplosionFaintCause();
-    BattlePutTextOnWindow(gText_BattleMenu, B_WIN_ACTION_MENU);
+    gKuroniaActionPills = TRUE;
+    FillWindowPixelBuffer(B_WIN_ACTION_MENU, PIXEL_FILL(0xF));
+    FillWindowPixelBuffer(B_WIN_ACTION_PROMPT, PIXEL_FILL(0xF));
+    PutWindowTilemap(B_WIN_ACTION_MENU);
+    PutWindowTilemap(B_WIN_ACTION_PROMPT);
+    CopyWindowToVram(B_WIN_ACTION_MENU, COPYWIN_MAP);
+    CopyWindowToVram(B_WIN_ACTION_PROMPT, COPYWIN_MAP);
 
     for (i = 0; i < 4; i++)
         ActionSelectionDestroyCursorAt(i);
@@ -2101,11 +2213,13 @@ static void PlayerHandleChooseAction(enum BattlerId battler)
         {
             StringAppend(gStringVar1, COMPOUND_STRING(" {V_D_ARROW}{V_D_ARROW}"));
         }
-        BattlePutTextOnWindow(gStringVar1, B_WIN_ACTION_PROMPT);
+        if (!gKuroniaActionPills)
+            BattlePutTextOnWindow(gStringVar1, B_WIN_ACTION_PROMPT);
     }
     else
     {
-        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
+        if (!gKuroniaActionPills)
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_ACTION_PROMPT);
     }
 }
 

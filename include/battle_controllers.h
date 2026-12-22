@@ -533,4 +533,11 @@ void OakOldManHandleInputChooseMove(enum BattlerId battler);
 void BtlCtrl_DrawVoiceoverMessageFrame(void);
 void BtlCtrl_RemoveVoiceoverMessageFrame(void);
 
+extern bool8 gKuroniaActionPills;   // the player's commands are drawn as pills (src/battle_controller_player.c)
+
+// The move menu's plates (src/battle_controller_player.c): where their tiles are, after the windows' own
+#define KURONIA_PLATE_TILE 0x238
+#define KURONIA_ICON_TILE  (KURONIA_PLATE_TILE + 84)
+extern const u32 gKuroniaMovePlate_Gfx[];
+
 #endif // GUARD_BATTLE_CONTROLLERS_H

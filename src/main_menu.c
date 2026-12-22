@@ -14,6 +14,7 @@
 #include "link.h"
 #include "main.h"
 #include "main_menu.h"
+#include "kuronia_main_menu.h"
 #include "menu.h"
 #include "list_menu.h"
 #include "mystery_event_menu.h"
@@ -564,13 +565,35 @@ static void VBlankCB_MainMenu(void)
     TransferPlttBuffer();
 }
 
+#ifdef KURONIA_MAIN_MENU
+// The new main menu (src/kuronia_main_menu.c) is shown instead of this one whenever the save file has nothing
+// to report. Once something is chosen there, this menu is started with gKuroniaMenuChoice set and carries it out.
+static bool32 ShowKuroniaMainMenuInstead(void)
+{
+    if (gKuroniaMenuChoice == KURONIA_MENU_NONE && (gSaveFileStatus == SAVE_STATUS_OK || gSaveFileStatus == SAVE_STATUS_EMPTY))
+    {
+        SetMainCallback2(CB2_InitKuroniaMainMenu);
+        return TRUE;
+    }
+    return FALSE;
+}
+#endif
+
 void CB2_InitMainMenu(void)
 {
+#ifdef KURONIA_MAIN_MENU
+    if (ShowKuroniaMainMenuInstead())
+        return;
+#endif
     InitMainMenu(FALSE);
 }
 
 void CB2_ReinitMainMenu(void)
 {
+#ifdef KURONIA_MAIN_MENU
+    if (ShowKuroniaMainMenuInstead())
+        return;
+#endif
     InitMainMenu(TRUE);
 }
 
@@ -601,6 +624,11 @@ static u32 InitMainMenu(bool8 returningFromOptionsMenu)
     ResetSpriteData();
     FreeAllSpritePalettes();
     if (returningFromOptionsMenu)
+#ifdef KURONIA_MAIN_MENU
+        if (gKuroniaMenuChoice != KURONIA_MENU_NONE)
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0x10, RGB_BLACK); // stays black: this menu is not shown
+        else
+#endif
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK); // fade to black
     else
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_WHITEALPHA); // fade to white
@@ -764,6 +792,28 @@ static void Task_DisplayMainMenu(u8 taskId)
 
     if (!gPaletteFade.active)
     {
+#ifdef KURONIA_MAIN_MENU
+        if (gKuroniaMenuChoice != KURONIA_MENU_NONE)
+        {
+            // Chosen on the new menu: go on to it as if it had been chosen here
+            u32 choice = gKuroniaMenuChoice;
+
+            gKuroniaMenuChoice = KURONIA_MENU_NONE;
+            if (choice == KURONIA_MENU_CONTINUE || tMenuType == HAS_NO_SAVED_GAME)
+                tCurrItem = (choice == KURONIA_MENU_OPTION) ? 1 : 0;
+            else if (choice == KURONIA_MENU_NEW_GAME)
+                tCurrItem = 1;
+            else if (tMenuType == HAS_SAVED_GAME)
+                tCurrItem = 2;
+            else if (tMenuType == HAS_MYSTERY_GIFT)
+                tCurrItem = 3;
+            else
+                tCurrItem = 4;
+            sCurrItemAndOptionMenuCheck = tCurrItem;
+            gTasks[taskId].func = Task_HandleMainMenuAPressed;
+            return;
+        }
+#endif
         SetGpuReg(REG_OFFSET_WIN0H, 0);
         SetGpuReg(REG_OFFSET_WIN0V, 0);
         SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG0 | WININ_WIN0_OBJ);

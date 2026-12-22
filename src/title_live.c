@@ -370,7 +370,11 @@ static void CB2_TitleLive(void)
             SetGpuReg(REG_OFFSET_BLDALPHA, 0);
             SetGpuReg(REG_OFFSET_WININ, 0);
             SetGpuReg(REG_OFFSET_WINOUT, 0);
-            SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+            REG_BG1HOFS = 0;        // these were written straight to the registers: leave them as found
+            REG_BG1VOFS = 0;
+            REG_BG2HOFS = 0;
+            REG_BG2VOFS = 0;
+            REG_BG3HOFS = 0;
             SetMainCallback2(CB2_InitMainMenu);
             return;
         }

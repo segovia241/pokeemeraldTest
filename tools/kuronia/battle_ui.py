@@ -648,23 +648,19 @@ def status_menu(root='.'):
     lines += ['};', '']
     open(os.path.join(root, 'src/data/kuronia_status.h'), 'w').write('\n'.join(lines))
 
-    # the category marks of the move band, 32x16 tiles (the mark is 28x14) in the text palette (BG palette 5):
-    # 5 and 6 physical, 7 and 8 special, 9 and 10 status; 13 white, 14 the band, 15 near black
-    pal, out = {}, bytearray()
-    for k, n in enumerate(('physical', 'special', 'status')):
-        a = rgba('categories', n); px = a.reshape(-1, 4)[:, :3]
-        lum = px.sum(1); mid = px[(lum > 250) & (px.min(1) < 235)]              # the mark's two main colors; its dark rim is near black
-        q = Image.fromarray(mid.reshape(1, -1, 3).astype(np.uint8)).quantize(2, method=Image.MEDIANCUT, dither=Image.NONE)
-        qp = np.array((q.getpalette() + [0] * 6)[:6]).reshape(2, 3)
-        cell = np.full((16, 32), 14, np.uint8)
-        for y in range(14):
-            for x in range(28):
-                c = a[y, x, :3]
-                if a[y, x, 3] <= 127: continue
-                cell[y + 1, x] = 13 if c.min() >= 235 else 15 if c.sum() <= 250 else 5 + 2 * k + int(((c - qp) ** 2).sum(1).argmin())
-        pal[5 + 2 * k], pal[6 + 2 * k] = tuple(int(v) for v in qp[0]), tuple(int(v) for v in qp[1])
-        out += tiles4(cell)
-    jasc(os.path.join(root, D, 'text.pal'), pal)
+    # the category icons of the move band: the game's own (graphics/interface/category_icons.png: physical, special,
+    # status, 16x16 each), as four tiles each with a palette of their own. Their clear color becomes the band's dark
+    # (a tile's color 0 would show the scene), so their fifteen colors are brought down to fourteen.
+    im = Image.open(os.path.join(root, 'graphics/interface/category_icons.png')); a = np.asarray(im)
+    pal0 = np.array(im.getpalette()[:48]).reshape(16, 3)
+    rgb = pal0[a]; rgb[a == 0] = BAND
+    q = Image.fromarray(rgb.astype(np.uint8)).quantize(15, method=Image.MEDIANCUT, dither=Image.NONE, kmeans=4)
+    qa = np.asarray(q) + 1; qp = (q.getpalette() + [0] * 45)[:45]
+    out = bytearray()
+    for k in range(3): out += tiles4(qa[k * 16:k * 16 + 16])
+    open(os.path.join(root, 'src/data/kuronia_category.h'), 'w').write(
+        '// Written by tools/kuronia/battle_ui.py: the palette of the move band\'s category icons\nstatic const u16 sKuroniaCategoryPal[16] =\n{\n    0, '
+        + ', '.join('RGB(%d, %d, %d)' % (qp[i * 3] >> 3, qp[i * 3 + 1] >> 3, qp[i * 3 + 2] >> 3) for i in range(15)) + ',\n};\n')
     open(os.path.join(root, D, 'kuronia_categories.bin'), 'wb').write(bytes(out))
 
 

@@ -70,6 +70,7 @@ static void HandleInputKuroniaStatus(enum BattlerId battler)
 }
 
 static const u32 sKuroniaCategories[] = INCBIN_U32("graphics/battle_interface/kuronia_categories.bin");
+#include "data/kuronia_category.h"
 
 static void PlayerHandleLoadMonSprite(enum BattlerId battler);
 static void PlayerHandleDrawTrainerPic(enum BattlerId battler);
@@ -1767,6 +1768,7 @@ static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
     memcpy(&colors[1], sKuroniaPlatePals[type][chosen ? 1 : 0], sizeof(sKuroniaPlatePals[0][0]));
     colors[8] = chosen ? RGB(31, 31, 31) : RGB(23, 23, 24);
     colors[9] = RGB(2, 2, 2);
+    colors[10] = RGB(31, 12, 10);       // a low PP
     colors[11] = RGB(18, 19, 20);
     colors[12] = colors[13] = RGB(31, 31, 31);
     colors[14] = colors[2];
@@ -1776,9 +1778,13 @@ static void SetKuroniaPlateColors(u32 slot, bool32 chosen)
 
 // A move's name in the middle of its plate. The window is a piece of the plate: it starts as a copy of the
 // plate's own tiles there and the letters are printed with nothing behind them.
-static void PrintKuroniaMoveName(u32 slot, const u8 *name)
+// Under the name, the move's PP: "PP" grey and the numbers in the name's color, red at a quarter or less.
+static void PrintKuroniaMoveName(u32 slot, const u8 *name, s32 pp, s32 maxPp)
 {
-    static const u8 sColors[] = {0, 8, 9};
+    static const u8 sColors[] = {0, 8, 9}, sLabel[] = {0, 11, 9}, sLow[] = {0, 10, 9};
+    static const u8 sText_PP[] = _("PP");
+    u8 numbers[8], *end;
+    s32 center, labelWidth;
     u32 window = slot + B_WIN_MOVE_NAME_1;
     u8 *pixels = (u8 *)GetWindowAttribute(window, WINDOW_TILE_DATA);
     const u8 *map = KuroniaPlateMap(slot);
@@ -1786,17 +1792,29 @@ static void PrintKuroniaMoveName(u32 slot, const u8 *name)
     u32 row, column, fontId;
     s32 width, x;
 
-    for (row = 0; row < (top ? 3 : 2); row++)
+    // the upper plates' windows start 10 rows into the plate, the lower ones' 8 (tiles are 8 apart, the plates are not)
+    for (row = 0; row < (top ? 3 : 4); row++)
     {
         for (column = 0; column < 10; column++)
-            CpuCopy32((const u8 *)gKuroniaMovePlate_Gfx + map[(2 + row) * PLATE_COLUMNS + (right ? 2 : 3) + column] * 32, pixels + (row * 10 + column) * 32, 32);
+            CpuCopy32((const u8 *)gKuroniaMovePlate_Gfx + map[((top ? 2 : 1) + row) * PLATE_COLUMNS + (right ? 2 : 3) + column] * 32, pixels + (row * 10 + column) * 32, 32);
     }
     fontId = GetFontIdToFit(name, FONT_NORMAL, 0, 78);
     width = GetStringWidth(fontId, name, 0);
     x = right ? (357 - width) / 2 - 136 : (125 - width) / 2 - 24;     // the plates are 116 wide, at 4 and at 120
     if (x < 0)
         x = 0;
-    AddTextPrinterParameterized4(window, fontId, x, top ? 6 : 0, 0, 0, sColors, TEXT_SKIP_DRAW, name);
+    AddTextPrinterParameterized4(window, fontId, x, top ? 0 : 2, 0, 0, sColors, TEXT_SKIP_DRAW, name);
+    if (maxPp > 0)
+    {
+        end = ConvertIntToDecimalStringN(numbers, pp, STR_CONV_MODE_LEFT_ALIGN, 2);
+        *end++ = CHAR_SLASH;
+        ConvertIntToDecimalStringN(end, maxPp, STR_CONV_MODE_LEFT_ALIGN, 2);
+        labelWidth = GetStringWidth(FONT_SMALL, sText_PP, 0) + 3;
+        center = right ? 178 - 136 : 62 - 24;
+        x = center - (labelWidth + GetStringWidth(FONT_SMALL, numbers, 0)) / 2;
+        AddTextPrinterParameterized4(window, FONT_SMALL, x, top ? 12 : 14, 0, 0, sLabel, TEXT_SKIP_DRAW, sText_PP);
+        AddTextPrinterParameterized4(window, FONT_SMALL, x + labelWidth, top ? 12 : 14, 0, 0, pp * 4 <= maxPp ? sLow : sColors, TEXT_SKIP_DRAW, numbers);
+    }
     PutWindowTilemap(window);
     CopyWindowToVram(window, COPYWIN_FULL);
 }
@@ -1847,7 +1865,7 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
         else
             StringCopy(gDisplayedStringBattle, GetMoveName(moveInfo->moves[i]));
         // Prints on windows B_WIN_MOVE_NAME_1, B_WIN_MOVE_NAME_2, B_WIN_MOVE_NAME_3, B_WIN_MOVE_NAME_4
-        PrintKuroniaMoveName(i, gDisplayedStringBattle);
+        PrintKuroniaMoveName(i, gDisplayedStringBattle, moveInfo->currentPP[i], gBattleResources->bufferA[battler][2] == TRUE ? 0 : moveInfo->maxPP[i]);
         if (moveInfo->moves[i] != MOVE_NONE)
             gNumberOfMovesToChoose++;
     }
@@ -1868,13 +1886,12 @@ static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
     u8 *txtPtr;
     struct ChooseMoveStruct *moveInfo;
 
-    // Kuronia: the type's window is the whole band from the type on: the move's category (Tessera's mark), its
-    // power and accuracy, and the PP. Labels small and grey, numbers white (the PP's red when low).
-    static const u8 sText_PP[] = _("PP"), sText_Pow[] = _("POW"), sText_Acc[] = _("ACC"), sText_Dash[] = _("---");
-    static const u8 sNumberColors[] = {14, 12, 15}, sWhite[] = {14, 13, 15};
+    // Kuronia: the type's window is the whole band from the type on: the move's category (the game's own icon), its
+    // power and accuracy, and the hint of the B Button. Labels small and grey, numbers white. (The PP are on the plates.)
+    static const u8 sText_Pow[] = _("POW"), sText_Acc[] = _("ACC"), sText_Dash[] = _("---"), sText_Back[] = _("B  Back");
+    static const u8 sWhite[] = {14, 13, 15};
     enum Move shownMove = ((struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]))->moves[gMoveSelectionCursor[battler]];
     u32 power = GetMovePower(shownMove), accuracy = GetMoveAccuracy(shownMove);
-    enum DamageCategory category = GetBattleMoveCategory(shownMove);
     u8 number[8];
     s32 x;
 
@@ -1883,30 +1900,36 @@ static void MoveSelectionDisplayPPNumber(enum BattlerId battler)
         power = GetMaxMovePower(shownMove, shownMove);
         accuracy = 0;
     }
-    BlitBitmapToWindow(B_WIN_MOVE_TYPE, (const u8 *)sKuroniaCategories + (category == DAMAGE_CATEGORY_PHYSICAL ? 0 : category == DAMAGE_CATEGORY_SPECIAL ? 1 : 2) * 8 * 32, 46, 0, 32, 16);
-    x = 77 + GetStringWidth(FONT_SMALL, sText_Pow, 0) + 3;
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 77, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Pow);
+    x = 70 + GetStringWidth(FONT_SMALL, sText_Pow, 0) + 3;
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 70, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Pow);
     if (power >= 2)
         ConvertIntToDecimalStringN(number, power, STR_CONV_MODE_LEFT_ALIGN, 3);
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, power >= 2 ? number : sText_Dash);
-    x = 117 + GetStringWidth(FONT_SMALL, sText_Acc, 0) + 3;
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 117, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Acc);
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NORMAL, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, power >= 2 ? number : sText_Dash);
+    x = 114 + GetStringWidth(FONT_SMALL, sText_Acc, 0) + 3;
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 114, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Acc);
     if (accuracy >= 2)
         ConvertIntToDecimalStringN(number, accuracy, STR_CONV_MODE_LEFT_ALIGN, 3);
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, accuracy >= 2 ? number : sText_Dash);
-
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 158, 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_PP);
-    if (gBattleResources->bufferA[battler][2] == TRUE) // check if we didn't want to display PP number
-        return;
-
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NORMAL, x, 1, 0, 0, sWhite, TEXT_SKIP_DRAW, accuracy >= 2 ? number : sText_Dash);
+    if (B_SHOW_EFFECTIVENESS && sKuroniaEffectiveness[0] != EOS)      // how well the move does
+        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 154, 3, 0, 0, sWhite, TEXT_SKIP_DRAW, sKuroniaEffectiveness);
+    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 196 - GetStringWidth(FONT_SMALL, sText_Back, 0), 3, 0, 0, sKuroniaBandGrey, TEXT_SKIP_DRAW, sText_Back);
     SetPPNumbersPaletteInMoveSelection(battler);
-    moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
-    txtPtr = ConvertIntToDecimalStringN(gDisplayedStringBattle, moveInfo->currentPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
-    *(txtPtr)++ = CHAR_SLASH;
-    txtPtr = ConvertIntToDecimalStringN(txtPtr, moveInfo->maxPP[gMoveSelectionCursor[battler]], STR_CONV_MODE_LEFT_ALIGN, 2);
-    AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_NARROW, 158 + GetStringWidth(FONT_SMALL, sText_PP, 0) + 3, 1, 0, 0, sNumberColors, TEXT_SKIP_DRAW, gDisplayedStringBattle);
-    if (B_SHOW_EFFECTIVENESS && sKuroniaEffectiveness[0] != EOS)      // how well the move does, at the band's end
-        AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, FONT_SMALL, 199, 3, 0, 0, sWhite, TEXT_SKIP_DRAW, sKuroniaEffectiveness);
+}
+
+// The category's icon: four tiles on the band, after the type's name, with a palette of their own.
+#define KURONIA_CATEGORY_TILE 0x1B4
+#define KURONIA_CATEGORY_PAL  6
+static void DrawKuroniaCategoryIcon(enum BattlerId battler)
+{
+    enum Move move = ((struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]))->moves[gMoveSelectionCursor[battler]];
+    enum DamageCategory category = GetBattleMoveCategory(move);
+    u32 first = KURONIA_CATEGORY_TILE + (category == DAMAGE_CATEGORY_PHYSICAL ? 0 : category == DAMAGE_CATEGORY_SPECIAL ? 4 : 8);
+    u16 map[4];
+
+    map[0] = first; map[1] = first + 1; map[2] = first + 2; map[3] = first + 3;
+    LoadBgTiles(0, sKuroniaCategories, sizeof(sKuroniaCategories), KURONIA_CATEGORY_TILE);
+    LoadPalette(sKuroniaCategoryPal, BG_PLTT_ID(KURONIA_CATEGORY_PAL), sizeof(sKuroniaCategoryPal));
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, 10, 57, 2, 2, KURONIA_CATEGORY_PAL);
 }
 
 static void MoveSelectionDisplayMoveType(enum BattlerId battler)
@@ -1957,6 +1980,7 @@ static void MoveSelectionDisplayMoveType(enum BattlerId battler)
         AddTextPrinterParameterized4(B_WIN_MOVE_TYPE, GetFontIdToFit(txtPtr, FONT_NORMAL, 0, 43), 2, 1, 0, 0, sNameColors, TEXT_SKIP_DRAW, txtPtr);
         MoveSelectionDisplayPPNumber(battler);
         PutWindowTilemap(B_WIN_MOVE_TYPE);
+        DrawKuroniaCategoryIcon(battler);
         CopyWindowToVram(B_WIN_MOVE_TYPE, COPYWIN_FULL);
     }
     DrawKuroniaTypeIcon(type < NUMBER_OF_MON_TYPES ? type : TYPE_NORMAL);

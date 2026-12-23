@@ -1,0 +1,22 @@
+#ifndef GUARD_KURONIA_SUMMARY_H
+#define GUARD_KURONIA_SUMMARY_H
+
+#include "main.h"
+
+// The summary screen (src/kuronia_summary.c), with what Tessera Kuronia's shows, in the party menu's look: a head
+// with a leaning tab per page, the Pokemon at the right in a region of its type's color under the party menu's
+// plate (name, gender, level, state, types, HP), and at the left one page of cards:
+//   INFO   number, species, original trainer and ID, held item; experience; nature and where it was met
+//   STATS  the six stats with bars (the nature's raised and lowered ones colored); the ability
+//   MOVES  the four moves as plates of their types' colors; the chosen one's category, power, accuracy and text.
+//          A enters them to change their order. With a move to learn it is a fifth plate, and A picks which to forget.
+//   TRAIN  a chart of the six stats, or the IVs, or the EVs (START changes which); the Tera type
+// Left and right (or L and R) change page, up and down change Pokemon, B leaves.
+//
+// It takes the place of the game's own (src/pokemon_summary_screen.c), whose two ways in call KSummary_Open. Not
+// carried over from it: the contest moves' page, relearning moves and renaming from the summary, the marks' editor.
+// Pictures: tools/kuronia/summary_screen.py.
+
+void KSummary_Open(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, MainCallback callback, u16 newMove);
+
+#endif // GUARD_KURONIA_SUMMARY_H

@@ -32,6 +32,7 @@
 #include "pokemon.h"
 #include "pokemon_sprite_visualizer.h"
 #include "pokemon_storage_system.h"
+#include "kuronia_summary.h"
 #include "pokemon_summary_screen.h"
 #include "pokerus.h"
 #include "region_map.h"
@@ -1198,6 +1199,12 @@ u32 GetAdjustedIvData(struct Pokemon *mon, u32 stat)
 
 void ShowPokemonSummaryScreen(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, void (*callback)(void))
 {
+    // Kuronia: its own summary screen (src/kuronia_summary.c); what follows is the game's, kept unused
+    if (mode != SUMMARY_MODE_SELECT_MOVE || TRUE)
+    {
+        KSummary_Open(mode, mons, monIndex, maxMonIndex, callback, MOVE_NONE);
+        return;
+    }
     sMonSummaryScreen = AllocZeroed(sizeof(*sMonSummaryScreen));
     sMonSummaryScreen->mode = mode;
     if (monIndex == PC_MON_CHOSEN)
@@ -1270,6 +1277,11 @@ void ShowPokemonSummaryScreen(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, 
 
 void ShowSelectMovePokemonSummaryScreen(struct Pokemon *mons, u8 monIndex, void (*callback)(void), u16 newMove)
 {
+    if (TRUE)
+    {
+        KSummary_Open(SUMMARY_MODE_SELECT_MOVE, mons, monIndex, gPartiesCount[B_TRAINER_PLAYER] - 1, callback, newMove);
+        return;
+    }
     ShowPokemonSummaryScreen(SUMMARY_MODE_SELECT_MOVE, mons, monIndex, gPartiesCount[B_TRAINER_PLAYER] - 1, callback);
     sMonSummaryScreen->newMove = newMove;
 }
@@ -2765,6 +2777,11 @@ static void Task_HandleInputCantForgetHMsMoves(u8 taskId)
             gTasks[taskId].func = Task_HandleReplaceMoveInput;
         }
     }
+}
+
+void SummaryScreen_SetMoveSlotToReplace(u8 slot)
+{
+    sMoveSlotToReplace = slot;
 }
 
 u8 GetMoveSlotToReplace(void)

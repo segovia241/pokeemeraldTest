@@ -185,3 +185,83 @@ Has tirado {STR_VAR_2}\n{STR_VAR_1}.
 Puedo darte un equipo y objetos para\nhacer pruebas. Tu equipo se reemplazará.\p¿Los quieres?
 [Kuronia_Text_TestGiverDone]
 Listo: seis POKéMON en varios estados\ny la mochila llena de objetos.
+
+# --- Resumen (src/kuronia_summary.c)
+[gKSummaryText_Info]
+INFO
+[gKSummaryText_Stats]
+STATS
+[gKSummaryText_Moves]
+MOVS.
+[gKSummaryText_Train]
+ENTR.
+[gKSummaryText_Profile]
+PERFIL
+[gKSummaryText_Number]
+N.º
+[gKSummaryText_Species]
+Especie
+[gKSummaryText_OT]
+EO
+[gKSummaryText_Item]
+Objeto
+[gKSummaryText_None]
+Ninguno
+[gKSummaryText_Exp]
+Puntos Exp.
+[gKSummaryText_ToNext]
+Sig. nivel
+[gKSummaryText_Nature]
+Naturaleza {STR_VAR_1}.
+[gKSummaryText_Met]
+Hallado: Nv.{STR_VAR_1}, {STR_VAR_2}.
+[gKSummaryText_Egg]
+Un Huevo Pokémon.
+[gKSummaryText_EggWait]
+¿Qué saldrá de él?
+[gKSummaryText_HP]
+PS
+[gKSummaryText_Attack]
+Ataque
+[gKSummaryText_Defense]
+Defensa
+[gKSummaryText_SpAtk]
+At. Esp.
+[gKSummaryText_SpDef]
+Def. Esp.
+[gKSummaryText_Speed]
+Velocidad
+[gKSummaryText_Ability]
+HABILIDAD
+[gKSummaryText_Power]
+Pot.
+[gKSummaryText_Accuracy]
+Prec.
+[gKSummaryText_ViewStats]
+Stats
+[gKSummaryText_Atk]
+Atq
+[gKSummaryText_Spe]
+Vel
+[gKSummaryText_SpD]
+DfE
+[gKSummaryText_SpA]
+AtE
+[gKSummaryText_HintPage]
+Página
+[gKSummaryText_HintMoves]
+Movs.
+[gKSummaryText_HintView]
+Vista
+[gKSummaryText_HintBack]
+Atrás
+[gKSummaryText_HintSwap]
+Cambiar
+[gKSummaryText_HintDone]
+Listo
+[gKSummaryText_HintForget]
+Olvidar
+[gKSummaryText_HintCancel]
+Cancelar
+[gKSummaryText_HintCantForget]
+¡No se puede olvidar!

@@ -978,7 +978,50 @@ def shape_slant():
         if on: im.alpha_composite(arrow((200, 0, 0)), (x + 16, y - 9))
     close(im, 'BOX 1', c1); return finish(im)
 
+# --- the honeycomb taken further: no line of data and no foot - the box is the screen ---------------------------------
+#   0..15    the boxes' ribbon: this one's name in the middle, its neighbors' at the ends
+#   16..159  8+7+8+7 places, six-sided, 30 wide and 44 high (rows 33 apart): 240x144, edge to edge and down to the edge
+#   the pointed place grows and carries its own plate (name, level, type, item) beside it, wherever it is
+#   the party: six places of the same shape in two staggered columns on a slanted panel that comes in from the right
+
+def hexagon(d, cx, cy, grow, fill, outline=None):
+    w, h = 14 + grow, 22 + grow; d.polygon([(cx, cy - h), (cx + w, cy - h // 2), (cx + w, cy + h // 2), (cx, cy + h), (cx - w, cy + h // 2), (cx - w, cy - h // 2)], fill=fill, outline=outline)
+
+def plate(im, x, y, name, level, typ, item, tail_left=True):
+    w = max(m.width(name) + 14 + m.width(level) + 10, 18 + m.width(item) + 8) + 8; d = ImageDraw.Draw(im)
+    if not tail_left: x -= w
+    d.polygon([(x + 5, y), (x + w, y), (x + w - 5, y + 25), (x, y + 25)], fill=(12, 15, 28), outline=(255, 255, 255))
+    m.text(im, x + 9, y - 1, name, 'small', (255, 255, 255)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x + 9 + m.width(name) + 3, y + 3)); m.text(im, x + w - 8 - m.width(level), y - 1, level, 'small', (248, 208, 72))
+    im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + 6, y + 12)); m.text(im, x + 24, y + 10, item, 'small', (200, 210, 236))
+
+def v13(state):
+    wall, name, prev, nxt = ((0, 'BOX 1', 'BOX 14', 'BOX 2'), (12, 'FAVORITES', 'BOX 1', 'BOX 3'))[state]; c1, c2 = THEME[wall]; cursor = (9, None)[state]; held = (None, 17)[state]
+    im = Image.new('RGBA', (240, 160), tuple(int(v * 0.45) for v in c2) + (255,)); spots = []
+    for r in range(4):
+        n = 8 if r % 2 == 0 else 7
+        for c in range(n): spots.append(((15 if n == 8 else 30) + c * 30, 38 + r * 33, r))
+    for i, (cx, cy, r) in enumerate(spots):
+        d = ImageDraw.Draw(im); hexagon(d, cx, cy, 0, c1 if r % 2 == 0 else c2)
+        if i != held and i != cursor: seat(im, FULL[i], cx - 14, cy - 13, 28, 26)
+    # the ribbon
+    d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 15), fill=DEEP); d.polygon([(72, 0), (174, 0), (166, 15), (64, 15)], fill=c1); m.text(im, 119 - m.width(name) // 2, 0, name, 'small', (255, 255, 255))
+    m.text(im, 14, 0, prev, 'small', (120, 134, 176)); m.text(im, 226 - m.width(nxt), 0, nxt, 'small', (120, 134, 176)); d = ImageDraw.Draw(im)
+    for ax, sg in ((6, -1), (233, 1)): d.polygon([(ax + 3 * sg, 8), (ax - 2 * sg, 4), (ax - 2 * sg, 12)], fill=(255, 255, 255))
+    if state == 0:
+        cx, cy, r = spots[cursor]; d = ImageDraw.Draw(im); hexagon(d, cx, cy, 3, tuple(min(255, v + 56) for v in c1), (255, 255, 255)); seat(im, FULL[cursor], cx - 14, cy - 14, 28, 26)
+        im.alpha_composite(arrow((200, 0, 0)), (cx + 4, cy - 27)); plate(im, cx + 19, cy - 2, 'Eevee', 'Lv.20', 'normal', 'Leftovers')
+    else:
+        # the party's panel, come in from the right
+        d = ImageDraw.Draw(im); d.polygon([(176, 20), (240, 20), (240, 140), (160, 140)], fill=(12, 15, 28)); d.line([(176, 20), (160, 140)], fill=(255, 255, 255)); d.line((176, 20, 240, 20), fill=(255, 255, 255)); d.line((160, 140, 240, 140), fill=(255, 255, 255))
+        for i, mon in enumerate(PARTY):
+            col, row = i % 2, i // 2; cx, cy = 193 - row * 4 + col * 30, 48 + row * 34 + col * 12; on = i == 1; d = ImageDraw.Draw(im)
+            hexagon(d, cx, cy, 0 if not on else 1, (60, 86, 160) if on else (34, 42, 70), (255, 255, 255) if on else (64, 78, 124)); seat(im, mon, cx - 14, cy - 13, 28, 26)
+        cx, cy = 193 + 30, 48 + 12; seat(im, ('gardevoir', 1), cx - 14, cy - 26, 28, 26); im.alpha_composite(arrow((0, 96, 216)), (cx + 4, cy - 40))
+        plate(im, 160, 141 - 26 - 118, 'Gardevoir', 'Lv.45', 'psychic', 'Leftovers', tail_left=False) if False else None
+        plate(im, 70, 132, 'Gardevoir', 'Lv.45', 'psychic', 'Leftovers')
+    return finish(im)
+
 if __name__ == '__main__':
-    alts = (shape_comb, shape_hex, shape_orbit, shape_slant); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
-    for i, f in enumerate(alts): sheet.paste(f().resize((480, 320), Image.NEAREST), (4 + i % 2 * 484, 4 + i // 2 * 324))
-    sheet.save('previews/menu/cajas_otras_formas.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (20, 20, 20))
+    for i in range(2): sheet.paste(v13(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_panal_boceto.png')

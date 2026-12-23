@@ -75,7 +75,7 @@ def kz(x, y, w, h, shadow=0):
 class KS:
     def __call__(s, i): return KZ.crop((i % 140 * 16, i // 140 * 16, i % 140 * 16 + 16, i // 140 * 16 + 16))
 KTREE = dict(K1=(22, 3, 36, 41), K2=(884, 3, 40, 44), K3=(1628, 107, 40, 53)); KBIG = dict(K1=(1172, 67, 56, 60), K2=(21, 64, 53, 62), K3=(1628, 107, 40, 53))
-LAWN = None
+LAWN = None; VR = {}
 def kground(v):
     """The lawns of the user's sheet: (edge, tufts, colour change)."""
     edge, tf, tone = v; ks = KS(); i = lambda x, y: y * 140 + x; sand_ = ks(i(2, 16))
@@ -89,7 +89,20 @@ def kground(v):
     if tone:
         a = np.array(im).astype(float); m = (a[..., 1] > a[..., 0] + 8) & (a[..., 1] > a[..., 2] + 8); a[m, :3] = np.clip(a[m, :3] * tone[0] + tone[1], 0, 255); im = Image.fromarray(a.astype(np.uint8))
     return im
+def vr_trees():
+    """Littleroot's own trees, as remaster.py cuts them: the big one (alone / with another below it) and the thin one."""
+    gs = S['GS']; g = gs(1); dark = [Image.new('RGB', (16, 16), c) for c in ('#5acd83', '#4ab47b', '#41a462', '#31945a', '#297b5a')]
+    grass = {tuple(c[:3]) for c in np.array(g).reshape(-1, 4)}; I = ikset(1)
+    def one(below):
+        o = Image.new('RGBA', (64, 48)); o.paste(key(gs.join([[19, 20], [27, 28]]), g), (16, 0)); foot = gs.join([[52, 44]] if below else [[35, 36]])
+        if below: a = np.array(foot); m = np.array([[tuple(v[:3]) in grass for v in q] for q in a]); a[m] = (49, 148, 90, 255); foot = Image.fromarray(a)
+        else: foot = key(foot, g, *dark)
+        o.paste(foot, (16, 32)); o.paste(key(gs(12), g), (0, 16)); o.paste(key(gs(11), g), (48, 16)); return o
+    def soft(im):                                            # the foot's teal shadow, in the green of Teselia's lawn
+        a = np.array(im); q = a.astype(int); m = (q[..., 3] > 0) & (q[..., 2] > q[..., 0] + 40) & (q[..., 1] > 95); m[:28] = False; a[m, :3] = (104, 176, 92); return Image.fromarray(a)
+    return soft(one(False)), one(True), key(I.join([[19], [27], [35]]), g, I(0), I(1))
 def nature(n):
+    if n == 'KV': N = list(nature('K3')); N[1], VR['below'], N[2] = vr_trees(); return tuple(N)
     if n[0] == 'K':
         sh = KS(); i = lambda x, y: y * 140 + x; T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in (1, 2, 3)] + [i(x, y) for y in (18, 19) for x in (1, 2)], i(2, 16), i(1, 20)); g = sh(i(1, 20))
         thin = kz(1743, 124, 16, 36, 2) if n == 'K3' else kz(241, 194, 14, 30, 2)
@@ -198,7 +211,7 @@ def town(nat, fam, people=False):
     if nat == 'B8':
         for x, y in O['wood']: L.append((y, 0, thin, px(x), py(y)))
     else:
-        for x, y in trees: L.append((y + 1, 0, tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' else 0)))
+        for x, y in trees: L.append((y + 1, 0, VR['below'] if nat == 'KV' and (x, y + 2) in TREES else tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' and nat != 'KV' else 0)))
     for x, y in O['slims_']: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
@@ -214,10 +227,10 @@ def town(nat, fam, people=False):
             else: im.alpha_composite(fs[k], (px(x), py(y)))
     for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
     if nat == 'B8': old = S['B8'].join([[18, 18, 18], [18, 18, 18]])
-    else: old = kz(*KBIG[nat], 5) if nat[0] == 'K' else tree
+    else: old = kz(*KBIG[nat], 5) if nat[0] == 'K' and nat != 'KV' else tree
     L.append((11, 1, old, px(8) + 24 - old.width // 2, py(12) - old.height))
-    t2 = KZ.crop((1456, 0, 1504, 48)) if nat[0] == 'K' else tree
-    if nat != 'B8': L.append((4, 1, t2, px(7) + 8, py(5) - t2.height))
+    t2 = KZ.crop((1456, 0, 1504, 48)) if nat[0] == 'K' and nat != 'KV' else tree
+    if nat != 'B8': L.append((4, 1, t2, px(7) + 24 - t2.width // 2, py(5) - t2.height))
     bench = KZ.crop((80, 210, 112, 226)) if nat[0] == 'K' else O['bench_']
     if nat != 'B8':
         for x, y in ((2, 9), (15, 9))[:1 if fam in ('KA', 'KB') else 2]: L.append((y, 1, bench, px(x), py(y + 1) - (32 if nat[0] != 'K' else bench.height)))

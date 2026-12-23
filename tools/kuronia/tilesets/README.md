@@ -94,3 +94,12 @@ juego). Trazado propio; de Hoenn Adventures solo se tomaron ideas. Sirve de plan
 - Salidas por entrada (warp) con comportamiento de flecha: 0x65 al sur, 0x64 al norte. Oldale tiene una pieza nueva
   (0x291, el camino con 0x65) hasta que se rehaga; entonces puede volver la conexión sin corte.
 - Pruebas: `MAPA=16 scene.py …` con `v:96=0` (rescate) o `v:96=3 f:700=1 f:720=1 f:750=1` (paseo libre).
+
+## Interiors (Littleroot, sketch v2)
+
+`littleroot_interiors_v2.py` draws the rooms from two public sheets that the project's owner downloaded:
+
+- "Public Indoor Tileset From Public Tiles", compiled by ChaoticCherryCake: Kyle-Dove, Newtiteuf, Thegreatblaid
+  (deviantart.com/chaoticcherrycake/art/Public-Indoor-Tileset-From-Public-Tiles-483814875)
+- "Nuevos tiles interiores (actualizables)", free use with credit: Pablus94, Newtiteuf (plant), Seiyouh (fridge and kitchen)
+  (deviantart.com/pablus94/art/Nuevos-tiles-interiores-actualizables-Pokemon-845715260)

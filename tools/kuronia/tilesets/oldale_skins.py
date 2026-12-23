@@ -228,7 +228,8 @@ def flower_set(kind):
     f = S['B8'](4); return dict(o=f, b=f, r=f, w=f)
 T_ = -1
 def town(nat, fam, people=False):
-    N = nature(nat); gd, tree, thin, bush, rock, sign, fk = N; im = blob47(*gd) if nat in ('TE', 'TP') else gd; L = []; px = lambda x: (x + OX) * 16; py = lambda y: (y + OY) * 16
+    N = nature(nat); gd, tree, thin, bush, rock, sign, fk = N; im = blob47(*gd) if nat in ('TE', 'TP') else gd; L = []; tn = OVR.get('tone', {}); idn = lambda b: b
+    if tn: im = tn['ground'](im); tree, thin, bush = tn['tree'](tree), tn['tree'](thin), tn['bush'](bush); VR['below'] = tn['tree'](VR['below']); px = lambda x: (x + OX) * 16; py = lambda y: (y + OY) * 16
     corner = {(x, y) for x, y in O['wood'] if (x + 1, y) in O['wood'] and (x + 1, y + 1) in O['wood']}
     trees = [p for p in TREES]
     if nat == 'B8':
@@ -239,7 +240,7 @@ def town(nat, fam, people=False):
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
     for x, y in OVR.get('signs', ns['SIGNS']): L.append((y, 1, sign, px(x), py(y + 1) - sign.height))
-    fs = flower_set(fk)
+    fs = {k: tn.get('flower', idn)(v) for k, v in flower_set(fk).items()}
     for k, l in ns['BEDS'].items():
         for x, y, v in l:
             if (x, y) in O['solid'] or (x, y) in sand or (x, y) in OVR.get('clear', ()): continue
@@ -248,7 +249,9 @@ def town(nat, fam, people=False):
                 if (b == T_).all(): continue
                 f = np.zeros((16, 16, 4), np.uint8); f[..., 0] = (b & 31) * 255 // 31; f[..., 1] = (b >> 5 & 31) * 255 // 31; f[..., 2] = (b >> 10 & 31) * 255 // 31; f[..., 3] = (b != T_) * 255; im.alpha_composite(Image.fromarray(f), (px(x), py(y)))
             else: im.alpha_composite(fs[k], (px(x), py(y)))
-    for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
+    for (b, dc), (x, y) in zip(family(fam), DOOR):
+        if tn: im = tn['shadow'](im, b, px(x) + 8 - dc[1], py(y + 1) - b.height)
+        L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
     if nat == 'B8': old = S['B8'].join([[18, 18, 18], [18, 18, 18]])
     else: old = kz(*KBIG[nat], 5) if nat[0] == 'K' and nat != 'KV' else tree
     old = OVR.get('amber', old)

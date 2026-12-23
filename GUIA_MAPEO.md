@@ -230,3 +230,16 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 
 Son opiniones de aficionados, no reglas oficiales. Leídas en diciembre de 2026 a través de resúmenes; las imágenes de los
 hilos no se pudieron ver.
+
+## Luz antes que piezas (Pueblo Escaso, v3 → v4)
+
+Joaquin: «el de Adventures se sigue viendo mejor». No faltaban objetos: fallaba la luz. Comprobar siempre el boceto **en grises**:
+
+- Tres escalones claros: bosque oscuro, césped medio, camino claro. En Adventures el césped mide 165 y el camino 209 (0-255);
+  en la v3 eran casi iguales y el pueblo se aplanaba.
+- Borde verde oscuro de 3-4 px alrededor del camino, e irregular.
+- El bosque no compite: puntas menos brillantes. Lo más saturado son tejados, flores y dos o tres árboles de acento.
+- El acento es el mismo árbol en otro color, no otra especie con otro estilo de dibujo.
+- Sombra a la derecha de cada edificio: sin ella parecen pegados encima.
+- Césped de puntos y briznas, sin degradados suaves: no casan con piezas de píxel marcado.
+

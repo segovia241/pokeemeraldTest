@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ik
 PACK = '/tmp/dl/pack/GBA-Tileset-Patches/GS Chronicles Tilesets/'
 T = -1
-OX, OY, W, H = 8, 5, 36, 32
+OX, OY, W, H = 8, 5, 44, 39
 
 def v555(a):
     a = np.asarray(a.convert('RGB') if isinstance(a, Image.Image) else a).astype(int) >> 3
@@ -175,31 +175,41 @@ done = set()
 box = lambda x0, y0, x1, y1: {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 LIGHT = [5, 6, 13, 14, 21, 22, 23, 29, 30, 31, 37, 38, 39]
 SAND = [86, 87, 92, 93, 94, 95, 100, 101, 102, 103, 109, 110, 111]
-SIGN = (16, 12)
-# The path never runs straight for long: it steps one cell at a time, opens into a
-# square around an old tree and ends in stubs at the doors.
-sand = (box(10, -5, 11, 9) | box(9, 1, 11, 3) | box(10, 5, 12, 6) | box(4, 9, 16, 10) | box(2, 10, 6, 11) | box(9, 9, 15, 11) | box(10, 10, 11, 16)
-        | box(11, 9, 15, 15) | box(10, 14, 14, 16) | box(9, 16, 13, 18) | box(6, 17, 11, 18) | box(13, 15, 16, 16))
-sand -= box(12, 12, 13, 13)
+SIGN = (14, 9)
+# The layout is that of Littleroot Town in Pokemon Hoenn Adventures (map by Master Brock and
+# Jack Johnson), at the user's request, drawn with our own tiles. Rows of cells: (y, first x, last x).
+rows = lambda r: {(x, y) for y, a, b in r for x in range(a, b + 1)}
+sand = rows([(y, 10, 11) for y in range(-5, 10)] + [(9, 9, 11), (10, 5, 16), (10, 19, 22), (11, 5, 22), (12, 11, 20), (13, 14, 17),
+             (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 20), (19, 19, 21), (20, 19, 21), (21, 19, 21),
+             (22, 12, 20), (23, 12, 20), (19, 5, 7), (20, 5, 7)])
 light = set()
 light -= {(x + a, y + b) for x, y in sand for a in (-1, 0, 1) for b in (-1, 0, 1)}
 area(light, LIGHT, 30); area(sand, SAND, 103)
 
-# The lake, west of the lab: its shore comes down in steps and the wood closes the rest.
-lake = box(-2, 11, -1, 11) | box(-3, 12, 0, 12) | box(-4, 13, 1, 16)
+# The lake: its shore comes down in steps beside the path.
+lake = rows([(13, 11, 12), (14, 10, 12), (15, 10, 14), (16, 10, 16), (17, 10, 16), (18, 10, 18), (19, 8, 18), (20, 8, 18)])
 for x, y in sorted(lake):
-    w = lambda a, b: (x + a, y + b) in lake or y + b > 16
+    w = lambda a, b: (x + a, y + b) in lake or y + b > 20
     n, e, o = w(0, -1), w(1, 0), w(-1, 0)
     i = 8 if not n and not o else 10 if not n and not e else 9 if not n else 16 if not o else 18 if not e else 32 if not w(-1, -1) else 25 if not w(1, -1) else 0
     ground[at(x, y)] = gs(17 if i or (x + 2 * y) % 3 == 0 else 238)
     if i: put(cover, x, y, shore(i))
     solid.add((x, y)); done.add((x, y)); water.add((x, y))
 
-# The wood: trees on a 2x2 grid; per row, where it opens. Its edge goes in and out.
-OPEN = {-1: (10,), 1: (6, 8, 10, 12), 3: range(2, 18, 2), 5: range(2, 20, 2), 7: range(0, 20, 2), 9: range(0, 20, 2),
-        11: range(-4, 20, 2), 13: range(-4, 20, 2), 15: range(-4, 20, 2), 17: range(4, 20, 2), 19: range(6, 20, 2)}
-wood = {(x, y) for x in range(-OX, W - OX, 2) for y in range(-OY - 2, H - OY + 2, 2)
-        if x not in OPEN.get(y, (10,) if y < 0 else ())}
+for x in range(8, 19):                                               # the south shore: a thin rim on the lawn
+    g = ground[at(x, 21)]; c0, c1 = (3 if x == 8 else 0), (13 if x == 18 else 16)
+    for k, col in enumerate(('#8b6252', '#b4835a', '#5ab494')): g[k, c0:c1] = hexv(col)
+    done.add((x, 21))
+
+# The wood: trees of 2x2 cells, by their top left cell.
+at_y = lambda y, *xs: {(x, y) for x in xs}
+wood = (at_y(-1, 0, 2, 4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 26) | at_y(1, 0, 2, 4, 6, 14, 16, 18, 20, 22, 24, 26)
+        | at_y(3, 0, 2, 13, 15, 17, 19, 26) | at_y(5, 0, 2, 13, 15, 17, 19, 26) | at_y(7, 0, 15, 17, 26)
+        | {(0, y) for y in range(11, 29, 2)} | {(2, y) for y in range(21, 29, 2)} | {(4, y) for y in range(23, 29, 2)}
+        | at_y(23, 8, 10) | {(x, y) for x in range(6, 22, 2) for y in range(26, 36, 2)}
+        | {(24, y) for y in range(10, 36, 2)} | {(26, y) for y in range(9, 29, 2)} | {(20, 14), (22, 14), (22, 16), (22, 21), (22, 23), (22, 25), (22, 27)}
+        | {(x, y) for x in range(-OX, 36, 2) for y in range(-7, 36, 2) if (x < 0 or x >= 28 or y < -1 or y > 28) and x != 10 and not (y > 28 and (6 <= x < 22 or x == 24))}
+        )
 for x, y in sorted(wood, key=lambda p: p[1]):
     below, above = (x, y + 2) in wood, (x, y - 2) in wood
     for r, ids in ((0, (27, 28)), (1, (52, 44) if below else (35, 36))):
@@ -224,41 +234,40 @@ def shade(x, y0, y1):
 house = cut(join(ikb, [[662, 729 + 0, 730, 731, 662], R(736, 5), R(744, 5), R(752, 5), R(760, 5), R(768, 5)]), BG)
 lab = cut(join(ikb, [R(784, 5) + [662, 662], R(792, 7), R(800, 7), R(808, 7), R(816, 7)]), BG)
 lab[:, 6 * 16 + 5:] = T                                              # the lab without its side fence
-obj(house[:, ::-1], 2, 3, 2, 2); obj(house, 13, 3, 2, 2)
-obj(lab, 4, 12, 1, 1); solid.discard((10, 13)); solid |= {(10, y) for y in range(14, 17)}
-shade(7, 5, 8); shade(18, 5, 8)
-doors = [(5, 8), (14, 8), (7, 16)]
-obj(cut(join(ikb, [[99], [107]])), 7, 7, 1, 1)                       # Brendan's letterbox
-obj(cut(join(ikb, [[856], [864]])), 12, 7, 1, 1)                     # May's
-obj(cut(join(ikb, [[92], [100]])), SIGN[0], SIGN[1] - 1, 1, 1)       # the town's board, by the square
-obj(cut(ikb(76)), 5, 17, 0, 0)                                       # the lab's plate
+obj(house, 4, 3, 2, 2); obj(house, 21, 3, 2, 2)
+obj(lab, 3, 14, 1, 1); solid.discard((9, 15)); solid |= {(9, y) for y in range(16, 19)}
+shade(9, 5, 8)
+doors = [(5, 8), (22, 8), (6, 18)]
+tip = np.where(np.isin(ikb(456), np.unique(ikb(300))) | (np.arange(16)[:, None] < 8), T, ikb(456))
+def slim(x, y):
+    """A thin tree, as the hedges are made of: its body at (x, y), its tip over the cell above."""
+    put(cover, x, y, cut(ikb(170))); put(over, x, y - 1, tip); solid.add((x, y))
+for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (21, 12), (22, 12), (21, 17), (23, 19)]
+                   + [(x, 13) for x in range(3, 11)] + [(x, 24) for x in range(13, 21)], key=lambda p: p[1]): slim(x, y)
+obj(cut(join(ikb, [[99], [107]])), 3, 8, 1, 1)                       # Brendan's letterbox
+obj(cut(join(ikb, [[856], [864]])), 20, 8, 1, 1)                     # May's
+obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
+obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
 def fence(x, y, n): obj(cut(join(ikb, [[827] + [828] * (n - 2) + [829]])), x, y, 0, 0)
+fence(8, 1, 2); fence(12, 1, 2); fence(1, 9, 2)
 def row(ids, x, y):
     for k, i in enumerate(ids): put(cover, x + k, y, flower(i))
-fence(7, 1, 2); fence(12, 1, 2); fence(14, 17, 3)                    # the way in, and the garden
-row((26, 4, 334), 7, 4); row((4, 26), 12, 3); row((4, 26, 4), 2, 12); row((26, 4), 2, 13); row((4, 334, 4), 17, 9)
-row((4, 26, 4, 334), 14, 18); row((334, 4, 26, 4, 26), 14, 19); row((26, 4), 8, 19)
-def rock(x, y): obj(cut(join(ikb, [R(232, 3), R(240, 3), R(248, 3)])), x, y, 0, 0)
-rock(17, 11)
-for x, y in ((0, 8), (1, 8), (8, 6), (12, 2), (18, 7), (3, 15), (12, 19), (13, 19), (17, 15), (18, 15)): obj(cut(ikb(50)), x, y, 0, 0)
-for x, y in ((0, 10), (18, 5), (7, 19), (18, 16)): obj(cut(ikb(57)), x, y, 0, 0)
-tree(12, 11)                                                         # the old tree of the square
-for k, i in enumerate((453, 454, 455)):                              # a jetty
-    ground[at(k - 1, 14)] = gs(238); cover[at(k - 1, 14)] = ikb(i); solid.discard((k - 1, 14)); water.discard((k - 1, 14))
+row((26, 4, 334), 6, 9); row((4,), 2, 10); row((26,), 13, 13); row((4, 334), 13, 14); row((26,), 19, 13); row((4,), 19, 15)
+row((4,), 21, 18); row((4, 334), 6, 22); row((4, 26), 6, 23); row((26,), 12, 3)
+for x, y in ((5, 9), (22, 9)): ground[at(x, y)] = gs(34); done.add((x, y))
+for x, y in ((12, 9), (2, 13), (23, 11), (21, 22)): obj(cut(ikb(57)), x, y, 0, 0)
 # tufts and clover, in small groups, where nothing else stands
-for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(-2, 20) for y in range(1, 21) if (x // 2 * 7 + y // 2 * 11) % 3 == 0 and (x * 3 + y) % 4 < 2]:
+for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(0, 28) for y in range(0, 26) if (x // 2 * 7 + y // 2 * 11) % 2 == 0 and (x * 3 + y) % 4 < 2]:
     s = at(x, y)
     if (x, y) not in done and (cover[s] == T).all() and (ground[s] == GRASS).all(): ground[s] = gs(i)
 for d in doors: solid.add(d)
 
-need = box(10, 0, 11, 9) | box(8, 2, 9, 3) | box(3, 9, 16, 10) | {(14, 14), (12, 16), (0, 14), (7, 17), (8, 11), (2, 10), (6, 10), (6, 9)}
-assert not need & solid, sorted(need & solid)
 seen = {(10, 10)}; todo = [(10, 10)]
 while todo:
     x, y = todo.pop()
     for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if inside(*n) and n not in seen and n not in solid: seen.add(n); todo.append(n)
-assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (-1, 14), (14, 14), (7, 17)} <= seen
+assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (12, 22), (11, 21)} <= seen
 escaped = [p for p in seen if p[0] in (-OX, W - OX - 1) or p[1] == H - OY - 1]; assert not escaped, escaped
 
 beh = {d: 0x69 for d in doors}

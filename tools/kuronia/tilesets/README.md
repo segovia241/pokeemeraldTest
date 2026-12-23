@@ -14,15 +14,16 @@ y copiarse a `/tmp/kt` (`python3 -I /tmp/kt/town.py`).
 Un solo par de tilesets en formato Esmeralda (512/512 tiles, 6+7 paletas), con las paletas de los propios paquetes:
 `remaster_general` (primario, para cualquier mapa: naturaleza de GS; Centro, Tienda, Gimnasio y mobiliario de Ikarus)
 y `remaster_littleroot` (secundario: casas, laboratorio). Bocetos: `previews/mapa/{villa_raiz_remasterizada,tileset_fusion}.png`.
-La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mide 36x32: el pueblo original de 20x20 con 8 celdas de bosque a los lados, 5 arriba y 7 abajo.
-**Falta** (tras el visto bueno): escribir los ficheros del juego, el borde y `map.json`. Posiciones en coordenadas del
-pueblo (sumar 8,5): puertas (5,8) (14,8) (7,16); carteles (7,8) (12,8), pueblo (16,12), laboratorio (5,17); señor gordo (14,14); chico (12,16).
-Revisar `scripts.inc` de Villa Raíz (salida del laboratorio) porque la puerta vuelve a su sitio original.
+La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mide 44x39: 28x28 de pueblo con 8 celdas de bosque a los lados, 5 arriba y 6 abajo.
+**Falta** (tras el visto bueno): escribir los ficheros del juego, el borde y `map.json`. Coordenadas del pueblo (sumar 8,5):
+puertas (5,8) (22,8) (6,18); buzones (3,9) (20,9); cartel del pueblo (14,9); laboratorio (4,19). La casa derecha está 8
+celdas más allá que en Esmeralda: hay que rehacer las posiciones y recorridos de `scripts.inc` (Aura/Bruno, mamá, Abedul).
 
 ### Cómo mapear (visto en los mapas que publicó Hoenn Adventures)
 
 Se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, página 3) y los mapas de la ROM que aportó el
-usuario, solo para aprender. Ni su arte ni sus mapas están en este repo, y Villa Raíz tiene un trazado propio.
+usuario, solo para aprender. Su arte no está en este repo. **El trazado de Villa Raíz sí es el suyo**, a petición del usuario, dibujado con nuestros
+tiles; conviene pedirles permiso antes de publicar. La versión de trazado propio está en el commit `ef3faeaea9`.
 
 1. Compacto: los edificios casi se tocan con el bosque; nada de campos vacíos ni pasillos largos.
 2. El camino cambia de ancho, se escalona una celda cada pocas y acaba en muñones ante las puertas.
@@ -46,5 +47,7 @@ Thunderdove, William GF, WesleyFG, Zetavares852, 674521, Heavy-Metal-Lover.
 
 **GS Chronicles**: Ruki Studios, Gold, Dsaster, Pokemon-Diamond, The Red-Ex, WesleyFG, epicday, CnickC, Kyledove,
 Scarex, Anonyboy, Chaos Rush, zetavares.
+
+**Trazado de Villa Raíz**: Pokémon Hoenn Adventures, mapas de Master Brock y Jack Johnson (Team Hoenn).
 
 Hojas ya separadas de ambos: Elvie (Facets).

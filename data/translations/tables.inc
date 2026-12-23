@@ -85,6 +85,45 @@ KTr_es_Start:
 	.4byte gText_ThrewAwayVar2Var1s, KTr_es_77
 	.4byte Kuronia_Text_TestGiverAsk, KTr_es_78
 	.4byte Kuronia_Text_TestGiverDone, KTr_es_79
+	.4byte gKSummaryText_Info, KTr_es_80
+	.4byte gKSummaryText_Stats, KTr_es_81
+	.4byte gKSummaryText_Moves, KTr_es_82
+	.4byte gKSummaryText_Train, KTr_es_83
+	.4byte gKSummaryText_Profile, KTr_es_84
+	.4byte gKSummaryText_Number, KTr_es_85
+	.4byte gKSummaryText_Species, KTr_es_86
+	.4byte gKSummaryText_OT, KTr_es_87
+	.4byte gKSummaryText_Item, KTr_es_88
+	.4byte gKSummaryText_None, KTr_es_89
+	.4byte gKSummaryText_Exp, KTr_es_90
+	.4byte gKSummaryText_ToNext, KTr_es_91
+	.4byte gKSummaryText_Nature, KTr_es_92
+	.4byte gKSummaryText_Met, KTr_es_93
+	.4byte gKSummaryText_Egg, KTr_es_94
+	.4byte gKSummaryText_EggWait, KTr_es_95
+	.4byte gKSummaryText_HP, KTr_es_96
+	.4byte gKSummaryText_Attack, KTr_es_97
+	.4byte gKSummaryText_Defense, KTr_es_98
+	.4byte gKSummaryText_SpAtk, KTr_es_99
+	.4byte gKSummaryText_SpDef, KTr_es_100
+	.4byte gKSummaryText_Speed, KTr_es_101
+	.4byte gKSummaryText_Ability, KTr_es_102
+	.4byte gKSummaryText_Power, KTr_es_103
+	.4byte gKSummaryText_Accuracy, KTr_es_104
+	.4byte gKSummaryText_ViewStats, KTr_es_105
+	.4byte gKSummaryText_Atk, KTr_es_106
+	.4byte gKSummaryText_Spe, KTr_es_107
+	.4byte gKSummaryText_SpD, KTr_es_108
+	.4byte gKSummaryText_SpA, KTr_es_109
+	.4byte gKSummaryText_HintPage, KTr_es_110
+	.4byte gKSummaryText_HintMoves, KTr_es_111
+	.4byte gKSummaryText_HintView, KTr_es_112
+	.4byte gKSummaryText_HintBack, KTr_es_113
+	.4byte gKSummaryText_HintSwap, KTr_es_114
+	.4byte gKSummaryText_HintDone, KTr_es_115
+	.4byte gKSummaryText_HintForget, KTr_es_116
+	.4byte gKSummaryText_HintCancel, KTr_es_117
+	.4byte gKSummaryText_HintCantForget, KTr_es_118
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -252,4 +291,82 @@ KTr_es_78: @ Kuronia_Text_TestGiverAsk
 	.string "Puedo darte un equipo y objetos para\nhacer pruebas. Tu equipo se reemplazará.\p¿Los quieres?$"
 KTr_es_79: @ Kuronia_Text_TestGiverDone
 	.string "Listo: seis POKéMON en varios estados\ny la mochila llena de objetos.$"
+KTr_es_80: @ gKSummaryText_Info
+	.string "INFO$"
+KTr_es_81: @ gKSummaryText_Stats
+	.string "STATS$"
+KTr_es_82: @ gKSummaryText_Moves
+	.string "MOVS.$"
+KTr_es_83: @ gKSummaryText_Train
+	.string "ENTR.$"
+KTr_es_84: @ gKSummaryText_Profile
+	.string "PERFIL$"
+KTr_es_85: @ gKSummaryText_Number
+	.string "N.º$"
+KTr_es_86: @ gKSummaryText_Species
+	.string "Especie$"
+KTr_es_87: @ gKSummaryText_OT
+	.string "EO$"
+KTr_es_88: @ gKSummaryText_Item
+	.string "Objeto$"
+KTr_es_89: @ gKSummaryText_None
+	.string "Ninguno$"
+KTr_es_90: @ gKSummaryText_Exp
+	.string "Puntos Exp.$"
+KTr_es_91: @ gKSummaryText_ToNext
+	.string "Sig. nivel$"
+KTr_es_92: @ gKSummaryText_Nature
+	.string "Naturaleza {STR_VAR_1}.$"
+KTr_es_93: @ gKSummaryText_Met
+	.string "Hallado: Nv.{STR_VAR_1}, {STR_VAR_2}.$"
+KTr_es_94: @ gKSummaryText_Egg
+	.string "Un Huevo Pokémon.$"
+KTr_es_95: @ gKSummaryText_EggWait
+	.string "¿Qué saldrá de él?$"
+KTr_es_96: @ gKSummaryText_HP
+	.string "PS$"
+KTr_es_97: @ gKSummaryText_Attack
+	.string "Ataque$"
+KTr_es_98: @ gKSummaryText_Defense
+	.string "Defensa$"
+KTr_es_99: @ gKSummaryText_SpAtk
+	.string "At. Esp.$"
+KTr_es_100: @ gKSummaryText_SpDef
+	.string "Def. Esp.$"
+KTr_es_101: @ gKSummaryText_Speed
+	.string "Velocidad$"
+KTr_es_102: @ gKSummaryText_Ability
+	.string "HABILIDAD$"
+KTr_es_103: @ gKSummaryText_Power
+	.string "Pot.$"
+KTr_es_104: @ gKSummaryText_Accuracy
+	.string "Prec.$"
+KTr_es_105: @ gKSummaryText_ViewStats
+	.string "Stats$"
+KTr_es_106: @ gKSummaryText_Atk
+	.string "Atq$"
+KTr_es_107: @ gKSummaryText_Spe
+	.string "Vel$"
+KTr_es_108: @ gKSummaryText_SpD
+	.string "DfE$"
+KTr_es_109: @ gKSummaryText_SpA
+	.string "AtE$"
+KTr_es_110: @ gKSummaryText_HintPage
+	.string "Página$"
+KTr_es_111: @ gKSummaryText_HintMoves
+	.string "Movs.$"
+KTr_es_112: @ gKSummaryText_HintView
+	.string "Vista$"
+KTr_es_113: @ gKSummaryText_HintBack
+	.string "Atrás$"
+KTr_es_114: @ gKSummaryText_HintSwap
+	.string "Cambiar$"
+KTr_es_115: @ gKSummaryText_HintDone
+	.string "Listo$"
+KTr_es_116: @ gKSummaryText_HintForget
+	.string "Olvidar$"
+KTr_es_117: @ gKSummaryText_HintCancel
+	.string "Cancelar$"
+KTr_es_118: @ gKSummaryText_HintCantForget
+	.string "¡No se puede olvidar!$"
 

@@ -50,8 +50,8 @@ HEAD_PAL = [(0, 255, 0), (8, 10, 18), (60, 150, 230)] + [(16, 22, 36), (40, 58, 
 
 def head():
     im = ps.indexed(240, 16, HEAD_PAL); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 15), fill=H_BG)
-    for i in range(4):
-        x = 6 + i * 44; poly = [(x + 6, 1), (x + 44, 1), (x + 38, 12), (x, 12)]; d.polygon(poly, fill=3 + 2 * i); d.line(poly + [poly[0]], fill=4 + 2 * i)
+    for i in range(3):
+        x = 6 + i * 58; poly = [(x + 6, 1), (x + 58, 1), (x + 52, 12), (x, 12)]; d.polygon(poly, fill=3 + 2 * i); d.line(poly + [poly[0]], fill=4 + 2 * i)
     d.line((0, 15, 239, 15), fill=H_LINE); im.save(OUT + 'head.png'); ps.write_pal(OUT + 'head.pal', HEAD_PAL)
 
 def marks():

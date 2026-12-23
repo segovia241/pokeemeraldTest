@@ -7,10 +7,10 @@
 // with a leaning tab per page, the Pokemon at the right in a region of its type's color under the party menu's
 // plate (name, gender, level, state, types, HP), and at the left one page of cards:
 //   INFO   number, species, original trainer and ID, held item; experience; nature and where it was met
-//   STATS  the six stats with bars (the nature's raised and lowered ones colored); the ability
+//   STATS  a chart of the six stats, or of the IVs, or of the EVs (START changes which), their numbers beside it
+//          (the nature's raised and lowered ones colored), the Tera type; the ability
 //   MOVES  the four moves as plates of their types' colors; the chosen one's category, power, accuracy and text.
 //          A enters them to change their order. With a move to learn it is a fifth plate, and A picks which to forget.
-//   TRAIN  a chart of the six stats, or the IVs, or the EVs (START changes which); the Tera type
 // Left and right (or L and R) change page, up and down change Pokemon, B leaves.
 //
 // It takes the place of the game's own (src/pokemon_summary_screen.c), whose two ways in call KSummary_Open. Not

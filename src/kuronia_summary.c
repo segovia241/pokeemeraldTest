@@ -52,7 +52,7 @@ enum { FT_WHITE = 5, FT_SHADE, FT_KEY, FT_KEY_BAND, FT_KEY_EDGE };
 
 enum { PAL_FIELD, PAL_CARD, PAL_MOVES, PAL_HEAD = PAL_MOVES + MAX_MON_MOVES + 1, PAL_FOOT };
 enum { WIN_LEFT, WIN_SIDE, WIN_BOTTOM, WIN_MOVES, WIN_HEAD = WIN_MOVES + MAX_MON_MOVES + 1, WIN_FOOT };
-enum { PAGE_INFO, PAGE_STATS, PAGE_MOVES, PAGE_TRAIN, PAGE_COUNT };
+enum { PAGE_INFO, PAGE_STATS, PAGE_MOVES, PAGE_COUNT };
 enum { VIEW_STATS, VIEW_IVS, VIEW_EVS, VIEW_COUNT };
 
 #define TOP             16
@@ -580,7 +580,7 @@ static void HidePageSprites(void)
 
 static void DrawHead(void)
 {
-    static const u8 *const sNames[PAGE_COUNT] = {gKSummaryText_Info, gKSummaryText_Stats, gKSummaryText_Moves, gKSummaryText_Train};
+    static const u8 *const sNames[PAGE_COUNT] = {gKSummaryText_Info, gKSummaryText_Stats, gKSummaryText_Moves};
     u8 *text;
     u32 i;
 
@@ -589,7 +589,7 @@ static void DrawHead(void)
     {
         u8 colors[3] = {TEXT_COLOR_TRANSPARENT, i == sS->page ? HD_WHITE : HD_SOFT, HD_INK};
 
-        AddTextPrinterParameterized3(WIN_HEAD, FONT_SMALL, 6 + i * 44 + 22 - GetStringWidth(FONT_SMALL, sNames[i], 0) / 2, 0, colors, TEXT_SKIP_DRAW, sNames[i]);
+        AddTextPrinterParameterized3(WIN_HEAD, FONT_SMALL, 6 + i * 58 + 29 - GetStringWidth(FONT_SMALL, sNames[i], 0) / 2, 0, colors, TEXT_SKIP_DRAW, sNames[i]);
     }
     {
         u8 colors[3] = {TEXT_COLOR_TRANSPARENT, HD_WHITE, HD_INK};
@@ -641,9 +641,9 @@ static void DrawFoot(void)
             x = Hint(x, gKSummaryText_KeyPage, gKSummaryText_HintPage);
         if (!sS->lockMon && sS->max > 0)
             x = Hint(x, gKSummaryText_KeyMon, gKSummaryText_HintMon);
-        if ((sS->page == PAGE_STATS || sS->page == PAGE_MOVES) && !sS->lockMoves && !sS->isEgg)
+        if (sS->page == PAGE_MOVES && !sS->lockMoves && !sS->isEgg)
             x = Hint(x, gKSummaryText_KeyA, gKSummaryText_HintMoves);
-        if (sS->page == PAGE_TRAIN)
+        if (sS->page == PAGE_STATS)
             x = Hint(x, gKSummaryText_KeyStart, gKSummaryText_HintView);
         x = Hint(x, gKSummaryText_KeyB, gKSummaryText_HintBack);
     }
@@ -820,31 +820,78 @@ static void DrawInfo(void)
     PrintFit(WIN_LEFT, 10, 113, C_WHITE, gStringVar4, 132);
 }
 
-// The six stats in the screen's order, as the game's numbers of them
+// The six stats in the screen's order: as the game's numbers of them, and where each one's value is in each view
 static const u8 sStatIds[NUM_STATS] = {STAT_HP, STAT_ATK, STAT_DEF, STAT_SPATK, STAT_SPDEF, STAT_SPEED};
-static const u8 sStatData[NUM_STATS] = {MON_DATA_MAX_HP, MON_DATA_ATK, MON_DATA_DEF, MON_DATA_SPATK, MON_DATA_SPDEF, MON_DATA_SPEED};
+static const u8 sStatData[VIEW_COUNT][NUM_STATS] =
+{
+    {MON_DATA_MAX_HP, MON_DATA_ATK, MON_DATA_DEF, MON_DATA_SPATK, MON_DATA_SPDEF, MON_DATA_SPEED},
+    {MON_DATA_HP_IV, MON_DATA_ATK_IV, MON_DATA_DEF_IV, MON_DATA_SPATK_IV, MON_DATA_SPDEF_IV, MON_DATA_SPEED_IV},
+    {MON_DATA_HP_EV, MON_DATA_ATK_EV, MON_DATA_DEF_EV, MON_DATA_SPATK_EV, MON_DATA_SPDEF_EV, MON_DATA_SPEED_EV},
+};
 
+// One page for the stats, the IVs and the EVs (START changes which): a chart of the six at the left, their numbers
+// in a column beside it (the nature's raised and lowered ones colored), the Tera type; under them the ability.
 static void DrawStats(void)
 {
+    static const u8 *const sViews[VIEW_COUNT] = {gKSummaryText_ViewStats, gKSummaryText_ViewIVs, gKSummaryText_ViewEVs};
     static const u8 *const sNames[NUM_STATS] = {gKSummaryText_HP, gKSummaryText_Attack, gKSummaryText_Defense, gKSummaryText_SpAtk, gKSummaryText_SpDef, gKSummaryText_Speed};
-    static const u8 sPlus[] = _("+"), sMinus[] = _("-");
+    // The chart's corners clockwise from the top: HP, Attack, Defense, Speed, Sp. Def, Sp. Atk
+    static const u8 sCornerStats[NUM_STATS] = {0, 1, 2, 5, 4, 3};
+    static const s8 sCorners[NUM_STATS][2] = {{0, -30}, {26, -15}, {26, 15}, {0, 30}, {-26, 15}, {-26, -15}};
     const struct NatureInfo *nature = &gNaturesInfo[GetNature(&sS->mon)];
-    u32 values[NUM_STATS], hp = GetMonData(&sS->mon, MON_DATA_HP), most = 1, i;
     enum Ability ability = GetMonAbility(&sS->mon);
+    s16 points[NUM_STATS][2];
+    u32 values[NUM_STATS], most = 1, i;
+    s32 cx = 42, cy = 53, x = 10;
     u8 *text;
+
+    Card(WIN_LEFT, 4, 2, 142, 84, 13);
+    for (i = 0; i < VIEW_COUNT; i++)
+    {
+        Print(WIN_LEFT, x, 1, i == sS->view ? C_WHITE : C_LABEL, sViews[i]);
+        if (i == sS->view)
+            Rect(WIN_LEFT, C_WHITE, x, 13, GetStringWidth(FONT_SMALL, sViews[i], 0), 1);
+        x += GetStringWidth(FONT_SMALL, sViews[i], 0) + 8;
+    }
+    Print(WIN_LEFT, 100, 1, C_LABEL, gKSummaryText_Tera);
+    SetTypeSprite(TYPE_SPRITES - 1, GetMonData(&sS->mon, MON_DATA_TERA_TYPE), 126, TOP + 1);
 
     for (i = 0; i < NUM_STATS; i++)
     {
-        values[i] = GetMonData(&sS->mon, sStatData[i]);
-        if (i != 0 && values[i] > most)
+        values[i] = GetMonData(&sS->mon, sStatData[sS->view][i]);
+        if (values[i] > most)
             most = values[i];
     }
-    Card(WIN_LEFT, 4, 2, 142, 82, 13);
-    Print(WIN_LEFT, 10, 1, C_WHITE, gKSummaryText_Stats);
+    if (sS->view == VIEW_IVS)
+        most = MAX_PER_STAT_IVS;
+    else if (sS->view == VIEW_EVS)
+        most = MAX_PER_STAT_EVS;
+    // The chart: the outline, the ring at half, the spokes; then the area of the values
     for (i = 0; i < NUM_STATS; i++)
     {
-        s32 y = 16 + i * 11, fill;
-        u32 color = C_LABEL;
+        u32 next = (i + 1) % NUM_STATS;
+
+        Line(WIN_LEFT, C_GREY, cx + sCorners[i][0], cy + sCorners[i][1], cx + sCorners[next][0], cy + sCorners[next][1]);
+        Line(WIN_LEFT, C_HEAD, cx + sCorners[i][0] / 2, cy + sCorners[i][1] / 2, cx + sCorners[next][0] / 2, cy + sCorners[next][1] / 2);
+        Line(WIN_LEFT, C_HEAD, cx, cy, cx + sCorners[i][0], cy + sCorners[i][1]);
+    }
+    for (i = 0; i < NUM_STATS; i++)
+    {
+        s32 part = max(20, min(256, values[sCornerStats[i]] * 256 / most));
+
+        points[i][0] = cx + sCorners[i][0] * part / 256;
+        points[i][1] = cy + sCorners[i][1] * part / 256;
+    }
+    FillHexagon(WIN_LEFT, C_HEAD, points);
+    for (i = 0; i < NUM_STATS; i++)
+        Line(WIN_LEFT, C_ACCENT, points[i][0], points[i][1], points[(i + 1) % NUM_STATS][0], points[(i + 1) % NUM_STATS][1]);
+    for (i = 0; i < NUM_STATS; i++)
+        Rect(WIN_LEFT, C_WHITE, points[i][0] - 1, points[i][1] - 1, 3, 3);
+    // The numbers
+    for (i = 0; i < NUM_STATS; i++)
+    {
+        s32 y = 17 + i * 11;
+        u32 color = C_LABEL, valueColor = C_WHITE;
 
         if (nature->statUp != nature->statDown && i != 0)
         {
@@ -853,41 +900,25 @@ static void DrawStats(void)
             else if (sStatIds[i] == nature->statDown)
                 color = C_BLUE;
         }
-        Print(WIN_LEFT, 10, y, color, sNames[i]);
-        if (color != C_LABEL)
-            Print(WIN_LEFT, 12 + GetStringWidth(FONT_SMALL, sNames[i], 0), y, color, color == C_RED ? sPlus : sMinus);
-        Rect(WIN_LEFT, C_DARK, 58, y + 5, 46, 5);
-        Rect(WIN_LEFT, C_GREY, 59, y + 6, 44, 3);
-        if (i == 0)
+        if (sS->view == VIEW_IVS && values[i] == MAX_PER_STAT_IVS)
+            valueColor = C_YELLOW;
+        PrintFit(WIN_LEFT, 76, y, color, sNames[i], 48);
+        if (i == 0 && sS->view == VIEW_STATS)
         {
-            u32 bright = C_GREEN, deep = C_GREEN2;
-
-            if (hp * 5 <= values[0])
-                bright = C_RED, deep = C_RED2;
-            else if (hp * 2 <= values[0])
-                bright = C_YELLOW, deep = C_YELLOW2;
-            fill = values[0] ? hp * 44 / values[0] : 0;
-            if (hp != 0 && fill == 0)
-                fill = 1;
-            Rect(WIN_LEFT, deep, 59, y + 6, fill, 3);
-            Rect(WIN_LEFT, bright, 59, y + 7, fill, 1);
-            text = ConvertIntToDecimalStringN(gStringVar4, hp, STR_CONV_MODE_LEFT_ALIGN, 4);
+            text = ConvertIntToDecimalStringN(gStringVar4, GetMonData(&sS->mon, MON_DATA_HP), STR_CONV_MODE_LEFT_ALIGN, 4);
             *text++ = CHAR_SLASH;
             ConvertIntToDecimalStringN(text, values[0], STR_CONV_MODE_LEFT_ALIGN, 4);
-            PrintRight(WIN_LEFT, 140, y, C_WHITE, gStringVar4);
+            PrintRight(WIN_LEFT, 142, y, valueColor, gStringVar4);
         }
         else
         {
-            fill = max(1, values[i] * 44 / most);
-            Rect(WIN_LEFT, C_HEAD, 59, y + 6, fill, 3);
-            Rect(WIN_LEFT, C_ACCENT, 59, y + 7, fill, 1);
-            PrintRight(WIN_LEFT, 140, y, C_WHITE, Number(values[i]));
+            PrintRight(WIN_LEFT, 142, y, valueColor, Number(values[i]));
         }
     }
-    Card(WIN_LEFT, 4, 87, 142, 39, 13);
-    Print(WIN_LEFT, 10, 86, C_LABEL, gKSummaryText_Ability);
-    PrintRight(WIN_LEFT, 140, 86, C_WHITE, gAbilitiesInfo[ability].name);
-    PrintFit(WIN_LEFT, 8, 100, C_WHITE, gAbilitiesInfo[ability].description, 134);
+    Card(WIN_LEFT, 4, 89, 142, 37, 13);
+    Print(WIN_LEFT, 10, 88, C_LABEL, gKSummaryText_Ability);
+    PrintRight(WIN_LEFT, 140, 88, C_WHITE, gAbilitiesInfo[ability].name);
+    PrintFit(WIN_LEFT, 8, 102, C_WHITE, gAbilitiesInfo[ability].description, 134);
 }
 
 static u32 ShownMoves(void)
@@ -976,83 +1007,6 @@ static void DrawMoves(void)
     DrawMoveDetail();
 }
 
-static void DrawTrain(void)
-{
-    static const u8 *const sViews[VIEW_COUNT] = {gKSummaryText_ViewStats, gKSummaryText_ViewIVs, gKSummaryText_ViewEVs};
-    // Clockwise from the top: HP, Attack, Defense, Speed, Sp. Def, Sp. Atk
-    static const u8 *const sNames[NUM_STATS] = {gKSummaryText_HP, gKSummaryText_Atk, gKSummaryText_Def, gKSummaryText_Spe, gKSummaryText_SpD, gKSummaryText_SpA};
-    static const u8 sData[VIEW_COUNT][NUM_STATS] =
-    {
-        {MON_DATA_MAX_HP, MON_DATA_ATK, MON_DATA_DEF, MON_DATA_SPEED, MON_DATA_SPDEF, MON_DATA_SPATK},
-        {MON_DATA_HP_IV, MON_DATA_ATK_IV, MON_DATA_DEF_IV, MON_DATA_SPEED_IV, MON_DATA_SPDEF_IV, MON_DATA_SPATK_IV},
-        {MON_DATA_HP_EV, MON_DATA_ATK_EV, MON_DATA_DEF_EV, MON_DATA_SPEED_EV, MON_DATA_SPDEF_EV, MON_DATA_SPATK_EV},
-    };
-    static const s8 sCorners[NUM_STATS][2] = {{0, -30}, {26, -15}, {26, 15}, {0, 30}, {-26, 15}, {-26, -15}};
-    s16 points[NUM_STATS][2];
-    u32 values[NUM_STATS], most = 1, i;
-    s32 cx = 75, cy = 76, x = 10;
-
-    Card(WIN_LEFT, 4, 2, 142, 124, 13);
-    for (i = 0; i < VIEW_COUNT; i++)
-    {
-        Print(WIN_LEFT, x, 1, i == sS->view ? C_WHITE : C_LABEL, sViews[i]);
-        if (i == sS->view)
-            Rect(WIN_LEFT, C_WHITE, x, 13, GetStringWidth(FONT_SMALL, sViews[i], 0), 1);
-        x += GetStringWidth(FONT_SMALL, sViews[i], 0) + 8;
-    }
-    Print(WIN_LEFT, 100, 1, C_LABEL, gKSummaryText_Tera);
-    SetTypeSprite(TYPE_SPRITES - 1, GetMonData(&sS->mon, MON_DATA_TERA_TYPE), 126, TOP + 1);
-
-    for (i = 0; i < NUM_STATS; i++)
-    {
-        values[i] = GetMonData(&sS->mon, sData[sS->view][i]);
-        if (values[i] > most)
-            most = values[i];
-    }
-    if (sS->view == VIEW_IVS)
-        most = MAX_PER_STAT_IVS;
-    else if (sS->view == VIEW_EVS)
-        most = MAX_PER_STAT_EVS;
-    // The outline, the ring at half, the spokes; then the area of the values
-    for (i = 0; i < NUM_STATS; i++)
-    {
-        u32 next = (i + 1) % NUM_STATS;
-
-        Line(WIN_LEFT, C_GREY, cx + sCorners[i][0], cy + sCorners[i][1], cx + sCorners[next][0], cy + sCorners[next][1]);
-        Line(WIN_LEFT, C_HEAD, cx + sCorners[i][0] / 2, cy + sCorners[i][1] / 2, cx + sCorners[next][0] / 2, cy + sCorners[next][1] / 2);
-        Line(WIN_LEFT, C_HEAD, cx, cy, cx + sCorners[i][0], cy + sCorners[i][1]);
-    }
-    for (i = 0; i < NUM_STATS; i++)
-    {
-        s32 part = max(20, min(256, values[i] * 256 / most));
-
-        points[i][0] = cx + sCorners[i][0] * part / 256;
-        points[i][1] = cy + sCorners[i][1] * part / 256;
-    }
-    FillHexagon(WIN_LEFT, C_HEAD, points);
-    for (i = 0; i < NUM_STATS; i++)
-        Line(WIN_LEFT, C_ACCENT, points[i][0], points[i][1], points[(i + 1) % NUM_STATS][0], points[(i + 1) % NUM_STATS][1]);
-    for (i = 0; i < NUM_STATS; i++)
-        Rect(WIN_LEFT, C_WHITE, points[i][0] - 1, points[i][1] - 1, 3, 3);
-    // Each corner's name and number
-    for (i = 0; i < NUM_STATS; i++)
-    {
-        const u8 *number = Number(values[i]);
-        s32 nameWidth = GetStringWidth(FONT_SMALL, sNames[i], 0), width = nameWidth + 4 + GetStringWidth(FONT_SMALL, number, 0);
-        s32 tx, ty;
-        u32 color = (sS->view == VIEW_IVS && values[i] == MAX_PER_STAT_IVS) ? C_YELLOW : C_WHITE;
-
-        if (sCorners[i][0] == 0)
-            tx = cx - width / 2, ty = cy + (sCorners[i][1] < 0 ? -44 : 32);
-        else if (sCorners[i][0] > 0)
-            tx = cx + 31, ty = cy + sCorners[i][1] - 6;
-        else
-            tx = cx - 31 - width, ty = cy + sCorners[i][1] - 6;
-        Print(WIN_LEFT, tx, ty, C_LABEL, sNames[i]);
-        Print(WIN_LEFT, tx + nameWidth + 4, ty, color, number);
-    }
-}
-
 static void DrawPage(void)
 {
     u32 i;
@@ -1070,9 +1024,6 @@ static void DrawPage(void)
         break;
     case PAGE_MOVES:
         DrawMoves();
-        break;
-    case PAGE_TRAIN:
-        DrawTrain();
         break;
     }
     CopyWindowToVram(WIN_LEFT, COPYWIN_GFX);
@@ -1302,7 +1253,7 @@ static void HandleInput(u8 taskId)
     }
     else if (JOY_NEW(START_BUTTON))
     {
-        if (sS->page == PAGE_TRAIN)
+        if (sS->page == PAGE_STATS)
         {
             PlaySE(SE_SELECT);
             sS->view = (sS->view + 1) % VIEW_COUNT;

@@ -38,6 +38,13 @@ tiles; conviene pedirles permiso antes de publicar. La versión de trazado propi
 
 Pendiente en el primario: el borde del mar (GS 104-106) tiene algún color aproximado.
 
+### Cómo se montan los árboles
+
+- **Grande** (GS): punta 19-20, copa 27-28, pie 35-36; 52-44 si hay otro árbol justo debajo. La copa sobresale 3 píxeles
+  por lado: a la altura de 27-28 va el tile 12 en la celda izquierda y el 11 en la derecha, o se ve cortado.
+- **Delgado** (Ikarus): tres celdas, punta 19, cuerpo 27, pie 35. Sin el 35 queda a medias.
+- La punta ocupa la celda de encima: no poner ahí flores, rocas ni carteles.
+
 ## Créditos (obligatorios si se usan)
 
 **Ikarus Lost Property v2.4**: Ikarus. Correcciones: LibertyTwins. Gráficos: Alucus, ChaoticCherryCake, Cilerba,

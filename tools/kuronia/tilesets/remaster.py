@@ -206,10 +206,12 @@ at_y = lambda y, *xs: {(x, y) for x in xs}
 wood = (at_y(-1, 0, 2, 4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 26) | at_y(1, 0, 2, 4, 6, 14, 16, 18, 20, 22, 24, 26)
         | at_y(3, 0, 2, 13, 15, 17, 19, 26) | at_y(5, 0, 2, 13, 15, 17, 19, 26) | at_y(7, 0, 15, 17, 26)
         | {(0, y) for y in range(11, 29, 2)} | {(2, y) for y in range(21, 29, 2)} | {(4, y) for y in range(23, 29, 2)}
-        | at_y(23, 8, 10) | {(x, y) for x in range(6, 22, 2) for y in range(26, 36, 2)}
-        | {(24, y) for y in range(10, 36, 2)} | {(26, y) for y in range(9, 29, 2)} | {(20, 14), (22, 14), (22, 16), (22, 21), (22, 23), (22, 25), (22, 27)}
-        | {(x, y) for x in range(-OX, 36, 2) for y in range(-7, 36, 2) if (x < 0 or x >= 28 or y < -1 or y > 28) and x != 10 and not (y > 28 and (6 <= x < 22 or x == 24))}
+        | at_y(23, 8, 10) | {(x, 27) for x in range(6, 22, 2)}
+        | {(24, y) for y in range(10, 36, 2)} | {(26, y) for y in range(9, 29, 2)} | {(20, 14), (22, 15), (22, 17), (22, 21), (22, 23), (22, 25), (22, 27)}
+        | {(x, y) for x in range(-OX, 36, 2) for y in range(-7, 36, 2) if (x < 0 or x >= 28 or y < -1 or y > 28) and x != 10 and not (y > 28 and x == 24)} | {(10, y) for y in (29, 31, 33, 35)}
         )
+cells = {(x + a, y + b) for x, y in wood for a in (0, 1) for b in (0, 1)}
+GREENS = set(np.unique(GRASS)) | {hexv(c) for c in ('#5acd83', '#4ab47b', '#41a462', '#31945a', '#297b5a')}
 for x, y in sorted(wood, key=lambda p: p[1]):
     below, above = (x, y + 2) in wood, (x, y - 2) in wood
     for r, ids in ((0, (27, 28)), (1, (52, 44) if below else (35, 36))):
@@ -217,6 +219,9 @@ for x, y in sorted(wood, key=lambda p: p[1]):
             b = gs(ids[c])
             if r == 1 and below: b = np.where(np.isin(b, np.unique(GRASS)), hexv('#31945a'), b)     # no lawn shows inside the wood
             else: b = cut(b)
+            side = (x - 1, y + r) if c == 0 else (x + 2, y + r)
+            if r == 1 and side not in cells:
+                b = cut(b, GREENS)                                   # nothing beside it: no strip of green between trees
             put(cover, x + c, y + r, b); solid.add((x + c, y + r))
     if not above:
         for c in (0, 1): put(over, x + c, y - 1, cut(gs((19, 20)[c])))
@@ -238,14 +243,14 @@ obj(house, 4, 3, 2, 2); obj(house, 21, 3, 2, 2)
 obj(lab, 3, 14, 1, 1); solid.discard((9, 15)); solid |= {(9, y) for y in range(16, 19)}
 shade(9, 5, 8)
 doors = [(5, 8), (22, 8), (6, 18)]
-tip = np.where(np.isin(ikb(456), np.unique(ikb(300))) | (np.arange(16)[:, None] < 8), T, ikb(456))
 def slim(x, y):
-    """A thin tree, as the hedges are made of: its body at (x, y), its tip over the cell above."""
-    put(cover, x, y, cut(ikb(170))); put(over, x, y - 1, tip); solid.add((x, y))
-for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (21, 12), (22, 12), (21, 17), (23, 19)]
-                   + [(x, 13) for x in range(3, 11)] + [(x, 24) for x in range(13, 21)], key=lambda p: p[1]): slim(x, y)
-obj(cut(join(ikb, [[99], [107]])), 3, 8, 1, 1)                       # Brendan's letterbox
-obj(cut(join(ikb, [[856], [864]])), 20, 8, 1, 1)                     # May's
+    """A thin tree, as the hedges are made of: foot at (x, y), body and tip over the player above it."""
+    put(cover, x, y, cut(ikb(35), set(np.unique(GRASS)))); solid.add((x, y))
+    put(over, x, y - 1, cut(ikb(27))); put(over, x, y - 2, cut(ikb(19)))
+for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (22, 13), (23, 13), (21, 18)]
+                   + [(x, 13) for x in range(3, 11)] + [(x, 25) for x in range(13, 21)], key=lambda p: p[1]): slim(x, y)
+obj(cut(join(ikb, [[99], [107]]), BG), 3, 8, 1, 1)                       # Brendan's letterbox
+obj(cut(join(ikb, [[856], [864]]), BG), 20, 8, 1, 1)                     # May's
 obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
 obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
 def fence(x, y, n): obj(cut(join(ikb, [[827] + [828] * (n - 2) + [829]])), x, y, 0, 0)
@@ -253,9 +258,18 @@ fence(8, 1, 2); fence(12, 1, 2); fence(1, 9, 2)
 def row(ids, x, y):
     for k, i in enumerate(ids): put(cover, x + k, y, flower(i))
 row((26, 4, 334), 6, 9); row((4,), 2, 10); row((26,), 13, 13); row((4, 334), 13, 14); row((26,), 19, 13); row((4,), 19, 15)
-row((4,), 21, 18); row((4, 334), 6, 22); row((4, 26), 6, 23); row((26,), 12, 3)
+row((4,), 22, 19); row((4, 334), 6, 21); row((26,), 6, 22); row((26,), 12, 4)
 for x, y in ((5, 9), (22, 9)): ground[at(x, y)] = gs(34); done.add((x, y))
-for x, y in ((12, 9), (2, 13), (23, 11), (21, 22)): obj(cut(ikb(57)), x, y, 0, 0)
+for x, y in ((12, 9), (2, 13), (23, 10), (21, 22)): obj(cut(ikb(57)), x, y, 0, 0)
+obj(cut(ikb(50)), 23, 19, 0, 0)
+# A big tree's crown is 3 pixels wider than its two cells at each side: that rim goes into the cells beside it.
+for x, y in corners:
+    for nx, i in ((x - 1, 12), (x + 2, 11)):
+        if (nx, y) in corners or (nx - 1, y) in corners or not inside(nx, y): continue      # another crown closes it
+        t = at(nx, y); edge = cut(gs(i))
+        if (over[t] != T).any() and (cover[t] == T).all(): cover[t], over[t] = over[t].copy(), T       # each on a layer, so on a palette, of its own
+        layer = over if (over[t] == T).all() and (nx, y) not in wood and (cover[t] != T).any() else cover if (cover[t] == T).all() or (over[t] == T).all() else over
+        layer[t] = np.where(edge != T, edge, layer[t])
 # tufts and clover, in small groups, where nothing else stands
 for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(0, 28) for y in range(0, 26) if (x // 2 * 7 + y // 2 * 11) % 2 == 0 and (x * 3 + y) % 4 < 2]:
     s = at(x, y)

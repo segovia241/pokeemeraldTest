@@ -11,7 +11,7 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
     },
     {
         .bg = 1,
-        .charBaseIndex = 0,
+        .charBaseIndex = 2,     // Kuronia: the backdrop's tiles apart from the windows' (see kuronia_party.h)
         .mapBaseIndex = 30,
         .screenSize = 0,
         .paletteMode = 0,
@@ -29,126 +29,60 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
     },
 };
 
+// Kuronia: every place of the party is the same plate (include/kuronia_party.h), so both entries are alike.
+// Of each rectangle only what the code still reads is kept true: where the name and the level are printed, and
+// the gauge's fill.
+#define KPARTY_INFO_RECTS                                           \
+    {                                                               \
+        BlitBitmapToPartyWindow_RightColumn,                        \
+        {                                                           \
+            41,  2, 64, 16, /* Nickname */                          \
+             8, 25, 40, 16, /* Level */                             \
+           104,  0,  8, 16, /* Gender (drawn by KParty_DrawGender) */ \
+            56, 24, 64, 16, /* HP (drawn by KParty_DrawHpNumbers) */  \
+            56, 24, 64, 16, /* Max HP (the same) */                 \
+            KPARTY_GAUGE_X, KPARTY_GAUGE_Y, KPARTY_GAUGE_W, 3 /* HP bar */ \
+        },                                                          \
+        42, 17, 64, 16      /* Description text (e.g. NO USE) */    \
+    }
+
 static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =
 {
-    [PARTY_BOX_LEFT_COLUMN] =
-    {
-        BlitBitmapToPartyWindow_LeftColumn,
-        {
-            //The below are the x, y, width, and height for each of the following info
-            24, 11, 40, 13, // Nickname
-            32, 20, 32,  8, // Level
-            64, 20,  8,  8, // Gender
-            38, 37, 24,  8, // HP
-            53, 37, 24,  8, // Max HP
-            24, 35, 48,  3  // HP bar
-        },
-        12, 34, 64, 16      // Description text (e.g. NO USE)
-    },
-    [PARTY_BOX_RIGHT_COLUMN] =
-    {
-        BlitBitmapToPartyWindow_RightColumn,
-        {
-             // See above comment
-             22,  3, 40, 13, // Nickname
-             30, 12, 32,  8, // Level
-             62, 12,  8,  8, // Gender
-            102, 12, 24,  8, // HP
-            117, 12, 24,  8, // Max HP
-             88, 10, 48,  3  // HP bar
-        },
-        77, 4, 64, 16        // Description text
-    },
+    [PARTY_BOX_LEFT_COLUMN] = KPARTY_INFO_RECTS,
+    [PARTY_BOX_RIGHT_COLUMN] = KPARTY_INFO_RECTS,
 };
 
 
 // Each layout array has an array for each of the 6 party slots
 // The array for each slot has the sprite coords of its various sprites in the following order
 // Pokémon icon (x, y), held item (x, y), status condition (x, y), menu Poké Ball (x, y)
+// Kuronia: the same for every layout, from where each plate stands (its corner at (2, 1) of its window).
+#define KPARTY_SPRITE_COORDS \
+    { \
+        { 21,  14,  31,  24,  23,  31,  21,  14}, \
+        {141,  22, 151,  32, 143,  39, 141,  22}, \
+        { 21,  54,  31,  64,  23,  71,  21,  54}, \
+        {141,  62, 151,  72, 143,  79, 141,  62}, \
+        { 21,  94,  31, 104,  23, 111,  21,  94}, \
+        {141, 102, 151, 112, 143, 119, 141, 102}, \
+    }
+
 static const u8 sPartyMenuSpriteCoords[PARTY_LAYOUT_COUNT][PARTY_SIZE][4 * 2] =
 {
-    [PARTY_LAYOUT_SINGLE] =
-    {
-        { 16,  40,  20,  50,  50,  52,  16,  34},
-        {104,  18, 108,  28, 136,  27, 102,  25},
-        {104,  42, 108,  52, 136,  51, 102,  49},
-        {104,  66, 108,  76, 136,  75, 102,  73},
-        {104,  90, 108, 100, 136,  99, 102,  97},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
-    [PARTY_LAYOUT_DOUBLE] =
-    {
-        {16, 24, 20, 34, 50, 36, 16, 18},
-        {16, 80, 20, 90, 50, 92, 16, 74},
-        {104, 18, 108, 28, 136, 27, 102, 25},
-        {104, 50, 108, 60, 136, 59, 102, 57},
-        {104, 82, 108, 92, 136, 91, 102, 89},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
-    [PARTY_LAYOUT_MULTI] =
-    {
-        {16, 24, 20, 34, 50, 36, 16, 18},
-        {16, 80, 20, 90, 50, 92, 16, 74},
-        {104, 26, 106, 36, 136, 35, 102, 33},
-        {104, 50, 106, 60, 136, 59, 102, 57},
-        {104, 82, 106, 92, 136, 91, 102, 89},
-        {104, 106, 106, 116, 136, 115, 102, 113},
-    },
-    [PARTY_LAYOUT_MULTI_SHOWCASE] =
-    {
-        {16, 32, 20, 42, 50, 44, 16, 26},
-        {104, 34, 106, 44, 136, 43, 102, 41},
-        {104, 58, 106, 68, 136, 67, 102, 65},
-        {16, 104, 20, 114, 50, 116, 16, 98},
-        {104, 106, 106, 116, 136, 115, 102, 113},
-        {104, 130, 106, 140, 136, 139, 102, 137},
-    },
-    [PARTY_LAYOUT_MULTI_FULL] =
-    {
-        { 16,  40,  20,  50,  50,  52,  16,  34},
-        {104,  18, 108,  28, 136,  27, 102,  25},
-        {104,  42, 108,  52, 136,  51, 102,  49},
-        {104,  66, 108,  76, 136,  75, 102,  73},
-        {104,  90, 108, 100, 136,  99, 102,  97},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
-    [PARTY_LAYOUT_MULTI_FULL_PARTNER] =
-    {
-        { 16,  40,  20,  50,  50,  52,  16,  34},
-        {104,  18, 108,  28, 136,  27, 102,  25},
-        {104,  42, 108,  52, 136,  51, 102,  49},
-        {104,  66, 108,  76, 136,  75, 102,  73},
-        {104,  90, 108, 100, 136,  99, 102,  97},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
-    [PARTY_LAYOUT_MULTI_FULL_SHOWCASE] =
-    {
-        { 16,  40,  20,  50,  50,  52,  16,  34},
-        {104,  18, 108,  28, 136,  27, 102,  25},
-        {104,  42, 108,  52, 136,  51, 102,  49},
-        {104,  66, 108,  76, 136,  75, 102,  73},
-        {104,  90, 108, 100, 136,  99, 102,  97},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
-    [PARTY_LAYOUT_MULTI_FULL_SHOWCASE_PARTNER] =
-    {
-        { 16,  40,  20,  50,  50,  52,  16,  34},
-        {104,  18, 108,  28, 136,  27, 102,  25},
-        {104,  42, 108,  52, 136,  51, 102,  49},
-        {104,  66, 108,  76, 136,  75, 102,  73},
-        {104,  90, 108, 100, 136,  99, 102,  97},
-        {104, 114, 108, 124, 136, 123, 102, 121},
-    },
+    [PARTY_LAYOUT_SINGLE] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_DOUBLE] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI_SHOWCASE] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI_FULL] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI_FULL_PARTNER] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI_FULL_SHOWCASE] = KPARTY_SPRITE_COORDS,
+    [PARTY_LAYOUT_MULTI_FULL_SHOWCASE_PARTNER] = KPARTY_SPRITE_COORDS,
 };
-
-// Used only when both Cancel and Confirm are present
-static const u32 sConfirmButton_Tilemap[] = INCBIN_U32("graphics/party_menu/confirm_button.bin");
-static const u32 sCancelButton_Tilemap[] = INCBIN_U32("graphics/party_menu/cancel_button.bin");
 
 // Text colors for BG, FG, and Shadow in that order
 static const u8 sFontColorTable[][3] =
 {
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_DARK_GRAY},  // Default
+    {TEXT_COLOR_TRANSPARENT, 6, 7},  // Default: white with a dark edge, in a plate's palette (tools/kuronia/party_screen.py)
     {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_GREEN},      // Unused
     {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_2,  TEXT_DYNAMIC_COLOR_3},  // Gender symbol
     {TEXT_COLOR_WHITE,       TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_LIGHT_GRAY}, // Selection actions
@@ -157,324 +91,72 @@ static const u8 sFontColorTable[][3] =
     {TEXT_COLOR_WHITE,       TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_RED},  // Move relearner
 };
 
-static const struct WindowTemplate sSinglePartyMenuWindowTemplate[] =
+// Kuronia: one arrangement for every layout: two columns of plates, the right one a row of tiles lower. The
+// first window takes the tiles the old backdrop had (1 to 0x4E), the rest those of the old windows.
+static const struct WindowTemplate sKuroniaPartyMenuWindowTemplate[] =
 {
     { // Party mon 1
         .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 3,
-        .width = 10,
-        .height = 7,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 3,
-        .baseBlock = 0x63,
+        .baseBlock = 0x1,
     },
     { // Party mon 2
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 15,
         .tilemapTop = 1,
-        .width = 18,
-        .height = 3,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 4,
-        .baseBlock = 0xA9,
+        .baseBlock = 0x63,
     },
     { // Party mon 3
         .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 4,
-        .width = 18,
-        .height = 3,
+        .tilemapLeft = 0,
+        .tilemapTop = 5,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 5,
-        .baseBlock = 0xDF,
+        .baseBlock = 0xAE,
     },
     { // Party mon 4
         .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 7,
-        .width = 18,
-        .height = 3,
+        .tilemapLeft = 15,
+        .tilemapTop = 6,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 6,
-        .baseBlock = 0x115,
+        .baseBlock = 0xF9,
     },
     { // Party mon 5
         .bg = 0,
-        .tilemapLeft = 12,
+        .tilemapLeft = 0,
         .tilemapTop = 10,
-        .width = 18,
-        .height = 3,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 7,
-        .baseBlock = 0x14B,
+        .baseBlock = 0x144,
     },
     { // Party mon 6
         .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 13,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x181,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1DF,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sDoublePartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x63,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0xA9,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 1,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xEF,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 5,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x125,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 9,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x15B,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 13,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x191,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1DF,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sMultiPartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 1,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x63,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 8,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0xA9,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 2,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xEF,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 5,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0x125,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 9,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x15B,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 12,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x191,
-    },
-    [WIN_MSG] = {
-        .bg = 2,
-        .tilemapLeft = 1,
-        .tilemapTop = 15,
-        .width = 28,
-        .height = 4,
-        .paletteNum = 14,
-        .baseBlock = 0x1DF,
-    },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sShowcaseMultiPartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 2,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x63,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 3,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xA9,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 6,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xDF,
-    },
-    { // Party mon 4
-        .bg = 2,
-        .tilemapLeft = 1,
+        .tilemapLeft = 15,
         .tilemapTop = 11,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0x115,
-    },
-    { // Party mon 5
-        .bg = 2,
-        .tilemapLeft = 12,
-        .tilemapTop = 12,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x16B,
-    },
-    { // Party mon 6
-        .bg = 2,
-        .tilemapLeft = 12,
-        .tilemapTop = 15,
-        .width = 18,
-        .height = 3,
+        .width = KPARTY_WINDOW_W,
+        .height = KPARTY_WINDOW_H,
         .paletteNum = 8,
-        .baseBlock = 0x1A1,
+        .baseBlock = 0x18F,
     },
-    DUMMY_WIN_TEMPLATE
-};
-
-static const struct WindowTemplate sShowcaseMultiFullPartyMenuWindowTemplate[] =
-{
-    { // Party mon 1
-        .bg = 0,
+    [WIN_MSG] = {
+        .bg = 2,
         .tilemapLeft = 1,
-        .tilemapTop = 2,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0x63,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 3,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 5,
-        .baseBlock = 0xA9,
-    },
-    { // Party mon 3
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 6,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 6,
-        .baseBlock = 0xDF,
-    },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 1,
-        .tilemapTop = 11,
-        .width = 10,
-        .height = 7,
-        .paletteNum = 4,
-        .baseBlock = 0x115,
-    },
-    { // Party mon 5
-        .bg = 0,
-        .tilemapLeft = 12,
-        .tilemapTop = 12,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 7,
-        .baseBlock = 0x16B,
-    },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 12,
         .tilemapTop = 15,
-        .width = 18,
-        .height = 3,
-        .paletteNum = 8,
-        .baseBlock = 0x1A1,
+        .width = 28,
+        .height = 4,
+        .paletteNum = 14,
+        .baseBlock = 0x1DF,
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -487,7 +169,7 @@ static const struct WindowTemplate sCancelButtonWindowTemplate =
     .width = 6,
     .height = 2,
     .paletteNum = 3,
-    .baseBlock = 0x1C7,
+    .baseBlock = 0x3D4,
 };
 
 static const struct WindowTemplate sMultiCancelButtonWindowTemplate =
@@ -498,7 +180,7 @@ static const struct WindowTemplate sMultiCancelButtonWindowTemplate =
     .width = 6,
     .height = 2,
     .paletteNum = 3,
-    .baseBlock = 0x1C7,
+    .baseBlock = 0x3D4,
 };
 
 static const struct WindowTemplate sConfirmButtonWindowTemplate =
@@ -509,7 +191,7 @@ static const struct WindowTemplate sConfirmButtonWindowTemplate =
     .width = 6,
     .height = 2,
     .paletteNum = 3,
-    .baseBlock = 0x1D3,
+    .baseBlock = 0x3E0,
 };
 
 static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
@@ -691,38 +373,6 @@ static const struct WindowTemplate sUnusedWindowTemplate2 =
 // Plain tilemaps for party menu slots.
 // The versions with no HP bar are used by eggs, and in certain displays like registering at a battle facility.
 // There is no empty version of the main slot because it shouldn't ever be empty.
-static const u8 sSlotTilemap_Main[]      = INCBIN_U8("graphics/party_menu/slot_main.bin");
-static const u8 sSlotTilemap_MainNoHP[]  = INCBIN_U8("graphics/party_menu/slot_main_no_hp.bin");
-static const u8 sSlotTilemap_Wide[]      = INCBIN_U8("graphics/party_menu/slot_wide.bin");
-static const u8 sSlotTilemap_WideNoHP[]  = INCBIN_U8("graphics/party_menu/slot_wide_no_hp.bin");
-static const u8 sSlotTilemap_WideEmpty[] = INCBIN_U8("graphics/party_menu/slot_wide_empty.bin");
-
-// Palette offsets
-static const u8 sGenderPalOffsets[] = {11, 12};
-static const u8 sHPBarPalOffsets[] = {9, 10};
-static const u8 sPartyBoxPalOffsets1[] = {4, 5, 6};
-static const u8 sPartyBoxPalOffsets2[] = {1, 7, 8};
-static const u8 sPartyBoxNoMonPalOffsets[] = {1, 11, 12};
-
-// Palette ids
-static const u8 sGenderMalePalIds[] = {59, 60};
-static const u8 sGenderFemalePalIds[] = {75, 76};
-static const u8 sHPBarGreenPalIds[] = {57, 58};
-static const u8 sHPBarYellowPalIds[] = {73, 74};
-static const u8 sHPBarRedPalIds[] = {89, 90};
-static const u8 sPartyBoxEmptySlotPalIds1[] = {52, 53, 54};
-static const u8 sPartyBoxMultiPalIds1[] = {68, 69, 70};
-static const u8 sPartyBoxFaintedPalIds1[] = {84, 85, 86};
-static const u8 sPartyBoxCurrSelectionPalIds1[] = {116, 117, 118};
-static const u8 sPartyBoxCurrSelectionMultiPalIds[] = {132, 133, 134};
-static const u8 sPartyBoxCurrSelectionFaintedPalIds[] = {148, 149, 150};
-static const u8 sPartyBoxSelectedForActionPalIds1[] = {100, 101, 102};
-static const u8 sPartyBoxEmptySlotPalIds2[] = {49, 55, 56};
-static const u8 sPartyBoxMultiPalIds2[] = {65, 71, 72};
-static const u8 sPartyBoxFaintedPalIds2[] = {81, 87, 88};
-static const u8 sPartyBoxCurrSelectionPalIds2[] = {97, 103, 104};
-static const u8 sPartyBoxSelectedForActionPalIds2[] = {161, 167, 168};
-static const u8 sPartyBoxNoMonPalIds[] = {17, 27, 28};
 
 static const u8 *const sActionStringTable[] =
 {

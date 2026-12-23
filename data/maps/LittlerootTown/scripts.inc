@@ -78,7 +78,7 @@ LittlerootTown_EventScript_SetExitedHouseAfterLatiSSTicketEvent::
 	return
 
 LittlerootTown_EventScript_MoveMomToMaysDoor::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 13
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 15
 	return
 
 LittlerootTown_EventScript_SetTwinPos::
@@ -105,7 +105,7 @@ LittlerootTown_EventScript_SetMomInFrontOfDoorMale::
 	return
 
 LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 16
 	return
 
 LittlerootTown_OnFrame:
@@ -128,7 +128,7 @@ LittlerootTown_EventScript_StepOffTruckMale::
 LittlerootTown_EventScript_StepOffTruckFemale::
 	lockall
 	setvar VAR_0x8004, 30
-	setvar VAR_0x8005, 13
+	setvar VAR_0x8005, 15
 	call LittlerootTown_EventScript_GoInsideWithMom
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 8
@@ -244,8 +244,68 @@ LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeMale::
 	end
 
 LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale::
-	setobjectxy LOCALID_LITTLEROOT_RIVAL, 29, 15
-	setobjectxy LOCALID_LITTLEROOT_BIRCH, 30, 15
+	setobjectxy LOCALID_LITTLEROOT_RIVAL, 29, 17
+	setobjectxy LOCALID_LITTLEROOT_BIRCH, 30, 17
+	end
+
+LittlerootTown_EventScript_Lotad::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_LOTAD, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Lotad, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+LittlerootTown_EventScript_Surskit::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_SURSKIT, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Surskit, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+LittlerootTown_EventScript_Taillow::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TAILLOW, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Taillow, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+LittlerootTown_EventScript_Skitty::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Skitty, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+LittlerootTown_EventScript_Zigzagoon::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ZIGZAGOON, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Zigzagoon, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+LittlerootTown_EventScript_Beautifly::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_BEAUTIFLY, CRY_MODE_NORMAL
+	msgbox LittlerootTown_Text_Beautifly, MSGBOX_DEFAULT
+	waitmoncry
+	release
 	end
 
 LittlerootTown_EventScript_FatMan::
@@ -496,7 +556,7 @@ LittlerootTown_EventScript_SetHomeDoorCoordsMale::
 
 LittlerootTown_EventScript_SetHomeDoorCoordsFemale::
 	setvar VAR_0x8009, 30
-	setvar VAR_0x800A, 13
+	setvar VAR_0x800A, 15
 	return
 
 LittlerootTown_EventScript_MomNoticePlayerMale::
@@ -1055,3 +1115,20 @@ LittlerootTown_Text_BirchSomethingToShowYouAtLab:
 	.string "I have something to show you.\n"
 	.string "Let's go to my LAB.$"
 
+LittlerootTown_Text_Lotad:
+	.string "Lotad: Lo-lotad!$"
+
+LittlerootTown_Text_Surskit:
+	.string "Surskit: Skiiit…$"
+
+LittlerootTown_Text_Taillow:
+	.string "Taillow: Taii, taillow!$"
+
+LittlerootTown_Text_Skitty:
+	.string "Skitty: Myaa!$"
+
+LittlerootTown_Text_Zigzagoon:
+	.string "Zigzagoon: Zigzaag!$"
+
+LittlerootTown_Text_Beautifly:
+	.string "Beautifly: Beau, beau.$"

@@ -57,9 +57,9 @@ Scarex, Anonyboy, Chaos Rush, zetavares.
 
 Hojas ya separadas de ambos: Elvie (Facets).
 
-## Trazado asimétrico (boceto, aún no está en la ROM)
+## Trazado asimétrico (en la ROM)
 
-`remaster_asym.py OUT` recompone Villa Raíz con las mismas piezas. "Cuadrado", para el usuario, es **simétrico**;
+`remaster.py OUT` compone Villa Raíz con las mismas piezas. "Cuadrado", para el usuario, es **simétrico**;
 probó un trazado de curvas y no gustó: se conservan los bordes nítidos por casillas.
 - Nada en espejo ni repetido a la misma distancia: casas a distinta altura, setos en grupos de 1 a 5 y de fondo variable,
   bancos separados, lago con un solo lado escalonado.
@@ -76,6 +76,6 @@ whackahack.com/foro/threads/tutorial-de-mapping.47749 y pokemon-kanto-redemption
 2. Mezclar tamaños de árbol: los grandes dan la forma, los pequeños deforman el borde. Un solo estilo (filas o disperso) por mapa.
 3. Cortar la vista recta de la salida al borde. Caminos útiles, de 2 a 4 casillas y ancho parecido, unidos a los edificios.
 4. Cerca del 60 % de la pantalla con algo que no sea suelo, y ninguna esquina de la pantalla vacía: `map_rules.py`
-   lo mide desde cada casilla transitable (`remaster_asym.py` guarda antes `/tmp/kt/o3.pkl`).
+   lo mide desde cada casilla transitable (`remaster.py` guarda antes `/tmp/kt/o3.pkl`).
 5. Algo detrás de cada casa. Charcos de formas distintas. Flores y rocas con moderación, junto a elementos naturales.
 6. Un rasgo propio por mapa; desniveles para dar profundidad.

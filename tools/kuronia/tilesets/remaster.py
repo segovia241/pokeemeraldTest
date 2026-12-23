@@ -185,6 +185,15 @@ def lapping(b):
     near &= b == T; half = near & (np.add.outer(np.arange(16), np.arange(16)) % 2 == 0)
     return [b, np.where(half, FOAM, b), np.where(near, FOAM, b)]
 def foam_block(i): return np.where(np.isin(gs(i), np.unique(gs(17))), T, gs(i))
+def variants(b):
+    # The pair, one of its two flowers, and their mirrors: the same moving tiles, so no two beds look stamped.
+    full = np.where(b != T, b, GRASS); q = ts.anim[full.tobytes()]; g = [ts.ref(GRASS[y:y + 8, x:x + 8], 0) for y in (0, 8) for x in (0, 8)]; out = [b]
+    top, low = b.copy(), b.copy(); top[8:] = T; low[:8] = T
+    flip = lambda e: [e[1] ^ 1024, e[0] ^ 1024, e[3] ^ 1024, e[2] ^ 1024]
+    for c, e in ((top, q[:2] + g[2:]), (low, g[:2] + q[2:])): out.append(c); ts.anim.setdefault(np.where(c != T, c, GRASS).tobytes(), e)
+    for c in list(out):
+        e = ts.anim[np.where(c != T, c, GRASS).tobytes()]; m = c[:, ::-1]; out.append(m); k = np.where(m != T, m, GRASS).tobytes(); ts.anim.setdefault(k, flip(e))
+    return out
 on_lawn = lambda frames: [np.where(f != T, f, GRASS) for f in frames]
 for b in [flower(i) for i in (4, 26, 46, 334)] + [ORANGE, BLUE, RED]: ts.animate('flower', on_lawn(leaning(b)))
 ts.animate('grass', leaning(gs(2), GRASS))
@@ -192,6 +201,7 @@ ts.animate('water', [WAVES, dim, np.roll(dim, (8, 8), (0, 1)), np.roll(WAVES, (8
 for i in (8, 9, 10, 16, 18, 25, 32): ts.animate('shore', lapping(foam_block(i)))
 ts.animate('lily', [lily, np.vstack([np.full((1, 16), T), lily[:-1]])])
 NONE = np.full((16, 16), T)
+VAR = {k: variants(b) for k, b in dict(o=ORANGE, b=BLUE, r=RED, w=flower(334)).items()}
 R = lambda a, n: list(range(a, a + n))
 # --- the reusable half -------------------------------------------------------
 GS_ROWS = [[1, 2, 3, 4, 26, 46, 334, 88], [5, 6, 13, 14, 21, 22, 23, 64], [29, 30, 31, 37, 38, 39, 66, 67],
@@ -270,36 +280,37 @@ SIGN = (14, 9)
 # The layout is that of Littleroot Town in Pokemon Hoenn Adventures (map by Master Brock and
 # Jack Johnson), at the user's request, drawn with our own tiles. Rows of cells: (y, first x, last x).
 rows = lambda r: {(x, y) for y, a, b in r for x in range(a, b + 1)}
-sand = rows([(y, 10, 11) for y in range(1, 10)] + [(9, 9, 11), (10, 5, 16), (10, 19, 22), (11, 5, 22), (12, 11, 20), (13, 14, 17),
-             (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 20), (19, 19, 21), (20, 19, 21), (21, 19, 21),
-             (22, 12, 20), (23, 12, 20), (19, 5, 7), (20, 5, 7)])
+sand = rows([(y, 10, 11) for y in (1, 2, 3, 4)] + [(5, 10, 12), (6, 10, 12), (7, 11, 12), (8, 11, 12), (9, 9, 12), (10, 5, 14), (11, 5, 16), (12, 12, 23),
+             (13, 15, 23), (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 21), (19, 19, 22), (20, 19, 22), (21, 19, 21), (22, 18, 21), (23, 6, 20), (24, 9, 19),
+             (19, 5, 7), (20, 5, 7), (21, 5, 7), (22, 5, 10)])
+MAY = (21, 5)
 light = set()
 light -= {(x + a, y + b) for x, y in sand for a in (-1, 0, 1) for b in (-1, 0, 1)}
 area(light, LIGHT, 30); area(sand, SAND, 103)
 
 # The lake: its shore comes down in steps beside the path.
-lake = rows([(13, 11, 12), (14, 10, 12), (15, 10, 14), (16, 10, 16), (17, 10, 16), (18, 10, 18), (19, 8, 18), (20, 8, 18)])
+lake = rows([(13, 11, 12), (14, 10, 12), (15, 10, 14), (16, 10, 16), (17, 10, 16), (18, 10, 18), (19, 8, 18), (20, 8, 18), (21, 11, 15)])
 for x, y in sorted(lake):
-    w = lambda a, b: (x + a, y + b) in lake or y + b > 20
+    w = lambda a, b: (x + a, y + b) in lake or (b > 0 and a == 0)
     n, e, o = w(0, -1), w(1, 0), w(-1, 0)
     i = 8 if not n and not o else 10 if not n and not e else 9 if not n else 16 if not o else 18 if not e else 32 if not w(-1, -1) else 25 if not w(1, -1) else 0
     ground[at(x, y)] = gs(17 if i or (x + 2 * y) % 3 == 0 else 238)
     if i: put(cover, x, y, shore(i))
     solid.add((x, y)); done.add((x, y)); water.add((x, y))
 
-for x in range(8, 19):                                               # the south shore: a thin rim on the lawn
-    g = ground[at(x, 21)]; c0, c1 = (3 if x == 8 else 0), (13 if x == 18 else 16)
+for x, y in sorted(lake):                                            # the near shore: a thin rim on the lawn below
+    if (x, y + 1) in lake: continue
+    g = ground[at(x, y + 1)]; c0, c1 = (3 if (x - 1, y) not in lake else 0), (13 if (x + 1, y) not in lake else 16)
     for k, col in enumerate(('#8b6252', '#b4835a', '#5ab494')): g[k, c0:c1] = hexv(col)
-    done.add((x, 21))
+    done.add((x, y + 1))
 
 # The wood: trees of 2x2 cells, by their top left cell.
-at_y = lambda y, *xs: {(x, y) for x in xs}
-# In Adventures a tree's top row is y, its foot y + 2; ours has its tip, crown and foot in those same rows.
-wood = (at_y(-1, 0, 2, 4, 6, 8, *range(12, 28, 2)) | at_y(1, 0, 2, 4, 6, *range(14, 28, 2)) | at_y(3, 0, 2, 13, 15, 17, 19, 26)
-        | at_y(5, 0, 2, 13, 15, 17, 19, 26) | at_y(7, 0, 15, 17, 26) | at_y(9, 24, 26) | at_y(11, 0, 24, 26) | at_y(13, 0, 20, 22, 24, 26)
-        | at_y(15, 0, 22, 24, 26) | at_y(17, 0, 22, 24, 26) | at_y(19, 0, 2, 24, 26) | at_y(21, 0, 2, 4, 22, 24, 26)
-        | at_y(23, 0, 2, 4, 8, 10, 22, 24, 26) | {(x, y) for x in range(0, 28, 2) for y in range(25, 36, 2)}
-        | {(x, y) for x in range(-OX, 36, 2) for y in range(-9, 36, 2) if (x < 0 or x >= 28 or y < -1) and x != 10})
+ROWS = {1: [[0, 2, 4, 6], [13]], 3: [[0, 2], [14, 16, 18, 20, 22, 24, 26]], 5: [[0, 2], [15, 17, 19], [26]], 7: [[-1], [16, 18], [27]], 9: [[-2], [26]], 11: [[0], [25]],
+        13: [[-1], [22]], 15: [[0], [23]], 17: [[0], [23]], 19: [[1], [24]], 21: [[0, 2], [23]], 23: [[1, 3], [7], [21]], 25: [[0, 2, 4], [8], [21]]}
+wood = set()
+for y in range(-9, 36, 2):
+    g = ROWS.get(y, [[8], [12]] if y < 1 else [[0]]); wood |= {(x, y) for q in g for x in q}
+    wood |= {(x, y) for x in range(min(g[0]) - 2, -OX - 2, -2)} | {(x, y) for x in range(max(g[-1]) + 2, W - OX, 2)}
 wood = {(x, y + 1) for x, y in wood}
 cells = {(x + a, y + b) for x, y in wood for a in (0, 1) for b in (0, 1)}
 GREENS = set(np.unique(GRASS)) | {hexv(c) for c in ('#5acd83', '#4ab47b', '#41a462', '#31945a', '#297b5a')}
@@ -330,26 +341,34 @@ def shade(x, y0, y1):
 house = cut(join(ikb, [[662, 729 + 0, 730, 731, 662], R(736, 5), R(744, 5), R(752, 5), R(760, 5), R(768, 5)]), BG)
 lab = cut(join(ikb, [R(784, 5) + [662, 662], R(792, 7), R(800, 7), R(808, 7), R(816, 7)]), BG)
 lab[:, 6 * 16 + 5:] = T                                              # the lab without its side fence
-obj(house, 4, 3, 2, 2); obj(house, 21, 3, 2, 2)
+obj(house, 4, 3, 2, 2); obj(house, *MAY, 2, 2)
 obj(lab, 3, 14, 1, 1); solid.discard((9, 15)); solid |= {(9, y) for y in range(16, 19)}
-shade(9, 5, 8)
-doors = [(5, 8), (22, 8), (6, 18)]
+shade(9, 5, 8); shade(26, 7, 10)
+doors = [(5, 8), (22, 10), (6, 18)]
 def slim(x, y):
     """A thin tree, as the hedges are made of: foot at (x, y), body and tip over the player above it."""
     put(cover, x, y, cut(ikb(35), set(np.unique(GRASS)))); solid.add((x, y))
     put(over, x, y - 1, cut(ikb(27))); put(over, x, y - 2, cut(ikb(19)))
-for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (21, 13), (22, 13), (21, 16), (23, 20)]
-                   + [(x, 13) for x in range(3, 11)] + [(x, 25) for x in range(13, 21)], key=lambda p: p[1]): slim(x, y)
+SLIM = [(3, 8), (9, 8), (13, 5), (13, 8), (15, 9), (20, 9), (18, 10), (4, 12), (8, 12), (3, 13), (4, 13), (5, 13), (7, 13), (8, 13), (9, 13),
+        (22, 17), (23, 20), (17, 25), (14, 13), (9, 12), (11, 26), (12, 26), (14, 26), (15, 26), (16, 26), (19, 26), (20, 25), (3, 20), (6, 26)]
+for x, y in sorted(SLIM, key=lambda p: p[1]):
+    assert (x, y) not in wood and (x, y) not in sand and (x, y) not in lake, (x, y)
+    slim(x, y)
 obj(cut(join(ikb, [[99], [107]]), BG), 3, 8, 1, 1)                       # Brendan's letterbox
-obj(cut(join(ikb, [[856], [864]]), BG), 20, 8, 1, 1)                     # May's
+obj(cut(join(ikb, [[856], [864]]), BG), 20, 10 , 1, 1)                     # May's
 obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
 obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
 put(cover, 2, 9, cut(ikb(828))); solid.add((2, 9))
-for x, y in ((6, 9), (13, 13), (19, 13), (7, 22)): put(cover, x, y, ORANGE)
-for x, y in ((7, 9), (13, 14), (21, 17), (8, 22)): put(cover, x, y, BLUE)
-for x, y in ((8, 9), (12, 3), (1, 10), (14, 14), (19, 15), (9, 22), (7, 23)): put(cover, x, y, RED)
-for x, y in ((5, 9), (22, 9)): ground[at(x, y)] = gs(34); done.add((x, y))
-for x, y in ((12, 9), (2, 13), (24, 9), (4, 21), (22, 21), (12, 25), (23, 13)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
+BEDS = dict(o=[(6, 9, 0), (13, 14, 3), (11, 12, 1), (20, 14, 1), (13, 25, 3), (2, 16, 0), (24, 12, 0), (3, 23, 2), (13, 4, 2), (4, 22, 0), (16, 22, 1)], b=[(7, 9, 3), (1, 10, 0), (15, 15, 3), (3, 21, 3), (22, 18, 0), (23, 11, 3), (14, 14, 1), (10, 25, 4), (19, 11, 0)],
+            r=[(8, 9, 1), (2, 10, 3), (12, 3, 0), (13, 13, 0), (3, 22, 3), (9, 4, 4), (21, 16, 3), (20, 11, 1), (17, 22, 5), (24, 19, 3)], w=[(12, 4, 0), (14, 15, 2), (2, 17, 4), (9, 14, 1), (8, 3, 5), (16, 14, 2), (10, 21, 3), (17, 25, 0), (19, 14, 5)])
+for k, l in BEDS.items():
+    for x, y, v in l:
+        t = at(x, y)
+        if (x, y) in solid or (x, y) in done or (cover[t] != T).any() or (over[t] != T).any(): print('no bed at', x, y); continue
+        put(cover, x, y, VAR[k][v])
+for x, y in ((5, 9), (22, 11)): ground[at(x, y)] = gs(34); done.add((x, y))
+for x, y in ((14, 6), (2, 13), (13, 9), (24, 14), (17, 9), (16, 9), (9, 25), (22, 23)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
+for x, y in ((12, 2), (2, 12), (17, 21), (21, 25), (10, 12), (17, 10), (21, 17)): put(cover, x, y, cut(ikb(50))) if (cover[at(x, y)] == T).all() else None; solid.add((x, y))
 
 # A bench of our own: slatted back, seat, two legs.
 K = {'o': '#283038', 'd': '#384048', 'm': '#686860', 'l': '#909088', 'h': '#c0c0b8', 'w': '#e0e0c8', 'b': '#1070a8', 's': '#18a0e8'}
@@ -358,10 +377,10 @@ BENCH = [' ' * 32] * 10 + [wide(' o', 'o', 'o '), wide(' oh', 'w', 'ho '), wide(
          wide(' oh', 'w', 'ho '), wide(' ol', 's', 'lo '), wide(' ol', 'b', 'lo '), wide(' oo', 'o', 'oo '), wide('oh', 'w', 'ho'), wide('ow', 'h', 'wo'),
          wide('ol', 'l', 'lo'), wide('oo', 'o', 'oo'), wide('om', 'd', 'mo'), wide(' oo', ' ', 'oo '), wide(' ol', ' ', 'lo '), wide(' oo', ' ', 'oo ')]
 bench = art(BENCH, K, 32, 32)
-for bx in (8, 12):
+for bx, by in ((8, 2), (20, 15)):
     for c in (0, 1):
-        put(over, bx + c, 1, bench[:16, c * 16:c * 16 + 16]); put(cover, bx + c, 2, bench[16:, c * 16:c * 16 + 16]); solid.add((bx + c, 2))
-LILIES = {(11, 16), (15, 19)}
+        put(over, bx + c, by - 1, bench[:16, c * 16:c * 16 + 16]); put(cover, bx + c, by, bench[16:, c * 16:c * 16 + 16]); solid.add((bx + c, by))
+LILIES = {(11, 16), (12, 18), (16, 19)}
 for x, y in LILIES: ground[at(x, y)] = gs(238); cover[at(x, y)] = lily
 # A big tree's crown is 3 pixels wider than its two cells at each side: that rim goes into the cells beside it.
 for x, y in corners:
@@ -372,9 +391,8 @@ for x, y in corners:
         layer = over if (over[t] == T).all() and (nx, y) not in wood and (cover[t] != T).any() else cover if (cover[t] == T).all() or (over[t] == T).all() else over
         layer[t] = np.where(edge != T, edge, layer[t])
 # every tuft where Adventures has its own: grass blades, and little weeds
-BLADES = [(11, 0), (12, 2), (9, 3), (9, 5), (9, 6), (12, 4), (12, 6), (4, 10), (22, 10 + 13), (2, 11), (23, 11), (23, 12), (18, 13), (20, 14), (21, 18),
-          (22, 20), (6, 21), (11, 22), (21, 22), (7, 24), (21, 24), (0, 10), (23, 10)]
-WEEDS = [(9, 2), (9, 4), (12, 5), (18, 9), (19, 9), (4, 9), (3, 10), (3, 11), (23, 9), (7, 21), (10, 22), (6, 23), (21, 23), (2, 17), (2, 15), (9, 21)]
+_r = np.random.default_rng(3); _f = [(x, y) for y in range(0, 26) for x in range(-1, 28)]
+BLADES = [p for p in _f if _r.random() < .38]; WEEDS = [p for p in _f if _r.random() < .1]
 t = at(10, 13); over[t], cover[t] = np.where(cover[t] != T, cover[t], over[t]), T        # beside the lake: in front of any reflection
 for l, i in ((BLADES, 2), (WEEDS, 3)):
     for x, y in l:
@@ -387,7 +405,7 @@ while todo:
     x, y = todo.pop()
     for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if inside(*n) and n not in seen and n not in solid: seen.add(n); todo.append(n)
-assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (12, 22), (11, 21)} <= seen
+assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (12, 23)} <= seen
 escaped = [p for p in seen if p[0] in (-OX, W - OX - 1) or p[1] == H - OY - 1]; assert not escaped, escaped
 
 beh = {**{d: 0x69 for d in doors}, (10, 0): NORTH_WARP, (11, 0): NORTH_WARP}
@@ -402,9 +420,16 @@ print('town cells from the primary', int((grid < 512).sum()), '/', grid.size)
 assert len(ts.tiles[0]) <= 512 and len(ts.tiles[1]) <= 512 and max(map(len, ts.meta.values())) <= 512
 
 print('animated:', {k: (v['first'], len(v['frames'][0])) for k, v in ts.groups.items()}, 'cells left still', getattr(ts, 'still', 0))
-out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+import pickle; pickle.dump(dict(grid=grid,solid=solid,seen=seen,lake=lake,over=over,cover=cover,ground=ground,sand=sand,grass=GRASS),open('/tmp/kt/o3.pkl','wb')); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 im = np.block([[[ts.draw(grid[y, x])] for x in range(W)] for y in range(H)]) if 0 else np.concatenate([np.concatenate([ts.draw(m) for m in r], 1) for r in grid], 0)
 Image.fromarray(im).save(f'{out}/town.png')
+keep = list(ts.tiles[0]); SQ = {'flower': (0, 0, 1, 1, 0, 0, 2, 2), 'grass': (0, 0, 1, 1, 0, 0, 2, 2), 'water': (0, 0, 1, 2, 3, 3, 2, 1), 'shore': (0,) * 8, 'lily': (0, 0, 1, 1, 0, 0, 1, 1)}
+for k in range(8):
+    for name, g in ts.groups.items():
+        for i, t in enumerate(g['frames'][SQ[name][k]]): ts.tiles[0][g['first'] + i] = t
+    memo = {}; draw = lambda m: memo.setdefault(m, ts.draw(m)) if m not in memo else memo[m]
+    Image.fromarray(np.concatenate([np.concatenate([draw(m) for m in q], 1) for q in grid], 0)).save(f'{out}/f{k}.png')
+ts.tiles[0][:] = keep
 want = np.where(over != T, over, np.where(cover != T, cover, ground)); d = np.abs(rgb(want).astype(int) - im).max(-1); print('town vs art: differing pixels', int((d > 0).sum()), 'max', int(d.max()))
 for part, n in ((0, 'primary'), (1, 'secondary')):
     m = len(ts.meta[part]); a = np.zeros((-(-m // 16) * 16, 256, 3), np.uint8)

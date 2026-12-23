@@ -9667,6 +9667,10 @@ static void GetGroundEffectFlags_Reflection(struct ObjectEvent *objEvent, u32 *f
     };
     u8 reflType = ObjectEventGetNearbyReflectionType(objEvent);
 
+    // A Pokémon swimming is in the water, not over it: a reflection below would make it float.
+    if (IS_OW_MON_OBJ(objEvent) && MetatileBehavior_IsSurfableWaterOrUnderwater(objEvent->currentMetatileBehavior))
+        reflType = REFL_TYPE_NONE;
+
     if (reflType)
     {
         if (objEvent->hasReflection == 0)

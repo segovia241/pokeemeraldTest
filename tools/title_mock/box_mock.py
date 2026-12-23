@@ -547,7 +547,60 @@ def v8(state):
         kw = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + kw, 158), 3, fill=(255, 255, 255) if lit else t['key']); m.text(im, x + 3, 146, key, 'small', t['foot'] if lit else (255, 255, 255)); m.text(im, x + kw + 3, 146, what, 'small', (228, 228, 236)); x += kw + m.width(what) + 6
     return finish(im)
 
+# --- the box thought again, as the party's menu was: slanted shelves instead of a grid on a picture ------------------
+# The box is five shelves cut on the party menu's slant; the one the cursor is on widens a little and lights. At the
+# left, a field in the color of the pointed Pokemon's type holds its front picture and a plate. The boxes are tabs
+# along the top (the neighbors peek at both sides) and the party sits always in a strip over the foot.
+
+KTYPE = {'normal': ((168, 168, 120), (120, 120, 84)), 'psychic': ((248, 88, 136), (176, 56, 96)), 'dragon': ((112, 88, 248), (72, 56, 168))}
+THEME = {0: ((60, 132, 84), (46, 108, 68)), 12: ((56, 128, 176), (44, 104, 148))}       # a box's color, where its picture was
+
+def v9(state):
+    im = Image.new('RGBA', (240, 160), (20, 24, 40, 255)); d = ImageDraw.Draw(im); mode = ((200, 0, 0), (0, 96, 216))[state]
+    wall, name, prev, nxt, cursor, held = ((0, 'BOX 1', 'BOX 14', 'BOX 2', 8, None), (12, 'FAVORITES', 'BOX 1', 'BOX 3', 21, 2))[state]
+    who, folder, typ, level, item = (('Eevee', 'eevee', 'normal', 20, 'Leftovers'), ('Gardevoir', 'gardevoir', 'psychic', 45, 'Leftovers'))[state]
+    top, pitch, sh = 18, 22, 4; edge = lambda y: 96 - (y - top) * sh // pitch       # the cut between field and shelves
+    # the field, in the type's two tones, cut again on the same slant
+    a, b = KTYPE[typ]
+    for y in range(top, 128):
+        d.line((0, y, edge(y) - 1, y), fill=b); d.line((0, y, max(0, edge(y) - 40), y), fill=a)
+    im.alpha_composite(dg.front(folder), (6, 24)); d = ImageDraw.Draw(im)
+    d.polygon([(0, 92), (edge(92) - 6, 92), (edge(127) - 6, 127), (0, 127)], fill=(20, 24, 40)); d.line((0, 92, edge(92) - 6, 92), fill=(255, 255, 255))
+    m.text(im, 4, 90, who, 'small', (255, 255, 255)); m.text(im, 4, 101, 'Lv.%d' % level, 'small', (248, 208, 72)); m.text(im, 4, 112, item, 'small', (170, 182, 214))
+    im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (edge(96) - 20, 95))
+    # the shelves
+    c1, c2 = THEME[wall]; crow = cursor // 6
+    for r in range(5):
+        y0 = top + r * pitch; on = r == crow; d = ImageDraw.Draw(im)
+        for y in range(y0, y0 + pitch):
+            col = c1 if r % 2 == 0 else c2
+            if on: col = tuple(min(255, v + 34) for v in col)
+            d.line((edge(y), y, 239, y), fill=col)
+        d.line((edge(y0), y0, 239, y0), fill=tuple(int(v * 0.7) for v in c2))
+    for y in range(top, 128): d.point((edge(y), y), fill=(255, 255, 255)); d.point((edge(y) + 1, y), fill=(20, 24, 40))
+    for i, mon in enumerate(BOX):
+        r, c = i // 6, i % 6; x = 97 - r * sh + c * 22; y = top + r * pitch - 7
+        if mon and i != held: im.alpha_composite(icon(*mon), (x, y))
+    r, c = cursor // 6, cursor % 6; cx = 97 - r * sh + c * 22; cy = top + r * pitch - 7
+    if state == 1: im.alpha_composite(icon('gardevoir', 1), (cx, cy - 8)); im.alpha_composite(arrow(mode), (cx + 16, cy - 16))
+    else: im.alpha_composite(arrow(mode), (cx + 16, cy - 6))
+    # the boxes as tabs
+    d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, top - 1), fill=(12, 15, 28))
+    def tab(x0, x1, text, on):
+        d = ImageDraw.Draw(im); d.polygon([(x0 + 6, 1), (x1, 1), (x1 - 6, top - 1), (x0, top - 1)], fill=c1 if on else (36, 44, 72), outline=(255, 255, 255) if on else (70, 84, 128))
+        m.text(im, (x0 + x1) // 2 - m.width(text) // 2, 0, text, 'small', (255, 255, 255) if on else (140, 152, 190))
+    tab(-20, 58, prev, False); tab(62, 178, name, True); tab(182, 262, nxt, False)
+    # the party, always there
+    d = ImageDraw.Draw(im); d.rectangle((0, 128, 239, 145), fill=(12, 15, 28)); d.line((0, 128, 239, 128), fill=(70, 84, 128))
+    for i, mon in enumerate(PARTY):
+        x0 = 6 + i * 39; d = ImageDraw.Draw(im); d.polygon([(x0 + 5, 130), (x0 + 36, 130), (x0 + 31, 145), (x0, 145)], fill=(36, 44, 72), outline=(70, 84, 128)); im.alpha_composite(icon(*mon).crop((0, 6, 32, 24)), (x0 + 2, 128))
+    # the foot
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 239, 159), fill=(8, 10, 20)); x = 4; im.alpha_composite(arrow(mode), (x - 2, 144)); x += 16
+    for key, what in (('SEL', 'Mode'), ('START', 'Party'), ('L R', 'Box'), ('B', 'Close')):
+        kw = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + kw, 158), 3, fill=(56, 68, 112)); m.text(im, x + 3, 146, key, 'small', (255, 255, 255)); m.text(im, x + kw + 3, 146, what, 'small', (214, 222, 244)); x += kw + m.width(what) + 8
+    return finish(im)
+
 if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (20, 20, 20))
-    for i in range(2): sheet.paste(v8(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto.png')
+    for i in range(2): sheet.paste(v9(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_reinventado_boceto.png')

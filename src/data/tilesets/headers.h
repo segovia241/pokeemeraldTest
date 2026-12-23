@@ -877,6 +877,72 @@ const struct Tileset gTileset_RemasterLittleroot =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_KuroniaHouseBlue =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaHouseBlue,
+    .palettes = gTilesetPalettes_KuroniaHouseBlue,
+    .metatiles = gMetatiles_KuroniaHouseBlue,
+    .metatileAttributes = gMetatileAttributes_KuroniaHouseBlue,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaHouseBlueSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaHouseBlueSecondary,
+    .palettes = gTilesetPalettes_KuroniaHouseBlueSecondary,
+    .metatiles = gMetatiles_KuroniaHouseBlueSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaHouseBlueSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaHousePink =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaHousePink,
+    .palettes = gTilesetPalettes_KuroniaHousePink,
+    .metatiles = gMetatiles_KuroniaHousePink,
+    .metatileAttributes = gMetatileAttributes_KuroniaHousePink,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaHousePinkSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaHousePinkSecondary,
+    .palettes = gTilesetPalettes_KuroniaHousePinkSecondary,
+    .metatiles = gMetatiles_KuroniaHousePinkSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaHousePinkSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaLab =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaLab,
+    .palettes = gTilesetPalettes_KuroniaLab,
+    .metatiles = gMetatiles_KuroniaLab,
+    .metatileAttributes = gMetatileAttributes_KuroniaLab,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaLabSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaLabSecondary,
+    .palettes = gTilesetPalettes_KuroniaLabSecondary,
+    .metatiles = gMetatiles_KuroniaLabSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaLabSecondary,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_RemasterWoods =
 {
     .isCompressed = TRUE,

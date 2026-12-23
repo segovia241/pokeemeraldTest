@@ -1032,10 +1032,26 @@ static bool32 IsBuildingPCTileFrlg(u32 tileId)
     return FALSE;
 }
 
+static bool32 IsKuroniaHouse(void)
+{
+    return gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHouseBlue
+        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink;
+}
+
+// These houses' computer is two metatiles tall: its screen is in the upper one.
+static void SetKuroniaHousePCMetatiles(s32 x, s32 y, bool32 isOn)
+{
+    MapGridSetMetatileIdAt(x, y - 1, (isOn ? METATILE_KuroniaHouse_PC_OnTop : METATILE_KuroniaHouse_PC_OffTop) | MAPGRID_IMPASSABLE);
+    MapGridSetMetatileIdAt(x, y, (isOn ? METATILE_KuroniaHouse_PC_On : METATILE_KuroniaHouse_PC_Off) | MAPGRID_IMPASSABLE);
+}
+
 static bool32 IsPlayerHousePCTile(u32 tileId)
 {
     if (IS_FRLG)
         return FALSE;
+
+    if (IsKuroniaHouse())
+        return tileId == METATILE_KuroniaHouse_PC_Off || tileId == METATILE_KuroniaHouse_PC_On;
 
     return gMapHeader.mapLayout->secondaryTileset == &gTileset_BrendansMaysHouse
         && (tileId == METATILE_BrendansMaysHouse_BrendanPC_On
@@ -1140,6 +1156,13 @@ static void PCTurnOnEffect(struct Task *task)
 static void PCTurnOnEffect_SetMetatile(s16 isScreenOn, s8 dx, s8 dy)
 {
     u16 metatileId = 0;
+
+    if (IsKuroniaHouse())
+    {
+        SetKuroniaHousePCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, !isScreenOn);
+        return;
+    }
+
     if (isScreenOn)
     {
         // Screen is on, set it off
@@ -1200,6 +1223,13 @@ static void PCTurnOffEffect(void)
         break;
     default:
         break;
+    }
+
+    if (IsKuroniaHouse())
+    {
+        SetKuroniaHousePCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, FALSE);
+        DrawWholeMapView();
+        return;
     }
 
     if (gSpecialVar_0x8004 == PC_LOCATION_OTHER)

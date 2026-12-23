@@ -26,7 +26,7 @@ PEOPLE = {
     'bianca': ('WOMAN_4',), 'pokefan_m': ('MAN_1', 'FAT_MAN', 'POKEFAN_M'), 'worker_26': ('MAN_2',), 'veteran_m': ('MAN_3', 'EXPERT_M'),
     'worker_44': ('MAN_4',), 'gentleman': ('MAN_5', 'OLD_MAN', 'GENTLEMAN'), 'hiker': ('HIKER',), 'fisherman': ('FISHERMAN',),
     'scientist_m': ('SCIENTIST_1', 'SCIENTIST_2'), 'artist': ('ARTIST',), 'baker': ('COOK',), 'clerk_m': ('MART_EMPLOYEE',),
-    'nurse': ('NURSE',), 'mom': ('MOM',), 'policeman': ('POLICEMAN',), 'red': ('RED',),
+    'birch': ('PROF_BIRCH',), 'nurse': ('NURSE',), 'mom': ('MOM',), 'policeman': ('POLICEMAN',), 'red': ('RED',),
     'nate': ('RIVAL_BRENDAN_NORMAL',), 'rosa': ('RIVAL_MAY_NORMAL',),
     'clerk_f': (), 'janitor': (), 'rival': (),
 }

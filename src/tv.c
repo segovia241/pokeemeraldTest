@@ -25,6 +25,7 @@
 #include "pokedex.h"
 #include "event_object_movement.h"
 #include "text.h"
+#include "tilesets.h"
 #include "script_menu.h"
 #include "naming_screen.h"
 #include "malloc.h"
@@ -780,10 +781,36 @@ void UpdateTVScreensOnMap(int width, int height)
     }
 }
 
+// The Kuronia houses' televisions take four metatiles, each with its lit counterpart four places further on.
+static void SetKuroniaTVMetatilesOnMap(int width, int height, bool32 isOn)
+{
+    int x, y;
+
+    for (y = 0; y < height; y++)
+    {
+        for (x = 0; x < width; x++)
+        {
+            u32 id = MapGridGetMetatileIdAt(x, y);
+
+            if (id < METATILE_KuroniaHouse_TV_First || id > METATILE_KuroniaHouse_TV_Last)
+                continue;
+            id -= METATILE_KuroniaHouse_TV_First;
+            id = (id & ~4) | (isOn ? 4 : 0);
+            MapGridSetMetatileIdAt(x, y, (METATILE_KuroniaHouse_TV_First + id) | PACK_COLLISION(MapGridGetCollisionAt(x, y)));
+        }
+    }
+}
+
 static void SetTVMetatilesOnMap(int width, int height, u16 metatileId)
 {
     int x;
     int y;
+
+    if (gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHouseBlue || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink)
+    {
+        SetKuroniaTVMetatilesOnMap(width, height, metatileId == METATILE_Building_TV_On);
+        return;
+    }
 
     for (y = 0; y < height; y++)
     {

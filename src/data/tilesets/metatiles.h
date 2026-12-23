@@ -222,6 +222,24 @@ const u16 gMetatileAttributes_RemasterGeneral[] = INCBIN_U16("data/tilesets/prim
 const u16 gMetatiles_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatiles.bin");
 const u16 gMetatileAttributes_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatile_attributes.bin");
 
+const u16 gMetatiles_KuroniaHouseBlue[] = INCBIN_U16("data/tilesets/primary/kuronia_house_blue/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaHouseBlue[] = INCBIN_U16("data/tilesets/primary/kuronia_house_blue/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaHouseBlueSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_house_blue/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaHouseBlueSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_house_blue/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaHousePink[] = INCBIN_U16("data/tilesets/primary/kuronia_house_pink/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaHousePink[] = INCBIN_U16("data/tilesets/primary/kuronia_house_pink/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaHousePinkSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_house_pink/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaHousePinkSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_house_pink/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaLab[] = INCBIN_U16("data/tilesets/primary/kuronia_lab/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaLab[] = INCBIN_U16("data/tilesets/primary/kuronia_lab/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatile_attributes.bin");
+
 const u16 gMetatiles_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatiles.bin");
 const u16 gMetatileAttributes_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatile_attributes.bin");
 

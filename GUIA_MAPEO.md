@@ -191,6 +191,11 @@ Criterio propio, sacado de aplicar esta guía a las casas y el laboratorio de Vi
 8. **Misma intensidad en todos** (Lab): paredes luminosidad 72 y color 17, pisos 61 y 20, sala completa entre 58 y 66 [J].
 - El script `tools/kuronia/tilesets/littleroot_interiors_v6.py` comprueba que ninguna casilla de escena quede bloqueada ni
   aislada.
+### En la ROM
+Desde el 23 de diciembre de 2026. Probadas en el juego: mudanza, reloj, reportaje de la tele, vecina, rival en sala y cuarto, inicial,
+Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus casillas: solo se les suma el desplazamiento de cada sala
+(Bruno +3,0 en ambos pisos; Aura 0,+2 en la sala; laboratorio +4,0).
+
 ## Lo que ya se probó y no gustó
 
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].

@@ -95,7 +95,7 @@ juego). Trazado propio; de Hoenn Adventures solo se tomaron ideas. Sirve de plan
   (0x291, el camino con 0x65) hasta que se rehaga; entonces puede volver la conexión sin corte.
 - Pruebas: `MAPA=16 scene.py …` con `v:96=0` (rescate) o `v:96=3 f:700=1 f:720=1 f:750=1` (paseo libre).
 
-## Interiors (Littleroot, sketch v2)
+## Interiors (Littleroot)
 
 `littleroot_interiors_v2.py` draws the rooms from two public sheets that the project's owner downloaded:
 
@@ -103,3 +103,8 @@ juego). Trazado propio; de Hoenn Adventures solo se tomaron ideas. Sirve de plan
   (deviantart.com/chaoticcherrycake/art/Public-Indoor-Tileset-From-Public-Tiles-483814875)
 - "Nuevos tiles interiores (actualizables)", free use with credit: Pablus94, Newtiteuf (plant), Seiyouh (fridge and kitchen)
   (deviantart.com/pablus94/art/Nuevos-tiles-interiores-actualizables-Pokemon-845715260)
+
+In the game: `littleroot_interiors_v7.py` draws the rooms and `littleroot_interiors_rom.py` turns them into the tilesets
+`kuronia_house_blue`, `kuronia_house_pink` and `kuronia_lab` (one primary and one secondary each, 13 palettes chosen together) and
+the six layouts. It needs the two sheets above at /tmp/dl/int/a.png and b.png (Pablus94's at half size as b1.png); they are not kept here.
+The first 24 metatiles of both houses are fixed: moving boxes, book, computer and televisions, off and lit (METATILE_KuroniaHouse_*).

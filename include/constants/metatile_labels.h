@@ -103,6 +103,17 @@
 #define METATILE_BikeShop_Generator_Off_Tile7      0x2F7
 #define METATILE_BikeShop_Wall_Edge_Top            0x281
 
+// gTileset_KuroniaHouseBlue and gTileset_KuroniaHousePink: the first 24 are the same in both (tools/kuronia/tilesets/littleroot_interiors_rom.py)
+#define METATILE_KuroniaHouse_MovingBox_Open    0x001
+#define METATILE_KuroniaHouse_MovingBox_Closed  0x002
+#define METATILE_KuroniaHouse_BookOnTable       0x003
+#define METATILE_KuroniaHouse_PC_OffTop         0x004
+#define METATILE_KuroniaHouse_PC_Off            0x005
+#define METATILE_KuroniaHouse_PC_OnTop          0x006
+#define METATILE_KuroniaHouse_PC_On             0x007
+#define METATILE_KuroniaHouse_TV_First          0x008 // 1F off (4), 1F on (4), 2F off (4), 2F on (4)
+#define METATILE_KuroniaHouse_TV_Last           0x017
+
 // gTileset_BrendansMaysHouse
 #define METATILE_BrendansMaysHouse_BookOnTable       0x293
 #define METATILE_BrendansMaysHouse_BrendanPC_Off     0x25A

@@ -115,6 +115,29 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KuroniaBianca = {
     .images = sPicTable_KuroniaBianca,
 };
 
+static const u32 sKuroniaPic_Birch[] = INCGFX_U32("graphics/object_events/pics/people/kuronia/birch.png", ".4bpp", "-mwidth 4 -mheight 4");
+static const u16 sKuroniaPal_Birch[] = INCGFX_U16("graphics/object_events/pics/people/kuronia/birch.png", ".gbapal");
+static const struct SpriteFrameImage sPicTable_KuroniaBirch[] = {
+    overworld_ascending_frames(sKuroniaPic_Birch, 4, 4),
+};
+const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KuroniaBirch = {
+    .tileTag = TAG_NONE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_KURONIA_BIRCH,
+    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
+    .size = 512,
+    .width = 32,
+    .height = 32,
+    .paletteSlot = PALSLOT_NPC_SPECIAL,
+    .shadowSize = SHADOW_SIZE_M,
+    .inanimate = FALSE,
+    .tracks = TRACKS_FOOT,
+    .compressionMode = OBJECT_EVENT_COMPRESSION_NONE,
+    .oam = &gObjectEventBaseOam_32x32,
+    .subspriteTables = sOamTables_32x32,
+    .anims = sAnimTable_Standard,
+    .images = sPicTable_KuroniaBirch,
+};
+
 static const u32 sKuroniaPic_ClerkF[] = INCGFX_U32("graphics/object_events/pics/people/kuronia/clerk_f.png", ".4bpp", "-mwidth 4 -mheight 4");
 static const u16 sKuroniaPal_ClerkF[] = INCGFX_U16("graphics/object_events/pics/people/kuronia/clerk_f.png", ".gbapal");
 static const struct SpriteFrameImage sPicTable_KuroniaClerkF[] = {
@@ -744,6 +767,7 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_KuroniaRosa = {
     {sKuroniaPal_BackpackerM, OBJ_EVENT_PAL_TAG_KURONIA_BACKPACKER_M}, \
     {sKuroniaPal_Baker, OBJ_EVENT_PAL_TAG_KURONIA_BAKER}, \
     {sKuroniaPal_Bianca, OBJ_EVENT_PAL_TAG_KURONIA_BIANCA}, \
+    {sKuroniaPal_Birch, OBJ_EVENT_PAL_TAG_KURONIA_BIRCH}, \
     {sKuroniaPal_ClerkF, OBJ_EVENT_PAL_TAG_KURONIA_CLERK_F}, \
     {sKuroniaPal_ClerkM, OBJ_EVENT_PAL_TAG_KURONIA_CLERK_M}, \
     {sKuroniaPal_Fisherman, OBJ_EVENT_PAL_TAG_KURONIA_FISHERMAN}, \

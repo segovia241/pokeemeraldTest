@@ -1,0 +1,156 @@
+"""Littleroot interiors, version 2: ChaoticCherryCake's compilation (Kyle-Dove, Newtiteuf, Thegreatblaid) and Pablus94's set (Newtiteuf, Seiyouh, Pablus94), on Emerald's own grid."""
+import sys,pickle; sys.path.insert(0,'/tmp/kt')
+import numpy as np
+from PIL import Image,ImageDraw,ImageFont
+SA=np.array(Image.open('/tmp/dl/int/a.png').convert('RGBA')).astype(int); SB=np.array(Image.open('/tmp/dl/int/b1.png').convert('RGBA')).astype(int)
+P='/home/claude/pokeemeraldTest/graphics/object_events/pics/people/'
+SH={(120,120,120),(109,109,109),(112,112,112),(119,119,119)}
+def trim(q):
+    y=np.where(q[...,3].any(1))[0]; x=np.where(q[...,3].any(0))[0]; return q[y[0]:y[-1]+1,x[0]:x[-1]+1]
+def A(x0,y0,x1,y1,sombra=True):
+    """piece of sheet a (box in px, end excluded); the grey shadow painted on its rim becomes a see-through one"""
+    q=SA[y0:y1,x0:x1].copy()
+    if sombra:
+        h,w=q.shape[:2]; g=np.array([[tuple(q[y,x,:3]) in SH and q[y,x,3]>0 for x in range(w)] for y in range(h)]); out=q[...,3]==0
+        todo=[(y,x) for y in range(h) for x in range(w) if g[y,x] and (y in(0,h-1) or x in(0,w-1) or out[max(0,y-1):y+2,x].any() or out[y,max(0,x-1):x+2].any())]
+        while todo:
+            y,x=todo.pop()
+            if q[y,x,3]==80: continue
+            q[y,x]=(20,20,40,80); todo+=[(b,c) for b,c in((y+1,x),(y-1,x),(y,x+1),(y,x-1)) if 0<=b<h and 0<=c<w and g[b,c]]
+    return trim(q)
+def B(x0,y0,x1,y1):
+    q=SB[y0:y1,x0:x1].copy(); a=q[...,3]; q[...,3]=np.where(a<30,0,np.where(a<200,80,255)); q[a<200,:3]=(20,20,40); return trim(q)
+
+def lab_(c):
+    c=np.asarray(c,float)/255; c=np.where(c>.04045,((c+.055)/1.055)**2.4,c/12.92)@np.array([[.4124,.2126,.0193],[.3576,.7152,.1192],[.1805,.0722,.9505]])/[.9505,1,1.089]
+    f=np.where(c>.008856,np.cbrt(c),7.787*c+16/116); return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],-1)
+def rgb_(l):
+    y=(l[...,0]+16)/116; f=np.stack([y+l[...,1]/500,y,y-l[...,2]/200],-1); c=np.where(f>.2069,f**3,(f-16/116)/7.787)*[.9505,1,1.089]
+    c=np.clip(c@np.linalg.inv(np.array([[.4124,.2126,.0193],[.3576,.7152,.1192],[.1805,.0722,.9505]])),0,1); return np.clip(np.where(c>.0031308,1.055*c**(1/2.4)-.055,12.92*c)*255,0,255).round()
+def nivel(q,L,Ch,k=1.,tinte=0.):
+    """bring a surface to a lightness L and a colour strength Ch; k: how much of its inner contrast stays; tinte: share of the mean colour given to its greys"""
+    q=np.array(q,float); m=q[...,3]==255 if q.shape[-1]==4 else np.ones(q.shape[:-1],bool); l=lab_(q[...,:3][m]); me=l.mean(0); c=np.hypot(l[:,1],l[:,2]).mean()
+    l[:,0]=np.clip(L+(l[:,0]-me[0])*k,4,97); l[:,1:]=(l[:,1:]*(1-tinte)+me[1:]*tinte); c=np.hypot(l[:,1],l[:,2]).mean(); l[:,1:]*=Ch/max(c,1); q[...,:3][m]=rgb_(l); return q
+INK=lab_(np.array([62,60,82.]))
+def juego(q,gL,gC,dL=0,ta=0,tb=0):
+    """same treatment for every piece of one furniture set: lightness around 60 scaled by gL and moved dL, colour strength by gC; the darkest pixels lean to one shared ink"""
+    q=np.array(q,float); m=q[...,3]==255; l=lab_(q[...,:3][m]); L0=l[:,0].copy(); l[:,0]=60+(L0-60)*gL+dL; l[:,1:]=l[:,1:]*gC+[ta,tb]
+    t=np.clip((46-L0)/14,0,1)[:,None]*.75; l=l*(1-t)+INK*t; q[...,:3][m]=rgb_(l); return q
+def put(o,q,x,y):
+    h,w=q.shape[:2]; H,W=o.shape[:2]; y0,x0=max(0,-y),max(0,-x); h=min(h,H-y); w=min(w,W-x)
+    if h<=y0 or w<=x0: return
+    s=q[y0:h,x0:w]; k=s[...,3:]/255; d=o[y+y0:y+h,x+x0:x+w]; d[:]=(d*(1-k)+s[...,:3]*k).round()
+def base(o,q,x,y): put(o,q,x,y-q.shape[0])                                    # x of the left side, y of the floor line
+def nine(q,w,h,c=14):
+    """stretch a rug: corners stay, the middle repeats its central line"""
+    H,W=q.shape[:2]; f=lambda n,N:np.array([i if i<c else N-(n-i) if i>=n-c else N//2 for i in range(n)]); return q[f(h,H)][:,f(w,W)]
+# white furniture from the wooden one: same drawings, so the colours map one to one
+M={}
+for (wx,wy),(zx,zy),(w,h) in(((144,16),(144,112),(80,32)),((144,48),(144,144),(48,32)),((224,16),(224,112),(48,32)),((144,80),(144,176),(64,32)),((224,80),(224,176),(32,32))):
+    p,q=SB[wy:wy+h,wx:wx+w].reshape(-1,4),SB[zy:zy+h,zx:zx+w].reshape(-1,4)
+    for u,v in zip(p,q):
+        if u[3]==255 and v[3]==255: M.setdefault(tuple(u[:3]),{}).setdefault(tuple(v[:3]),0); M[tuple(u[:3])][tuple(v[:3])]+=1
+M={k:max(v,key=v.get) for k,v in M.items()}; wood=[k for k in M if k[0]>k[2]+18]
+def blanco(q):
+    q=q.copy()
+    for y,x in zip(*np.where(q[...,3]==255)):
+        c=tuple(q[y,x,:3])
+        if c in M: q[y,x,:3]=M[c]
+        elif c[0]>c[2]+40 and c[0]>c[1]+20: q[y,x,:3]=M[min(wood,key=lambda k:sum(abs(u-v) for u,v in zip(k,c)))]
+    return q
+def rosa(q):
+    q=q.copy(); c=q[...,:3]; k=(q[...,3]==255)&(c[...,2]>c[...,0]+45); c[k]=np.clip(c[k][:,::-1]*[1.12,1.0,1.55]+[14,22,30],0,255); return q
+def tono(q,f):
+    q=q.copy(); q[...,:3]=np.clip(f(q[...,:3].astype(float)),0,255); return q
+def door(o,cx,bot,h,up,fr,lt,ink):
+    x0,x1=cx-13,cx+12; t=bot-h; D=np.array((58,58,82)); S=np.array((206,206,190)); o[t:bot,x0:x1+1]=ink; o[t+1:bot,x0+1:x1]=fr; o[t+1,x0+1:x1]=lt; o[t+1:bot,x0+1]=lt; o[t+4:bot,x0+4:x1-3]=ink; o[t+5:bot,x0+5:x1-4]=D
+    for i in range(6 if up else 3):
+        y=bot-4*(i+1); k=i/6 if up else i/3; g=i//2
+        if y<t+6: break
+        o[y:y+3,x0+5+g:x1-4-g]=S*(1-k*.75)+D*k*.75; o[y+3,x0+5+g:x1-4-g]=S*.62*(1-k*.8)+D*k*.8
+def who(o,n,x,y,fr=0,flip=False):
+    """the game's own Black 2 / White 2 people (32 px frames); fr: 0 down, 1 up, 2 left"""
+    i=Image.open(P+n+'.png'); w=32 if i.width>=288 else 16; q=np.array(i); pl=np.array(i.getpalette()[:48]).reshape(-1,3); s=q[:,fr*w:fr*w+w]; s=s[:,::-1] if flip else s
+    r=np.zeros(s.shape+(4,),int); r[...,:3]=pl[np.minimum(s,15)]; r[...,3]=(s>0)*255; put(o,r,x*16+8-w//2,y*16+16-i.height)
+def room(w,h,wall,floor):
+    o=np.zeros((h*16,w*16,3))
+    for y in range(2,h):
+        for x in range(w): o[y*16:y*16+16,x*16:x*16+16]=floor(x,y)
+    for x in range(w): o[:32,x*16:x*16+16]=wall[:,:16,:3]
+    sombra(o,0,32,w*16,37); return o
+def sombra(o,x0,y0,x1,y1,k=.8): o[y0:y1,x0:x1]=o[y0:y1,x0:x1]*k
+def nook(o,x0,x1,wall,ink):
+    o[:16,x0*16:x1*16]=0
+    for x in range(x0,x1): o[16:48,x*16:x*16+16]=wall[:,:16,:3]
+    o[14:16,x0*16:x1*16]=ink; e=x0*16 if x0 else x1*16-1; o[0:48,e]=ink; sombra(o,x0*16,48,x1*16,53)
+W1=SA[176:208,224:240]; W2=SB[112:144,80:96].copy(); W2[:,-1]=W2[:,-2]; W3=SA[176:208,320:336]
+def tablas(x,y):                                                              # Adventures-like brown planks
+    t=np.zeros((16,16,3)); t[:]=(168,138,118); t[2::8]=(158,128,109); t[7::8]=(122,98,88); t[6::8]=(150,120,102); s=(5+7*(y%2))%16
+    for r,k in((0,0),(8,9)): t[r:r+7,(s+k+8*(x%2))%16]=(134,108,95)
+    return t if x else t*.86
+def claro(x,y):
+    q=np.concatenate([SB[280:288,8:24,:3],SB[280:288,16:32,:3]]); return q if x else q*.88
+def menta(x,y): return SA[32:48,160:176,:3]
+C=dict(nevera=A(672,306,688,336),cocina=A(688,312,720,336),vitrina=A(608,304,640,336),cajon=A(592,304,608,336),mesa=A(560,312,592,352),tele=A(832,160,864,192),banco=A(928,416,944,431),bancoz=A(928,448,944,464),
+ pc=A(752,288,784,320),cama=A(722,296,751,335),planta=A(816,160,832,192),bote=A(864,332,880,352),reloj=A(880,416,896,430),mapa=A(834,296,862,309),cortina=A(864,182,896,203),consola=A(864,434,880,448),libros=A(624,336,656,368),libv=A(592,336,624,368),
+ vidrio=A(656,340,688,368),felpudo=A(898,192,926,208),alf=A(896,370,944,414),alfroja=A(848,452,896,494),alfrosa=A(800,192,848,240),maq=A(806,386,858,448),hexa=A(836,360,874,380),cab=A(736,248,768,282),amar=A(864,388,879,416),gris=A(880,388,896,416),
+ taburete=A(896,434,911,448),ball=A(898,34,908,44),hojas=A(804,359,828,378),cuadro=A(864,416,880,430),ventana=A(800,100,832,119))
+C['maq'][:12,:9,3]=0; C['maq'][:12,-10:,3]=0
+PARED=dict(L=72,Ch=17); PISO=dict(L=61,Ch=20); ALF=dict(L=61,Ch=21)
+W1=nivel(W1,k=.85,**PARED); W2=nivel(W2,k=.62,tinte=.35,**PARED); W3=nivel(W3,k=.95,**PARED)
+_t,_c,_m=tablas,claro,menta
+def tablas(x,y): return nivel(_t(1,y),k=.9,**PISO)*(1 if x else .88)
+def claro(x,y): return nivel(_c(1,y),k=.9,**PISO)*(1 if x else .88)
+def menta(x,y): return nivel(_m(x,y),L=69,Ch=16,k=1.5)*(1 if x else .92)
+for n in('alf','alfroja','alfrosa'): C[n]=nivel(C[n],k=.85,**(ALF if n!='alfrosa' else dict(L=68,Ch=21)))
+for n in C:
+    if n not in('alf','alfroja','alfrosa'): C[n]=juego(C[n],.97,1.0 if n in('ventana','ball','hexa') else 1.38,2 if n not in('ventana','hexa') else -2)
+def b1():
+    o=room(11,9,W1,tablas); ink=(64,62,86); nook(o,7,11,W1,ink); door(o,136,48,31,1,(178,152,88),(212,190,126),ink)
+    put(o,C['cortina'],18,3); put(o,C['reloj'],90,8)
+    for n,x in(('nevera',1),('cocina',18),('vitrina',49)): base(o,C[n],x,47)
+    base(o,C['cajon'],161,48); put(o,nine(C['alf'],96,60),16,82); base(o,C['mesa'],48,126)
+    for x in(33,81):
+        for y in(110,126): base(o,C['banco'],x,y)
+    base(o,C['felpudo'],131,142); base(o,C['planta'],1,143); base(o,C['bote'],161,79)
+    base(o,C['vidrio'],17,80); who(o,'kuronia/mom',2,6,2,True); who(o,'kuronia/nate',8,6); base(o,C['tele'],49,80); return o
+def b2():
+    o=room(9,8,W1,tablas); ink=(64,62,86); door(o,120,32,28,0,(178,152,88),(212,190,126),ink); put(o,C['reloj'],82,6)
+    base(o,C['pc'],0,33); base(o,C['consola'],33,33); base(o,C['tele'],49,33); put(o,nine(C['alf'],64,60),64,50)
+    base(o,C['cama'],10,104); base(o,C['bote'],1,126); base(o,C['planta'],129,127); who(o,'kuronia/nate',5,3); return o
+D=dict(cocina=blanco(B(336,16,368,48)),nevera=B(320,16,336,48),alac=B(192,112,224,144),tele=B(224,112,256,144),libros=B(144,112,176,144),lib1=B(144,144,160,176),mesa=B(144,176,176,208),banco=B(240,208,256,224),planta=B(208,176,224,208),
+ repisa=B(256,112,272,127),cuadro=B(256,144,272,157),cama=rosa(blanco(B(320,112,352,160))),pc=blanco(B(288,160,320,192)),ropero=blanco(B(320,160,352,192)),bote=B(368,30,384,48),consola=B(224,208,240,224),mesita=B(256,128,272,144))
+for n in D: D[n]=juego(D[n],.80,1.0 if n!='planta' else .72,-3 if n!='planta' else 0,1.5,9 if n not in('planta','tele','consola','bote','cama') else 5 if n in('tele','cama') else 0)
+def m1():
+    o=room(11,9,W2,claro); ink=(72,62,84); nook(o,0,4,W2,ink); door(o,40,48,31,1,(190,170,146),(222,204,176),ink)
+    put(o,D['cuadro'],72,8); put(o,tono(C['ventana'],lambda c:c),128,1)
+    for n,x in(('alac',96),('cocina',128),('nevera',160)): base(o,D[n],x,48)
+    put(o,nine(C['alfrosa'],112,62),48,81); base(o,D['mesa'],96,127)
+    for x in(81,130):
+        for y in(110,126): base(o,D['banco'],x,y)
+    base(o,C['felpudo'],19,142); base(o,C['planta'],160,143); base(o,D['bote'],1,78)
+    base(o,D['lib1'],128,80); who(o,'kuronia/mom',8,6,2); who(o,'kuronia/rosa',2,6); base(o,D['tele'],96,80); return o
+def m2():
+    o=room(9,8,W2,claro); ink=(72,62,84); door(o,24,32,28,0,(190,170,146),(222,204,176),ink); put(o,C['reloj'],49,7)
+    base(o,D['consola'],65,33); base(o,D['tele'],80,32); base(o,D['pc'][:,::-1],112,33); put(o,nine(C['alfrosa'],64,62),16,49); base(o,D['cama'],104,113); base(o,C['planta'],0,127); base(o,D['mesita'],91,95) if False else None
+    who(o,'kuronia/rosa',3,3); return o
+def lab():
+    o=room(13,13,W3,menta); put(o,C['hexa'],96,2); base(o,C['libros'],0,33); base(o,C['planta'],33,46); base(o,C['pc'],48,33); base(o,C['banco'],66,45)
+    base(o,C['amar'],146,33); base(o,C['gris'],162,33); base(o,C['libv'],177,33); put(o,C['cuadro'],82,8); put(o,C['cuadro'],134,8) if False else None
+    put(o,nine(C['alf'],84,48),70,48)
+    for x in(0,32): base(o,C['cab'],x,127)
+    base(o,C['maq'],152,129); base(o,C['bote'],1,62)
+    for x,sx in((0,34),(176,161)): base(o,C['mesa'],x,192); base(o,C['taburete'],sx,175)
+    put(o,C['ball'],6,160); put(o,C['hojas'][:12,:13],16,165); put(o,C['ball'],194,160); put(o,C['hojas'][:12,:13],180,166)
+    base(o,C['planta'],49,207); base(o,C['planta'],193,152); base(o,C['felpudo'],99,206)
+    who(o,'prof_birch',6,4); who(o,'kuronia/scientist_m',9,8); who(o,'kuronia/nate',6,6,1); return o
+if __name__=='__main__':
+    R={'b1':b1(),'b2':b2(),'m1':m1(),'m2':m2(),'lab':lab()}; G=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26)
+    big=lambda v,s:Image.fromarray(v.astype('uint8')).resize((v.shape[1]*s,v.shape[0]*s),0)
+    def sheet(rows,out,s):
+        ims=[(big(R[k],s),t) for k,t in rows]; o=Image.new('RGB',(max(i.width for i,_ in ims)+28,sum(i.height+52 for i,_ in ims)+14),'#15171c'); d=ImageDraw.Draw(o); y=14
+        for i,t in ims: d.text((14,y),t,font=G,fill='#7fe3b0'); o.paste(i,(14,y+36)); y+=i.height+52
+        o.save(out)
+    sheet([('b1','Casa de Brendan, sala'),('b2','Casa de Brendan, cuarto')],'/tmp/out/interior_v3_casa_brendan.png',6)
+    sheet([('m1','Casa de May, sala'),('m2','Casa de May, cuarto')],'/tmp/out/interior_v3_casa_may.png',6)
+    sheet([('lab','Laboratorio')],'/tmp/out/interior_v3_laboratorio.png',5)

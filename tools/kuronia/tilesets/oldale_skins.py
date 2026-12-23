@@ -125,7 +125,7 @@ def vr_trees():
         a = np.array(im); q = a.astype(int); m = (q[..., 3] > 0) & (q[..., 2] > q[..., 0] + 40) & (q[..., 1] > 95); m[:28] = False; a[m, :3] = (104, 176, 92); return Image.fromarray(a)
     return soft(one(False)), one(True), key(I.join([[19], [27], [35]]), g, I(0), I(1))
 def nature(n):
-    if n == 'KV': N = list(nature('K3')); N[1], VR['below'], N[2] = vr_trees(); return tuple(N)
+    if n == 'KV': N = list(nature('K3')); N[1], VR['below'], N[2] = vr_trees(); I = ikset(1); N[4] = key(I(57), I(0), I(1)); return tuple(N)
     if n[0] == 'K':
         sh = KS(); i = lambda x, y: y * 140 + x; T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in (1, 2, 3)] + [i(x, y) for y in (18, 19) for x in (1, 2)], i(2, 16), i(1, 20)); g = sh(i(1, 20))
         thin = kz(1743, 124, 16, 36, 2) if n == 'K3' else kz(241, 194, 14, 30, 2)
@@ -237,8 +237,8 @@ def town(nat, fam, people=False):
     else:
         for x, y in trees: L.append((y + 1, 0, OVR['tree'].get((x, y))) + (px(x) + 16 - 24, py(y + 2) - 48)) if (x, y) in OVR.get('tree', ()) else L.append((y + 1, 0, VR['below'] if nat == 'KV' and (x, y + 2) in TREES else tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' and nat != 'KV' else 0)))
     for x, y in [p for p in O['slims_'] if p not in OVR.get('clear', ())]: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
-    for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
-    for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
+    for x, y in [p for p in O['bush_'] if p not in OVR.get('clear', ())]: L.append((y, 1, bush, px(x), py(y)))
+    for x, y in [p for p in ids(57) if p not in OVR.get('clear', ())]: L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
     for x, y in OVR.get('signs', ns['SIGNS']): L.append((y, 1, sign, px(x), py(y + 1) - sign.height))
     fs = {k: tn.get('flower', idn)(v) for k, v in flower_set(fk).items()}
     for k, l in ns['BEDS'].items():

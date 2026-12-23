@@ -453,8 +453,46 @@ def v6(theme, state, flip=False):
         kw = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + kw, 158), 3, fill=(255, 255, 255) if lit else t['key']); m.text(im, x + 3, 146, key, 'small', t['foot'] if lit else (255, 255, 255)); m.text(im, x + kw + 3, 146, what, 'small', (228, 232, 242)); x += kw + m.width(what) + 8
     return finish(im)
 
+# --- more of them ----------------------------------------------------------------------------------------------------
+THEMES['graphite'] = dict(back=(44, 44, 50), grid=(50, 50, 57), cut=(38, 38, 44), line=(120, 120, 132), frame=(22, 22, 26), wall=(0.85, (40, 40, 46), 0.74),
+                          panel=(32, 32, 38), edge=(120, 120, 132), well=(48, 48, 56), well2=(42, 42, 49), ground=(26, 26, 31), ink=(238, 238, 242), soft=(156, 156, 168), rule=(62, 62, 72),
+                          plate=(22, 22, 26), plate_ink=(238, 238, 242), foot=(20, 20, 24), key=(78, 78, 90), cell=(44, 44, 52), cell_on=(86, 86, 102))
+THEMES['terminal'] = dict(back=(18, 44, 46), grid=(22, 52, 54), cut=(16, 38, 40), line=(64, 200, 176), frame=(8, 22, 24), wall=(0.3, (30, 92, 88), 0.85),
+                          panel=(12, 32, 34), edge=(64, 200, 176), well=(22, 58, 60), well2=(18, 50, 52), ground=(10, 28, 30), ink=(222, 250, 240), soft=(112, 190, 174), rule=(34, 80, 80),
+                          plate=(64, 200, 176), plate_ink=(8, 22, 24), foot=(8, 22, 24), key=(36, 96, 92), cell=(20, 54, 56), cell_on=(40, 120, 110))
+
+def v7(state):
+    """Another arrangement, in the slate: the party always at the left as six rows, and what the cursor is on told in the foot."""
+    t = THEMES['slate']; im = Image.new('RGBA', (240, 160), t['back'] + (255,)); d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=t['grid'])
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=t['grid'])
+    mode = ((192, 0, 0), (0, 88, 208))[state]; bx, by, sx, sy, w = 69, 2, 3, 2, 62
+    d.rounded_rectangle((sx, sy, sx + w, sy + 141), 4, fill=t['panel'], outline=t['edge']); m.text(im, sx + w // 2 - m.width('Party') // 2, sy - 1, 'Party', 'small', t['ink'])
+    for i, mon in enumerate(PARTY):
+        py = sy + 15 + i * 21; on = state == 1 and i == 1; d = ImageDraw.Draw(im); d.rounded_rectangle((sx + 3, py, sx + w - 3, py + 18), 3, fill=t['cell_on'] if on else t['cell'], outline=t['edge'] if on else t['rule'])
+        im.alpha_composite(icon(*mon).crop((0, 4, 32, 28)), (sx + 1, py - 5)); m.text(im, sx + 32, py - 3, 'Lv%d' % LEVELS[i], 'small', t['ink']); d = ImageDraw.Draw(im)
+        d.rectangle((sx + 32, py + 12, sx + 55, py + 14), fill=t['ground']); d.rectangle((sx + 32, py + 12, sx + 32 + (23, 6, 9, 17, 12, 20)[i], py + 14), fill=((96, 208, 120), (224, 80, 72), (232, 192, 72), (96, 208, 120), (232, 192, 72), (96, 208, 120))[i])
+    wall, name, cursor, held = ((0, 'BOX 1', 8, None), (12, 'FAVORITES', None, 2))[state]
+    d = ImageDraw.Draw(im); d.rounded_rectangle((bx - 2, by - 1, bx + 169, by + 143), 3, fill=t['frame']); im.alpha_composite(toned(wall, *t['wall']), (bx, by + 1)); d = ImageDraw.Draw(im)
+    tw = m.width(name); d.rounded_rectangle((bx + 84 - tw // 2 - 6, by + 5, bx + 84 + tw // 2 + 6, by + 18), 3, fill=t['plate'], outline=t['frame']); m.text(im, bx + 84 - tw // 2, by + 4, name, 'small', t['plate_ink'])
+    d = ImageDraw.Draw(im)
+    for ax, sgn in ((bx + 12, -1), (bx + 156, 1)): d.polygon([(ax + 5 * sgn, by + 12), (ax - 3 * sgn, by + 6), (ax - 3 * sgn, by + 18)], fill=(250, 252, 255), outline=t['frame'])
+    gy = by + 22
+    for i, mon in enumerate(BOX):
+        cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
+    if cursor is not None:
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 10, cy - 11))
+    else:
+        py = sy + 15 + 21; im.alpha_composite(icon('gardevoir', 1), (sx + 20, py - 16)); im.alpha_composite(arrow(mode), (sx + 32, py - 23))
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=t['foot']); d.line((0, 146, 240, 146), fill=t['edge']); im.alpha_composite(arrow(mode), (4, 144))
+    who, lv, item = (('Eevee', 'Lv.20', 'Leftovers'), ('Gardevoir', 'Lv.45', 'Leftovers'))[state]; x = 22
+    m.text(im, x, 146, who, 'small', (255, 255, 255)); x += m.width(who) + 4; im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x, 150)); x += 12
+    m.text(im, x, 146, lv, 'small', t['soft']); x += m.width(lv) + 8; im.alpha_composite(Image.open(K + 'type_icons/%s.png' % ('normal', 'psychic')[state]).convert('RGBA'), (x, 147)); x += 20; m.text(im, x, 146, item, 'small', (228, 232, 242))
+    return finish(im)
+
 if __name__ == '__main__':
-    rows = (('slate', False), ('bw2', False), ('night', True)); sheet = Image.new('RGB', (2 * 484 + 4, len(rows) * 324 + 4), (20, 20, 20))
-    for r, (theme, flip) in enumerate(rows):
-        for i in range(2): sheet.paste(v6(theme, i, flip).resize((480, 320), Image.NEAREST), (4 + i * 484, 4 + r * 324))
-    sheet.save('previews/menu/cajas_alternativas.png')
+    rows = (lambda i: v6('graphite', i), lambda i: v6('terminal', i, True), v7); sheet = Image.new('RGB', (2 * 484 + 4, len(rows) * 324 + 4), (20, 20, 20))
+    for r, f in enumerate(rows):
+        for i in range(2): sheet.paste(f(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4 + r * 324))
+    sheet.save('previews/menu/cajas_alternativas_2.png')

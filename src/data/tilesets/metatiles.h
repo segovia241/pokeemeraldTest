@@ -216,11 +216,11 @@ const u16 gMetatileAttributes_KuroniaA[] = INCBIN_U16("data/tilesets/primary/kur
 const u16 gMetatiles_KuroniaB[] = INCBIN_U16("data/tilesets/secondary/kuronia_b/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaB[] = INCBIN_U16("data/tilesets/secondary/kuronia_b/metatile_attributes.bin");
 
-const u16 gMetatiles_KuroniaLittlerootA[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot_a/metatiles.bin");
-const u16 gMetatileAttributes_KuroniaLittlerootA[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot_a/metatile_attributes.bin");
+const u16 gMetatiles_RemasterGeneral[] = INCBIN_U16("data/tilesets/primary/remaster_general/metatiles.bin");
+const u16 gMetatileAttributes_RemasterGeneral[] = INCBIN_U16("data/tilesets/primary/remaster_general/metatile_attributes.bin");
 
-const u16 gMetatiles_KuroniaLittlerootB[] = INCBIN_U16("data/tilesets/secondary/kuronia_littleroot_b/metatiles.bin");
-const u16 gMetatileAttributes_KuroniaLittlerootB[] = INCBIN_U16("data/tilesets/secondary/kuronia_littleroot_b/metatile_attributes.bin");
+const u16 gMetatiles_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatiles.bin");
+const u16 gMetatileAttributes_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatile_attributes.bin");
 
 #else
 

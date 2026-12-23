@@ -1669,48 +1669,48 @@ const u16 gTilesetPalettes_KuroniaB[][16] =
 	INCGFX_U16("data/tilesets/secondary/kuronia_b/palettes/15.pal", ".gbapal"),
 };
 
-const u32 gTilesetTiles_KuroniaLittlerootA[] = INCGFX_U32("data/tilesets/primary/kuronia_littleroot_a/tiles.png", ".4bpp.fastSmol");
+const u32 gTilesetTiles_RemasterGeneral[] = INCGFX_U32("data/tilesets/primary/remaster_general/tiles.png", ".4bpp.fastSmol");
 
-const u16 gTilesetPalettes_KuroniaLittlerootA[][16] =
+const u16 gTilesetPalettes_RemasterGeneral[][16] =
 {
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/00.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/01.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/02.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/03.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/04.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/05.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/06.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/07.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/08.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/09.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/10.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/11.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/12.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/13.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/14.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/primary/kuronia_littleroot_a/palettes/15.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/00.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/01.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/02.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/03.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/04.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/05.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/06.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/07.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/08.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/09.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/10.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/11.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/12.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/13.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/14.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/primary/remaster_general/palettes/15.pal", ".gbapal"),
 };
 
-const u32 gTilesetTiles_KuroniaLittlerootB[] = INCGFX_U32("data/tilesets/secondary/kuronia_littleroot_b/tiles.png", ".4bpp.fastSmol");
+const u32 gTilesetTiles_RemasterLittleroot[] = INCGFX_U32("data/tilesets/secondary/remaster_littleroot/tiles.png", ".4bpp.fastSmol");
 
-const u16 gTilesetPalettes_KuroniaLittlerootB[][16] =
+const u16 gTilesetPalettes_RemasterLittleroot[][16] =
 {
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/00.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/01.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/02.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/03.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/04.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/05.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/06.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/07.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/08.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/09.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/10.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/11.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/12.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/13.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/14.pal", ".gbapal"),
-	INCGFX_U16("data/tilesets/secondary/kuronia_littleroot_b/palettes/15.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/00.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/01.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/02.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/03.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/04.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/05.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/06.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/07.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/08.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/09.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/10.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/11.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/12.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/13.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/14.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/15.pal", ".gbapal"),
 };
 
 #else

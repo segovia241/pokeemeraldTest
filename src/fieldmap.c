@@ -567,6 +567,24 @@ static void ClearSavedMapView(void)
     CpuFill16(0, gSaveBlock1Ptr->mapView, sizeof(gSaveBlock1Ptr->mapView));
 }
 
+// The map may have been redrawn since the game was saved (a newer build): what was saved then is of another map.
+static bool32 SavedMapViewIsOfAnotherMap(void)
+{
+    s32 i, j, differing = 0;
+
+    for (i = 0; i < MAP_OFFSET_H; i++)
+    {
+        for (j = 0; j < MAP_OFFSET_W; j++)
+        {
+            u32 now = sBackupMapData[gBackupMapLayout.width * (gSaveBlock1Ptr->pos.y + i) + gSaveBlock1Ptr->pos.x + j];
+
+            if ((now ^ gSaveBlock1Ptr->mapView[MAP_OFFSET_W * i + j]) & MAPGRID_METATILE_ID_MASK)
+                differing++;
+        }
+    }
+    return differing > MAP_OFFSET_W * MAP_OFFSET_H / 2;
+}
+
 static void LoadSavedMapView(void)
 {
     u8 yMode;
@@ -577,6 +595,11 @@ static void LoadSavedMapView(void)
     mapView = gSaveBlock1Ptr->mapView;
     if (SavedMapViewIsEmpty())
         return;
+    if (SavedMapViewIsOfAnotherMap())
+    {
+        ClearSavedMapView();
+        return;
+    }
 
     width = gBackupMapLayout.width;
     x = gSaveBlock1Ptr->pos.x;

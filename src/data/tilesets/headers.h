@@ -855,25 +855,25 @@ const struct Tileset gTileset_KuroniaB =
     .callback = NULL,
 };
 
-const struct Tileset gTileset_KuroniaLittlerootA =
+const struct Tileset gTileset_RemasterGeneral =
 {
     .isCompressed = TRUE,
     .isSecondary = FALSE,
-    .tiles = gTilesetTiles_KuroniaLittlerootA,
-    .palettes = gTilesetPalettes_KuroniaLittlerootA,
-    .metatiles = gMetatiles_KuroniaLittlerootA,
-    .metatileAttributes = gMetatileAttributes_KuroniaLittlerootA,
-    .callback = NULL,
+    .tiles = gTilesetTiles_RemasterGeneral,
+    .palettes = gTilesetPalettes_RemasterGeneral,
+    .metatiles = gMetatiles_RemasterGeneral,
+    .metatileAttributes = gMetatileAttributes_RemasterGeneral,
+    .callback = InitTilesetAnim_RemasterGeneral,
 };
 
-const struct Tileset gTileset_KuroniaLittlerootB =
+const struct Tileset gTileset_RemasterLittleroot =
 {
     .isCompressed = TRUE,
     .isSecondary = TRUE,
-    .tiles = gTilesetTiles_KuroniaLittlerootB,
-    .palettes = gTilesetPalettes_KuroniaLittlerootB,
-    .metatiles = gMetatiles_KuroniaLittlerootB,
-    .metatileAttributes = gMetatileAttributes_KuroniaLittlerootB,
+    .tiles = gTilesetTiles_RemasterLittleroot,
+    .palettes = gTilesetPalettes_RemasterLittleroot,
+    .metatiles = gMetatiles_RemasterLittleroot,
+    .metatileAttributes = gMetatileAttributes_RemasterLittleroot,
     .callback = NULL,
 };
 

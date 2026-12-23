@@ -649,6 +649,36 @@ static void TilesetAnim_Building(u16 timer)
         QueueAnimTiles_Building_TVTurnedOn(timer / 8);
 }
 
+struct RemasterAnim
+{
+    const u16 *const *frames;
+    u8 count;
+    u8 numTiles;
+    u16 firstTile;
+};
+
+#include "data/tilesets/remaster_anims.h"
+
+// Flowers and grass sway, the water glints, the foam laps the shore, the lily pads bob. One group per frame.
+static void TilesetAnim_RemasterGeneral(u16 timer)
+{
+    u32 i = timer % 16;
+
+    if (i < ARRAY_COUNT(sRemasterAnims))
+    {
+        const struct RemasterAnim *anim = &sRemasterAnims[i];
+
+        AppendTilesetAnimToBuffer(anim->frames[(timer / 16) % anim->count], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(anim->firstTile)), anim->numTiles * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_RemasterGeneral(void)
+{
+    sPrimaryTilesetAnimCounter = 0;
+    sPrimaryTilesetAnimCounterMax = 256;
+    sPrimaryTilesetAnimCallback = TilesetAnim_RemasterGeneral;
+}
+
 static void QueueAnimTiles_General_Flower(u16 timer)
 {
     u16 i = timer % ARRAY_COUNT(gTilesetAnims_General_Flower);

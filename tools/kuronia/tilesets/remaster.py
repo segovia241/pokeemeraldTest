@@ -17,6 +17,7 @@ import ik
 PACK = '/tmp/dl/pack/GBA-Tileset-Patches/GS Chronicles Tilesets/'
 T = -1
 OX, OY, W, H = 8, 5, 44, 39
+WATER, TALL, NORTH_WARP = 16, 2, 0x64
 
 def v555(a):
     a = np.asarray(a.convert('RGB') if isinstance(a, Image.Image) else a).astype(int) >> 3
@@ -33,6 +34,11 @@ gp = [[hexv(c) for c in p] for p in json.load(open(PACK + 'tiles/General_palette
 for p in gp: p[:] = [hexv('#5ab494') if c == hexv('#52bdb4') else c for c in p]
 PALS = [ip[1], gp[2], gp[3], gp[4], gp[5], gp[6], ip[7], ip[11], ip[12], ip[2], [0] * 16, [0] * 16, [0] * 16]
 GRASS = gs(1)
+# Flowers share a palette with the lawn: the colours of GS's teal building and of its waterfall give way in theirs.
+_free = [i for i in range(1, 16) if gp[4][i] in [hexv(c) for c in ('#39b4b4', '#29a49c', '#20948b', '#086a5a')]]
+_lawn = [int(v) for v in np.unique(GRASS)]; assert len(_lawn) <= len(_free), (len(_lawn), len(_free))
+for i, v in zip(_free, _lawn): PALS[3][i] = v
+for c, new in (('#cdf6ff', '#ac2908'), ('#a4f6ff', '#f68331')): PALS[3][gp[4].index(hexv(c))] = hexv(new)
 BG = set(np.unique(np.concatenate([ikb(i).ravel() for i in (0, 1, 654, 662)])))
 
 def cut(img, bg=None):
@@ -58,6 +64,23 @@ class Tileset:
     def __init__(s):
         s.tiles = {0: [np.zeros((8, 8), np.uint8)], 1: []}; s.ids = {s.tiles[0][0].tobytes(): 0}
         s.meta = {0: [], 1: []}; s.mids = {}; s.off = {}; s.px = 0; s.bad = 0; s.worst = 0
+        s.anim = {}; s.groups = {}
+    def animate(s, group, frames):
+        """Give a 16x16 block (frames[0]) tiles of its own, that the game rewrites while it runs (primary tileset)."""
+        g = s.groups.setdefault(group, dict(first=len(s.tiles[0]), frames=[[] for _ in frames])); refs = []
+        for y in (0, 8):
+            for x in (0, 8):
+                q = [f[y:y + 8, x:x + 8] for f in frames]
+                if all((t == T).all() for t in q): refs.append(0); continue
+                _, p, m = s.fit(np.concatenate(q), range(6)); px = []
+                for t in q:
+                    a = np.zeros((8, 8), np.uint8)
+                    for v, k in m.items(): a[t == v] = k
+                    px.append(a)
+                refs.append(len(s.tiles[0]) | p << 12); s.tiles[0].append(px[0])
+                for lst, a in zip(g['frames'], px): lst.append(a)
+        assert g['first'] + len(g['frames'][0]) == len(s.tiles[0]), 'a group must be added in one go'
+        s.anim[frames[0].tobytes()] = refs
     def fit(s, t, pals):
         best = None; u = np.unique(t[t != T])
         for p in pals:
@@ -83,10 +106,25 @@ class Tileset:
         key = (ground.tobytes(), cover.tobytes(), over.tobytes(), beh)
         if key in s.mids: return s.mids[key]
         flat = np.where(cover != T, cover, ground); quad = lambda a: [a[y:y + 8, x:x + 8] for y in (0, 8) for x in (0, 8)]
-        exact = all(s.fit(q, range(6) if part == 0 else range(10))[0] == 0 for q in quad(flat))
+        # One layer whenever a palette can show it, the lawn's faint speckle aside: on two, the ground lies where reflections do.
+        def close(q):
+            _, p, m = s.fit(q, range(6) if part == 0 else range(10))
+            return all(np.abs(rgb(np.array(PALS[p][k])).astype(int) - rgb(np.array(v)).astype(int)).max() <= 17 for v, k in m.items())
+        exact = all(close(q) for q in quad(flat))
         none = np.full((16, 16), T)
+        if (over == T).all() and flat.tobytes() in s.anim and beh != WATER:
+            k2 = (tuple(s.anim[flat.tobytes()]) + (0,) * 4, 0, beh)
+            if k2 not in s.mids: s.mids[k2] = part * 512 + len(s.meta[part]); s.meta[part].append(k2)
+            s.mids[key] = s.mids[k2]; return s.mids[k2]
+        moving = s.anim.get(ground.tobytes()), s.anim.get(cover.tobytes())
+        if any(moving) and (over != T).any(): s.still = getattr(s, 'still', 0) + 1
+        elif any(moving):
+            refs = tuple(moving[0] or [s.ref(q, part) for q in quad(ground)]) + tuple(moving[1] or [s.ref(q, part) for q in quad(cover)])
+            k2 = (refs, 1, beh)
+            if k2 not in s.mids: s.mids[k2] = part * 512 + len(s.meta[part]); s.meta[part].append(k2)
+            s.mids[key] = s.mids[k2]; return s.mids[k2]
         if (over != T).any(): bottom, top, kind = flat, over, 0
-        elif exact: bottom, top, kind = flat, none, 1
+        elif exact: bottom, top, kind = flat, none, 1 if beh == WATER else 0
         else: bottom, top, kind = ground, cover, 1
         refs = tuple(s.ref(q, part) for q in quad(bottom) + quad(top))
         k2 = (refs, kind, beh)
@@ -101,9 +139,60 @@ class Tileset:
             y, x = i % 4 // 2 * 8, i % 2 * 8; c = np.array(PALS[r >> 12])[px]; o[y:y + 8, x:x + 8] = np.where(px > 0, c, o[y:y + 8, x:x + 8])
         return rgb(o)
 
-ts = Tileset(); NONE = np.full((16, 16), T)
+ts = Tileset()
+BLOOM = flower(334); TONES = sorted(set(np.unique(BLOOM)) - {T}, key=lambda v: int(rgb(np.array(v)).sum()))
+def tinted(ramp):
+    b = BLOOM.copy()
+    for k, v in enumerate(TONES): b[BLOOM == v] = hexv(ramp[min(k, len(ramp) - 1)] if len(TONES) <= len(ramp) else ramp[k * len(ramp) // len(TONES)])
+    return b
+def art(lines, key, h, w):
+    a = np.full((h, w), T)
+    for y, l in enumerate(lines):
+        for x, ch in enumerate(l):
+            if ch in key: a[y, x] = hexv(key[ch])
+    return a
+LILY = ['', '', '', '', '    ooooooo', '  oolllllloo', ' ollmmllloo ', 'ollmmmlloo  o', 'olmmmmmmlllmo', 'ommmmmmmmmmmo', ' oommmmmmmoo', '   ooooooo']
+lily = art(['  ' + l for l in LILY], {'o': '#315a41', 'm': '#73a44a', 'l': '#a4ee52'}, 16, 16)
+ORANGE, BLUE, RED = (tinted(q) for q in (('#cd6231', '#f68331', '#ffb473'), ('#1894ff', '#10c5f6', '#ffffff'), ('#ac2908', '#cd6231', '#ffdec5')))
+
+def parts(mask):
+    """The connected pieces of a mask (corners count)."""
+    left = {tuple(p) for p in np.argwhere(mask)}; out = []
+    while left:
+        todo = [left.pop()]; piece = set(todo)
+        while todo:
+            y, x = todo.pop()
+            for n in [(y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]:
+                if n in left: left.remove(n); piece.add(n); todo.append(n)
+        out.append(piece)
+    return out
+def sway(b, dx, back=None):
+    """The upper half of every plant in b leans dx pixels. back: the ground it is drawn on, if any."""
+    empty = T if back is None else back; mask = b != empty; o = np.where(mask, empty, b) if back is None else back.copy()
+    for piece in parts(mask):
+        ys = [y for y, _ in piece]; mid = (min(ys) + max(ys) + 1) / 2
+        for y, x in piece:
+            nx = x + (dx if y < mid else 0)
+            if 0 <= nx < 16: o[y, nx] = b[y, x]
+    return o
+def leaning(b, back=None): return [b, sway(b, 1, back), sway(b, -1, back)]
+WAVES = gs(17); dim = WAVES.copy(); dim[WAVES == hexv('#18deee')] = hexv('#10c5f6'); dim[WAVES == hexv('#62eef6')] = hexv('#18deee')
+FOAM = hexv('#d5eeff')
+def lapping(b):
+    """The foam of a shore, coming one pixel into the water and going back."""
+    near = np.zeros((16, 16), bool); f = b == FOAM
+    near[1:] |= f[:-1]; near[:-1] |= f[1:]; near[:, 1:] |= f[:, :-1]; near[:, :-1] |= f[:, 1:]
+    near &= b == T; half = near & (np.add.outer(np.arange(16), np.arange(16)) % 2 == 0)
+    return [b, np.where(half, FOAM, b), np.where(near, FOAM, b)]
+def foam_block(i): return np.where(np.isin(gs(i), np.unique(gs(17))), T, gs(i))
+on_lawn = lambda frames: [np.where(f != T, f, GRASS) for f in frames]
+for b in [flower(i) for i in (4, 26, 46, 334)] + [ORANGE, BLUE, RED]: ts.animate('flower', on_lawn(leaning(b)))
+ts.animate('grass', leaning(gs(2), GRASS))
+ts.animate('water', [WAVES, dim, np.roll(dim, (8, 8), (0, 1)), np.roll(WAVES, (8, 8), (0, 1))])
+for i in (8, 9, 10, 16, 18, 25, 32): ts.animate('shore', lapping(foam_block(i)))
+ts.animate('lily', [lily, np.vstack([np.full((1, 16), T), lily[:-1]])])
+NONE = np.full((16, 16), T)
 R = lambda a, n: list(range(a, a + n))
-WATER, TALL = 16, 2
 # --- the reusable half -------------------------------------------------------
 GS_ROWS = [[1, 2, 3, 4, 26, 46, 334, 88], [5, 6, 13, 14, 21, 22, 23, 64], [29, 30, 31, 37, 38, 39, 66, 67],
            [76, 77, 86, 87, 92, 93, 94, 95], [100, 101, 102, 103, 109, 110, 111, 34],
@@ -130,10 +219,11 @@ def behaviour(i):
 for row in GS_ROWS:
     for i in row:
         b = gs(i)
-        if i in SHORE: gsid[i] = ts.add(gs(17), shore(i), NONE, 0)
+        if i in SHORE: gsid[i] = ts.add(gs(17), shore(i), NONE, 0, WATER)
         elif i in POND: gsid[i] = ts.add(gs(238), rim(i), NONE, 0)
         else: gsid[i] = ts.add(GRASS, flower(i) if i in (4, 26, 46, 334) else cut(b), NONE, 0, behaviour(i))
-n_gs = len(ts.meta[0])
+for b in (ORANGE, BLUE, RED): ts.add(GRASS, b, NONE, 0)
+ts.add(gs(238), lily, NONE, 0, WATER); ts.add(gs(238), NONE, NONE, 0, WATER)
 IK_ROWS = [[50, 57, 67, 75, 92, 100, 76, 82], [176, 177, 99, 107]]
 for row in IK_ROWS + CENTER + MART + GYM:
     for i in row: ts.add(GRASS, cut(ikb(i)), NONE, 0)
@@ -255,27 +345,12 @@ obj(cut(join(ikb, [[856], [864]]), BG), 20, 8, 1, 1)                     # May's
 obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
 obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
 put(cover, 2, 9, cut(ikb(828))); solid.add((2, 9))
-def recolour(b, m):
-    b = b.copy(); src = b.copy()
-    for k, v in m.items(): b[src == hexv(k)] = hexv(v)
-    return b
-BLOOM = flower(334); TONES = sorted(set(np.unique(BLOOM)) - {T}, key=lambda v: int(rgb(np.array(v)).sum()))
-def bloom(x, y, ramp):
-    b = BLOOM.copy()
-    for k, v in enumerate(TONES): b[BLOOM == v] = hexv(ramp[min(k, len(ramp) - 1)] if len(TONES) <= len(ramp) else ramp[k * len(ramp) // len(TONES)])
-    put(cover, x, y, b)
-for x, y in ((6, 9), (13, 13), (19, 13), (7, 22)): bloom(x, y, ('#c85010', '#f08030', '#f89840'))
-for x, y in ((7, 9), (13, 14), (21, 17), (8, 22)): bloom(x, y, ('#1070a8', '#18a0e8', '#28c0f0'))
-for x, y in ((8, 9), (12, 3), (1, 10), (14, 14), (19, 15), (9, 22), (7, 23)): bloom(x, y, ('#a82808', '#c85010', '#e0e0c8'))
+for x, y in ((6, 9), (13, 13), (19, 13), (7, 22)): put(cover, x, y, ORANGE)
+for x, y in ((7, 9), (13, 14), (21, 17), (8, 22)): put(cover, x, y, BLUE)
+for x, y in ((8, 9), (12, 3), (1, 10), (14, 14), (19, 15), (9, 22), (7, 23)): put(cover, x, y, RED)
 for x, y in ((5, 9), (22, 9)): ground[at(x, y)] = gs(34); done.add((x, y))
 for x, y in ((12, 9), (2, 13), (24, 9), (4, 21), (22, 21), (12, 25), (23, 13)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
 
-def art(lines, key, h, w):
-    a = np.full((h, w), T)
-    for y, l in enumerate(lines):
-        for x, ch in enumerate(l):
-            if ch in key: a[y, x] = hexv(key[ch])
-    return a
 # A bench of our own: slatted back, seat, two legs.
 K = {'o': '#283038', 'd': '#384048', 'm': '#686860', 'l': '#909088', 'h': '#c0c0b8', 'w': '#e0e0c8', 'b': '#1070a8', 's': '#18a0e8'}
 wide = lambda a, m, z: a + m * (32 - len(a) - len(z)) + z
@@ -286,9 +361,8 @@ bench = art(BENCH, K, 32, 32)
 for bx in (8, 12):
     for c in (0, 1):
         put(over, bx + c, 1, bench[:16, c * 16:c * 16 + 16]); put(cover, bx + c, 2, bench[16:, c * 16:c * 16 + 16]); solid.add((bx + c, 2))
-LILY = ['', '', '', '', '    ooooooo', '  oolllllloo', ' ollmmllloo ', 'ollmmmlloo  o', 'olmmmmmmlllmo', 'ommmmmmmmmmmo', ' oommmmmmmoo', '   ooooooo']
-lily = art(['  ' + l for l in LILY], {'o': '#315a41', 'm': '#73a44a', 'l': '#a4ee52'}, 16, 16)
-for x, y in ((11, 16), (15, 19)): ground[at(x, y)] = gs(238); cover[at(x, y)] = lily
+LILIES = {(11, 16), (15, 19)}
+for x, y in LILIES: ground[at(x, y)] = gs(238); cover[at(x, y)] = lily
 # A big tree's crown is 3 pixels wider than its two cells at each side: that rim goes into the cells beside it.
 for x, y in corners:
     for nx, i in ((x - 1, 12), (x + 2, 11)):
@@ -301,6 +375,7 @@ for x, y in corners:
 BLADES = [(11, 0), (12, 2), (9, 3), (9, 5), (9, 6), (12, 4), (12, 6), (4, 10), (22, 10 + 13), (2, 11), (23, 11), (23, 12), (18, 13), (20, 14), (21, 18),
           (22, 20), (6, 21), (11, 22), (21, 22), (7, 24), (21, 24), (0, 10), (23, 10)]
 WEEDS = [(9, 2), (9, 4), (12, 5), (18, 9), (19, 9), (4, 9), (3, 10), (3, 11), (23, 9), (7, 21), (10, 22), (6, 23), (21, 23), (2, 17), (2, 15), (9, 21)]
+t = at(10, 13); over[t], cover[t] = np.where(cover[t] != T, cover[t], over[t]), T        # beside the lake: in front of any reflection
 for l, i in ((BLADES, 2), (WEEDS, 3)):
     for x, y in l:
         t = at(x, y)
@@ -315,7 +390,7 @@ while todo:
 assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (12, 22), (11, 21)} <= seen
 escaped = [p for p in seen if p[0] in (-OX, W - OX - 1) or p[1] == H - OY - 1]; assert not escaped, escaped
 
-beh = {d: 0x69 for d in doors}
+beh = {**{d: 0x69 for d in doors}, (10, 0): NORTH_WARP, (11, 0): NORTH_WARP}
 grid = np.zeros((H, W), int)
 for y in range(-OY, H - OY):
     for x in range(-OX, W - OX):
@@ -326,6 +401,7 @@ print('secondary: tiles', len(ts.tiles[1]), 'metatiles', len(ts.meta[1]), '| off
 print('town cells from the primary', int((grid < 512).sum()), '/', grid.size)
 assert len(ts.tiles[0]) <= 512 and len(ts.tiles[1]) <= 512 and max(map(len, ts.meta.values())) <= 512
 
+print('animated:', {k: (v['first'], len(v['frames'][0])) for k, v in ts.groups.items()}, 'cells left still', getattr(ts, 'still', 0))
 out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 im = np.block([[[ts.draw(grid[y, x])] for x in range(W)] for y in range(H)]) if 0 else np.concatenate([np.concatenate([ts.draw(m) for m in r], 1) for r in grid], 0)
 Image.fromarray(im).save(f'{out}/town.png')
@@ -334,3 +410,65 @@ for part, n in ((0, 'primary'), (1, 'secondary')):
     m = len(ts.meta[part]); a = np.zeros((-(-m // 16) * 16, 256, 3), np.uint8)
     for i in range(m): a[i // 16 * 16:i // 16 * 16 + 16, i % 16 * 16:i % 16 * 16 + 16] = ts.draw(part * 512 + i)
     Image.fromarray(a).save(f'{out}/{n}.png')
+
+# ---- into the game ----------------------------------------------------------
+if '--write' in sys.argv:
+    root = sys.argv[sys.argv.index('--write') + 1]
+    J = lambda *p: os.path.join(root, *p)
+    def png(path, tiles, wide):
+        n = len(tiles); a = np.zeros((-(-n // wide) * 8, wide * 8), np.uint8)
+        for i, t in enumerate(tiles): a[i // wide * 8:i // wide * 8 + 8, i % wide * 8:i % wide * 8 + 8] = t
+        im = Image.fromarray(a, 'P'); im.putpalette(sum(([i * 17] * 3 for i in range(16)), [])); os.makedirs(os.path.dirname(path), exist_ok=True); im.save(path, bits=4)
+    for part, d in ((0, 'data/tilesets/primary/remaster_general'), (1, 'data/tilesets/secondary/remaster_littleroot')):
+        png(J(d, 'tiles.png'), ts.tiles[part], 16); os.makedirs(J(d, 'palettes'), exist_ok=True)
+        for i in range(16):
+            use = i < len(PALS) and (i < 6) == (part == 0)
+            rows_ = [' '.join(map(str, rgb(np.array(c)))) for c in (PALS[i] if use else [0] * 16)]
+            open(J(d, 'palettes', f'{i:02d}.pal'), 'w', newline='').write('\r\n'.join(['JASC-PAL', '0100', '16'] + rows_) + '\r\n')
+        open(J(d, 'metatiles.bin'), 'wb').write(b''.join(struct.pack('<8H', *m[0]) for m in ts.meta[part]))
+        open(J(d, 'metatile_attributes.bin'), 'wb').write(b''.join(struct.pack('<H', m[1] << 12 | m[2]) for m in ts.meta[part]))
+    for name, g in ts.groups.items():
+        for k, f in enumerate(g['frames']): png(J('data/tilesets/primary/remaster_general/anim', name, f'{k}.png'), f, len(f))
+    SEQ = {'flower': (0, 1, 0, 2), 'grass': (0, 0, 1, 1, 0, 0, 2, 2), 'water': (0, 0, 1, 2, 3, 3, 2, 1), 'shore': (0, 0, 1, 2, 2, 2, 1, 0), 'lily': (0, 0, 0, 1, 1, 1)}
+    SEQ['lily'] = (0, 0, 1, 1)
+    h = ['// Generated by tools/kuronia/tilesets/remaster.py. The tiles of gTileset_RemasterGeneral that move.', '']
+    for name, g in ts.groups.items():
+        N = name.capitalize()
+        for k in range(len(g['frames'])): h.append(f'static const u16 sRemaster_{N}{k}[] = INCGFX_U16("data/tilesets/primary/remaster_general/anim/{name}/{k}.png", ".4bpp");')
+        h.append(f'static const u16 *const sRemaster_{N}[] = {{' + ', '.join(f'sRemaster_{N}{k}' for k in SEQ[name]) + '};'); h.append('')
+    h.append('static const struct RemasterAnim sRemasterAnims[] =\n{')
+    for name, g in ts.groups.items():
+        N = name.capitalize(); h.append(f'    {{sRemaster_{N}, ARRAY_COUNT(sRemaster_{N}), {len(g["frames"][0])}, {g["first"]}}},')
+    h.append('};'); open(J('src/data/tilesets/remaster_anims.h'), 'w').write('\n'.join(h) + '\n')
+
+    flags = np.zeros((H, W), int)
+    for y in range(-OY, H - OY):
+        for x in range(-OX, W - OX):
+            open_water = (x, y) in water and (x, y) not in LILIES
+            flags[y + OY, x + OX] = 1 << 12 if open_water else (3 << 12) | ((x, y) in solid) << 10
+    open(J('data/layouts/LittlerootTown/map.bin'), 'wb').write((grid | flags).astype('<u2').tobytes())
+    # outside the map: the wood goes on. The game takes block (y & 1) * 2 + (x & 1).
+    edge = [int(grid[y, x]) | 1 << 10 | 3 << 12 for y in (2, 3) for x in (0, 1)]
+    open(J('data/layouts/LittlerootTown/border.bin'), 'wb').write(struct.pack('<4H', *edge))
+
+    # Doors: the leaf slides away in three steps (a fourth copy, as the game reads 8 tiles at a time).
+    door_c = ['// Generated by tools/kuronia/tilesets/remaster.py. Doors of gTileset_RemasterLittleroot.', '']
+    for name, (x, y), (x0, y0, x1, y1), dark in (('House', doors[0], (2, 1, 14, 13), '#404868'), ('Lab', doors[2], (3, 4, 13, 14), '#283840')):
+        b = np.where(cover[at(x, y)] != T, cover[at(x, y)], ground[at(x, y)]); frames = []
+        for k in (1, 2, 3):
+            f = b.copy(); f[y0:y1, x0:x0 + (x1 - x0) * k // 3] = hexv(dark); frames.append(f)
+        out_t, pal = [], []
+        for q in range(4):
+            sl = np.s_[q // 2 * 8:q // 2 * 8 + 8, q % 2 * 8:q % 2 * 8 + 8]; _, p, m = ts.fit(np.concatenate([f[sl] for f in frames]), range(10)); pal.append((p, m))
+        for f in frames + [frames[-1]]:
+            for q in range(4):
+                t = f[q // 2 * 8:q // 2 * 8 + 8, q % 2 * 8:q % 2 * 8 + 8]; px = np.zeros((8, 8), np.uint8)
+                for v, k in pal[q][1].items(): px[t == v] = k
+                out_t.append(px)
+        png(J(f'graphics/door_anims/remaster_{name.lower()}.png'), [out_t[i * 4 + j] for i in range(4) for j in range(4)], 2)
+        mid = int(grid[y + OY, x + OX]); door_c += [f'#define METATILE_RemasterLittleroot_Door_{name} 0x{mid:03X}',
+            f'static const u8 sDoorAnimTiles_Remaster{name}[] = INCGFX_U8("graphics/door_anims/remaster_{name.lower()}.png", ".4bpp");',
+            f'static const u8 sDoorAnimPalettes_Remaster{name}[] = {{' + ', '.join(str(p) for p, _ in pal) + ', ' + ', '.join(['0'] * 4) + '};', '']
+    assert grid[doors[0][1] + OY, doors[0][0] + OX] == grid[doors[1][1] + OY, doors[1][0] + OX], 'both houses share their door'
+    open(J('src/data/remaster_doors.h'), 'w').write('\n'.join(door_c))
+    print('written to', root, f'map {W}x{H}')

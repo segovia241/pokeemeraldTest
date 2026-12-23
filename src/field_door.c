@@ -8,6 +8,7 @@
 #include "tilesets.h"
 #include "constants/songs.h"
 #include "constants/metatile_labels.h"
+#include "data/remaster_doors.h"
 
 #define DOOR_SOUND_NORMAL  0
 #define DOOR_SOUND_SLIDING 1
@@ -352,6 +353,22 @@ static const u8 sDoorAnimPalettes_TrainerTowerRoofElevator[] = {11, 11, 2, 2, 2,
 static const struct DoorGraphics sDoorAnimGraphicsTable[] =
 {
 #if !IS_FRLG
+    {
+        .metatileNum = METATILE_RemasterLittleroot_Door_House,
+        .tileset = &gTileset_RemasterLittleroot,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x1,
+        .tiles = sDoorAnimTiles_RemasterHouse,
+        .palettes = sDoorAnimPalettes_RemasterHouse
+    },
+    {
+        .metatileNum = METATILE_RemasterLittleroot_Door_Lab,
+        .tileset = &gTileset_RemasterLittleroot,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x1,
+        .tiles = sDoorAnimTiles_RemasterLab,
+        .palettes = sDoorAnimPalettes_RemasterLab
+    },
     {
         .metatileNum = METATILE_General_Door,
         .tileset = &gTileset_General,

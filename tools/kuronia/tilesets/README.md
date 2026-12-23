@@ -15,26 +15,15 @@ Un solo par de tilesets en formato Esmeralda (512/512 tiles, 6+7 paletas), con l
 `remaster_general` (primario, para cualquier mapa: naturaleza de GS; Centro, Tienda, Gimnasio y mobiliario de Ikarus)
 y `remaster_littleroot` (secundario: casas, laboratorio). Bocetos: `previews/mapa/{villa_raiz_remasterizada,tileset_fusion}.png`.
 La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mide 44x39: 28x28 de pueblo con 8 celdas de bosque a los lados, 5 arriba y 6 abajo.
-**Falta** (tras el visto bueno): escribir los ficheros del juego, el borde y `map.json`. Coordenadas del pueblo (sumar 8,5):
-puertas (5,8) (22,8) (6,18); buzones (3,9) (20,9); cartel del pueblo (14,9); laboratorio (4,19). La casa derecha está 8
-celdas más allá que en Esmeralda: hay que rehacer las posiciones y recorridos de `scripts.inc` (Aura/Bruno, mamá, Abedul).
+**En la ROM** (`remaster.py OUT --write <repo>` escribe tilesets, mapa, borde, puertas y animaciones; luego `make`).
+Coordenadas del mapa = pueblo + (8,5). El norte es un warp a la Ruta 101.
 
-### Cómo mapear (visto en los mapas que publicó Hoenn Adventures)
-
-Se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, página 3) y los mapas de la ROM que aportó el
-usuario, solo para aprender. Su arte no está en este repo. **El trazado de Villa Raíz sí es el suyo**, a petición del usuario, dibujado con nuestros
-tiles; conviene pedirles permiso antes de publicar. La versión de trazado propio está en el commit `ef3faeaea9`.
-
-1. Compacto: los edificios casi se tocan con el bosque; nada de campos vacíos ni pasillos largos.
-2. El camino cambia de ancho, se escalona una celda cada pocas y acaba en muñones ante las puertas.
-3. El cruce es una plaza, con el cartel en una isla de césped.
-4. El borde del bosque entra y sale; árboles sueltos pegados a casas y orillas.
-5. El agua es irregular, en una esquina, y el bosque la cierra.
-6. Sombra a la derecha de los edificios.
-7. Las orillas bajan en escalera; el camino puede acompañarlas.
-8. Hileras de setos o arbustos hacen de valla; la entrada del pueblo tiene algo a cada lado.
-9. Un detalle pequeño (mata, piedra, flor) cada pocas celdas; en las rutas, claros de tierra sueltos y escalones de roca.
-10. Flores, rocas y arbustos en grupos de 2 o 3, junto a algo; nunca repartidos por igual.
+- Animaciones: `src/data/tilesets/remaster_anims.h` (generado) y `TilesetAnim_RemasterGeneral` en `src/tileset_anims.c`.
+  Flores, matas, brillos del agua, espuma y nenúfares tienen tiles propios al principio del primario.
+- Capas: el suelo va en la capa media; solo el agua va en la de abajo, donde se dibujan los reflejos.
+- Puertas de una celda: `src/data/remaster_doors.h` (generado) y dos entradas en `src/field_door.c`.
+- La casa de Aura está a 12 celdas del camino: en la escena de las zapatillas, mamá entra por el borde de la pantalla.
+- Partidas guardadas antes de cambiar un mapa: `SavedMapViewIsOfAnotherMap` (`fieldmap.c`) descarta el trozo viejo.
 
 Pendiente en el primario: el borde del mar (GS 104-106) tiene algún color aproximado.
 

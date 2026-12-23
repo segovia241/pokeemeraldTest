@@ -53,8 +53,9 @@ def door(o,cx,bot,h,up,fr,lt,ink):
         if y<t+6: break
         o[y:y+3,x0+5+g:x1-4-g]=S*(1-k*.75)+D*k*.75; o[y+3,x0+5+g:x1-4-g]=S*.62*(1-k*.8)+D*k*.8
 def who(o,n,x,y,fr=0,flip=False):
-    i=Image.open(P+n+'.png'); q=np.array(i); pl=np.array(i.getpalette()[:48]).reshape(-1,3); s=q[:,fr*16:fr*16+16]; s=s[:,::-1] if flip else s
-    r=np.zeros(s.shape+(4,),int); r[...,:3]=pl[np.minimum(s,15)]; r[...,3]=(s>0)*255; put(o,r,x*16,y*16+16-i.height)
+    """the game's own Black 2 / White 2 people (32 px frames); fr: 0 down, 1 up, 2 left"""
+    i=Image.open(P+n+'.png'); w=32 if i.width>=288 else 16; q=np.array(i); pl=np.array(i.getpalette()[:48]).reshape(-1,3); s=q[:,fr*w:fr*w+w]; s=s[:,::-1] if flip else s
+    r=np.zeros(s.shape+(4,),int); r[...,:3]=pl[np.minimum(s,15)]; r[...,3]=(s>0)*255; put(o,r,x*16+8-w//2,y*16+16-i.height)
 def room(w,h,wall,floor):
     o=np.zeros((h*16,w*16,3))
     for y in range(2,h):
@@ -87,11 +88,11 @@ def b1():
     for x in(33,81):
         for y in(110,126): base(o,C['banco'],x,y)
     base(o,C['felpudo'],131,142); base(o,C['planta'],1,143); base(o,C['bote'],161,79)
-    base(o,C['vidrio'],17,80); who(o,'mom',2,6,2,True); who(o,'brendan/walking',8,6); base(o,C['tele'],49,80); return o
+    base(o,C['vidrio'],17,80); who(o,'kuronia/mom',2,6,2,True); who(o,'kuronia/nate',8,6); base(o,C['tele'],49,80); return o
 def b2():
     o=room(9,8,W1,tablas); ink=(60,66,92); door(o,120,32,28,0,(170,150,84),(206,190,120),ink); put(o,C['reloj'],82,6)
     base(o,C['pc'],0,33); base(o,C['consola'],33,33); base(o,C['tele'],49,33); put(o,nine(C['alf'],64,60),64,50)
-    base(o,C['cama'],10,104); base(o,C['bote'],1,126); base(o,C['planta'],129,127); who(o,'brendan/walking',5,3); return o
+    base(o,C['cama'],10,104); base(o,C['bote'],1,126); base(o,C['planta'],129,127); who(o,'kuronia/nate',5,3); return o
 D=dict(cocina=blanco(B(336,16,368,48)),nevera=B(320,16,336,48),alac=B(192,112,224,144),tele=B(224,112,256,144),libros=B(144,112,176,144),lib1=B(144,144,160,176),mesa=B(144,176,176,208),banco=B(240,208,256,224),planta=B(208,176,224,208),
  repisa=B(256,112,272,127),cuadro=B(256,144,272,157),cama=rosa(blanco(B(320,112,352,160))),pc=blanco(B(288,160,320,192)),ropero=blanco(B(320,160,352,192)),bote=B(368,30,384,48),consola=B(224,208,240,224),mesita=B(256,128,272,144))
 def m1():
@@ -102,11 +103,11 @@ def m1():
     for x in(81,130):
         for y in(110,126): base(o,D['banco'],x,y)
     base(o,C['felpudo'],19,142); base(o,D['planta'],160,143); base(o,D['bote'],1,78)
-    base(o,D['lib1'],128,80); who(o,'mom',8,6,2); who(o,'may/walking',2,6); base(o,D['tele'],96,80); return o
+    base(o,D['lib1'],128,80); who(o,'kuronia/mom',8,6,2); who(o,'kuronia/rosa',2,6); base(o,D['tele'],96,80); return o
 def m2():
     o=room(9,8,W2,claro); ink=(106,70,70); door(o,24,32,28,0,(222,214,214),(255,255,255),ink); put(o,C['reloj'],49,7)
     base(o,D['consola'],65,33); base(o,D['tele'],80,32); base(o,D['pc'][:,::-1],112,33); put(o,nine(C['alfrosa'],64,62),16,49); base(o,D['cama'],104,113); base(o,D['planta'],0,127); base(o,D['mesita'],91,95) if False else None
-    who(o,'may/walking',3,3); return o
+    who(o,'kuronia/rosa',3,3); return o
 def lab():
     o=room(13,13,W3,menta); put(o,C['hexa'],96,2); base(o,C['libros'],0,33); base(o,C['planta'],33,46); base(o,C['pc'],48,33); base(o,C['banco'],66,45)
     base(o,C['amar'],146,33); base(o,C['gris'],162,33); base(o,C['libv'],177,33); put(o,C['cuadro'],82,8); put(o,C['cuadro'],134,8) if False else None
@@ -116,7 +117,7 @@ def lab():
     for x,sx in((0,34),(176,161)): base(o,C['mesa'],x,192); base(o,C['taburete'],sx,175)
     put(o,C['ball'],6,160); put(o,C['hojas'][:12,:13],16,165); put(o,C['ball'],194,160); put(o,C['hojas'][:12,:13],180,166)
     base(o,C['planta'],49,207); base(o,C['planta'],193,152); base(o,C['felpudo'],99,206)
-    who(o,'prof_birch',6,4); who(o,'scientist_1',9,8); who(o,'brendan/walking',6,6,1); return o
+    who(o,'prof_birch',6,4); who(o,'kuronia/scientist_m',9,8); who(o,'kuronia/nate',6,6,1); return o
 if __name__=='__main__':
     R={'b1':b1(),'b2':b2(),'m1':m1(),'m2':m2(),'lab':lab()}; G=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26)
     big=lambda v,s:Image.fromarray(v.astype('uint8')).resize((v.shape[1]*s,v.shape[0]*s),0)

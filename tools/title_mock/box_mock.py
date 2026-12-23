@@ -921,7 +921,64 @@ def box_d():
     party_over(im, 168, 30); x, y = 168 + 3 + 31, 30 + 15; seat(im, ('gardevoir', 1), x + 1, y - 12, 28, 25); im.alpha_composite(arrow((0, 96, 216)), (x + 16, y - 24))
     d = ImageDraw.Draw(im); d.rectangle((0, 146, 239, 159), fill=DEEP); m.text(im, 4, 145, 'Gardevoir', 'small', (255, 255, 255)); m.text(im, 70, 145, 'Lv.45', 'small', (248, 208, 72)); m.text(im, 236 - m.width('Leftovers'), 145, 'Leftovers', 'small', (226, 232, 248)); return finish(im)
 
+# --- not the grid of always: other shapes for the same thirty, the box still the whole screen -----------------------
+import math
+
+def frame_of(wall, name):
+    c1, c2 = THEME[wall]; im = Image.new('RGBA', (240, 160), tuple(int(v * 0.5) for v in c2) + (255,)); return im, c1, c2
+
+def close(im, name, c1):
+    tabbar(im, name, c1); d = ImageDraw.Draw(im); d.rectangle((0, 146, 239, 159), fill=DEEP); dataline(im, 4, 236, 145)
+
+def shape_comb():
+    """A honeycomb: rows of 8, 7, 8, 7 six-sided places (30 wide, 40 high) fill the screen's width exactly."""
+    im, c1, c2 = frame_of(0, 'BOX 1'); i = 0
+    for r in range(4):
+        n = 8 if r % 2 == 0 else 7
+        for c in range(n):
+            cx, cy = (15 if n == 8 else 30) + c * 30, 36 + r * 30; on = i == 9; d = ImageDraw.Draw(im)
+            d.polygon([(cx, cy - 19), (cx + 14, cy - 10), (cx + 14, cy + 10), (cx, cy + 19), (cx - 14, cy + 10), (cx - 14, cy - 10)], fill=tuple(min(255, v + 50) for v in c1) if on else (c1 if r % 2 == 0 else c2), outline=(255, 255, 255) if on else None)
+            seat(im, FULL[i], cx - 14, cy - 14, 28, 26)
+            if on: im.alpha_composite(arrow((200, 0, 0)), (cx + 3, cy - 24))
+            i += 1
+    close(im, 'BOX 1', c1); return finish(im)
+
+def shape_hex():
+    """One large hexagon, as the summary's chart: rows of 3, 4, 5, 6, 5, 4, 3. Its corners stay free for the party and the rest."""
+    im, c1, c2 = frame_of(0, 'BOX 1'); i = 0; d = ImageDraw.Draw(im)
+    d.polygon([(120, 14), (212, 48), (212, 114), (120, 148), (28, 114), (28, 48)], fill=tuple(int(v * 0.78) for v in c2))
+    for r, n in enumerate((3, 4, 5, 6, 5, 4, 3)):
+        for c in range(n):
+            cx, cy = int(120 + (c - (n - 1) / 2) * 29), 25 + r * 19; on = i == 9; d = ImageDraw.Draw(im)
+            d.polygon([(cx, cy - 12), (cx + 13, cy - 6), (cx + 13, cy + 6), (cx, cy + 12), (cx - 13, cy + 6), (cx - 13, cy - 6)], fill=tuple(min(255, v + 50) for v in c1) if on else c1, outline=(255, 255, 255) if on else None)
+            i += 1
+    i = 0
+    for r, n in enumerate((3, 4, 5, 6, 5, 4, 3)):
+        for c in range(n):
+            cx, cy = int(120 + (c - (n - 1) / 2) * 29), 25 + r * 19; seat(im, FULL[i], cx - 14, cy - 15, 28, 26)
+            if i == 9: im.alpha_composite(arrow((200, 0, 0)), (cx + 3, cy - 24))
+            i += 1
+    close(im, 'BOX 1', c1); return finish(im)
+
+def shape_orbit():
+    """Two orbits, 18 outside and 12 inside, around the pointed one's data: left and right go round, up and down change orbit."""
+    im, c1, c2 = frame_of(0, 'BOX 1'); d = ImageDraw.Draw(im); d.ellipse((14, 22, 226, 140), outline=c1, width=1); d.ellipse((56, 46, 184, 116), outline=c1, width=1); i = 0
+    spots = [(120 + 104 * math.sin(k * math.tau / 18), 81 - 56 * math.cos(k * math.tau / 18)) for k in range(18)] + [(120 + 62 * math.sin(k * math.tau / 12), 81 - 32 * math.cos(k * math.tau / 12)) for k in range(12)]
+    for i, (x, y) in sorted(enumerate(spots), key=lambda q: q[1][1]):
+        cx, cy = int(x), int(y); on = i == 2; d = ImageDraw.Draw(im); d.ellipse((cx - 13, cy - 11, cx + 13, cy + 11), fill=tuple(min(255, v + 50) for v in c1) if on else c1, outline=(255, 255, 255) if on else None); seat(im, FULL[i], cx - 14, cy - 15, 28, 26)
+        if on: im.alpha_composite(arrow((200, 0, 0)), (cx + 4, cy - 24))
+    tabbar(im, 'BOX 1', c1); m.text(im, 120 - m.width('Eevee') // 2, 68, 'Eevee', 'small', (255, 255, 255)); m.text(im, 120 - m.width('Lv.20') // 2, 79, 'Lv.20', 'small', (248, 208, 72)); return finish(im)
+
+def shape_slant():
+    """The 6x5 box cut on the party menu's slant, edge to edge: places 34 wide, each row 8 to the left of the one above."""
+    im, c1, c2 = frame_of(0, 'BOX 1')
+    for i in range(30):
+        r, c = i // 6, i % 6; x, y = 34 - r * 8 + c * 34, 17 + r * 26; on = i == 9; d = ImageDraw.Draw(im)
+        d.polygon([(x + 1, y), (x + 32, y), (x + 24, y + 24), (x - 7, y + 24)], fill=tuple(min(255, v + 50) for v in c1) if on else (c1 if (r + c) % 2 == 0 else c2), outline=(255, 255, 255) if on else None); seat(im, FULL[i], x - 1, y - 1, 28, 26)
+        if on: im.alpha_composite(arrow((200, 0, 0)), (x + 16, y - 9))
+    close(im, 'BOX 1', c1); return finish(im)
+
 if __name__ == '__main__':
-    alts = (box_a, box_b, box_c, box_d); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
+    alts = (shape_comb, shape_hex, shape_orbit, shape_slant); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
     for i, f in enumerate(alts): sheet.paste(f().resize((480, 320), Image.NEAREST), (4 + i % 2 * 484, 4 + i // 2 * 324))
-    sheet.save('previews/menu/cajas_caja_primero.png')
+    sheet.save('previews/menu/cajas_otras_formas.png')

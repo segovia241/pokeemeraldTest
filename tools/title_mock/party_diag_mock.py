@@ -48,35 +48,46 @@ def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked
             for yy in range(2, HC, 3): d.line((0, yy, 240, yy), fill=(20, 34, 56))
         else:
             name, lv, hp, mx, folder, types, gender, state = mon; fainted = hp == 0
-            c1, c2 = TYPE[types[0]], TYPE[types[1]]
-            base = mix((10, 14, 24), c1, 0.62 if on else 0.30); band = mix((10, 14, 24), c2, 0.66 if on else 0.34)
-            if fainted: base, band = ((120, 20, 26), (92, 24, 22)) if on else ((62, 14, 18), (48, 14, 16))
-            if marked == i: base, band = (8, 150, 128), (8, 108, 90)
+            c1 = TYPE[types[0]]; dark = (8, 10, 18)        # only the first type's color
+            base = mix(dark, c1, 0.70 if on else 0.36)
+            if fainted: base = (150, 28, 34) if on else (70, 16, 20)
+            if marked == i: base = (8, 150, 128)
+            light = mix(base, (255, 255, 255), 0.16); deep = mix(base, dark, 0.38); deeper = mix(base, dark, 0.62)
+            # the strip darkens toward its foot in three steps, each cut along the slant's own cross direction
             d.rectangle((0, 0, 240, 160), fill=base)
-            d.polygon([(cx(0, 0.55), 0), (x + w + 2, 0), (x + w + 2 - int(HC * SLANT), HC), (cx(HC, 0.55) + 30, HC)], fill=band)        # the second type, toward the right
+            d.polygon([(0, 0), (240, 0), (240, 10), (0, 44)], fill=light)
+            d.polygon([(0, 104), (240, 70), (240, 160), (0, 160)], fill=deep)
+            d.polygon([(0, 132), (240, 98), (240, 160), (0, 160)], fill=deeper)
+            if on:      # fine lines along the slant, as a plate's sheen
+                for k in (0.16, 0.20, 0.86): d.line([(cx(0, k), 0), (cx(HC, k), HC)], fill=mix(base, (255, 255, 255), 0.22))
             pic = front(folder)
             if on:
-                d.ellipse((cx(86) - 36, 78, cx(86) + 36, 96), fill=mix(base, (0, 0, 0), 0.35))
-                layer.alpha_composite(pic, (cx(58) - 32, 26))
+                d.ellipse((cx(88) - 38, 80, cx(88) + 38, 98), fill=mix(base, dark, 0.55))
+                layer.alpha_composite(pic, (cx(60) - 32, 28))
             else:
                 a = np.asarray(pic).astype(float)
                 if fainted: g = a[..., :3].mean(axis=2, keepdims=True); a[..., :3] = g * 0.55
-                else: a[..., :3] *= 0.72
+                else: a[..., :3] *= 0.66
                 layer.alpha_composite(Image.fromarray(a.astype(np.uint8)), (cx(62) - 32, 30))
             d = ImageDraw.Draw(layer)
-            if on:      # the whole of it: name, level, gender, HP, state
-                m.text(layer, cx(4, 0) + 8, 4, name, 'normal', (255, 255, 255), (0, 16, 32))
-                if gender: layer.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (cx(8, 1) - 16, 7))
-                yb = 100; d.polygon([(cx(yb, 0) + 2, yb), (cx(yb, 1) - 2, yb), (cx(HC, 1) - 2, HC), (cx(HC, 0) + 2, HC)], fill=mix(base, (0, 0, 0), 0.55))
-                m.text(layer, cx(104, 0) + 10, 100, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
-                if state: layer.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (cx(106, 1) - 40, 104))
-                lab = p.hp_label('HP'); layer.alpha_composite(lab, (cx(118, 0) + 8, 115)); p.gauge(layer, cx(118, 0) + 8 + lab.width + 1, 116, hp, mx)
-                num = p.digits('%d/%d' % (hp, mx)); layer.alpha_composite(num, (cx(128, 0) + 8 + lab.width + 51 - num.width, 126))
+            if on:      # the whole of it: the name on a band at the head, and a panel at the foot with level, state and HP
+                accent = mix(c1, (255, 255, 255), 0.55) if not fainted else (255, 170, 180)
+                d.rectangle((0, 0, 240, 17), fill=mix(dark, base, 0.25)); d.line((0, 18, 240, 18), fill=accent)
+                m.text(layer, cx(4, 0) + 8, 1, name, 'normal', (255, 255, 255), (0, 16, 32))
+                if gender: layer.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (cx(8, 1) - 15, 4))
+                d = ImageDraw.Draw(layer); yb = 102
+                d.rectangle((0, yb, 240, HC), fill=mix(dark, base, 0.22)); d.line((0, yb, 240, yb), fill=accent)
+                m.text(layer, cx(yb + 4, 0) + 9, yb + 1, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
+                if state: layer.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (cx(yb + 6, 1) - 40, yb + 5))
+                lab = p.hp_label('HP'); gx = cx(yb + 18, 0) + 8
+                layer.alpha_composite(lab, (gx, yb + 16)); p.gauge(layer, gx + lab.width + 1, yb + 17, hp, mx)
+                num = p.digits('%d/%d' % (hp, mx)); layer.alpha_composite(num, (gx - 3 + lab.width + 51 - num.width, yb + 27))
             # one that is not the chosen shows nothing but its picture (and its strip in red if it has fainted)
         im.paste(layer, (0, 0), mask); d = ImageDraw.Draw(im)
-        edge = (200, 255, 255) if on else (120, 230, 190) if marked == i else (40, 70, 100)
-        d.line([poly[0], poly[3]], fill=(6, 8, 14), width=3); d.line([poly[0], poly[3]], fill=edge)
-        if on: d.line([poly[1], poly[2]], fill=(6, 8, 14), width=3); d.line([(poly[1][0] - 1, 0), (poly[2][0] - 1, HC)], fill=edge)
+        # between strips a dark gap with a thin line; the chosen one's two edges bright
+        edge = (232, 255, 255) if on else (120, 230, 190) if marked == i else (36, 52, 78)
+        if i: d.line([poly[0], poly[3]], fill=(4, 6, 10), width=3); d.line([poly[0], poly[3]], fill=edge)
+        if on and i < 5: d.line([poly[1], poly[2]], fill=(4, 6, 10), width=3); d.line([(poly[1][0] - 1, 0), (poly[2][0] - 1, HC)], fill=edge)
         x += w
     d = ImageDraw.Draw(im)
     d.rectangle((0, HC, 240, 160), fill=(8, 10, 18)); d.line((0, HC, 240, HC), fill=(60, 150, 230))

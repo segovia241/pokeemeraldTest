@@ -894,6 +894,18 @@ static void Task_KuroniaPause(u8 taskId)
 // Opening, closing, input
 // ---------------------------------------------------------------------------------------------------------------
 
+static bool32 ScreenIsBlack(void)
+{
+    u32 i;
+
+    for (i = 0; i < 32; i++)
+    {
+        if (gPlttBufferFaded[i] != RGB_BLACK)
+            return FALSE;
+    }
+    return TRUE;
+}
+
 void KuroniaPause_Open(const u8 *options, u32 count)
 {
     u32 i;
@@ -941,6 +953,13 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     CopyWindowToVram(sPause->caroWindow, COPYWIN_FULL);
     sPause->moving = TRUE;
     DrawBar();
+    // Opened behind a black screen (coming back from another screen, before it fades in) nobody sees the wait, and
+    // the icons' palettes must be loaded before the fade: the whole team at once.
+    if (gPaletteFade.active || ScreenIsBlack())
+    {
+        while (BuildCard())
+            ;
+    }
     sPause->taskId = CreateTask(Task_KuroniaPause, 0x51);
 }
 
@@ -1056,5 +1075,27 @@ bool32 KuroniaPause_FadeOut(void)
     if (FuncIsActiveTask(Task_KuroniaPause))
         DestroyTask(sPause->taskId);
     Release();
+    return TRUE;
+}
+
+// As KuroniaPause_FadeOut, for what is drawn over the map instead of being a screen of its own (the save screen):
+// once everything is black the menu is closed in full, since no other screen will clear what it leaves.
+bool32 KuroniaPause_FadeOutAndClose(void)
+{
+    if (sPause == NULL || !sPause->open)
+        return TRUE;
+    sPause->built = PARTY_SIZE;
+    if (!KeepPalettes())
+        sPause->fadeStep = FADE_STEPS;
+    else
+    {
+        sPause->fadeStep++;
+        ApplyLevels(sPause->dimmed ? 16 - (16 - DIM_LEVEL) * sPause->dimStep / DIM_STEPS : 16, 16 - 16 * sPause->fadeStep / FADE_STEPS);
+    }
+    if (sPause->fadeStep < FADE_STEPS)
+        return FALSE;
+    sPause->dimmed = FALSE;     // the palettes stay black: closing must not give them back
+    KuroniaPause_Close();
+    CpuFill16(RGB_BLACK, gPlttBufferFaded, PLTT_SIZE);
     return TRUE;
 }

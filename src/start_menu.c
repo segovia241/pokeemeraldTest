@@ -89,6 +89,7 @@ COMMON_DATA bool8 (*gMenuCallback)(void) = NULL;
 EWRAM_DATA static u8 sSafariBallsWindowId = 0;
 EWRAM_DATA static u8 sBattlePyramidFloorWindowId = 0;
 EWRAM_DATA static u8 sStartMenuCursorPos = 0;
+extern bool8 gKuroniaLightHidden;
 EWRAM_DATA static bool8 sKuroniaPause = 0;                // the menu is the wheel over the map (kuronia_pause.c)
 EWRAM_DATA static u8 sKuroniaSaveState = 0;
 EWRAM_DATA static u8 sKuroniaSaveTimer = 0;
@@ -668,22 +669,26 @@ static bool8 KuroniaPauseLeaveCallback(void)
 
 // Saving from the pause menu, on the save screen (kuronia_save.c): one question, a second one only when the
 // saved game is another adventure, then the saving and its outcome.
-enum { KSAVE_OPEN, KSAVE_ASK, KSAVE_ASK_DIFFERENT, KSAVE_SAVING, KSAVE_DO, KSAVE_DONE };
+enum { KSAVE_OPEN, KSAVE_BLACK, KSAVE_SHOW, KSAVE_ASK, KSAVE_ASK_DIFFERENT, KSAVE_SAVING, KSAVE_DO, KSAVE_DONE, KSAVE_LEAVE };
 
-// The pause menu opens again on the frame after the save screen closes, not on the same one. Opening it takes
-// more than a frame, and it loads its colors into the palette the save screen used: on the same frame the save
-// screen was still on the screen meanwhile, and showed for an instant in the menu's colors (red and yellow).
-static bool8 KuroniaSaveReopenMenu(void)
+// The save screen comes and goes as the other screens do: everything fades to black, and what follows fades in.
+// It is drawn over the map, so only its own palettes are faded while it is up (its window's and the sprites');
+// the map's stay black behind it until it closes.
+#define KSAVE_PALETTES ((1 << 13) | PALETTES_OBJECTS)
+
+EWRAM_DATA static bool8 sKuroniaSaveReopen = FALSE;     // called off: the pause menu opens again
+
+static void KuroniaSaveLeave(bool32 reopenMenu)
 {
-    InitStartMenu();
-    gMenuCallback = HandleStartMenuInput;
-    return FALSE;
+    sKuroniaSaveReopen = reopenMenu;
+    BeginNormalPaletteFade(KSAVE_PALETTES, 0, 0, 16, RGB_BLACK);
+    sKuroniaSaveState = KSAVE_LEAVE;
 }
 
-static bool8 KuroniaSaveCallOff(void)
+static bool8 KuroniaSaveWaitFadeIn(void)
 {
-    KuroniaSave_Close();
-    gMenuCallback = KuroniaSaveReopenMenu;
+    if (!gPaletteFade.active)
+        gMenuCallback = HandleStartMenuInput;
     return FALSE;
 }
 
@@ -694,12 +699,35 @@ static bool8 KuroniaSaveCallback(void)
     switch (sKuroniaSaveState)
     {
     case KSAVE_OPEN:
+        if (KuroniaPause_FadeOutAndClose())     // the menu and the map go to black first
+        {
+            gKuroniaLightHidden = TRUE;         // nothing is to write the map's palettes anew meanwhile
+            sKuroniaSaveState = KSAVE_BLACK;
+        }
+        break;
+    case KSAVE_BLACK:
+        // A frame later, so that the black has reached the screen: the last step of the fade had not yet when the
+        // screen was made on the same frame, and its pieces showed dimly in the menu's colors.
+        // Nothing of the screen is shown while it is made: its palettes are loaded and at once made black, and
+        // meanwhile the palettes are not sent to the screen (making it takes more than a frame).
+        gPaletteFade.bufferTransferDisabled = TRUE;
         SaveMapView();
         KuroniaSave_Open();
         KuroniaSave_Show(gKSaveText_Ask, gKSaveText_Yes, gKSaveText_No, 0);
-        sKuroniaSaveState = KSAVE_ASK;
+        BlendPalettes(KSAVE_PALETTES, 16, RGB_BLACK);
+        gPaletteFade.bufferTransferDisabled = FALSE;
+        sKuroniaSaveState = KSAVE_SHOW;
+        break;
+    case KSAVE_SHOW:
+        if (KuroniaSave_Ready())
+        {
+            BeginNormalPaletteFade(KSAVE_PALETTES, 0, 16, 0, RGB_BLACK);
+            sKuroniaSaveState = KSAVE_ASK;
+        }
         break;
     case KSAVE_ASK:
+        if (gPaletteFade.active)
+            break;
         switch (KuroniaSave_Input())
         {
         case 0:
@@ -712,7 +740,8 @@ static bool8 KuroniaSaveCallback(void)
                 sKuroniaSaveState = KSAVE_SAVING;
             break;
         case 1:
-            return KuroniaSaveCallOff();
+            KuroniaSaveLeave(TRUE);
+            break;
         }
         break;
     case KSAVE_ASK_DIFFERENT:
@@ -722,7 +751,8 @@ static bool8 KuroniaSaveCallback(void)
             sKuroniaSaveState = KSAVE_SAVING;
             break;
         case 1:
-            return KuroniaSaveCallOff();
+            KuroniaSaveLeave(TRUE);
+            break;
         }
         break;
     case KSAVE_SAVING:
@@ -761,14 +791,29 @@ static bool8 KuroniaSaveCallback(void)
         if (sKuroniaSaveTimer != 0)
             sKuroniaSaveTimer--;
         if (sKuroniaSaveTimer == 0 || (sKuroniaSaveTimer < 70 && JOY_NEW(A_BUTTON | B_BUTTON)))
-        {
-            KuroniaSave_Close();
-            ScriptUnfreezeObjectEvents();
-            UnlockPlayerFieldControls();
-            SoftResetInBattlePyramid();
-            return TRUE;
-        }
+            KuroniaSaveLeave(FALSE);
         break;
+    case KSAVE_LEAVE:
+        if (gPaletteFade.active)
+            break;
+        // All is black. The screen is closed and, if it was called off, the pause menu opened behind the black;
+        // then the map fades in with whatever is over it.
+        gPaletteFade.bufferTransferDisabled = TRUE;
+        KuroniaSave_Close();
+        if (sKuroniaSaveReopen)
+        {
+            InitStartMenu();
+            FadeScreen(FADE_FROM_BLACK, 0);
+            gPaletteFade.bufferTransferDisabled = FALSE;
+            gMenuCallback = KuroniaSaveWaitFadeIn;
+            return FALSE;
+        }
+        FadeScreen(FADE_FROM_BLACK, 0);
+        gPaletteFade.bufferTransferDisabled = FALSE;
+        ScriptUnfreezeObjectEvents();
+        UnlockPlayerFieldControls();
+        SoftResetInBattlePyramid();
+        return TRUE;
     }
     return FALSE;
 }
@@ -788,8 +833,7 @@ static bool8 HandleKuroniaPauseInput(void)
             return FALSE;
         if (action == MENU_ACTION_SAVE)
         {
-            KuroniaPause_Close();       // the save screen takes over; if it is called off, the menu opens again
-            sKuroniaSaveState = 0;
+            sKuroniaSaveState = KSAVE_OPEN;    // the save screen takes over; if it is called off, the menu opens again
             gMenuCallback = KuroniaSaveCallback;
             return FALSE;
         }

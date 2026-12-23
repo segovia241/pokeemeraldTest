@@ -14,4 +14,6 @@ void KuroniaSave_Show(const u8 *message, const u8 *first, const u8 *second, u32 
 s32 KuroniaSave_Input(void);            // -1: nothing yet; 0: the first card; 1: the second, or B
 void KuroniaSave_NoteSaved(void);       // the game was just saved, or loaded: its play time is "last saved"
 
+bool32 KuroniaSave_Ready(void);     // everything has been drawn: the screen can be shown
+
 #endif // GUARD_KURONIA_SAVE_H

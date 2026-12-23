@@ -395,3 +395,9 @@ void KuroniaSave_Close(void)
     gKuroniaLightHidden = FALSE;
     sSave.open = FALSE;
 }
+
+// Everything has been drawn (it takes three frames, see DrawFirst).
+bool32 KuroniaSave_Ready(void)
+{
+    return sSave.open && sSave.drawStep == DRAW_DONE;
+}

@@ -30,4 +30,6 @@ u32 KuroniaPause_Input(void);
 u32 KuroniaPause_Chosen(void);
 bool32 KuroniaPause_FadeOut(void);      // call every frame when leaving for another screen; TRUE once all is black
 
+bool32 KuroniaPause_FadeOutAndClose(void);    // the same, closing the menu in full once black (for what is drawn over the map)
+
 #endif // GUARD_KURONIA_PAUSE_H

@@ -130,7 +130,7 @@ def screen(theme, page):
 
 DARK = (8, 10, 18); GROUND = (10, 14, 24); WHITE = (255, 255, 255); INK = (0, 16, 32)
 ACC = mix(PSY, WHITE, 0.55); HEAD = mix(GROUND, PSY, 0.45); INNER = mix(GROUND, PSY, 0.35); LABEL = mix(PSY, WHITE, 0.7); SOFT = (150, 160, 184)
-TABS = ['INFO', 'STATS', 'MOVES', 'TRAIN']
+TABS = ['INFO', 'STATS', 'MOVES', 'TRAIN']; TABW = 44
 
 def card(im, x, y, w, h, head=None, cut=4, head_h=13):
     """A plate with cut corners, edged in the type's color; `head` is a title on a band of that color."""
@@ -161,15 +161,16 @@ def base2(page):
     # the head: a leaning tab per page, the chosen one lit; which of the party at the right
     d.rectangle((0, 0, 239, top - 1), fill=DARK); d.line((0, top - 1, 239, top - 1), fill=(60, 150, 230))
     for i, name in enumerate(TABS):
-        x = 6 + i * 44; on = i == page; poly = [(x + 6, 2), (x + 44, 2), (x + 38, top - 4), (x, top - 4)]
+        x = 6 + i * TABW; on = i == page; poly = [(x + 6, 2), (x + TABW, 2), (x + TABW - 6, top - 4), (x, top - 4)]
         d.polygon(poly, fill=mix(DARK, PSY, 0.75) if on else (16, 22, 36)); d.line(poly + [poly[0]], fill=(232, 255, 255) if on else (40, 58, 86))
-        m.text(im, x + 22 - m.width(name, 'small') // 2, 1, name, 'small', WHITE if on else SOFT, INK); d = ImageDraw.Draw(im)
-        if on: d.polygon([(x + 18, top - 3), (x + 26, top - 3), (x + 22, top + 1)], fill=(232, 255, 255))
+        m.text(im, x + TABW // 2 - m.width(name, 'small') // 2, 1, name, 'small', WHITE if on else SOFT, INK); d = ImageDraw.Draw(im)
+        if on: d.polygon([(x + TABW // 2 - 4, top - 3), (x + TABW // 2 + 4, top - 3), (x + TABW // 2, top + 1)], fill=(232, 255, 255))
     icon = m.mon_icon('gardevoir', 1).crop((0, 6, 32, 24)); im.alpha_composite(icon, (186, -1)); m.text(im, 218, 2, '3/6', 'small', WHITE, INK)
     # the foot, as the party menu's
     d = ImageDraw.Draw(im); d.rectangle((0, foot, 239, 159), fill=DARK); d.line((0, foot, 239, foot), fill=(60, 150, 230))
     d.polygon([(0, foot + 1), (12, foot + 1), (5, 159), (0, 159)], fill=(60, 150, 230)); d.polygon([(15, foot + 1), (18, foot + 1), (11, 159), (8, 159)], fill=(30, 80, 130))
     hints = [('L/R', 'Page'), ('U/D', 'Pokémon'), (('A', 'Moves') if page in (1, 2) else ('START', 'IVs/EVs') if page == 3 else ('A', 'Marks')), ('B', 'Back')]; x = 24
+    if len(TABS) == 3 and page == 1: hints = [('L/R', 'Page'), ('U/D', 'Pokémon'), ('START', 'View'), ('B', 'Back')]
     for key, what in hints:
         w = m.width(key, 'small') + 6; d = ImageDraw.Draw(im); shape = p.octagon(x, foot + 3, w, 11, 2); d.polygon(shape, fill=(0, 40, 64)); d.line(shape + [shape[0]], fill=(72, 216, 240))
         m.text(im, x + 3, foot + 1, key, 'small', WHITE, INK); m.text(im, x + w + 3, foot + 1, what, 'small', (220, 228, 240), INK); x += w + m.width(what, 'small') + 6
@@ -254,6 +255,60 @@ def screen2(page):
     im = base2(page); side2(im); (info2, stats2, moves2, train2)[page](im)
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
+# --- one stats page: the chart for the stats, the IVs and the EVs; where does the ability go? ----------------------
+
+def chart(im, cx, cy, r, spread=1.4):
+    names = [('HP', 122), ('Atk', 85), ('Def', 78), ('Spe', 96), ('SpD', 132), ('SpA', 141)]; top = max(v for n, v in names); d = ImageDraw.Draw(im)
+    pt = lambda i, f: (cx + r * f * math.sin(i * math.pi / 3), cy - r * f * math.cos(i * math.pi / 3))
+    d.polygon([pt(i, 1) for i in range(6)], fill=(18, 24, 38), outline=SOFT); d.polygon([pt(i, 0.5) for i in range(6)], outline=(44, 54, 76))
+    for i in range(6): d.line([(cx, cy), pt(i, 1)], fill=(44, 54, 76))
+    area = [pt(i, max(0.08, v / top)) for i, (n, v) in enumerate(names)]; layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(layer).polygon(area, fill=mix(PSY, WHITE, 0.15) + (200,)); im.alpha_composite(layer)
+    d = ImageDraw.Draw(im); d.line(area + [area[0]], fill=mix(PSY, WHITE, 0.75))
+    for q in area: d.rectangle((q[0] - 1, q[1] - 1, q[0] + 1, q[1] + 1), fill=WHITE)
+    return pt, names
+
+def chart_labels(im, pt, names, spread):
+    for i, (n, v) in enumerate(names):
+        x, y = pt(i, spread + (0.35 if i % 3 else 0)); t = '%s %d' % (n, v); tx = int(x - m.width(t, 'small') / 2)
+        m.text(im, tx, int(y - 7), n, 'small', (255, 120, 120) if n == 'SpD' else (110, 170, 255) if n == 'Def' else LABEL, INK); m.text(im, tx + m.width(n + ' ', 'small'), int(y - 7), str(v), 'small', WHITE, INK)
+
+def views(im, x, y, view=0):
+    for i, name in enumerate(('Stats', 'IVs', 'EVs')):
+        on = i == view; m.text(im, x, y, name, 'small', WHITE if on else mix(HEAD, WHITE, 0.45), INK); d = ImageDraw.Draw(im)
+        if on: d.line((x - 1, y + 12, x + m.width(name, 'small'), y + 12), fill=(232, 255, 255))
+        x += m.width(name, 'small') + 8
+    im.alpha_composite(Image.open(K + 'type_icons/fairy.png').convert('RGBA'), (126, y - 1)); m.text(im, 104, y, 'Tera', 'small', mix(HEAD, WHITE, 0.6), INK)
+
+def ability_card(im, y):
+    card(im, 4, y, 142, 141 - y, head=''); m.text(im, 10, y - 1, 'ABILITY', 'small', LABEL, INK); m.text(im, 140 - m.width('Synchronize', 'small'), y - 1, 'Synchronize', 'small', WHITE, INK)
+    m.text(im, 10, y + 12, 'Passes on a burn or poison', 'small', (246, 246, 246), INK); m.text(im, 10, y + 21, 'or a paralysis to the foe.', 'small', (246, 246, 246), INK)
+
+def alt_a(im):
+    """The chart above, the ability's card under it."""
+    card(im, 4, 21, 142, 82, head=''); views(im, 10, 20); pt, names = chart(im, 75, 70, 20); chart_labels(im, pt, names, 1.22); ability_card(im, 106)
+
+def alt_b(im):
+    """The chart large; the ability's name where the marks were, its text along the chart's foot."""
+    card(im, 4, 21, 142, 120, head=''); views(im, 10, 20); pt, names = chart(im, 75, 80, 28); chart_labels(im, pt, names, 1.3)
+    d = ImageDraw.Draw(im); d.line((6, 127, 143, 127), fill=ACC); m.text(im, 10, 127, 'Passes on a burn or poison...', 'small', (246, 246, 246), INK)
+    card(im, 150, 127, 88, 14, cut=3); m.text(im, 155, 126, 'Synchronize', 'small', WHITE, INK)
+
+def alt_c(im):
+    """The chart at the left with the numbers in a column beside it; the ability in a card under both."""
+    card(im, 4, 21, 142, 82, head=''); views(im, 10, 20); chart(im, 42, 69, 30)
+    for i, (n, v, c) in enumerate((('HP', '30/122', None), ('Attack', '85', None), ('Defense', '78', (110, 170, 255)), ('Sp. Atk', '141', None), ('Sp. Def', '132', (255, 120, 120)), ('Speed', '96', None))):
+        y = 34 + i * 11; m.text(im, 80, y, n, 'small', c or LABEL, INK); m.text(im, 141 - m.width(v, 'small'), y, v, 'small', WHITE, INK)
+    ability_card(im, 106)
+
+def alternatives():
+    global TABS, TABW
+    old = TABS, TABW; TABS, TABW = ['INFO', 'STATS', 'MOVES'], 58
+    sheet = Image.new('RGB', (3 * 484 + 4, 324 + 4), (30, 30, 30))
+    for i, alt in enumerate((alt_a, alt_b, alt_c)):
+        im = base2(1); side2(im); alt(im)
+        sheet.paste(Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8)).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/resumen_stats_alternativas.png'); TABS, TABW = old
+
 def main():
     for theme in ('dark', 'light'):
         sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (30, 30, 30))
@@ -262,6 +317,7 @@ def main():
     sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (30, 30, 30))
     for i in range(4): sheet.paste(screen2(i).resize((480, 320), Image.NEAREST), (4 + (i % 2) * 484, 4 + (i // 2) * 324))
     sheet.save('previews/menu/resumen_boceto_v2.png')
+    alternatives()
 
 if __name__ == '__main__':
     main()

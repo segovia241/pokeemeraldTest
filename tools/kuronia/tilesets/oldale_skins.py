@@ -236,7 +236,7 @@ def town(nat, fam, people=False):
         for x, y in O['wood']: L.append((y, 0, thin, px(x), py(y)))
     else:
         for x, y in trees: L.append((y + 1, 0, OVR['tree'].get((x, y))) + (px(x) + 16 - 24, py(y + 2) - 48)) if (x, y) in OVR.get('tree', ()) else L.append((y + 1, 0, VR['below'] if nat == 'KV' and (x, y + 2) in TREES else tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' and nat != 'KV' else 0)))
-    for x, y in [p for p in O['slims_'] if p not in OVR.get('clear', ())]: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
+    for x, y in [p for p in O['slims_'] if p not in OVR.get('clear', ())] + OVR.get('slims', []): L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in [p for p in O['bush_'] if p not in OVR.get('clear', ())]: L.append((y, 1, bush, px(x), py(y)))
     for x, y in [p for p in ids(57) if p not in OVR.get('clear', ())]: L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
     for x, y in OVR.get('signs', ns['SIGNS']): L.append((y, 1, sign, px(x), py(y + 1) - sign.height))

@@ -327,3 +327,22 @@ Cambiar
 Elegir
 [gKOptionsText_HintBack]
 Volver
+
+# --- Cajas del PC (src/pokemon_storage_system.c)
+[gKBoxText_Party]
+Equipo
+
+[gKBoxText_Mode]
+Modo
+
+[gKBoxText_Box]
+Caja
+
+[gKBoxText_Close]
+Salir
+
+[gKBoxText_OT]
+EO 
+
+[Kuronia_Text_TestGiverBoxes]
+Entonces, ¿quieres abrir las cajas\ndel PC? Pondré algunos POKéMON.

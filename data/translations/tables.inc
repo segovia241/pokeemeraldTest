@@ -154,6 +154,12 @@ KTr_es_Start:
 	.4byte gKOptionsText_HintChange, KTr_es_146
 	.4byte gKOptionsText_HintChoose, KTr_es_147
 	.4byte gKOptionsText_HintBack, KTr_es_148
+	.4byte gKBoxText_Party, KTr_es_149
+	.4byte gKBoxText_Mode, KTr_es_150
+	.4byte gKBoxText_Box, KTr_es_151
+	.4byte gKBoxText_Close, KTr_es_152
+	.4byte gKBoxText_OT, KTr_es_153
+	.4byte Kuronia_Text_TestGiverBoxes, KTr_es_154
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -459,4 +465,16 @@ KTr_es_147: @ gKOptionsText_HintChoose
 	.string "Elegir$"
 KTr_es_148: @ gKOptionsText_HintBack
 	.string "Volver$"
+KTr_es_149: @ gKBoxText_Party
+	.string "Equipo$"
+KTr_es_150: @ gKBoxText_Mode
+	.string "Modo$"
+KTr_es_151: @ gKBoxText_Box
+	.string "Caja$"
+KTr_es_152: @ gKBoxText_Close
+	.string "Salir$"
+KTr_es_153: @ gKBoxText_OT
+	.string "EO $"
+KTr_es_154: @ Kuronia_Text_TestGiverBoxes
+	.string "Entonces, ¿quieres abrir las cajas\ndel PC? Pondré algunos POKéMON.$"
 

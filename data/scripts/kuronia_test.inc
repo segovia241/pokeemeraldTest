@@ -15,7 +15,7 @@ Kuronia_EventScript_TestGiver::
 	lock
 	faceplayer
 	msgbox Kuronia_Text_TestGiverAsk, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverBoxes
 	callnative KuroniaTest_GiveTeam
 	additem ITEM_POTION, 10
 	additem ITEM_SUPER_POTION, 5
@@ -50,6 +50,16 @@ Kuronia_EventScript_TestGiverEnd::
 	release
 	end
 
+@ Answering no to the team: he offers the PC's boxes instead, the first two with some POKéMON in them.
+Kuronia_EventScript_TestGiverBoxes::
+	msgbox Kuronia_Text_TestGiverBoxes, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	callnative KuroniaTest_FillBoxes
+	special ShowPokemonStorageSystemPC
+	waitstate
+	release
+	end
+
 Kuronia_Text_TestGiverAsk::
 	.string "I can give you a team and items to\n"
 	.string "test with. Your team will be replaced.\p"
@@ -58,3 +68,7 @@ Kuronia_Text_TestGiverAsk::
 Kuronia_Text_TestGiverDone::
 	.string "There you go: six POKéMON in several\n"
 	.string "states, and a bag full of items.$"
+
+Kuronia_Text_TestGiverBoxes::
+	.string "Then, do you want to open the PC's\n"
+	.string "boxes? I'll put some POKéMON in them.$"

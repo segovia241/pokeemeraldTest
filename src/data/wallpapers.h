@@ -196,7 +196,7 @@ static const struct Wallpaper sWallpapers[WALLPAPER_COUNT - 1] =
     [WALLPAPER_PLAIN]      = WALLPAPER_ENTRY(Plain),
 };
 
-static const u8 sArrow_Gfx[] = INCGFX_U8("graphics/pokemon_storage/arrow.png", ".4bpp");
+static const u8 sArrow_Gfx[] = INCGFX_U8("graphics/kuronia/box/buttons.png", ".4bpp");
 
 static const u16 sWallpaperPalettes_Zigzagoon[][16] =
 {

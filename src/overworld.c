@@ -4083,3 +4083,28 @@ void KuroniaTest_GiveTeam(struct ScriptContext *ctx)
     CalculatePlayerPartyCount();
     FlagSet(FLAG_SYS_POKEMON_GET);
 }
+
+// For testing the PC's boxes: some Pokemon in the first two, placed with gaps, unless the first already has any.
+void KuroniaTest_FillBoxes(struct ScriptContext *ctx)
+{
+    static const u16 sSpecies[] = {SPECIES_KYUREM, SPECIES_GARDEVOIR, SPECIES_MUDKIP, SPECIES_CHARIZARD, SPECIES_SNORLAX, SPECIES_PIKACHU,
+                                   SPECIES_SQUIRTLE, SPECIES_EEVEE, SPECIES_ZUBAT, SPECIES_GENGAR, SPECIES_UMBREON, SPECIES_MASQUERAIN,
+                                   SPECIES_BULBASAUR, SPECIES_ABSOL, SPECIES_METAGROSS, SPECIES_MILOTIC};
+    static const u8 sPlaces[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 16, 18, 24};
+    struct Pokemon mon;
+    u32 i;
+
+    if (GetBoxMonDataAt(0, 0, MON_DATA_SPECIES) != SPECIES_NONE)
+        return;
+    for (i = 0; i < ARRAY_COUNT(sSpecies); i++)
+    {
+        CreateMon(&mon, sSpecies[i], 10 + i * 5, Random32(), OTID_STRUCT_PLAYER_ID);
+        if (i % 4 == 1)
+        {
+            u16 item = ITEM_LEFTOVERS;
+            SetMonData(&mon, MON_DATA_HELD_ITEM, &item);
+        }
+        SetBoxMonAt(i < 12 ? 0 : 1, sPlaces[i], &mon.box);
+    }
+    FlagSet(FLAG_SYS_POKEMON_GET);
+}

@@ -279,6 +279,27 @@ enum {
 // By default the limit is 40 (though in practice only 37 can be).
 #define MAX_MON_ICONS max(IN_BOX_COUNT + PARTY_SIZE + 1, 40)
 
+// Kuronia's arrangement: the box at the right (168 wide, from x 68 and y 3), a panel at the left that holds either
+// the Pokemon's data or the party's tray, and a foot. An icon's place is its sprite's center.
+#define K_BOX_TILES 21
+#define K_PITCH     28
+#define K_ICON_X    82
+#define K_ICON_Y    36
+#define K_BG2_X     12      // the wallpaper's map starts at tile 10, row 2: these bring it to (68, 3)
+#define K_BG2_Y     13
+#define K_PARTY_X(i) (18 + ((i) % 2) * 29)
+#define K_PARTY_Y(i) (31 + ((i) / 2) * 29 + ((i) % 2) * 8)
+#define K_TITLE_Y   12
+#define K_CURSOR_DX 6       // the arrow's sprite from where the game's hand would be: its point at the icon's corner
+#define K_CURSOR_DY (-2)
+
+static void KDrawLeft(void);
+static void KDrawFoot(void);
+static EWRAM_DATA u8 sKGender = 0;
+static EWRAM_DATA u8 sKNature = 0;
+static EWRAM_DATA u16 sKAbility = 0;
+static EWRAM_DATA u8 sKOt[PLAYER_NAME_LENGTH + 1] = {0};
+
 // The maximum number of item icons that can appear on-screen while
 // moving held items. 1 in the cursor, and 2 more while switching
 // between 2 Pokémon with held items
@@ -357,6 +378,7 @@ enum {
     WIN_DISPLAY_INFO,
     WIN_MESSAGE,
     WIN_ITEM_DESC,
+    WIN_K_FOOT,
 };
 
 struct Wallpaper
@@ -432,7 +454,7 @@ struct PokemonStorageSystemData
     u32 wallpaperPalBits;
     s16 wallpaperSetId;
     s16 wallpaperId;
-    u16 wallpaperTilemap[360];
+    u16 wallpaperTilemap[K_BOX_TILES * 18];
     u8 wallpaperChangeState;
     u8 scrollState;
     u8 scrollToBoxId;
@@ -936,21 +958,29 @@ static const u8 sText_OutOf30[] = _("/30");
 static const u16 sChooseBoxMenu_Pal[]        = INCGFX_U16("graphics/pokemon_storage/box_selection_popup.pal", ".gbapal");
 static const u8 sChooseBoxMenuCenter_Gfx[]   = INCGFX_U8("graphics/pokemon_storage/box_selection_popup_center.png", ".4bpp");
 static const u8 sChooseBoxMenuSides_Gfx[]    = INCGFX_U8("graphics/pokemon_storage/box_selection_popup_sides.png", ".4bpp");
-static const u32 sScrollingBg_Gfx[]          = INCGFX_U32("graphics/pokemon_storage/scrolling_bg.png", ".4bpp.smol");
-static const u32 sScrollingBg_Tilemap[]      = INCGFX_U32("graphics/pokemon_storage/scrolling_bg.bin", ".smolTM");
+static const u32 UNUSED sScrollingBg_Gfx[] = INCGFX_U32("graphics/pokemon_storage/scrolling_bg.png", ".4bpp.smol");
+static const u32 UNUSED sScrollingBg_Tilemap[] = INCGFX_U32("graphics/pokemon_storage/scrolling_bg.bin", ".smolTM");
 static const u16 sDisplayMenu_Pal[]          = INCGFX_U16("graphics/pokemon_storage/display_menu.pal", ".gbapal"); // Unused
-static const u32 sDisplayMenu_Tilemap[]      = INCGFX_U32("graphics/pokemon_storage/display_menu.bin", ".smolTM");
+static const u32 UNUSED sDisplayMenu_Tilemap[] = INCGFX_U32("graphics/pokemon_storage/display_menu.bin", ".smolTM");
 static const u16 sPkmnData_Tilemap[]         = INCBIN_U16("graphics/pokemon_storage/pkmn_data.bin");
 // sInterface_Pal - parts of the display frame, "PkmnData"'s normal color, Close Box
-static const u16 sInterface_Pal[]            = INCGFX_U16("graphics/pokemon_storage/interface.pal", ".gbapal");
-static const u16 sPkmnDataGray_Pal[]         = INCGFX_U16("graphics/pokemon_storage/pkmn_data_gray.pal", ".gbapal");
-static const u16 sScrollingBg_Pal[]          = INCGFX_U16("graphics/pokemon_storage/scrolling_bg.pal", ".gbapal");
-static const u16 sScrollingBgMoveItems_Pal[] = INCGFX_U16("graphics/pokemon_storage/scrolling_bg_move_items.pal", ".gbapal");
-static const u16 sCloseBoxButton_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/close_box_button.bin");
-static const u16 sPartySlotFilled_Tilemap[]  = INCBIN_U16("graphics/pokemon_storage/party_slot_filled.bin");
-static const u16 sPartySlotEmpty_Tilemap[]   = INCBIN_U16("graphics/pokemon_storage/party_slot_empty.bin");
-static const u16 sWaveform_Pal[]             = INCGFX_U16("graphics/pokemon_storage/waveform.png", ".gbapal");
-static const u32 sWaveform_Gfx[]             = INCGFX_U32("graphics/pokemon_storage/waveform.png", ".4bpp");
+static const u16 UNUSED sInterface_Pal[] = INCGFX_U16("graphics/pokemon_storage/interface.pal", ".gbapal");
+static const u16 UNUSED sPkmnDataGray_Pal[] = INCGFX_U16("graphics/pokemon_storage/pkmn_data_gray.pal", ".gbapal");
+static const u16 UNUSED sScrollingBg_Pal[] = INCGFX_U16("graphics/pokemon_storage/scrolling_bg.pal", ".gbapal");
+static const u16 UNUSED sScrollingBgMoveItems_Pal[] = INCGFX_U16("graphics/pokemon_storage/scrolling_bg_move_items.pal", ".gbapal");
+static const u16 UNUSED sCloseBoxButton_Tilemap[] = INCBIN_U16("graphics/pokemon_storage/close_box_button.bin");
+static const u16 UNUSED sPartySlotFilled_Tilemap[] = INCBIN_U16("graphics/pokemon_storage/party_slot_filled.bin");
+static const u16 UNUSED sPartySlotEmpty_Tilemap[] = INCBIN_U16("graphics/pokemon_storage/party_slot_empty.bin");
+static const u16 sWaveform_Pal[]             = INCGFX_U16("graphics/kuronia/box/red.pal", ".gbapal");   // the arrow's red; the rest as the game's
+static const u32 sKLeftGfx[]                 = INCGFX_U32("graphics/kuronia/box/left.png", ".4bpp");    // 64x288: data, then tray
+static const u16 sKLeftPal[]                 = INCGFX_U16("graphics/kuronia/box/left.pal", ".gbapal");
+static const u32 sKFootGfx[]                 = INCGFX_U32("graphics/kuronia/box/foot.png", ".4bpp");    // 240x32: one per cursor
+static const u16 sKFootPal[]                 = INCGFX_U16("graphics/kuronia/box/foot.pal", ".gbapal");
+static const u32 sKFrameGfx[]                = INCGFX_U32("graphics/kuronia/box/frame_tiles.png", ".4bpp");
+static const u16 sKFrameMap[]                = INCBIN_U16("graphics/kuronia/box/frame.bin");            // 30x18
+static const u32 sKBackdropTile[]            = {0x12121212, 0x11111111, 0x21212121, 0x11111111, 0x12121212, 0x11111111, 0x21212121, 0x11111111};
+static const u8 sKNoShadow[0x80]             = {0};
+static const u32 UNUSED sWaveform_Gfx[] = INCGFX_U32("graphics/pokemon_storage/waveform.png", ".4bpp");
 static const u16 sUnused_Pal[]               = INCGFX_U16("graphics/pokemon_storage/unused.pal", ".gbapal");
 static const u16 sTextWindows_Pal[]          = INCGFX_U16("graphics/pokemon_storage/text_windows.pal", ".gbapal");
 
@@ -960,11 +990,11 @@ static const struct WindowTemplate sWindowTemplates[] =
     [WIN_DISPLAY_INFO] = {
         .bg = 1,
         .tilemapLeft = 0,
-        .tilemapTop = 11,
-        .width = 9,
-        .height = 7,
-        .paletteNum = 3,
-        .baseBlock = 0xC0,
+        .tilemapTop = 0,
+        .width = 8,
+        .height = 18,
+        .paletteNum = 0,
+        .baseBlock = 0x10,
     },
     [WIN_MESSAGE] = {
         .bg = 0,
@@ -983,6 +1013,15 @@ static const struct WindowTemplate sWindowTemplates[] =
         .height = 7,
         .paletteNum = 15,
         .baseBlock = 0x14,
+    },
+    [WIN_K_FOOT] = {
+        .bg = 1,
+        .tilemapLeft = 0,
+        .tilemapTop = 18,
+        .width = 30,
+        .height = 2,
+        .paletteNum = 1,
+        .baseBlock = 0xA0,
     },
     DUMMY_WIN_TEMPLATE
 };
@@ -1032,7 +1071,7 @@ static const struct SpritePalette sWaveformSpritePalette =
     sWaveform_Pal, PALTAG_MISC_2
 };
 
-static const struct SpriteSheet sSpriteSheet_Waveform =
+static const struct SpriteSheet UNUSED sSpriteSheet_Waveform =
 {
     sWaveform_Gfx, sizeof(sWaveform_Gfx), GFXTAG_WAVEFORM
 };
@@ -1164,7 +1203,7 @@ static const union AnimCmd *const sAnims_Waveform[] =
     sAnim_Waveform_RightOn
 };
 
-static const struct SpriteTemplate sSpriteTemplate_Waveform =
+static const struct SpriteTemplate UNUSED sSpriteTemplate_Waveform =
 {
     .tileTag = GFXTAG_WAVEFORM,
     .paletteTag = PALTAG_MISC_2,
@@ -1217,6 +1256,7 @@ static const union AffineAnimCmd *const sAffineAnims_ReleaseMon[] =
 };
 
 #include "data/wallpapers.h"
+#include "data/kuronia_wallpapers.h"
 
 static const u16 sUnusedColor = RGB(26, 29, 8);
 
@@ -1257,8 +1297,8 @@ static const struct SpriteTemplate sSpriteTemplate_BoxTitle =
 
 static const struct OamData sOamData_Arrow =
 {
-    .shape = SPRITE_SHAPE(8x16),
-    .size = SPRITE_SIZE(8x16),
+    .shape = SPRITE_SHAPE(16x16),
+    .size = SPRITE_SIZE(16x16),
     .priority = 2
 };
 
@@ -1270,7 +1310,7 @@ static const union AnimCmd sAnim_Arrow_Left[] =
 
 static const union AnimCmd sAnim_Arrow_Right[] =
 {
-    ANIMCMD_FRAME(2, 5),
+    ANIMCMD_FRAME(4, 5),
     ANIMCMD_END
 };
 
@@ -1289,9 +1329,8 @@ static const struct SpriteTemplate sSpriteTemplate_Arrow =
     .callback = SpriteCB_Arrow
 };
 
-static const u16 sHandCursor_Pal[] = INCGFX_U16("graphics/pokemon_storage/hand_cursor.png", ".gbapal");
-static const u8 sHandCursor_Gfx[] = INCGFX_U8("graphics/pokemon_storage/hand_cursor.png", ".4bpp");
-static const u8 sHandCursorShadow_Gfx[] = INCGFX_U8("graphics/pokemon_storage/hand_cursor_shadow.png", ".4bpp");
+static const u16 sHandCursor_Pal[] = INCGFX_U16("graphics/kuronia/box/blue.pal", ".gbapal");
+static const u8 sHandCursor_Gfx[] = INCGFX_U8("graphics/kuronia/box/cursor.png", ".4bpp");
 
 
 //------------------------------------------------------------------------------
@@ -1960,7 +1999,8 @@ static void VBlankCB_PokeStorage(void)
     TransferPlttBuffer();
     if (sStorage != NULL)
     {
-        SetGpuReg(REG_OFFSET_BG2HOFS, sStorage->bg2_X);
+        SetGpuReg(REG_OFFSET_BG2HOFS, sStorage->bg2_X + K_BG2_X);
+        SetGpuReg(REG_OFFSET_BG2VOFS, K_BG2_Y);
     }
 }
 
@@ -3849,21 +3889,24 @@ static void FreePokeStorageData(void)
 static void SetScrollingBackground(void)
 {
     SetGpuReg(REG_OFFSET_BG3CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(3) | BGCNT_16COLOR | BGCNT_SCREENBASE(31));
-    DecompressAndLoadBgGfxUsingHeap(3, sScrollingBg_Gfx, 0, 0, 0);
-    DecompressDataWithHeaderVram(sScrollingBg_Tilemap, (void *)BG_SCREEN_ADDR(31));
+    CpuCopy32(sKBackdropTile, (void *)BG_CHAR_ADDR(3), sizeof(sKBackdropTile));
+    CpuFill16(1 << 12, (void *)BG_SCREEN_ADDR(31), BG_SCREEN_SIZE);
 }
 
 static void ScrollBackground(void)
 {
-    ChangeBgX(3, 128, BG_COORD_ADD);
-    ChangeBgY(3, 128, BG_COORD_SUB);
 }
 
 static void LoadPokeStorageMenuGfx(void)
 {
+    u32 i;
+    u16 *map = (u16 *)sStorage->displayMenuTilemapBuffer;
+
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
-    DecompressAndLoadBgGfxUsingHeap(1, gStorageSystemMenu_Gfx, 0, 0, 0);
-    DecompressDataWithHeaderWram(sDisplayMenu_Tilemap, sStorage->displayMenuTilemapBuffer);
+    LoadBgTiles(1, sKFrameGfx, sizeof(sKFrameGfx), 0);
+    CpuFill16(0x100, map, 0x800);
+    for (i = 0; i < 30 * 18; i++)
+        map[(i / 30) * 32 + i % 30] = (sKFrameMap[i] + 0x100) | (1 << 12);
     SetBgTilemapBuffer(1, sStorage->displayMenuTilemapBuffer);
     ShowBg(1);
     ScheduleBgCopyTilemapToVram(1);
@@ -3889,18 +3932,13 @@ static void LoadWaveformSpritePalette(void)
 
 static void InitPalettesAndSprites(void)
 {
-    LoadPalette(sInterface_Pal, BG_PLTT_ID(0), sizeof(sInterface_Pal));
-    LoadPalette(sPkmnDataGray_Pal, BG_PLTT_ID(2), sizeof(sPkmnDataGray_Pal));
+    LoadPalette(sKLeftPal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
+    LoadPalette(sKFootPal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
     LoadPalette(sTextWindows_Pal, BG_PLTT_ID(15), sizeof(sTextWindows_Pal));
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
-        LoadPalette(sScrollingBg_Pal, BG_PLTT_ID(3), sizeof(sScrollingBg_Pal));
-    else
-        LoadPalette(sScrollingBgMoveItems_Pal, BG_PLTT_ID(3), sizeof(sScrollingBgMoveItems_Pal));
 
     SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(1) | BGCNT_16COLOR | BGCNT_SCREENBASE(30));
     CreateDisplayMonSprite();
     CreateMarkingComboSprite();
-    CreateWaveformSprites();
     RefreshDisplayMonData();
 }
 
@@ -3914,17 +3952,8 @@ static void CreateMarkingComboSprite(void)
     sStorage->markingComboTilesPtr = (void *) OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_MARKING_COMBO);
 }
 
-static void CreateWaveformSprites(void)
+static void UNUSED CreateWaveformSprites(void)
 {
-    u16 i;
-    struct SpriteSheet sheet = sSpriteSheet_Waveform;
-
-    LoadSpriteSheet(&sheet);
-    for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-    {
-        u8 spriteId = CreateSprite(&sSpriteTemplate_Waveform, i * 63 + 8, 9, 2);
-        sStorage->waveformSprites[i] = &gSprites[spriteId];
-    }
 }
 
 static void RefreshDisplayMonData(void)
@@ -3991,7 +4020,7 @@ static void CreateDisplayMonSprite(void)
         if (palSlot == 0xFF)
             break;
 
-        spriteId = CreateSpriteUnchecked(&template, 40, 48, 0);
+        spriteId = CreateSpriteUnchecked(&template, 33, 48, 0);
         if (spriteId == MAX_SPRITES)
             break;
 
@@ -4025,114 +4054,154 @@ static void LoadDisplayMonGfx(enum Species species, u32 pid, bool32 isEgg)
     }
 }
 
+const u8 gKBoxText_Party[] = _("Party");
+const u8 gKBoxText_Mode[] = _("Mode");
+const u8 gKBoxText_Box[] = _("Box");
+const u8 gKBoxText_Close[] = _("Close");
+const u8 gKBoxText_OT[] = _("OT ");
+static const u8 sKKey_Select[] = _("SEL");
+static const u8 sKKey_Start[] = _("START");
+static const u8 sKKey_LR[] = _("L R");
+static const u8 sKKey_B[] = _("B");
+
+// The left window's colors (graphics/kuronia/box/left.pal) and the foot's (foot.pal).
+enum { KL_SHADE = 4, KL_INK = 10, KL_SOFT = 11, KL_CELL_ON = 13, KL_FEMALE = 14, KL_MALE = 15 };
+enum { KF_KEY = 6, KF_WHITE = 7, KF_TEXT = 8 };
+
+static void KText(u8 windowId, u8 x, u8 y, u8 color, u8 width, const u8 *string)
+{
+    u8 colors[3] = {TEXT_COLOR_TRANSPARENT, color, TEXT_COLOR_TRANSPARENT};
+    u8 text[40];
+    s32 n;
+
+    StringCopy(text, string);       // and gives the translation, if the text has one
+    for (n = StringLength(text); n > 0 && text[n - 1] == CHAR_SPACE; n--)   // the game pads these with spaces
+        text[n - 1] = EOS;
+    AddTextPrinterParameterized3(windowId, GetFontIdToFit(text, FONT_SMALL, 0, width), x, y, colors, TEXT_SKIP_DRAW, text);
+}
+
+static void KLevel(u8 x, u8 y, u8 color)
+{
+    u8 text[8];
+
+    text[0] = CHAR_EXTRA_SYMBOL;
+    text[1] = CHAR_LV_2;
+    ConvertIntToDecimalStringN(&text[2], sStorage->displayMonLevel, STR_CONV_MODE_LEFT_ALIGN, 3);
+    KText(WIN_DISPLAY_INFO, x, y, color, 56, text);
+}
+
+// The panel at the left, whole: the party's tray while the party is open, else what the cursor is on.
+static void KDrawLeft(void)
+{
+    bool32 tray = sInPartyMenu;
+    bool32 none = (sStorage->displayMonSpecies == SPECIES_NONE);
+    u8 text[40];
+
+    BlitBitmapRectToWindow(WIN_DISPLAY_INFO, (const u8 *)sKLeftGfx, 0, tray ? 144 : 0, 64, 288, 0, 0, 64, 144);
+    if (tray)
+    {
+        KText(WIN_DISPLAY_INFO, 32 - GetStringWidth(FONT_SMALL, gKBoxText_Party, 0) / 2, 2, KL_INK, 56, gKBoxText_Party);
+        if (sCursorArea == CURSOR_AREA_IN_PARTY && sCursorPosition < PARTY_SIZE)
+        {
+            u32 x = 5 + (sCursorPosition % 2) * 29, y = 20 + (sCursorPosition / 2) * 29 + (sCursorPosition % 2) * 8;
+
+            FillWindowPixelRect(WIN_DISPLAY_INFO, PIXEL_FILL(KL_INK), x + 2, y, 23, 25);
+            FillWindowPixelRect(WIN_DISPLAY_INFO, PIXEL_FILL(KL_INK), x, y + 2, 27, 21);
+            FillWindowPixelRect(WIN_DISPLAY_INFO, PIXEL_FILL(KL_INK), x + 1, y + 1, 25, 23);
+            FillWindowPixelRect(WIN_DISPLAY_INFO, PIXEL_FILL(KL_CELL_ON), x + 2, y + 1, 23, 23);
+            FillWindowPixelRect(WIN_DISPLAY_INFO, PIXEL_FILL(KL_CELL_ON), x + 1, y + 2, 25, 21);
+        }
+        if (!none)
+        {
+            KText(WIN_DISPLAY_INFO, 5, 118, KL_INK, 56, sStorage->displayMonNameText);
+            if (!sStorage->displayMonIsEgg)
+                KLevel(5, 129, KL_SOFT);
+        }
+    }
+    else if (!none)
+    {
+        KText(WIN_DISPLAY_INFO, 5, 2, KL_INK, 46, sStorage->displayMonNameText);
+        if (!sStorage->displayMonIsEgg)
+        {
+            if (sKGender == MON_MALE)
+                KText(WIN_DISPLAY_INFO, 54, 2, KL_MALE, 8, gText_MaleSymbol);
+            else if (sKGender == MON_FEMALE)
+                KText(WIN_DISPLAY_INFO, 54, 2, KL_FEMALE, 8, gText_FemaleSymbol);
+            KLevel(5, 85, KL_INK);
+            if (sStorage->displayMonItemId != ITEM_NONE)
+                KText(WIN_DISPLAY_INFO, 5, 96, KL_INK, 56, sStorage->displayMonItemName);
+            KText(WIN_DISPLAY_INFO, 5, 107, KL_SOFT, 56, gNaturesInfo[sKNature].name);
+            KText(WIN_DISPLAY_INFO, 5, 118, KL_SOFT, 56, gAbilitiesInfo[sKAbility].name);
+            StringCopy(StringCopy(text, gKBoxText_OT), sKOt);
+            KText(WIN_DISPLAY_INFO, 5, 129, KL_SOFT, 56, text);
+        }
+    }
+    if (sStorage->displayMonSprite != NULL)
+        sStorage->displayMonSprite->invisible = (tray || none);
+    PutWindowTilemap(WIN_DISPLAY_INFO);
+    CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_FULL);
+}
+
+static u32 KKey(u32 x, const u8 *key, const u8 *what)
+{
+    u32 width = GetStringWidth(FONT_SMALL, key, 0) + 6;
+
+    FillWindowPixelRect(WIN_K_FOOT, PIXEL_FILL(KF_KEY), x + 1, 5, width - 2, 10);
+    FillWindowPixelRect(WIN_K_FOOT, PIXEL_FILL(KF_KEY), x, 6, width, 8);
+    KText(WIN_K_FOOT, x + 3, 3, KF_WHITE, 60, key);
+    KText(WIN_K_FOOT, x + width + 3, 3, KF_TEXT, 60, what);
+    return x + width + 3 + GetStringWidth(FONT_SMALL, what, 0) + 6;
+}
+
+// The foot: the cursor's two ways as chips, the one in use lit, and the keys.
+static void KDrawFoot(void)
+{
+    u32 x = 37;
+
+    BlitBitmapRectToWindow(WIN_K_FOOT, (const u8 *)sKFootGfx, 0, sAutoActionOn ? 16 : 0, 240, 32, 0, 0, 240, 16);
+    x = KKey(x, sKKey_Select, gKBoxText_Mode);
+    x = KKey(x, sKKey_Start, gKBoxText_Party);
+    x = KKey(x, sKKey_LR, gKBoxText_Box);
+    x = KKey(x, sKKey_B, gKBoxText_Close);
+    PutWindowTilemap(WIN_K_FOOT);
+    CopyWindowToVram(WIN_K_FOOT, COPYWIN_FULL);
+}
+
 static void PrintDisplayMonInfo(void)
 {
-    FillWindowPixelBuffer(WIN_DISPLAY_INFO, PIXEL_FILL(1));
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
-    {
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_NORMAL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonNameText, 6, 0, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName, 6, 15, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, FONT_SHORT, sStorage->displayMonGenderLvlText, 10, 29, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonItemName, FONT_SMALL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonItemName, 6, 43, TEXT_SKIP_DRAW, NULL);
-    }
-    else
-    {
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonItemName, FONT_SMALL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonItemName, 6, 0, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonNameText, FONT_NORMAL, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 6), sStorage->displayMonNameText, 6, 13, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, GetFontIdToFit(sStorage->displayMonSpeciesName, FONT_SHORT, 0, WindowWidthPx(WIN_DISPLAY_INFO) - 12), sStorage->displayMonSpeciesName, 6, 28, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(WIN_DISPLAY_INFO, FONT_SHORT, sStorage->displayMonGenderLvlText, 10, 42, TEXT_SKIP_DRAW, NULL);
-    }
-
-    CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_GFX);
-    if (sStorage->displayMonSpecies != SPECIES_NONE)
-    {
-        UpdateMonMarkingTiles(sStorage->displayMonMarkings, sStorage->markingComboTilesPtr);
-        sStorage->markingComboSprite->invisible = FALSE;
-    }
-    else
-    {
-        sStorage->markingComboSprite->invisible = TRUE;
-    }
+    KDrawLeft();
+    sStorage->markingComboSprite->invisible = TRUE;
 }
 
 // Turn the wave animation on the sides of "Pkmn Data" on/off
 static void UpdateWaveformAnimation(void)
 {
-    u16 i;
-
-    if (sStorage->displayMonSpecies != SPECIES_NONE)
-    {
-        // Start waveform animation and color "Pkmn Data"
-        TilemapUtil_SetRect(TILEMAPID_PKMN_DATA, 0, 0, 8, 2);
-        for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-            StartSpriteAnimIfDifferent(sStorage->waveformSprites[i], i * 2 + 1);
-    }
-    else
-    {
-        // Stop waveform animation and gray out "Pkmn Data"
-        TilemapUtil_SetRect(TILEMAPID_PKMN_DATA, 0, 2, 8, 2);
-        for (i = 0; i < ARRAY_COUNT(sStorage->waveformSprites); i++)
-            StartSpriteAnim(sStorage->waveformSprites[i], i * 2);
-    }
-
-    TilemapUtil_Update(TILEMAPID_PKMN_DATA);
-    ScheduleBgCopyTilemapToVram(1);
 }
 
 static void InitSupplementalTilemaps(void)
 {
-    DecompressDataWithHeaderWram(gStorageSystemPartyMenu_Tilemap, sStorage->partyMenuTilemapBuffer);
-    LoadPalette(gStorageSystemPartyMenu_Pal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-    TilemapUtil_SetMap(TILEMAPID_PARTY_MENU, 1, sStorage->partyMenuTilemapBuffer, 12, 22);
-    TilemapUtil_SetMap(TILEMAPID_CLOSE_BUTTON, 1, sCloseBoxButton_Tilemap, 9, 4);
-    TilemapUtil_SetPos(TILEMAPID_PARTY_MENU, 10, 0);
-    TilemapUtil_SetPos(TILEMAPID_CLOSE_BUTTON, 21, 0);
-    SetPartySlotTilemaps();
     if (sInPartyMenu)
-    {
-        UpdateCloseBoxButtonTilemap(TRUE);
         CreatePartyMonsSprites(TRUE);
-        TilemapUtil_Update(TILEMAPID_CLOSE_BUTTON);
-        TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-    }
-    else
-    {
-        TilemapUtil_SetRect(TILEMAPID_PARTY_MENU, 0, 20, 12, 2);
-        UpdateCloseBoxButtonTilemap(TRUE);
-        TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-        TilemapUtil_Update(TILEMAPID_CLOSE_BUTTON);
-    }
-
-    ScheduleBgCopyTilemapToVram(1);
+    KDrawLeft();
+    KDrawFoot();
     sStorage->closeBoxFlashing = FALSE;
 }
 
 static void SetUpShowPartyMenu(void)
 {
-    sStorage->partyMenuY = 2;
     sStorage->partyMenuMoveTimer = 0;
-    CreatePartyMonsSprites(FALSE);
 }
 
 static bool8 ShowPartyMenu(void)
 {
-    if (sStorage->partyMenuMoveTimer == 20)
-        return FALSE;
-
-    sStorage->partyMenuY++;
-    TilemapUtil_Move(TILEMAPID_PARTY_MENU, 3, 1);
-    TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-    ScheduleBgCopyTilemapToVram(1);
-    MovePartySprites(8);
-    if (++sStorage->partyMenuMoveTimer == 20)
+    if (sStorage->partyMenuMoveTimer == 0)
     {
+        sStorage->partyMenuMoveTimer = 20;
+        CreatePartyMonsSprites(TRUE);
         sInPartyMenu = TRUE;
-        return FALSE;
+        KDrawLeft();
     }
-    else
-    {
-        return TRUE;
-    }
+    return FALSE;
 }
 
 static void SetUpHidePartyMenu(void)
@@ -4147,43 +4216,17 @@ static bool8 HidePartyMenu(void)
 {
     if (sStorage->partyMenuMoveTimer != 20)
     {
-        sStorage->partyMenuY--;
-        TilemapUtil_Move(TILEMAPID_PARTY_MENU, 3, -1);
-        TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-        FillBgTilemapBufferRect_Palette0(1, 0x100, 10, sStorage->partyMenuY, 12, 1);
-        MovePartySprites(-8);
-        if (++sStorage->partyMenuMoveTimer != 20)
-        {
-            ScheduleBgCopyTilemapToVram(1);
-            return TRUE;
-        }
-        else
-        {
-            sInPartyMenu = FALSE;
-            DestroyAllPartyMonIcons();
-            CompactPartySlots();
-
-            // The close box button gets partially covered by
-            // the party menu, restore it
-            TilemapUtil_SetRect(TILEMAPID_CLOSE_BUTTON, 0, 0, 9, 2);
-            TilemapUtil_Update(TILEMAPID_CLOSE_BUTTON);
-            ScheduleBgCopyTilemapToVram(1);
-            return FALSE;
-        }
+        sStorage->partyMenuMoveTimer = 20;
+        sInPartyMenu = FALSE;
+        DestroyAllPartyMonIcons();
+        CompactPartySlots();
+        KDrawLeft();
     }
-
     return FALSE;
 }
 
 static void UpdateCloseBoxButtonTilemap(bool8 normal)
 {
-    if (normal)
-        TilemapUtil_SetRect(TILEMAPID_CLOSE_BUTTON, 0, 0, 9, 2);
-    else // flashing
-        TilemapUtil_SetRect(TILEMAPID_CLOSE_BUTTON, 0, 2, 9, 2);
-
-    TilemapUtil_Update(TILEMAPID_CLOSE_BUTTON);
-    ScheduleBgCopyTilemapToVram(1);
 }
 
 static void StartFlashingCloseBoxButton(void)
@@ -4215,48 +4258,16 @@ static void UpdateCloseBoxButtonFlash(void)
     }
 }
 
-static void SetPartySlotTilemaps(void)
+static void UNUSED SetPartySlotTilemaps(void)
 {
-    u8 i;
-
-    // Skips first party slot, it should always be drawn
-    // as if it has a Pokémon in it
-    for (i = 1; i < PARTY_SIZE; i++)
-    {
-        s32 species = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES);
-        SetPartySlotTilemap(i, species != SPECIES_NONE);
-    }
 }
 
-static void SetPartySlotTilemap(u8 partyId, bool8 hasMon)
+static void UNUSED SetPartySlotTilemap(u8 partyId, bool8 hasMon)
 {
-    u16 i, j, index;
-    const u16 *data;
-
-    if (hasMon)
-        data = sPartySlotFilled_Tilemap;
-    else
-        data = sPartySlotEmpty_Tilemap;
-
-    index = 3 * (3 * (partyId - 1) + 1);
-    index *= 4;
-    index += 7;
-    for (i = 0; i < 3; i++)
-    {
-        for (j = 0; j < 4; j++)
-            sStorage->partyMenuTilemapBuffer[index + j] = data[j];
-
-        data += 4;
-        index += 12;
-    }
 }
 
 static void UpdatePartySlotColors(void)
 {
-    SetPartySlotTilemaps();
-    TilemapUtil_SetRect(TILEMAPID_PARTY_MENU, 0, 0, 12, 22);
-    TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-    ScheduleBgCopyTilemapToVram(1);
 }
 
 static void SetUpDoShowPartyMenu(void)
@@ -4503,7 +4514,7 @@ static void InitBoxMonSprites(u8 boxId)
             if (species != SPECIES_NONE)
             {
                 personality = GetBoxMonDataAt(boxId, boxPosition, MON_DATA_PERSONALITY);
-                sStorage->boxMonsSprites[count] = CreateMonIconSprite(species, personality, 8 * (3 * j) + 100, 8 * (3 * i) + 44, 2, 19 - j, isEgg);
+                sStorage->boxMonsSprites[count] = CreateMonIconSprite(species, personality, K_PITCH * j + K_ICON_X, 24 * i + K_ICON_Y, 2, 19 - j, isEgg);
 
                 if (ShouldBoxmonSpriteBeTransparent(boxId, boxPosition))
                     sStorage->boxMonsSprites[boxPosition]->oam.objMode = ST_OAM_OBJ_BLEND;
@@ -4525,8 +4536,8 @@ static void CreateBoxMonIconAtPos(u8 boxPosition)
 
     if (species != SPECIES_NONE)
     {
-        s16 x = 8 * (3 * (boxPosition % IN_BOX_COLUMNS)) + 100;
-        s16 y = 8 * (3 * (boxPosition / IN_BOX_COLUMNS)) + 44;
+        s16 x = K_PITCH * (boxPosition % IN_BOX_COLUMNS) + K_ICON_X;
+        s16 y = 24 * (boxPosition / IN_BOX_COLUMNS) + K_ICON_Y;
         u32 personality = GetCurrentBoxMonData(boxPosition, MON_DATA_PERSONALITY);
 
         sStorage->boxMonsSprites[boxPosition] = CreateMonIconSprite(species, personality, x, y, 2, 19 - (boxPosition % IN_BOX_COLUMNS), isEgg);
@@ -4613,8 +4624,8 @@ static void DestroyBoxMonIconsInColumn(u8 column)
 static u8 CreateBoxMonIconsInColumn(u8 column, u16 distance, s16 speed)
 {
     s32 i;
-    u16 y = 44;
-    s16 xDest = 8 * (3 * column) + 100;
+    u16 y = K_ICON_Y;
+    s16 xDest = K_PITCH * column + K_ICON_X;
     u16 x = xDest - ((distance + 1) * speed);
     u8 subpriority = 19 - column;
     u8 iconsCreated = 0;
@@ -4665,7 +4676,7 @@ static void InitBoxMonIconScroll(u8 boxId, s8 direction)
     else
         sStorage->iconScrollCurColumn = IN_BOX_COLUMNS - 1;
 
-    sStorage->iconScrollPos = (24 * sStorage->iconScrollCurColumn) + 100;
+    sStorage->iconScrollPos = (K_PITCH * sStorage->iconScrollCurColumn) + K_ICON_X;
     StartBoxMonIconsScrollOut(sStorage->iconScrollSpeed);
 }
 
@@ -4678,11 +4689,11 @@ static bool8 UpdateBoxMonIconScroll(void)
     {
     case 0:
         sStorage->iconScrollPos += sStorage->iconScrollSpeed;
-        if (sStorage->iconScrollPos <= 64 || sStorage->iconScrollPos >= 252)
+        if (sStorage->iconScrollPos <= 50 || sStorage->iconScrollPos >= 252)
         {
             // A column of icons has gone offscreen, destroy them
             DestroyBoxMonIconsInColumn(sStorage->iconScrollCurColumn);
-            sStorage->iconScrollPos += sStorage->iconScrollDirection * 24;
+            sStorage->iconScrollPos += sStorage->iconScrollDirection * K_PITCH;
             sStorage->iconScrollState++;
         }
         break;
@@ -4763,9 +4774,9 @@ static void  CreatePartyMonSprite(u8 partyPosition, bool8 visible)
     u32 personality = GetMonData(partyPokemon, MON_DATA_PERSONALITY);
 
     if (partyPosition == 0)
-        sStorage->partySprites[0] = CreateMonIconSprite(species, personality, 104, 64, 1, 12, isEgg);
+        sStorage->partySprites[0] = CreateMonIconSprite(species, personality, K_PARTY_X(0), K_PARTY_Y(0), 1, 12, isEgg);
     else
-        sStorage->partySprites[partyPosition] = CreateMonIconSprite(species, personality, 152,  8 * (3 * (partyPosition - 1)) + 16, 1, 12, isEgg);
+        sStorage->partySprites[partyPosition] = CreateMonIconSprite(species, personality, K_PARTY_X(partyPosition), K_PARTY_Y(partyPosition), 1, 12, isEgg);
 
     struct Sprite *partySprite = sStorage->partySprites[partyPosition];
 
@@ -4795,7 +4806,7 @@ static void CreatePartyMonsSprites(bool8 visible)
     bool32 isEgg = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_IS_EGG);
     u32 personality = GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_PERSONALITY);
 
-    sStorage->partySprites[0] = CreateMonIconSprite(species, personality, 104, 64, 1, 12, isEgg);
+    sStorage->partySprites[0] = CreateMonIconSprite(species, personality, K_PARTY_X(0), K_PARTY_Y(0), 1, 12, isEgg);
     count = 1;
     for (i = 1; i < PARTY_SIZE; i++)
     {
@@ -4804,7 +4815,7 @@ static void CreatePartyMonsSprites(bool8 visible)
         if (species != SPECIES_NONE)
         {
             personality = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_PERSONALITY);
-            sStorage->partySprites[i] = CreateMonIconSprite(species, personality, 152,  8 * (3 * (i - 1)) + 16, 1, 12, isEgg);
+            sStorage->partySprites[i] = CreateMonIconSprite(species, personality, K_PARTY_X(i), K_PARTY_Y(i), 1, 12, isEgg);
             count++;
         }
         else
@@ -4878,10 +4889,7 @@ static void MovePartySpriteToNextSlot(struct Sprite *sprite, u16 partyId)
     s16 x, y;
 
     sprite->sPartyId = partyId;
-    if (partyId == 0)
-        x = 104, y = 64;
-    else
-        x = 152, y = 8 * (3 * (partyId - 1)) + 16;
+    x = K_PARTY_X(partyId), y = K_PARTY_Y(partyId);
 
     sprite->sMonX = (u16)(sprite->x) * 8;
     sprite->sMonY = (u16)(sprite->y) * 8;
@@ -4935,7 +4943,7 @@ static void DestroyMovingMonIcon(void)
     }
 }
 
-static void MovePartySprites(s16 yDelta)
+static void UNUSED MovePartySprites(s16 yDelta)
 {
     u16 i, posY;
 
@@ -5146,8 +5154,8 @@ static void SetMovingMonPriority(u8 priority)
 
 static void SpriteCB_HeldMon(struct Sprite *sprite)
 {
-    sprite->x = sStorage->cursorSprite->x;
-    sprite->y = sStorage->cursorSprite->y + sStorage->cursorSprite->y2 + 4;
+    sprite->x = sStorage->cursorSprite->x - K_CURSOR_DX;
+    sprite->y = sStorage->cursorSprite->y + sStorage->cursorSprite->y2 + 4 - K_CURSOR_DY;
 }
 
 static u32 MakeIconIdFromSpeciesAndIconType(enum Species species, enum SpeciesIconType iconType)
@@ -5465,7 +5473,7 @@ static void LoadWallpaperGfx(u8 boxId, s8 direction)
     wallpaperId = GetBoxWallpaper(sStorage->wallpaperLoadBoxId);
     if (wallpaperId != WALLPAPER_FRIENDS)
     {
-        wallpaper = &sWallpapers[wallpaperId];
+        wallpaper = &sKWallpapers[wallpaperId];
         DecompressDataWithHeaderWram(wallpaper->tilemap, sStorage->wallpaperTilemap);
         DrawWallpaper(sStorage->wallpaperTilemap, sStorage->wallpaperLoadDir, sStorage->wallpaperOffset);
 
@@ -5518,16 +5526,16 @@ static void DrawWallpaper(const void *tilemap, s8 direction, u8 offset)
     s16 paletteNum = (offset * 2) + 3;
     s16 x = ((sStorage->bg2_X / 8 + 10) + (direction * 24)) & 0x3F;
 
-    CopyRectToBgTilemapBufferRect(2, tilemap, 0, 0, 20, 18, x, 2, 20, 18, 17, tileOffset, paletteNum);
+    CopyRectToBgTilemapBufferRect(2, tilemap, 0, 0, K_BOX_TILES, 18, x, 2, K_BOX_TILES, 18, 17, tileOffset, paletteNum);
 
     if (direction == 0)
         return;
     if (direction > 0)
-        x += 20;
+        x += K_BOX_TILES;
     else
-        x -= 4;
+        x -= 24 - K_BOX_TILES;
 
-    FillBgTilemapBufferRect(2, 0, x, 2, 4, 0x12, 17);
+    FillBgTilemapBufferRect(2, 0, x, 2, 24 - K_BOX_TILES, 0x12, 17);
 }
 
 static void TrimOldWallpaper(void *tilemap)
@@ -5597,7 +5605,7 @@ static void InitBoxTitle(u8 boxId)
     // Title is split across two sprites
     for (i = 0; i < 2; i++)
     {
-        u8 spriteId = CreateSprite(&sSpriteTemplate_BoxTitle, x + i * 32, 28, 24);
+        u8 spriteId = CreateSprite(&sSpriteTemplate_BoxTitle, x + i * 32, K_TITLE_Y, 24);
         sStorage->curBoxTitleSprites[i] = &gSprites[spriteId];
         StartSpriteAnim(sStorage->curBoxTitleSprites[i], i);
     }
@@ -5645,7 +5653,7 @@ static void CreateIncomingBoxTitle(u8 boxId, s8 direction)
     // Title is split across two sprites
     for (i = 0; i < 2; i++)
     {
-        u8 spriteId = CreateSprite(&template, i * 32 + adjustedX, 28, 24);
+        u8 spriteId = CreateSprite(&template, i * 32 + adjustedX, K_TITLE_Y, 24);
 
         sStorage->nextBoxTitleSprites[i] = &gSprites[spriteId];
         sStorage->nextBoxTitleSprites[i]->sSpeed = (-direction) * 6;
@@ -5712,7 +5720,7 @@ static void CycleBoxTitleColor(void)
 
 static s16 GetBoxTitleBaseX(const u8 *string)
 {
-    return DISPLAY_WIDTH - 64 - GetStringWidth(FONT_NORMAL, string, 0) / 2;
+    return DISPLAY_WIDTH - 72 - GetStringWidth(FONT_NORMAL, string, 0) / 2;
 }
 
 
@@ -5733,7 +5741,7 @@ static void CreateBoxScrollArrows(void)
     LoadSpriteSheet(&sSpriteSheet_Arrow);
     for (i = 0; i < 2; i++)
     {
-        u8 spriteId = CreateSpriteUnchecked(&sSpriteTemplate_Arrow, 92 + i * 136, 28, 22);
+        u8 spriteId = CreateSpriteUnchecked(&sSpriteTemplate_Arrow, 78 + i * 148, 13, 22);
         if (spriteId != MAX_SPRITES)
         {
             struct Sprite *sprite = &gSprites[spriteId];
@@ -5786,6 +5794,10 @@ static void StopBoxScrollArrowsSlide(void)
         sStorage->arrowSprites[i]->invisible = FALSE;
     }
     AnimateBoxScrollArrows(TRUE);
+    // wherever the slide left them: back at the head's two ends
+    sStorage->arrowSprites[0]->x = 78;
+    sStorage->arrowSprites[1]->x = 78 + 148;
+    sStorage->arrowSprites[0]->invisible = sStorage->arrowSprites[1]->invisible = FALSE;
 }
 
 // Bounce scroll arrows while title is selected
@@ -5914,29 +5926,16 @@ static void GetCursorCoordsByPos(u8 cursorArea, u8 cursorPosition, u16 *x, u16 *
     switch (cursorArea)
     {
     case CURSOR_AREA_IN_BOX:
-        *x = (cursorPosition % IN_BOX_COLUMNS) * 24 + 100;
-        *y = (cursorPosition / IN_BOX_COLUMNS) * 24 +  32;
+        *x = (cursorPosition % IN_BOX_COLUMNS) * K_PITCH + K_ICON_X;
+        *y = (cursorPosition / IN_BOX_COLUMNS) * 24 + K_ICON_Y - 12;
         break;
     case CURSOR_AREA_IN_PARTY:
-        if (cursorPosition == 0)
-        {
-            *x = 104;
-            *y = 52;
-        }
-        else if (cursorPosition == PARTY_SIZE)
-        {
-            *x = 152;
-            *y = 132;
-        }
-        else
-        {
-            *x = 152;
-            *y = (cursorPosition - 1) * 24 + 4;
-        }
+        *x = K_PARTY_X(cursorPosition);
+        *y = K_PARTY_Y(cursorPosition) - 12;
         break;
     case CURSOR_AREA_BOX_TITLE:
-        *x = 162;
-        *y = 12;
+        *x = 186;
+        *y = 8;
         break;
     case CURSOR_AREA_BUTTONS:
         *y = sIsMonBeingMoved ? 8 : 14;
@@ -5947,6 +5946,8 @@ static void GetCursorCoordsByPos(u8 cursorArea, u8 cursorPosition, u16 *x, u16 *
         *y = 96;
         break;
     }
+    *x += K_CURSOR_DX;
+    *y += K_CURSOR_DY;
 }
 
 static u16 GetSpeciesAtCursorPosition(void)
@@ -7060,6 +7061,23 @@ static void SetDisplayMonData(void *pokemon, u8 mode)
         sStorage->displayMonItemId = ITEM_NONE;
     }
 
+    sKGender = gender;
+    if (sStorage->displayMonSpecies == SPECIES_NIDORAN_F || sStorage->displayMonSpecies == SPECIES_NIDORAN_M)
+        sKGender = MON_GENDERLESS;
+    if (sStorage->displayMonSpecies != SPECIES_NONE && mode == MODE_PARTY)
+    {
+        sKNature = GetNature(pokemon);
+        sKAbility = GetMonAbility(pokemon);
+        GetMonData(pokemon, MON_DATA_OT_NAME, sKOt);
+    }
+    else if (sStorage->displayMonSpecies != SPECIES_NONE && mode == MODE_BOX)
+    {
+        sKNature = GetNatureFromPersonality(sStorage->displayMonPersonality);
+        sKAbility = GetAbilityBySpecies(sStorage->displayMonSpecies, GetBoxMonData(pokemon, MON_DATA_ABILITY_NUM));
+        GetBoxMonData(pokemon, MON_DATA_OT_NAME, sKOt);
+    }
+    sKOt[PLAYER_NAME_LENGTH] = EOS;
+
     if (sStorage->displayMonSpecies == SPECIES_NONE)
     {
         StringFill(sStorage->displayMonName, CHAR_SPACE, 5);
@@ -7194,11 +7212,9 @@ static u8 InBoxInput_Normal(void)
             cursorPosition += IN_BOX_COLUMNS;
             if (cursorPosition >= IN_BOX_COUNT)
             {
-                cursorArea = CURSOR_AREA_BUTTONS;
-                cursorPosition -= IN_BOX_COUNT;
-                cursorPosition /= 3;
+                cursorArea = CURSOR_AREA_BOX_TITLE;
+                cursorPosition = 0;
                 sStorage->cursorVerticalWrap = 1;
-                sStorage->cursorFlipTimer = 1;
             }
             break;
         }
@@ -7230,12 +7246,9 @@ static u8 InBoxInput_Normal(void)
             }
             break;
         }
-        else if (JOY_NEW(START_BUTTON))
+        else if (JOY_NEW(START_BUTTON) && sStorage->boxOption != OPTION_DEPOSIT)
         {
-            retVal = INPUT_MOVE_CURSOR;
-            cursorArea = CURSOR_AREA_BOX_TITLE;
-            cursorPosition = 0;
-            break;
+            return INPUT_SHOW_PARTY;
         }
 
         if ((JOY_NEW(A_BUTTON)) && SetSelectionMenuTexts())
@@ -7477,35 +7490,30 @@ static u8 HandleInput_InParty(void)
 
         if (JOY_REPEAT(DPAD_UP))
         {
-            if (--cursorPosition < 0)
-                cursorPosition = PARTY_SIZE;
-            if (cursorPosition != sCursorPosition)
-                retVal = INPUT_MOVE_CURSOR;
+            cursorPosition = (cursorPosition + PARTY_SIZE - 2) % PARTY_SIZE;
+            retVal = INPUT_MOVE_CURSOR;
             break;
         }
         else if (JOY_REPEAT(DPAD_DOWN))
         {
-            if (++cursorPosition > PARTY_SIZE)
-                cursorPosition = 0;
-            if (cursorPosition != sCursorPosition)
-                retVal = INPUT_MOVE_CURSOR;
+            cursorPosition = (cursorPosition + 2) % PARTY_SIZE;
+            retVal = INPUT_MOVE_CURSOR;
             break;
         }
-        else if (JOY_REPEAT(DPAD_LEFT) && sCursorPosition != 0)
+        else if (JOY_REPEAT(DPAD_LEFT))
         {
             retVal = INPUT_MOVE_CURSOR;
-            sStorage->cursorPrevHorizPos = sCursorPosition;
-            cursorPosition = 0;
+            cursorPosition ^= 1;
             break;
         }
-        else if (JOY_REPEAT(DPAD_RIGHT))
+        else if (JOY_REPEAT(DPAD_RIGHT) || JOY_NEW(START_BUTTON))
         {
-            if (sCursorPosition == 0)
+            if (sCursorPosition % 2 == 0 && !JOY_NEW(START_BUTTON))
             {
                 retVal = INPUT_MOVE_CURSOR;
-                cursorPosition = sStorage->cursorPrevHorizPos;
+                cursorPosition ^= 1;
             }
-            else
+            else if (sStorage->boxOption != OPTION_DEPOSIT)
             {
                 retVal = INPUT_HIDE_PARTY;
                 cursorArea = CURSOR_AREA_IN_BOX;
@@ -7598,10 +7606,15 @@ static u8 HandleInput_OnBox(void)
         if (JOY_REPEAT(DPAD_UP))
         {
             retVal = INPUT_MOVE_CURSOR;
-            cursorArea = CURSOR_AREA_BUTTONS;
-            cursorPosition = 0;
-            sStorage->cursorFlipTimer = 1;
+            cursorArea = CURSOR_AREA_IN_BOX;
+            cursorPosition = IN_BOX_COUNT - IN_BOX_COLUMNS + 2;
+            sStorage->cursorVerticalWrap = -1;
             break;
+        }
+        if (JOY_NEW(START_BUTTON) && sStorage->boxOption != OPTION_DEPOSIT)
+        {
+            AnimateBoxScrollArrows(FALSE);
+            return INPUT_SHOW_PARTY;
         }
         else if (JOY_REPEAT(DPAD_DOWN))
         {
@@ -7899,8 +7912,8 @@ static void CreateCursorSprites(void)
     u8 priority, subpriority;
     struct SpriteSheet spriteSheets[] =
     {
-        {sHandCursor_Gfx, 0x800, GFXTAG_CURSOR},
-        {sHandCursorShadow_Gfx, 0x80, GFXTAG_CURSOR_SHADOW},
+        {sHandCursor_Gfx, 0x100, GFXTAG_CURSOR},
+        {sKNoShadow, 0x80, GFXTAG_CURSOR_SHADOW},
         {}
     };
 
@@ -7912,8 +7925,8 @@ static void CreateCursorSprites(void)
 
     static const struct OamData sOamData_Cursor =
     {
-        .shape = SPRITE_SHAPE(32x32),
-        .size = SPRITE_SIZE(32x32),
+        .shape = SPRITE_SHAPE(16x16),
+        .size = SPRITE_SIZE(16x16),
         .priority = 1,
     };
     static const struct OamData sOamData_CursorShadow =
@@ -7926,7 +7939,7 @@ static void CreateCursorSprites(void)
     static const union AnimCmd sAnim_Cursor_Bouncing[] =
     {
         ANIMCMD_FRAME(0, 30),
-        ANIMCMD_FRAME(16, 30),
+        ANIMCMD_FRAME(4, 30),
         ANIMCMD_JUMP(0)
     };
     static const union AnimCmd sAnim_Cursor_Still[] =
@@ -7936,12 +7949,12 @@ static void CreateCursorSprites(void)
     };
     static const union AnimCmd sAnim_Cursor_Open[] =
     {
-        ANIMCMD_FRAME(32, 5),
+        ANIMCMD_FRAME(0, 5),
         ANIMCMD_END
     };
     static const union AnimCmd sAnim_Cursor_Fist[] =
     {
-        ANIMCMD_FRAME(48, 5),
+        ANIMCMD_FRAME(0, 5),
         ANIMCMD_END
     };
 
@@ -8017,6 +8030,7 @@ static void CreateCursorSprites(void)
 static void ToggleCursorAutoAction(void)
 {
     sAutoActionOn = !sAutoActionOn;
+    KDrawFoot();
     sStorage->cursorSprite->oam.paletteNum = sStorage->cursorPalNums[sAutoActionOn];
 }
 
@@ -9960,7 +9974,7 @@ static void TilemapUtil_SetPos(u8 id, u16 x, u16 y)
     sTilemapUtil[id].active = TRUE;
 }
 
-static void TilemapUtil_SetRect(u8 id, u16 x, u16 y, u16 width, u16 height)
+static void UNUSED TilemapUtil_SetRect(u8 id, u16 x, u16 y, u16 width, u16 height)
 {
     if (id >= sNumTilemapUtilIds)
         return;
@@ -9972,7 +9986,7 @@ static void TilemapUtil_SetRect(u8 id, u16 x, u16 y, u16 width, u16 height)
     sTilemapUtil[id].active = TRUE;
 }
 
-static void TilemapUtil_Move(u8 id, u8 mode, s8 val)
+static void UNUSED TilemapUtil_Move(u8 id, u8 mode, s8 val)
 {
     if (id >= sNumTilemapUtilIds)
         return;

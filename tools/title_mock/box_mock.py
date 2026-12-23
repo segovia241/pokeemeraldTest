@@ -336,10 +336,30 @@ def calm_backdrop():
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(216, 224, 237))
     d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(214, 222, 237)); d.line((168, 0, 104, 160), fill=(170, 190, 224), width=2); return im
 
+ARROW = ("........WWWW..",
+         ".......WCCCW..",
+         "......WCCCCW..",
+         ".....WCCCCW...",
+         "WWWWWCCCCW....",
+         "WCCCCCCCW.....",
+         "WCCCCCCW......",
+         "WCCCCCW.......",
+         "WCCCCCW.......",
+         "WCCCCCCW......",
+         "WCWWWWWW......",
+         "WW............")
+
 def arrow(color):
-    """Black 2's kind of cursor: a thick arrow pointing down at the place, in the mode's color, edged in white and dark."""
-    im = Image.new('RGBA', (18, 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im); shape = [(5, 1), (12, 1), (12, 9), (16, 9), (8, 18), (1, 9), (5, 9)]
-    d.polygon([(q[0] + 1, q[1] + 1) for q in shape], fill=(30, 40, 70, 140)); d.polygon(shape, fill=color, outline=(40, 48, 72)); d.line([(6, 3), (6, 9)], fill=(255, 255, 255)); d.line([(3, 10), (8, 16)], fill=tuple(min(255, v + 70) for v in color))
+    """The cursor after Black 2's: a small arrow that comes down from the right onto the place's upper corner, in the
+    mode's color, edged in white."""
+    im = Image.new('RGBA', (15, 13), (0, 0, 0, 0)); dark = tuple(int(v * 0.6) for v in color)
+    for y, row in enumerate(ARROW):
+        for x, ch in enumerate(row):
+            if ch != '.': im.putpixel((x + 1, y + 1), (40, 48, 72, 110))
+    for y, row in enumerate(ARROW):
+        for x, ch in enumerate(row):
+            if ch == 'W': im.putpixel((x, y), (255, 255, 255, 255))
+            elif ch == 'C': im.putpixel((x, y), (dark if x + y > 13 else color) + (255,))
     return im
 
 def v5(state):
@@ -362,12 +382,12 @@ def v5(state):
         cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
         if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
     if cursor is not None:
-        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 5, cy - 16))
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 12, cy - 6))
     else:
-        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 5, py - 30))
+        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 12, py - 16))
     # the foot: one bar, grey as the rest; the cursor's color is the arrow's own
     d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=(70, 80, 104)); d.line((0, 146, 240, 146), fill=(170, 180, 204)); x = 6
-    im.alpha_composite(arrow(mode).resize((9, 10), Image.NEAREST), (x, 148)); x += 14
+    im.alpha_composite(arrow(mode), (x - 2, 147)); x += 16
     for key, what, lit in (('SEL', ('Menu', 'Move')[state], False), ('START', 'Party', state == 1), ('L R', 'Box', False), ('B', 'Close', False)):
         w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (112, 122, 148)); m.text(im, x + 3, 146, key, 'small', (60, 70, 96) if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (232, 236, 244)); x += w + m.width(what) + 8
     return finish(im)

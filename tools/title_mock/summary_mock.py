@@ -125,11 +125,143 @@ def screen(theme, page):
     (page_info, page_stats, page_moves, page_training)[page](im, T, dark)
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
+# --- the second version: the party menu's own pieces (leaning tabs at the head, plates with cut corners and a head
+# of the type's color, Kuronia's HP), stat bars, and more room for each thing --------------------------------------
+
+DARK = (8, 10, 18); GROUND = (10, 14, 24); WHITE = (255, 255, 255); INK = (0, 16, 32)
+ACC = mix(PSY, WHITE, 0.55); HEAD = mix(GROUND, PSY, 0.45); INNER = mix(GROUND, PSY, 0.35); LABEL = mix(PSY, WHITE, 0.7); SOFT = (150, 160, 184)
+TABS = ['INFO', 'STATS', 'MOVES', 'TRAIN']
+
+def card(im, x, y, w, h, head=None, cut=4, head_h=13):
+    """A plate with cut corners, edged in the type's color; `head` is a title on a band of that color."""
+    d = ImageDraw.Draw(im); shape = p.octagon(x, y, w, h, cut); d.polygon(p.octagon(x + 1, y + 2, w, h, cut), fill=(2, 4, 8)); d.polygon(shape, fill=GROUND)
+    if head is not None:
+        d.polygon(p.octagon(x, y, w, head_h, cut)[:4] + [(x + w - 1, y + head_h - 1), (x, y + head_h - 1)], fill=HEAD); d.line((x + 1, y + head_h, x + w - 2, y + head_h), fill=ACC)
+    d.line(shape + [shape[0]], fill=ACC)
+    if head: m.text(im, x + 6, y - 1, head, 'small', WHITE, INK)
+
+def lines(im, x, y, w, rows, pitch=12, value_x=None):
+    """Label and value rows inside a card, with a thin line between them."""
+    for i, (label, value, color) in enumerate(rows):
+        yy = y + i * pitch; d = ImageDraw.Draw(im)
+        if i: d.line((x + 3, yy, x + w - 4, yy), fill=(26, 32, 48))
+        m.text(im, x + 6, yy - 1, label, 'small', LABEL, INK)
+        if value: m.text(im, x + w - 6 - m.width(value, 'small') if value_x is None else value_x, yy - 1, value, 'small', color or (246, 246, 246), INK)
+
+def base2(page):
+    im = Image.new('RGBA', (240, 160), DARK + (255,)); d = ImageDraw.Draw(im); top, foot = 18, 144
+    rect = [(0, top), (240, top), (240, foot), (0, foot)]; band = lambda t0, t1: dg.clip(dg.clip(rect, 1, 2, t0 + 2 * top, False), 1, 2, t1 + 2 * top, True)
+    # the field: the party menu's regions, the Pokemon's own wide and bright, a dim one at each side
+    c = mix(DARK, PSY, 0.72); left = mix(DARK, PSY, 0.2)
+    d.polygon(band(-10, 268), fill=left); d.polygon(band(60, 268), fill=mix(left, DARK, 0.3)); dg.dither(im, band(40, 60), mix(left, DARK, 0.3)); d = ImageDraw.Draw(im)
+    d.polygon(band(268, 600), fill=c); d.polygon(band(268, 296), fill=mix(c, WHITE, 0.14)); d.polygon(band(400, 600), fill=mix(c, DARK, 0.26)); dg.dither(im, band(384, 400), mix(c, DARK, 0.26)); d = ImageDraw.Draw(im)
+    d.polygon(band(452, 600), fill=mix(c, DARK, 0.46)); dg.dither(im, band(440, 452), mix(c, DARK, 0.46)); d = ImageDraw.Draw(im)
+    for t in (308, 316): d.polygon(band(t, t + 2), fill=mix(c, WHITE, 0.26))
+    d.polygon(band(262, 273), fill=(4, 6, 10)); d.polygon(band(266, 268), fill=(232, 255, 255)); d.polygon(band(274, 276), fill=mix(PSY, WHITE, 0.45))
+    # the head: a leaning tab per page, the chosen one lit; which of the party at the right
+    d.rectangle((0, 0, 239, top - 1), fill=DARK); d.line((0, top - 1, 239, top - 1), fill=(60, 150, 230))
+    for i, name in enumerate(TABS):
+        x = 6 + i * 44; on = i == page; poly = [(x + 6, 2), (x + 44, 2), (x + 38, top - 4), (x, top - 4)]
+        d.polygon(poly, fill=mix(DARK, PSY, 0.75) if on else (16, 22, 36)); d.line(poly + [poly[0]], fill=(232, 255, 255) if on else (40, 58, 86))
+        m.text(im, x + 22 - m.width(name, 'small') // 2, 1, name, 'small', WHITE if on else SOFT, INK); d = ImageDraw.Draw(im)
+        if on: d.polygon([(x + 18, top - 3), (x + 26, top - 3), (x + 22, top + 1)], fill=(232, 255, 255))
+    icon = m.mon_icon('gardevoir', 1).crop((0, 6, 32, 24)); im.alpha_composite(icon, (186, -1)); m.text(im, 218, 2, '3/6', 'small', WHITE, INK)
+    # the foot, as the party menu's
+    d = ImageDraw.Draw(im); d.rectangle((0, foot, 239, 159), fill=DARK); d.line((0, foot, 239, foot), fill=(60, 150, 230))
+    d.polygon([(0, foot + 1), (12, foot + 1), (5, 159), (0, 159)], fill=(60, 150, 230)); d.polygon([(15, foot + 1), (18, foot + 1), (11, 159), (8, 159)], fill=(30, 80, 130))
+    hints = [('L/R', 'Page'), ('U/D', 'Pokémon'), (('A', 'Moves') if page in (1, 2) else ('START', 'IVs/EVs') if page == 3 else ('A', 'Marks')), ('B', 'Back')]; x = 24
+    for key, what in hints:
+        w = m.width(key, 'small') + 6; d = ImageDraw.Draw(im); shape = p.octagon(x, foot + 3, w, 11, 2); d.polygon(shape, fill=(0, 40, 64)); d.line(shape + [shape[0]], fill=(72, 216, 240))
+        m.text(im, x + 3, foot + 1, key, 'small', WHITE, INK); m.text(im, x + w + 3, foot + 1, what, 'small', (220, 228, 240), INK); x += w + m.width(what, 'small') + 6
+    return im
+
+def side2(im):
+    """The right side: the party menu's plate (name, gender, level, state, types, Kuronia's HP), the picture on its
+    shadow, and one plate with the ball, the marks and the held item."""
+    x0, y0, w = 150, 21, 88; card(im, x0, y0, w, 46, head=''); d = ImageDraw.Draw(im)
+    m.text(im, x0 + 6, y0 - 1, 'Gardevoir', 'small', WHITE, INK); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x0 + w - 13, y0 + 2))
+    m.text(im, x0 + 6, y0 + 13, 'Lv.45', 'small', (250, 214, 90), INK); im.alpha_composite(Image.open(K + 'status/par.png').convert('RGBA'), (x0 + 31, y0 + 17))
+    for j, typ in enumerate(('psychic', 'fairy')): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x0 + w - 37 + j * 17, y0 + 13))
+    lab = p.hp_label('HP'); im.alpha_composite(lab, (x0 + 5, y0 + 29)); d = ImageDraw.Draw(im); bx = x0 + 6 + lab.width; bw = w - 14 - lab.width
+    d.rectangle((bx, y0 + 30, bx + bw + 1, y0 + 34), fill=(16, 16, 16)); d.rectangle((bx + 1, y0 + 31, bx + bw, y0 + 33), fill=(156, 148, 156)); d.line((bx + 1, y0 + 32, bx + bw, y0 + 32), fill=(246, 246, 246))
+    fw = bw * 30 // 122; d.rectangle((bx + 1, y0 + 31, bx + fw, y0 + 33), fill=(172, 131, 0)); d.line((bx + 1, y0 + 32, bx + fw, y0 + 32), fill=(255, 213, 0))
+    num = p.digits('30/122'); im.alpha_composite(num, (x0 + w - 5 - num.width, y0 + 36))
+    d = ImageDraw.Draw(im); c = mix(DARK, PSY, 0.72); d.ellipse((x0 + 8, 110, x0 + 80, 125), fill=mix(c, DARK, 0.45)); d.ellipse((x0 + 16, 113, x0 + 72, 123), fill=mix(c, DARK, 0.7))
+    im.alpha_composite(dg.outlined(dg.front('gardevoir'), mix(PSY, WHITE, 0.8)), (x0 + 11, 59))
+    card(im, x0, 127, w, 14, cut=3); d = ImageDraw.Draw(im)
+    d.ellipse((x0 + 4, 129, x0 + 12, 137), fill=(232, 48, 48), outline=(16, 16, 16)); d.rectangle((x0 + 5, 134, x0 + 11, 136), fill=(246, 246, 246)); d.line((x0 + 4, 133, x0 + 12, 133), fill=(16, 16, 16)); d.ellipse((x0 + 4, 129, x0 + 12, 137), outline=(16, 16, 16))
+    for i, name in enumerate(('circle_on', 'triangle_off', 'square_off', 'heart_on', 'star_off', 'diamond_off')):
+        s2 = Image.open(S + 'markings/%s.png' % name).convert('RGBA'); a = np.asarray(s2).copy()
+        if name.endswith('on'): a[..., :3] = np.where(a[..., 3:] > 0, np.array(ACC, np.uint8), a[..., :3])
+        im.alpha_composite(Image.fromarray(a), (x0 + 16 + i * 9, 129 + (9 - s2.height) // 2))
+    d = ImageDraw.Draw(im); d.rectangle((x0 + 73, 129, x0 + 82, 137), fill=(0, 139, 41), outline=(16, 16, 16)); d.line((x0 + 76, 131, x0 + 79, 131), fill=WHITE)
+
+def info2(im):
+    card(im, 4, 21, 142, 62, head='PROFILE')
+    lines(im, 4, 35, 142, [('No.', '282', None), ('Species', 'Gardevoir', None), ('OT', 'JOAQUIN', (110, 170, 255)), ('ID No.', '00000', None)])
+    card(im, 4, 86, 142, 31); lines(im, 4, 87, 142, [('Exp. Points', '91125', None), ('To Next Lv.', '6211', None)])
+    d = ImageDraw.Draw(im); d.rectangle((9, 110, 140, 114), fill=(16, 16, 16)); d.rectangle((10, 111, 139, 113), fill=(40, 46, 62)); d.rectangle((10, 111, 10 + 76, 113), fill=(64, 200, 248)); d.line((10, 112, 86, 112), fill=(160, 232, 255))
+    card(im, 4, 120, 142, 21)
+    m.text(im, 10, 118, 'Gentle', 'small', (255, 120, 120), INK); m.text(im, 10 + m.width('Gentle ', 'small'), 118, 'nature. Met at Lv.45', 'small', (246, 246, 246), INK)
+    m.text(im, 10, 128, 'in LITTLEROOT TOWN.', 'small', (246, 246, 246), INK)
+
+def stats2(im):
+    card(im, 4, 21, 142, 82, head='STATS'); up, down = (255, 120, 120), (110, 170, 255)
+    stats = [('HP', 122, None), ('Attack', 85, None), ('Defense', 78, down), ('Sp. Atk', 141, None), ('Sp. Def', 132, up), ('Speed', 96, None)]
+    for i, (name, v, c) in enumerate(stats):
+        y = 35 + i * 11; d = ImageDraw.Draw(im)
+        if i: d.line((7, y, 142, y), fill=(26, 32, 48))
+        m.text(im, 10, y - 2, name, 'small', c or LABEL, INK)
+        if c: m.text(im, 10 + m.width(name, 'small') + 2, y - 2, '+' if c == up else '-', 'small', c, INK)
+        t = '30/122' if i == 0 else str(v); m.text(im, 142 - m.width(t, 'small'), y - 2, t, 'small', (246, 246, 246), INK)
+        d = ImageDraw.Draw(im); bx, bw = 58, 44; d.rectangle((bx, y + 3, bx + bw + 1, y + 7), fill=(16, 16, 16)); d.rectangle((bx + 1, y + 4, bx + bw, y + 6), fill=(40, 46, 62))
+        fw = int(bw * min(1, v / 160)); col = (172, 131, 0) if i == 0 else mix(PSY, DARK, 0.25); hi = (255, 213, 0) if i == 0 else mix(PSY, WHITE, 0.4)
+        if i == 0: fw = int(bw * 30 / 122)
+        d.rectangle((bx + 1, y + 4, bx + fw, y + 6), fill=col); d.line((bx + 1, y + 5, bx + fw, y + 5), fill=hi)
+    card(im, 4, 106, 142, 35, head=''); m.text(im, 10, 105, 'ABILITY', 'small', LABEL, INK); m.text(im, 140 - m.width('Synchronize', 'small'), 105, 'Synchronize', 'small', WHITE, INK)
+    m.text(im, 10, 118, 'Passes on a burn or poison', 'small', (246, 246, 246), INK); m.text(im, 10, 128, 'or a paralysis to the foe.', 'small', (246, 246, 246), INK)
+
+def moves2(im, chosen=1):
+    for i, (typ, name, pp, mx, cat, power, acc) in enumerate(MOVES):
+        y = 21 + i * 17; on = i == chosen; tc = dg.TYPE.get(typ, PSY); d = ImageDraw.Draw(im); x = 8 if on else 4; shape = p.octagon(x, y, 138, 15, 4)
+        d.polygon(p.octagon(x + 1, y + 2, 138, 15, 4), fill=(2, 4, 8)); d.polygon(shape, fill=mix(GROUND, tc, 0.55 if on else 0.22))
+        d.polygon([(x + 96, y + 1), (x + 137, y + 1), (x + 137, y + 13), (x + 90, y + 13)], fill=mix(GROUND, tc, 0.3 if on else 0.1)); d.line(shape + [shape[0]], fill=(232, 255, 255) if on else mix(tc, DARK, 0.3))
+        im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + 3, y)); m.text(im, x + 22, y, name, 'small', WHITE if on else (214, 220, 232), INK)
+        t = '%d/%d' % (pp, mx); m.text(im, x + 134 - m.width(t, 'small'), y, t, 'small', WHITE, INK); m.text(im, x + 98, y, 'PP', 'small', mix(tc, WHITE, 0.6), INK)
+    typ, name, pp, mx, cat, power, acc = MOVES[chosen]; card(im, 4, 91, 142, 50, head='')
+    im.alpha_composite(Image.open(K + 'categories/%s.png' % cat).convert('RGBA'), (8, 91))
+    m.text(im, 42, 90, 'Power', 'small', LABEL, INK); m.text(im, 72, 90, str(power or '---'), 'small', WHITE, INK); m.text(im, 96, 90, 'Acc.', 'small', LABEL, INK); m.text(im, 120, 90, str(acc or '---'), 'small', WHITE, INK)
+    for j, line in enumerate(('The user attacks with the', 'power of the moon. It may', 'lower the Sp. Atk of the foe.')): m.text(im, 10, 104 + j * 11, line, 'small', (246, 246, 246), INK)
+
+def train2(im, view=1):
+    card(im, 4, 21, 142, 120, head=''); d = ImageDraw.Draw(im)
+    for i, name in enumerate(('Stats', 'IVs', 'EVs')):     # the three views, the shown one lit
+        x = 10 + i * 34; on = i == view; m.text(im, x, 20, name, 'small', WHITE if on else mix(HEAD, WHITE, 0.45), INK); d = ImageDraw.Draw(im)
+        if on: d.line((x - 1, 32, x + m.width(name, 'small'), 32), fill=(232, 255, 255))
+    im.alpha_composite(Image.open(K + 'type_icons/fairy.png').convert('RGBA'), (126, 19)); m.text(im, 104, 20, 'Tera', 'small', mix(HEAD, WHITE, 0.6), INK); d = ImageDraw.Draw(im)
+    cx, cy, r = 75, 88, 30; names = [('HP', 31), ('Atk', 12), ('Def', 25), ('Spe', 31), ('SpD', 20), ('SpA', 29)]
+    pt = lambda i, f: (cx + r * f * math.sin(i * math.pi / 3), cy - r * f * math.cos(i * math.pi / 3))
+    d.polygon([pt(i, 1) for i in range(6)], fill=(18, 24, 38), outline=SOFT)
+    for f in (0.33, 0.66): d.polygon([pt(i, f) for i in range(6)], outline=(44, 54, 76))
+    for i in range(6): d.line([(cx, cy), pt(i, 1)], fill=(44, 54, 76))
+    area = [pt(i, max(0.08, v / 31)) for i, (n, v) in enumerate(names)]; layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(layer).polygon(area, fill=mix(PSY, WHITE, 0.15) + (200,)); im.alpha_composite(layer)
+    d = ImageDraw.Draw(im); d.line(area + [area[0]], fill=mix(PSY, WHITE, 0.75))
+    for q in area: d.rectangle((q[0] - 1, q[1] - 1, q[0] + 1, q[1] + 1), fill=WHITE)
+    for i, (n, v) in enumerate(names):
+        x, y = pt(i, 1.5 if i % 3 else 1.3); best = v == 31; t = '%s %d' % (n, v); tx = int(x - m.width(t, 'small') / 2); m.text(im, tx, int(y - 7), n, 'small', LABEL, INK); m.text(im, tx + m.width(n + ' ', 'small'), int(y - 7), str(v), 'small', (250, 214, 90) if best else WHITE, INK)
+
+def screen2(page):
+    im = base2(page); side2(im); (info2, stats2, moves2, train2)[page](im)
+    return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
+
 def main():
     for theme in ('dark', 'light'):
         sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (30, 30, 30))
         for i in range(4): sheet.paste(screen(theme, i).resize((480, 320), Image.NEAREST), (4 + (i % 2) * 484, 4 + (i // 2) * 324))
-        sheet.save('previews/menu/resumen_boceto_%s.png' % ('oscuro' if theme == 'dark' else 'claro'))
+        sheet.save('previews/menu/resumen_boceto_%s.png' % ('v1' if theme == 'dark' else 'claro'))
+    sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (30, 30, 30))
+    for i in range(4): sheet.paste(screen2(i).resize((480, 320), Image.NEAREST), (4 + (i % 2) * 484, 4 + (i // 2) * 324))
+    sheet.save('previews/menu/resumen_boceto_v2.png')
 
 if __name__ == '__main__':
     main()

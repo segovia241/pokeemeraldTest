@@ -2,6 +2,7 @@
 #include "naming_screen.h"
 #include "kuronia_gender.h"
 #include "kuronia_light.h"
+#include "kuronia_pause.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
 #include "battle_setup.h"
@@ -1862,8 +1863,10 @@ static void OverworldBasic(void)
     CameraUpdate();
     UpdateCameraPanning();
     KuroniaLight_Update();
+    KuroniaPause_BeforeDraw();
     BuildOamBuffer();
     UpdatePaletteFade();
+    KuroniaPause_AfterFade();
     UpdateTilesetAnimations();
     DoScheduledBgTilemapCopiesToVram();
     // Every minute if no palette fade is active, update TOD blending as needed
@@ -3866,8 +3869,10 @@ void Overworld_CreditsMainCB(void)
     CameraUpdateNoObjectRefresh();
     UpdateCameraPanning();
     KuroniaLight_Update();
+    KuroniaPause_BeforeDraw();
     BuildOamBuffer();
     UpdatePaletteFade();
+    KuroniaPause_AfterFade();
     UpdateTilesetAnimations();
     DoScheduledBgTilemapCopiesToVram();
     if (fading)

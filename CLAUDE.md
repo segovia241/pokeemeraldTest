@@ -89,8 +89,8 @@ Recetas (los tiempos fallan a veces: si una secuencia se desvía, alargar las es
   ¿elegir otra vez chico o chica?
   «No» es `D,A,w5`; «Sí» es `A`. El primer «No» necesita `D,A` tras el texto; los siguientes igual.
 - Menú de pausa: carrusel; Opciones está una a la izquierda de Pokémon, la mochila una a la derecha.
-- Partida nueva: `K,w5,K,w3,D,A,w12` → combate de prueba (`KURONIA_BATTLE_TEST` en `include/config/general.h`,
-  sigue activado).
+- Partida nueva: `K,w5,K,w3,D,A` → charla del profesor, con género y nombre. Con `KURONIA_BATTLE_TEST`
+  (`include/config/general.h`, desactivado) se salta la charla y empieza el combate de prueba contra Blissey.
 
 `littleroot.sav` es una partida en Villa Raíz con equipo de seis; está en `.gitignore` por extensión y se añadió
 con `git add -f`.
@@ -114,8 +114,8 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 
 ## Técnicas que ya están en uso (no reinventar)
 
-- **Charla del profesor**: `KURONIA_BATTLE_TEST` se la salta. Para probarla, comentar esa línea en
-  `include/config/general.h`, compilar, y restaurarla (`git checkout include/config/general.h`) antes de commitear.
+- **Charla del profesor**: `KURONIA_BATTLE_TEST` se la salta; está comentado en `include/config/general.h`. Para el
+  combate de prueba, activarlo, compilar y volver a comentarlo antes de commitear.
 - **Animaciones de Tessera tal cual**: `tools/kuronia/godot/gender_timeline.gd` imprime cada cuadro de una animación y el
   guion de arte lo vuelve una tabla de C (`src/data/kuronia_gender_timeline.h`). Mejor que imitarlas a ojo.
 - **Figuras grandes con muchos colores**: en piezas de 64×64, cada una con su paleta (`gender_screen.py`).
@@ -187,7 +187,7 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 - Resumen sin probar desde el PC, en combate, huevos, movimiento que no se puede olvidar. No se portó: página de
   concursos, recordador y renombrar desde el resumen, editor de marcas.
 - Entrada de texto: solo se verificó guardar con el nombre de caja.
-- `KURONIA_BATTLE_TEST` sigue activado.
+- `KURONIA_BATTLE_TEST` está desactivado: la partida nueva pide género y nombre.
 
 ## Estilo de las respuestas a Joaquin
 

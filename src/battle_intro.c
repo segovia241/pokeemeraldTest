@@ -166,12 +166,13 @@ void BattleIntroSlide1(u8 taskId)
         {
             if (gTasks[taskId].tEnvironment == BATTLE_ENVIRONMENT_LONG_GRASS)
             {
-                if (gBattle_BG1_Y != (u16)(-80))
+                if (gBattle_BG1_Y != (u16)(-96))
                     gBattle_BG1_Y -= 2;
             }
             else
             {
-                if (gBattle_BG1_Y != (u16)(-56))
+                // Kuronia: 16 more than Emerald's, as the band below is 16 pixels lower
+                if (gBattle_BG1_Y != (u16)(-72))
                     gBattle_BG1_Y -= 1;
             }
         }

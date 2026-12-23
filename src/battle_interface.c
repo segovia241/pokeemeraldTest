@@ -3774,12 +3774,36 @@ static void KuroniaMakeEdge(void)
 
 static void KuroniaUpdateTypeTabs(void);
 
+// Another screen is up while the battle's main loop still runs (the POKéDEX page of a caught POKéMON): no band, so
+// no edge of it either.
+EWRAM_DATA bool8 gKuroniaBandHidden = FALSE;
+
+// The palette of the band's edge, to be faded in with the backgrounds' as if it were one of them.
+u32 KuroniaBandPalettes(void)
+{
+    u32 palette;
+
+    if (!KuroniaEdgeIsThere())
+        KuroniaMakeEdge();
+    palette = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);
+    return palette < 16 ? 1u << (16 + palette) : 0;
+}
+
 void KuroniaBattleFrame(void)
 {
     bool32 moves = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
     u16 accent = moves && !gKuroniaStatusOpen && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
     u32 i, palette;
 
+    if (gKuroniaBandHidden)
+    {
+        for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
+        {
+            if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
+                DestroySprite(&gSprites[sKuroniaEdgeSprites[i]]);
+        }
+        return;
+    }
     if (!KuroniaEdgeIsThere())
         KuroniaMakeEdge();
     KuroniaUpdateTypeTabs();

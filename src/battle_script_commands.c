@@ -6109,6 +6109,7 @@ static void Cmd_displaydexinfo(void)
         if (!gPaletteFade.active)
         {
             CloseMainBattleScreen();
+            gKuroniaBandHidden = TRUE;
             gBattleCommunication[TASK_ID] = DisplayCaughtMonDexPage(species,
                                                                     GetMonData(mon, MON_DATA_IS_SHINY),
                                                                     GetMonData(mon, MON_DATA_PERSONALITY));
@@ -6133,7 +6134,8 @@ static void Cmd_displaydexinfo(void)
     case 4:
         if (!IsDma3ManagerBusyWithBgCopy())
         {
-            BeginNormalPaletteFade(PALETTES_BG, 0, 16, 0, RGB_BLACK);
+            gKuroniaBandHidden = FALSE;
+            BeginNormalPaletteFade(PALETTES_BG | KuroniaBandPalettes(), 0, 16, 0, RGB_BLACK);
             ShowBg(0);
             ShowBg(3);
             gBattleCommunication[0]++;

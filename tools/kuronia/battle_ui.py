@@ -317,6 +317,9 @@ def environment(name='plain', root='.'):
             t = idx[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]
             if t.tobytes() not in seen: seen[t.tobytes()] = len(tiles); tiles.append(t)
             m[:, ty, tx] = seen[t.tobytes()] | (2 + band) << 12
+    # The second screen has no floors: it is what passes while the two sides slide in, and a floor of its own there
+    # was seen going by before the opponent's.
+    m[1, :12] = m[0, :12, :1]; m[1, 12:] = m[0, 12:, 31:]
     rows = (len(tiles) + 15) // 16
     sheet = np.zeros((rows * 8, 128), np.uint8)
     for i, t in enumerate(tiles): sheet[(i // 16) * 8:(i // 16) * 8 + 8, (i % 16) * 8:(i % 16) * 8 + 8] = t

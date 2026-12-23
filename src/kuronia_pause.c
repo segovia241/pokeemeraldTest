@@ -5,6 +5,7 @@
 #include "constants/rgb.h"
 #include "data.h"
 #include "event_data.h"
+#include "field_player_avatar.h"
 #include "field_weather.h"
 #include "gpu_regs.h"
 #include "item.h"
@@ -33,7 +34,6 @@
 
 extern bool8 gKuroniaLightHidden;
 
-#define POKE_ICON_BASE_PAL_TAG 56000      // as in pokemon_icon.c
 #define TAG_WHEEL           0xD7F0      // tiles: + the option; palettes: + 0 plain, + 1 chosen
 #define TAG_HP              0xD7C0      // tiles: + the place in the team; palette: itself
 #define PAL_BODY            13
@@ -166,7 +166,6 @@ struct KuroniaPause
     u8 sprites[KPAUSE_OPTION_COUNT];
     u8 monSprites[PARTY_SIZE];
     u8 hpSprites[PARTY_SIZE];    // the left end of each HP bar, with its label: a sprite, so that it lies over the icon
-    u16 monSpecies[PARTY_SIZE];
     u8 palettes[2];             // plain, chosen
     u8 teamWindow;
     u8 caroWindow;
@@ -177,6 +176,12 @@ struct KuroniaPause
     u8 built;                   // how many of the team's cards have been drawn (one a frame, see BuildCard)
     u16 headPalette[16];        // the headers' colors, a pair for each card
     u32 dimMask;                // the palettes that are darkened: bits 0-15 the backgrounds', 16-31 the sprites'
+    bool8 fadingIn;             // opened behind a black screen: the map comes back dark already (KuroniaPause_AfterFade)
+    u16 ownPalettes;            // the sprite palettes the menu loaded
+    u16 takenPalettes;          // those of them that were the map's (see ClaimPalette)
+    u16 takenTags[16];
+    u16 takenColors[16][16];
+    u32 hidden[MAX_SPRITES / 32 + 1];   // the map's sprites hidden meanwhile, for want of their palette
 };
 
 static EWRAM_DATA struct KuroniaPause *sPause = NULL;
@@ -184,6 +189,115 @@ static EWRAM_DATA u16 *sSaved = NULL;
 static EWRAM_DATA u8 sRemembered = 0;       // the option the wheel was left on
 
 static void Task_KuroniaPause(u8 taskId);
+
+// ---------------------------------------------------------------------------------------------------------------
+// The sprites' palettes
+// ---------------------------------------------------------------------------------------------------------------
+
+static bool32 IsOwnSprite(u32 id)
+{
+    u32 i;
+
+    for (i = 0; i < sPause->count; i++)
+    {
+        if (sPause->sprites[i] == id)
+            return TRUE;
+    }
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (sPause->monSprites[i] == id || sPause->hpSprites[i] == id)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// The menu needs up to nine sprite palettes (the wheel's two, the HP bars', and the team's icons', one to six), and
+// a map with many people leaves fewer of the sixteen: what found none was drawn with the sixteenth, whatever was in
+// it. Then one of the map's is taken until the menu closes, that which the fewest sprites in sight use (often none),
+// never the player's; the sprites that used it are not drawn meanwhile.
+static u32 ClaimPalette(const u16 *colors, u16 tag)
+{
+    struct SpritePalette palette = { colors, tag };
+    u32 i, index = IndexOfSpritePaletteTag(tag);
+
+    if (index != 0xFF)
+        return index;
+    if (IndexOfSpritePaletteTag(TAG_NONE) == 0xFF)
+    {
+        u32 uses[16] = {0}, best = 16;
+
+        for (i = 0; i < MAX_SPRITES; i++)
+        {
+            struct Sprite *sprite = &gSprites[i];
+            s32 x = sprite->oam.x, y = sprite->oam.y;
+
+            if (!sprite->inUse || IsOwnSprite(i))
+                continue;
+            // One more for being there at all: an unused palette goes before that of a sprite out of sight.
+            uses[sprite->oam.paletteNum] += (!sprite->invisible && (x < DISPLAY_WIDTH || x > 448) && (y < DISPLAY_HEIGHT || y > 192)) ? 100 : 1;
+        }
+        uses[gSprites[gPlayerAvatar.spriteId].oam.paletteNum] += 10000;
+        for (i = 0; i < 16; i++)
+        {
+            if (!(sPause->ownPalettes & (1 << i)) && (best == 16 || uses[i] < uses[best]))
+                best = i;
+        }
+        if (best == 16)
+            return 0;
+        sPause->takenPalettes |= 1 << best;
+        sPause->takenTags[best] = GetSpritePaletteTagByPaletteNum(best);
+        CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(best)], sPause->takenColors[best], PLTT_SIZE_4BPP);
+        FreeSpritePaletteByTag(sPause->takenTags[best]);
+    }
+    index = LoadSpritePalette(&palette);
+    if (index >= 16)
+        return 0;
+    sPause->ownPalettes |= 1 << index;
+    return index;
+}
+
+// After the map's sprites have moved, before they are sent to the screen.
+void KuroniaPause_BeforeDraw(void)
+{
+    u32 i;
+
+    if (sPause == NULL || !sPause->open || sPause->takenPalettes == 0)
+        return;
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && !gSprites[i].invisible && (sPause->takenPalettes & (1 << gSprites[i].oam.paletteNum)) && !IsOwnSprite(i))
+        {
+            gSprites[i].invisible = TRUE;
+            sPause->hidden[i / 32] |= 1u << (i % 32);
+        }
+    }
+}
+
+static void GiveBackPalettes(void)
+{
+    u32 i;
+
+    for (i = 0; i < 16; i++)
+    {
+        if (sPause->ownPalettes & (1 << i))
+            FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(i));
+    }
+    for (i = 0; i < 16; i++)
+    {
+        if (sPause->takenPalettes & (1 << i))
+        {
+            struct SpritePalette palette = { sPause->takenColors[i], sPause->takenTags[i] };
+
+            LoadSpritePaletteInSlot(&palette, i);
+            UpdateSpritePaletteWithWeather(i, FALSE);
+        }
+    }
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (sPause->hidden[i / 32] & (1u << (i % 32)))
+            gSprites[i].invisible = FALSE;
+    }
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Drawing on the windows
@@ -499,7 +613,7 @@ static void BeginTeam(void)
     headPalette[H_GOLD] = RGB(31, 27, 11);
     headPalette[H_EDGE] = sBodyPalette[C_EDGE];
 
-    LoadSpritePaletteWithTag(sBodyPalette, TAG_HP);
+    ClaimPalette(sBodyPalette, TAG_HP);
     FillWindowPixelBuffer(sPause->teamWindow, PIXEL_FILL(0));
     LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
 
@@ -522,10 +636,21 @@ static void BeginTeam(void)
 }
 
 // The next card of the team, with its icon and the sprite of its HP bar. FALSE once there is none left.
+static u32 GetIconPaletteIndex(u32 species, u32 personality)
+{
+    species = SanitizeSpeciesId(species);
+#if P_GENDER_DIFFERENCES
+    if (gSpeciesInfo[species].iconSpriteFemale != NULL && IsPersonalityFemale(species, personality))
+        return gSpeciesInfo[species].iconPalIndexFemale;
+#endif
+    return gSpeciesInfo[species].iconPalIndex;
+}
+
 static bool32 BuildCard(void)
 {
     u32 i = sPause->built;
     struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+    const struct SpritePalette *icon;
     u32 species, personality;
 
     if (i >= PARTY_SIZE || i >= CalculatePlayerPartyCount())
@@ -537,8 +662,8 @@ static bool32 BuildCard(void)
     species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
     personality = GetMonData(mon, MON_DATA_PERSONALITY);
     DrawCard(i, mon, sPause->headPalette);
-    LoadMonIconPalettePersonality(species, personality);
-    sPause->monSpecies[i] = species;
+    icon = &gMonIconPaletteTable[GetIconPaletteIndex(species, personality)];
+    ClaimPalette(icon->data, icon->tag);
     sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
                                           TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 18,
                                           TEAM_TOP * 8 + (i / TEAM_COLS) * CARD_PITCH_Y + 25, 1, personality);
@@ -771,15 +896,10 @@ static void MakeWheel(void)
         .affineAnims = gDummySpriteAffineAnimTable,
         .callback = SpriteCallbackDummy,
     };
-    struct SpritePalette palette;
     u32 i;
 
-    palette.data = sIconPal_Plain;
-    palette.tag = TAG_WHEEL;
-    sPause->palettes[0] = LoadSpritePalette(&palette);
-    palette.data = sIconPal_Chosen;
-    palette.tag = TAG_WHEEL + 1;
-    sPause->palettes[1] = LoadSpritePalette(&palette);
+    sPause->palettes[0] = ClaimPalette(sIconPal_Plain, TAG_WHEEL);
+    sPause->palettes[1] = ClaimPalette(sIconPal_Chosen, TAG_WHEEL + 1);
 
     for (i = 0; i < sPause->count; i++)
     {
@@ -830,24 +950,62 @@ static void ApplyLevels(u32 map, u32 all)
 
 static bool32 KeepPalettes(void)
 {
-    u32 i;
-
     if (sSaved != NULL)
         return TRUE;
     sSaved = Alloc(PLTT_SIZE);
     if (sSaved == NULL)
         return FALSE;
     CpuCopy16(gPlttBufferFaded, sSaved, PLTT_SIZE);
-    // The map's palettes: the backgrounds' but the menu's own, and the sprites' but the menu's own.
-    sPause->dimMask = 0x1FFF;       // the tilesets' thirteen
-    for (i = 0; i < 16; i++)
-    {
-        u32 tag = GetSpritePaletteTagByPaletteNum(i);
-
-        if (tag != TAG_WHEEL && tag != TAG_WHEEL + 1 && tag != TAG_HP && !(tag >= POKE_ICON_BASE_PAL_TAG && tag < POKE_ICON_BASE_PAL_TAG + 6))
-            sPause->dimMask |= 1 << (16 + i);
-    }
+    // The map's palettes: the tilesets' thirteen, and the sprites' but the menu's own.
+    sPause->dimMask = 0x1FFF | ((u32)(u16)~sPause->ownPalettes << 16);
     return TRUE;
+}
+
+// Coming back from another screen, the fade in writes the palettes anew on its frames, undarkened: the map came back
+// bright and only then went dark. Each palette the fade has written since the last time is darkened here, after it.
+// sSaved keeps what the fade wrote, as it keeps the palettes otherwise: what is on the screen is that at `DIM_LEVEL`,
+// or else the fade wrote it.
+void KuroniaPause_AfterFade(void)
+{
+    u32 pal, i;
+
+    if (sPause == NULL || !sPause->open || !sPause->fadingIn)
+        return;
+    if (sSaved == NULL)
+    {
+        if (!KeepPalettes())
+        {
+            sPause->fadingIn = FALSE;
+            return;
+        }
+        CpuFill16(RGB_BLACK, sSaved, PLTT_SIZE);
+    }
+    for (pal = 0; pal < 32; pal++)
+    {
+        u16 *kept = &sSaved[pal * 16];
+        u16 *now = &gPlttBufferFaded[pal * 16];
+        bool32 dim = (sPause->dimMask >> pal) & 1;
+
+        if (dim)
+        {
+            for (i = 0; i < 16 && now[i] == Darker(kept[i], DIM_LEVEL); i++)
+                ;
+            if (i == 16)
+                continue;
+        }
+        for (i = 0; i < 16; i++)
+        {
+            kept[i] = now[i];
+            if (dim)
+                now[i] = Darker(kept[i], DIM_LEVEL);
+        }
+    }
+    if (!gPaletteFade.active && gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_IDLE)
+    {
+        sPause->fadingIn = FALSE;
+        sPause->dimStep = DIM_STEPS;
+        sPause->dimmed = TRUE;
+    }
 }
 
 static void Task_KuroniaPause(u8 taskId)
@@ -861,7 +1019,7 @@ static void Task_KuroniaPause(u8 taskId)
     }
     // The map goes dark once nothing else is fading it, and once the team's cards are all there: their icons'
     // palettes must be loaded before the palettes are kept, or they would be darkened as the map's.
-    if (sPause->built >= PARTY_SIZE && sPause->fadeStep == 0 && sPause->dimStep < DIM_STEPS && !gPaletteFade.active
+    if (sPause->built >= PARTY_SIZE && sPause->fadeStep == 0 && sPause->dimStep < DIM_STEPS && !sPause->fadingIn && !gPaletteFade.active
      && gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_IDLE && KeepPalettes())
     {
         sPause->dimStep++;
@@ -955,8 +1113,9 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     DrawBar();
     // Opened behind a black screen (coming back from another screen, before it fades in) nobody sees the wait, and
     // the icons' palettes must be loaded before the fade: the whole team at once.
-    if (gPaletteFade.active || ScreenIsBlack())
+    if (gPaletteFade.active || gMain.callback2 != CB2_Overworld || ScreenIsBlack())
     {
+        sPause->fadingIn = TRUE;
         while (BuildCard())
             ;
     }
@@ -999,19 +1158,14 @@ void KuroniaPause_Close(void)
     for (i = 0; i < PARTY_SIZE; i++)
     {
         if (sPause->monSprites[i] != MAX_SPRITES)
-        {
             FreeAndDestroyMonIconSprite(&gSprites[sPause->monSprites[i]]);
-            SafeFreeMonIconPalette(sPause->monSpecies[i]);
-        }
         if (sPause->hpSprites[i] != MAX_SPRITES)
             DestroySprite(&gSprites[sPause->hpSprites[i]]);
         FreeSpriteTilesByTag(TAG_HP + i);
     }
     if (sPause->dimmed)
         ApplyLevels(16, 16);
-    FreeSpritePaletteByTag(TAG_WHEEL);
-    FreeSpritePaletteByTag(TAG_WHEEL + 1);
-    FreeSpritePaletteByTag(TAG_HP);
+    GiveBackPalettes();
 
     ClearWindowTilemap(sPause->teamWindow);
     ClearWindowTilemap(sPause->caroWindow);
@@ -1030,6 +1184,8 @@ u32 KuroniaPause_Input(void)
 {
     if (sPause == NULL || !sPause->open)
         return KPAUSE_INPUT_CLOSE;
+    if (sPause->fadingIn)
+        return KPAUSE_INPUT_NONE;
     if (JOY_NEW(DPAD_LEFT | DPAD_UP))
     {
         PlaySE(SE_SELECT);

@@ -27,6 +27,8 @@ enum KuroniaPauseInput
 void KuroniaPause_Open(const u8 *options, u32 count);
 void KuroniaPause_Close(void);          // back to the map as it was
 u32 KuroniaPause_Input(void);
+void KuroniaPause_BeforeDraw(void);     // every frame on the map, once its sprites have moved
+void KuroniaPause_AfterFade(void);      // every frame on the map, once the palettes' fade has been updated
 u32 KuroniaPause_Chosen(void);
 bool32 KuroniaPause_FadeOut(void);      // call every frame when leaving for another screen; TRUE once all is black
 

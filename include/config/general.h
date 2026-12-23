@@ -89,7 +89,7 @@
 
 // Kuronia project
 #define KURONIA_TILE_TEST   // New games start in the remade Littleroot Town, skipping the truck.
-#define KURONIA_BATTLE_TEST // New games get a team and meet a wild Lugia at once (data/scripts/kuronia_test.inc). For testing only.
+//#define KURONIA_BATTLE_TEST // New games get a team and meet a wild Lugia at once (data/scripts/kuronia_test.inc). For testing only.
 #define KURONIA_MAIN_MENU    // The main menu is the new one (src/kuronia_main_menu.c).
 #define TITLE_LIVE          // The title screen is the eclipse drawn by the console (src/title_live.c).
 

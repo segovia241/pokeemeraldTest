@@ -301,7 +301,7 @@ def calm_box(im, x, y, wall, name, cursor=None, held=None, mode=(232, 72, 72)):
         cx = x + (i % 6) * 28; cy = gy + (i // 6) * 24
         if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
     if cursor is not None:
-        cx = x + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(glove(0, mode), (cx + 2, cy - 22))
+        cx = x + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(glove(0, mode), (cx + 6, cy - 14))
 
 def calm_info(im, x, y, folder='gardevoir', name='Gardevoir', level='Lv.45', types=('psychic', 'fairy')):
     w = 62; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 139), 5, fill=L_PANEL, outline=(150, 168, 204))

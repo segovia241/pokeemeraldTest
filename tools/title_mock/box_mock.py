@@ -869,7 +869,59 @@ def alt_brick():
         if BOX[i]: seat(im, BOX[i], x, y, 27, 26)
     im.alpha_composite(arrow((200, 0, 0)), (56 + 2 * 28 + 14 + 16, 18 + 28 - 9)); tabbar(im, 'BOX 1', c1); return finish(im)
 
+# --- the box first: all thirty seen well, full; data only of the pointed one; the party a 2x3 that comes and goes ----
+_some = [q for q in BOX if q]; FULL = [_some[(i * 7) % len(_some)] for i in range(30)]
+
+def pads(im, x0, y0, cw, ch, cursor, colors, mons=FULL, gap=1, r=4):
+    c1, c2 = colors
+    for i in range(30):
+        x, y = x0 + i % 6 * cw, y0 + i // 6 * ch; on = i == cursor; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((x + gap, y + gap, x + cw - 1 - gap, y + ch - 1 - gap), r, fill=tuple(min(255, v + 50) for v in c1) if on else c1, outline=(255, 255, 255) if on else None)
+        if mons[i]: seat(im, mons[i], x, y - 1, cw, ch)
+    if cursor is not None: im.alpha_composite(arrow((200, 0, 0)), (x0 + cursor % 6 * cw + cw // 2 + 4, y0 + cursor // 6 * ch - 9))
+
+def dataline(im, x0, x1, y, compact=False):
+    m.text(im, x0, y, 'Eevee', 'small', (255, 255, 255)); x = x0 + m.width('Eevee') + 3; im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x, y + 4)); x += 12
+    m.text(im, x, y, 'Lv.20', 'small', (248, 208, 72)); x += m.width('Lv.20') + 5; im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (x, y + 1))
+    if not compact: m.text(im, x1 - m.width('Leftovers'), y, 'Leftovers', 'small', (226, 232, 248))
+
+def party_over(im, x, y):
+    """The party as X and Y have it: two columns of three that come over the box's edge, and go."""
+    d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + 67, y + 97), 5, fill=(12, 15, 28), outline=(255, 255, 255)); m.text(im, x + 34 - m.width('Party') // 2, y, 'Party', 'small', (255, 255, 255))
+    for i, mon in enumerate(PARTY):
+        cx, cy = x + 3 + i % 2 * 31, y + 15 + i // 2 * 27; on = i == 1; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((cx, cy, cx + 29, cy + 25), 4, fill=(60, 86, 160) if on else (34, 42, 70), outline=(255, 255, 255) if on else (58, 70, 112)); seat(im, mon, cx + 1, cy, 28, 25)
+
+def box_a():
+    """The box edge to edge: 6x5 places of 40x26 (240x130); its name above (16), the pointed one's data in a line below (14)."""
+    im = Image.new('RGBA', (240, 160), tuple(int(v * 0.55) for v in THEME[0][1]) + (255,)); pads(im, 0, 16, 40, 26, 8, THEME[0]); tabbar(im, 'BOX 1', THEME[0][0])
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 239, 159), fill=DEEP); dataline(im, 4, 236, 145); return finish(im)
+
+def box_b():
+    """Name and data share the head (18): the box takes all the rest, 6x5 places of 40x28 (240x140), down to the edge."""
+    im = Image.new('RGBA', (240, 160), tuple(int(v * 0.55) for v in THEME[0][1]) + (255,)); pads(im, 0, 20, 40, 28, 8, THEME[0]); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 18), fill=DEEP)
+    d.polygon([(14, 0), (84, 0), (78, 18), (8, 18)], fill=THEME[0][0]); m.text(im, 46 - m.width('BOX 1') // 2, 1, 'BOX 1', 'small', (255, 255, 255)); d = ImageDraw.Draw(im)
+    for ax, sg in ((5, -1), (90, 1)): d.polygon([(ax + 3 * sg, 9), (ax - 2 * sg, 5), (ax - 2 * sg, 13)], fill=(255, 255, 255))
+    dataline(im, 100, 236, 1); return finish(im)
+
+def box_c():
+    """Squarer places, 32x28 (192x140), and what is left at the right (48) for the pointed one: its picture's middle, its data down."""
+    im = Image.new('RGBA', (240, 160), tuple(int(v * 0.55) for v in THEME[0][1]) + (255,)); pads(im, 0, 20, 32, 28, 8, THEME[0]); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 18), fill=DEEP)
+    d.polygon([(52, 0), (146, 0), (140, 18), (46, 18)], fill=THEME[0][0]); m.text(im, 96 - m.width('BOX 1') // 2, 1, 'BOX 1', 'small', (255, 255, 255)); d = ImageDraw.Draw(im)
+    for ax, sg in ((8, -1), (184, 1)): d.polygon([(ax + 3 * sg, 9), (ax - 2 * sg, 5), (ax - 2 * sg, 13)], fill=(255, 255, 255))
+    a, b = KTYPE['normal']; d.rectangle((193, 0, 239, 159), fill=DEEP); d.rectangle((193, 0, 239, 63), fill=a); d.polygon([(222, 0), (239, 0), (239, 63), (204, 63)], fill=b); d.line((192, 0, 192, 159), fill=(255, 255, 255))
+    im.alpha_composite(dg.front('eevee').crop((8, 0, 55, 64)), (193, 0)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (228, 68))
+    for j, (t, col) in enumerate((('Eevee', (255, 255, 255)), ('Lv.20', (248, 208, 72)))): m.text(im, 196, 64 + j * 11, t, 'small', col)
+    im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (196, 90)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA').resize((1, 1)), (0, 0))
+    m.text(im, 196, 106, 'Leftov.', 'small', (226, 232, 248)); return finish(im)
+
+def box_d():
+    """The first of these with the party open: it comes over the box's right edge (68x98), the held Pokemon under the arrow."""
+    im = Image.new('RGBA', (240, 160), tuple(int(v * 0.55) for v in THEME[12][1]) + (255,)); mons = list(FULL); mons[8] = None; pads(im, 0, 16, 40, 26, None, THEME[12], mons); tabbar(im, 'FAVORITES', THEME[12][0])
+    party_over(im, 168, 30); x, y = 168 + 3 + 31, 30 + 15; seat(im, ('gardevoir', 1), x + 1, y - 12, 28, 25); im.alpha_composite(arrow((0, 96, 216)), (x + 16, y - 24))
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 239, 159), fill=DEEP); m.text(im, 4, 145, 'Gardevoir', 'small', (255, 255, 255)); m.text(im, 70, 145, 'Lv.45', 'small', (248, 208, 72)); m.text(im, 236 - m.width('Leftovers'), 145, 'Leftovers', 'small', (226, 232, 248)); return finish(im)
+
 if __name__ == '__main__':
-    alts = (alt_iso, alt_strip, alt_two, alt_brick); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
+    alts = (box_a, box_b, box_c, box_d); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
     for i, f in enumerate(alts): sheet.paste(f().resize((480, 320), Image.NEAREST), (4 + i % 2 * 484, 4 + i // 2 * 324))
-    sheet.save('previews/menu/cajas_almacenamiento_alternativas_2.png')
+    sheet.save('previews/menu/cajas_caja_primero.png')

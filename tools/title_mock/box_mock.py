@@ -134,10 +134,83 @@ def v2(state):
         foot(im, (('A', 'Put down'), ('L R', 'Box'), ('START', 'Box'), ('B', 'Back')))
     return finish(im)
 
+# --- a third design, after how Black 2 / White 2 arrange it: the box at the right under a bar with its name between
+# arrows; at the left what their upper screen shows (the Pokemon: picture, name, level, types, item, nature, marks)
+# and, when "Party" is pressed, their tray instead: two columns of three places, the right one lower, with the
+# Pokemon's short data under it; along the foot their buttons: the three cursors, Party, Box list, close. --------
+
+def bw_box(im, x, y, color, name, cursor=None, held=None):
+    d = ImageDraw.Draw(im); w = 144
+    d.rounded_rectangle((x - 3, y - 19, x + w + 2, y + 122), 5, fill=T['panel'], outline=mix(color, GROUND, 0.35))
+    # the bar: the box's color, its name in the middle, an arrow at each end
+    d.rounded_rectangle((x - 1, y - 17, x + w, y - 4), 3, fill=mix(GROUND, color, 0.7), outline=mix(color, WHITE, 0.45)); d.line((x + 1, y - 15, x + w - 2, y - 15), fill=mix(color, WHITE, 0.25))
+    m.text(im, x + w // 2 - m.width(name) // 2, y - 18, name, 'small', WHITE, (0, 16, 32)); d = ImageDraw.Draw(im)
+    d.polygon([(x + 4, y - 11), (x + 9, y - 15), (x + 9, y - 7)], fill=WHITE); d.polygon([(x + w - 5, y - 11), (x + w - 10, y - 15), (x + w - 10, y - 7)], fill=WHITE)
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 24; cy = y + (i // 6) * 24; on = i == cursor
+        d.rounded_rectangle((cx + 1, cy + 1, cx + 22, cy + 22), 3, fill=mix(GROUND, color, 0.42 if on else 0.16 if mon else 0.07), outline=WHITE if on else mix(GROUND, color, 0.3))
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 24; cy = y + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 4, cy - 8 - (3 if i == cursor else 0)))
+    if cursor is not None: hand(im, x + (cursor % 6) * 24 + 19, y + (cursor // 6) * 24 + 6, (255, 90, 90) if held is None else (90, 150, 255))
+
+def hand(im, x, y, color):
+    """The cursor: a small pointing hand of the mode's color, over the place it points at."""
+    d = ImageDraw.Draw(im); d.polygon([(x - 5, y - 9), (x + 5, y - 9), (x + 5, y - 3), (x, y + 2), (x - 5, y - 3)], fill=color, outline=(16, 16, 16)); d.line((x - 2, y - 7, x + 2, y - 7), fill=WHITE)
+
+def bw_info(im, x, y):
+    w, h = 84, 139; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + h - 3), 5, fill=T['panel'], outline=T['edge'])
+    rect = [(x + 2, y + 2), (x + w - 2, y + 2), (x + w - 2, y + 66), (x + 2, y + 66)]; c = mix((8, 10, 18), PSY, 0.72)
+    band = lambda t0, t1: dg.clip(dg.clip(rect, 1, 2, t0 + x + 2 * y, False), 1, 2, t1 + x + 2 * y, True)
+    d.polygon(rect, fill=mix((8, 10, 18), PSY, 0.2)); d.polygon(band(62, 400), fill=c); d.polygon(band(62, 80), fill=mix(c, WHITE, 0.14)); d.polygon(band(154, 400), fill=mix(c, (8, 10, 18), 0.3))
+    d.polygon(band(56, 63), fill=(4, 6, 10)); d.polygon(band(59, 61), fill=(232, 255, 255))
+    im.alpha_composite(dg.outlined(dg.front('gardevoir'), mix(PSY, WHITE, 0.8)), (x + 9, y + 1))
+    d = ImageDraw.Draw(im); d.rectangle((x + 1, y + 67, x + w - 1, y + 80), fill=mix(GROUND, PSY, 0.45)); d.line((x + 1, y + 67, x + w - 1, y + 67), fill=mix(PSY, WHITE, 0.55))
+    m.text(im, x + 5, y + 66, 'Gardevoir', 'small', WHITE, (0, 16, 32)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x + w - 12, y + 69))
+    m.text(im, x + 5, y + 81, 'Lv.45', 'small', (250, 214, 90)); m.text(im, x + w - 5 - m.width('No.282'), y + 81, 'No.282', 'small', T['soft'])
+    for j, typ in enumerate(('psychic', 'fairy')): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + 5 + j * 17, y + 94))
+    marks = Image.open(sm.S + 'markings/circle_on.png').convert('RGBA')
+    for j, nm in enumerate(('circle_on', 'triangle_off', 'square_off', 'heart_on')):
+        mk = Image.open(sm.S + 'markings/%s.png' % nm).convert('RGBA'); im.alpha_composite(mk, (x + 44 + j * 9, y + 98 + (8 - mk.height) // 2))
+    d = ImageDraw.Draw(im); d.line((x + 5, y + 111, x + w - 5, y + 111), fill=T['edge'])
+    m.text(im, x + 5, y + 110, 'Leftovers', 'small', T['ink']); m.text(im, x + 5, y + 121, 'Naughty', 'small', T['soft'])
+
+def bw_tray(im, x, y, cursor=1):
+    """Black 2's tray: two columns of three places, the right one lower; under it the pointed one's short data."""
+    w = 84; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 136), 5, fill=T['panel'], outline=T['slant'])
+    d.rounded_rectangle((x + 2, y + 2, x + w - 2, y + 15), 3, fill=mix(GROUND, (60, 150, 230), 0.6), outline=(120, 190, 250)); m.text(im, x + w // 2 - m.width('Party') // 2, y + 1, 'Party', 'small', WHITE, (0, 16, 32))
+    for i, mon in enumerate(PARTY):
+        col, row = i % 2, i // 2; px = x + 4 + col * 39; py = y + 19 + row * 27 + col * 9; on = i == cursor; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((px, py, px + 36, py + 24), 4, fill=b.LIT if on else (18, 24, 38), outline=WHITE if on else (50, 66, 100))
+        im.alpha_composite(icon(*mon), (px + 2, py - 7 - (2 if on else 0)))
+    d = ImageDraw.Draw(im); yy = y + 111; d.line((x + 5, yy, x + w - 5, yy), fill=T['edge'])
+    m.text(im, x + 5, yy, NAMES[cursor], 'small', WHITE); m.text(im, x + 5, yy + 11, 'Lv.%d' % LEVELS[cursor], 'small', (250, 214, 90))
+    for j, typ in enumerate(('dragon', 'ice')): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + w - 38 + j * 17, yy + 10))
+    hand(im, x + 4 + (cursor % 2) * 39 + 30, y + 19 + (cursor // 2) * 27 + (cursor % 2) * 9 + 6, (90, 150, 255))
+
+def bw_foot(im, mode=0, party=False):
+    """Their buttons, as keys: the three cursors (the one in use lit), Party, the list of boxes, close."""
+    d = ImageDraw.Draw(im); d.rectangle((0, 143, 240, 160), fill=(8, 10, 18)); d.line((0, 143, 240, 143), fill=T['slant']); x = 6
+    d.rounded_rectangle((x, 148, x + 20, 157), 3, fill=(60, 72, 100)); m.text(im, x + 3, 145, 'SEL', 'small', WHITE); x += 24; d = ImageDraw.Draw(im)
+    for i, c in enumerate(((255, 90, 90), (90, 150, 255), (90, 210, 120))):
+        on = i == mode; d.rounded_rectangle((x, 147, x + 11, 158), 2, fill=c if on else mix(GROUND, c, 0.35), outline=WHITE if on else mix(GROUND, c, 0.6)); x += 14
+    x += 6
+    for key, what, lit in (('START', 'Party', party), ('R+L', 'Boxes', False), ('B', 'Close', False)):
+        w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 148, x + w, 157), 3, fill=(60, 150, 230) if lit else (60, 72, 100)); m.text(im, x + 3, 145, key, 'small', WHITE); m.text(im, x + w + 3, 145, what, 'small', WHITE if lit else T['soft']); x += w + m.width(what) + 8
+
+def v3(state):
+    im = b.backdrop()
+    if state == 0:
+        bw_info(im, 4, 3); bw_box(im, 93, 21, (70, 150, 110), 'BOX 1', cursor=2); bw_foot(im, 0, False)
+    else:
+        bw_tray(im, 4, 3, cursor=1); bw_box(im, 93, 21, (150, 110, 200), 'FAVORITES', cursor=None, held=2); bw_foot(im, 1, True)
+        im.alpha_composite(icon('gardevoir', 1), (4 + 4 + 39 - 8, 3 + 19 + 9 - 18))     # carried over the party's second place
+    return finish(im)
+
 if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
-    for i, im in enumerate((alt_a(), alt_b())): sheet.paste(im.resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto_v1.png')
-    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i in range(2): sheet.paste(v2(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_boceto_v2.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
+    for i in range(2): sheet.paste(v3(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')

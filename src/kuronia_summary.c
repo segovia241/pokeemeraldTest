@@ -611,12 +611,12 @@ static s32 Hint(s32 x, const u8 *key, const u8 *what)
     Rect(WIN_FOOT, FT_KEY, x + 1, 4, width - 2, 9);
     AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL, x + 3, 1, sColors, TEXT_SKIP_DRAW, key);
     AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL_NARROW, x + width + 2, 1, sColors, TEXT_SKIP_DRAW, what);
-    return x + width + GetStringWidth(FONT_SMALL_NARROW, what, 0) + 7;
+    return x + width + GetStringWidth(FONT_SMALL_NARROW, what, 0) + 5;
 }
 
 static void DrawFoot(void)
 {
-    s32 x = 24;
+    s32 x = 21;
 
     BlitBitmapToWindow(WIN_FOOT, sFootGfx, 0, 0, 240, 16);
     if (sS->cantForget)

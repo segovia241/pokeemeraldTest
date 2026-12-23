@@ -75,11 +75,26 @@ def kz(x, y, w, h, shadow=0):
 class KS:
     def __call__(s, i): return KZ.crop((i % 140 * 16, i // 140 * 16, i % 140 * 16 + 16, i // 140 * 16 + 16))
 KTREE = dict(K1=(22, 3, 36, 41), K2=(884, 3, 40, 44), K3=(1628, 107, 40, 53)); KBIG = dict(K1=(1172, 67, 56, 60), K2=(21, 64, 53, 62), K3=(1628, 107, 40, 53))
+LAWN = None
+def kground(v):
+    """The lawns of the user's sheet: (edge, tufts, colour change)."""
+    edge, tf, tone = v; ks = KS(); i = lambda x, y: y * 140 + x; sand_ = ks(i(2, 16))
+    class Over:                                              # rings with a hole: the sand goes under
+        def __call__(s, k): c = sand_.copy(); c.alpha_composite(ks(k)); return c
+    if edge == 'tes': N = nature('TE'); return blob47(*N[0])
+    x0, gi = dict(liso=(1, i(1, 20)), roto=(7, i(1, 20)), oliva=(10, i(15, 20)))[edge]; sh = Over()
+    T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in range(x0, x0 + 3) if (x, y) != (x0 + 1, 16)] + [i(x, y) for y in (18, 19) for x in (x0, x0 + 1)], i(2, 16), gi); g = ks(gi)
+    TF = dict(no=[], mata=[(20, 22), (5, 21), (20, 22), (20, 22)], trebol=[(10, 20), (10, 21), (20, 22)], oliva=[(13, 20), (13, 20), (7, 23), (14, 20)])[tf]
+    im = ground(lambda x, y: g, T, [ks(i(*q)) for q in TF])
+    if tone:
+        a = np.array(im).astype(float); m = (a[..., 1] > a[..., 0] + 8) & (a[..., 1] > a[..., 2] + 8); a[m, :3] = np.clip(a[m, :3] * tone[0] + tone[1], 0, 255); im = Image.fromarray(a.astype(np.uint8))
+    return im
 def nature(n):
     if n[0] == 'K':
         sh = KS(); i = lambda x, y: y * 140 + x; T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in (1, 2, 3)] + [i(x, y) for y in (18, 19) for x in (1, 2)], i(2, 16), i(1, 20)); g = sh(i(1, 20))
         thin = kz(1743, 124, 16, 36, 2) if n == 'K3' else kz(241, 194, 14, 30, 2)
-        return ground(lambda x, y: g, T, []), kz(*KTREE[n], 5), thin, kz(48, 320, 16, 16), kz(896, 1008, 16, 16), kz(1409, 880, 14, 15), 'kz'
+        gd = kground(LAWN) if LAWN else ground(lambda x, y: g, T, [])
+        return gd, kz(*KTREE[n], 5), thin, kz(48, 320, 16, 16), kz(896, 1008, 16, 16), kz(1409, 880, 14, 15), 'kz'
     if n == 'FR':
         sh = FR; g = sh(1); T = auto(sh, [211, 212, 213, 219, 220, 221, 227, 228, 229], 220, 1); e = (sh(1), sh(8), sh(9))
         return ground(lambda x, y: g, T, []), key(sh.join([[14, 15], [30, 31], [38, 39]]), *e), key(sh.join([[18], [34]]), *e), key(sh(5), *e), key(sh(159), *e, sh(220)), key(sh(3), *e), 'fr'

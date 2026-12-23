@@ -234,8 +234,8 @@ def town(nat, fam, people=False):
     if nat == 'B8':
         for x, y in O['wood']: L.append((y, 0, thin, px(x), py(y)))
     else:
-        for x, y in trees: L.append((y + 1, 0, VR['below'] if nat == 'KV' and (x, y + 2) in TREES else tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' and nat != 'KV' else 0)))
-    for x, y in O['slims_']: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
+        for x, y in trees: L.append((y + 1, 0, OVR['tree'].get((x, y))) + (px(x) + 16 - 24, py(y + 2) - 48)) if (x, y) in OVR.get('tree', ()) else L.append((y + 1, 0, VR['below'] if nat == 'KV' and (x, y + 2) in TREES else tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' and nat != 'KV' else 0)))
+    for x, y in [p for p in O['slims_'] if p not in OVR.get('clear', ())]: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
     for x, y in OVR.get('signs', ns['SIGNS']): L.append((y, 1, sign, px(x), py(y + 1) - sign.height))
@@ -251,12 +251,15 @@ def town(nat, fam, people=False):
     for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
     if nat == 'B8': old = S['B8'].join([[18, 18, 18], [18, 18, 18]])
     else: old = kz(*KBIG[nat], 5) if nat[0] == 'K' and nat != 'KV' else tree
+    old = OVR.get('amber', old)
     L.append((11, 1, old, px(8) + 24 - old.width // 2, py(12) - old.height))
-    t2 = KZ.crop((1456, 0, 1504, 48)) if nat[0] == 'K' and nat != 'KV' else tree
+    t2 = OVR['amber'] if 'amber' in OVR else KZ.crop((1456, 0, 1504, 48)) if nat[0] == 'K' and nat != 'KV' else tree
     if nat != 'B8': L.append((4, 1, t2, px(7) + 24 - t2.width // 2, py(5) - t2.height))
     bench = KZ.crop((80, 210, 112, 226)) if nat[0] == 'K' else O['bench_']
     if nat != 'B8':
         for x, y in OVR.get('logs', ((2, 9), (15, 9))[:1 if fam in ('KA', 'KB') else 2]): L.append((y, 1, bench, px(x), py(y + 1) - (32 if nat[0] != 'K' else bench.height)))
+    for b, x, y in OVR.get('props', ()): L.append((y, 1, b, px(x), py(y + 1) - b.height))
+    for k, x, y in OVR.get('beds', ()): im.alpha_composite(bush if k == 'f' else fs[k], (px(x), py(y)))
     L += [(y, 1.5, b, px(x) + 8 - b.width // 2, py(y + 1) - b.height - 1) for b, x, y in EXTRA]
     for _, _, b, x, y in sorted(L, key=lambda q: (q[0], q[1])):
         c = Image.new('RGBA', im.size); c.paste(b, (x, y)); im = Image.alpha_composite(im, c)

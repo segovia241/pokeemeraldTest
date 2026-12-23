@@ -336,18 +336,43 @@ def calm_backdrop():
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(216, 224, 237))
     d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(214, 222, 237)); d.line((168, 0, 104, 160), fill=(170, 190, 224), width=2); return im
 
+def arrow(color):
+    """Black 2's kind of cursor: a thick arrow pointing down at the place, in the mode's color, edged in white and dark."""
+    im = Image.new('RGBA', (18, 20), (0, 0, 0, 0)); d = ImageDraw.Draw(im); shape = [(5, 1), (12, 1), (12, 9), (16, 9), (8, 18), (1, 9), (5, 9)]
+    d.polygon([(q[0] + 1, q[1] + 1) for q in shape], fill=(30, 40, 70, 140)); d.polygon(shape, fill=color, outline=(40, 48, 72)); d.line([(6, 3), (6, 9)], fill=(255, 255, 255)); d.line([(3, 10), (8, 16)], fill=tuple(min(255, v + 70) for v in color))
+    return im
+
 def v5(state):
-    im = calm_backdrop()
-    if state == 0: calm_info(im, 3, 3, 'eevee', 'Eevee', 'Lv.20', ('normal',)); calm_box(im, 69, 2, 0, 'BOX 1', cursor=8); calm_foot(im, 0, False)
+    im = Image.new('RGBA', (240, 160), (232, 236, 242, 255)); d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=(224, 229, 237))
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(224, 229, 237))
+    d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(224, 229, 238)); d.line((168, 0, 104, 160), fill=(190, 200, 220), width=2)
+    mode = ((216, 64, 64), (64, 120, 224))[state]; bx, by = 69, 2
+    # the left panel: the Pokemon under the cursor, or the party's tray
+    if state == 0: calm_info(im, 3, 3, 'eevee', 'Eevee', 'Lv.20', ('normal',))
+    else: calm_tray(im, 3, 3, cursor=1)
+    # the box: its wallpaper hardly more than a shade of the screen's grey
+    wall, name, cursor, held = ((0, 'BOX 1', 8, None), (12, 'FAVORITES', None, 2))[state]
+    d = ImageDraw.Draw(im); d.rounded_rectangle((bx - 2, by + 24, bx + 169, by + 143), 4, fill=(150, 160, 182)); im.alpha_composite(muted(wall, 0.16), (bx, by)); d = ImageDraw.Draw(im)
+    tw = m.width(name); d.rounded_rectangle((bx + 84 - tw // 2 - 6, by + 5, bx + 84 + tw // 2 + 6, by + 18), 3, fill=(250, 252, 255), outline=(150, 162, 190)); m.text(im, bx + 84 - tw // 2, by + 4, name, 'small', L_INK)
+    d = ImageDraw.Draw(im)
+    for ax, sgn in ((bx + 12, -1), (bx + 156, 1)): d.polygon([(ax + 5 * sgn, by + 12), (ax - 3 * sgn, by + 6), (ax - 3 * sgn, by + 18)], fill=(250, 252, 255), outline=(90, 104, 136))
+    gy = by + 22
+    for i, mon in enumerate(BOX):
+        cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
+    if cursor is not None:
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 5, cy - 16))
     else:
-        calm_tray(im, 3, 3, cursor=1); calm_box(im, 69, 2, 12, 'FAVORITES', cursor=None, held=2); calm_foot(im, 1, True)
-        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 16)); im.alpha_composite(glove(3, (72, 132, 240)), (px + 2, py - 34))
+        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 5, py - 30))
+    # the foot: one bar, grey as the rest; the cursor's color is the arrow's own
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=(70, 80, 104)); d.line((0, 146, 240, 146), fill=(170, 180, 204)); x = 6
+    im.alpha_composite(arrow(mode).resize((9, 10), Image.NEAREST), (x, 148)); x += 14
+    for key, what, lit in (('SEL', ('Menu', 'Move')[state], False), ('START', 'Party', state == 1), ('L R', 'Box', False), ('B', 'Close', False)):
+        w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (112, 122, 148)); m.text(im, x + 3, 146, key, 'small', (60, 70, 96) if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (232, 236, 244)); x += w + m.width(what) + 8
     return finish(im)
 
 if __name__ == '__main__':
-    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
-    for i in range(2): sheet.paste(v4(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto_v4.png')
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i in range(2): sheet.paste(v5(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')

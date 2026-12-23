@@ -167,6 +167,8 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ## Cosas pendientes anotadas (no pedidas aún)
 
+- Elección de género: Joaquin **descartó** cambiar las figuras por los sprites frontales de batalla ampliados
+  (`genero_front_boceto.png`, «está feo»). Se queda con las figuras grandes de Tessera.
 - Charla del profesor: sus textos siguen en inglés, y el personaje junto al profesor es el de Esmeralda (Bruno/Aura), no
   el de BW2. El Sí/No de esa charla lleva doble marco.
 

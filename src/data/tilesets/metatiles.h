@@ -222,6 +222,9 @@ const u16 gMetatileAttributes_RemasterGeneral[] = INCBIN_U16("data/tilesets/prim
 const u16 gMetatiles_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatiles.bin");
 const u16 gMetatileAttributes_RemasterLittleroot[] = INCBIN_U16("data/tilesets/secondary/remaster_littleroot/metatile_attributes.bin");
 
+const u16 gMetatiles_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatiles.bin");
+const u16 gMetatileAttributes_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatile_attributes.bin");
+
 #else
 
 const u16 gMetatiles_Building_Frlg[] = INCBIN_U16("data/tilesets/primary/building_frlg/metatiles.bin");

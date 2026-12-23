@@ -1713,6 +1713,28 @@ const u16 gTilesetPalettes_RemasterLittleroot[][16] =
 	INCGFX_U16("data/tilesets/secondary/remaster_littleroot/palettes/15.pal", ".gbapal"),
 };
 
+const u32 gTilesetTiles_RemasterWoods[] = INCGFX_U32("data/tilesets/secondary/remaster_woods/tiles.png", ".4bpp.fastSmol");
+
+const u16 gTilesetPalettes_RemasterWoods[][16] =
+{
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/00.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/01.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/02.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/03.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/04.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/05.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/06.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/07.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/08.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/09.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/10.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/11.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/12.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/13.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/14.pal", ".gbapal"),
+	INCGFX_U16("data/tilesets/secondary/remaster_woods/palettes/15.pal", ".gbapal"),
+};
+
 #else
 
 const u32 gTilesetTiles_Building_Frlg[] = INCGFX_U32("data/tilesets/primary/building_frlg/tiles.png", ".4bpp.smol");

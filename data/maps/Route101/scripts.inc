@@ -22,8 +22,8 @@ Route101_EventScript_StartBirchRescue::
 	playbgm MUS_HELP, TRUE
 	msgbox Route101_Text_HelpMe, MSGBOX_DEFAULT
 	closemessage
-	setobjectxy LOCALID_ROUTE101_BIRCH, 0, 15
-	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 0, 16
+	setobjectxy LOCALID_ROUTE101_BIRCH, 12, 31
+	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 12, 32
 	applymovement LOCALID_PLAYER, Route101_Movement_EnterScene
 	applymovement LOCALID_ROUTE101_BIRCH, Route101_Movement_BirchRunAway1
 	applymovement LOCALID_ROUTE101_ZIGZAGOON, Route101_Movement_ZigzagoonChase1
@@ -51,15 +51,6 @@ Route101_EventScript_PreventExitSouth::
 	releaseall
 	end
 
-Route101_EventScript_PreventExitWest::
-	lockall
-	msgbox Route101_Text_DontLeaveMe, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_PLAYER, Route101_Movement_PreventExitWest
-	waitmovement 0
-	releaseall
-	end
-
 Route101_EventScript_PreventExitNorth::
 	lockall
 	msgbox Route101_Text_DontLeaveMe, MSGBOX_DEFAULT
@@ -71,10 +62,6 @@ Route101_EventScript_PreventExitNorth::
 
 Route101_Movement_PreventExitSouth:
 	walk_up
-	step_end
-
-Route101_Movement_PreventExitWest:
-	walk_right
 	step_end
 
 Route101_Movement_PreventExitNorth:
@@ -204,6 +191,60 @@ Route101_Movement_Unused2:
 	walk_up
 	step_end
 
+Route101_EventScript_Taillow::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TAILLOW, CRY_MODE_NORMAL
+	msgbox Route101_Text_Taillow, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route101_EventScript_Wurmple::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_WURMPLE, CRY_MODE_NORMAL
+	msgbox Route101_Text_Wurmple, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route101_EventScript_Lotad::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_LOTAD, CRY_MODE_NORMAL
+	msgbox Route101_Text_Lotad, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route101_EventScript_Zigzagoon::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ZIGZAGOON, CRY_MODE_NORMAL
+	msgbox Route101_Text_Zigzagoon, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route101_EventScript_Poochyena::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_POOCHYENA, CRY_MODE_NORMAL
+	msgbox Route101_Text_Poochyena, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route101_EventScript_TipsSign::
+	msgbox Route101_Text_TipsSign, MSGBOX_SIGN
+	end
+
 Route101_EventScript_Youngster::
 	msgbox Route101_Text_TakeTiredPokemonToPokeCenter, MSGBOX_NPC
 	end
@@ -223,7 +264,7 @@ Route101_EventScript_BirchsBag::
 	setflag FLAG_RESCUED_BIRCH
 	fadescreen FADE_TO_BLACK
 	removeobject LOCALID_ROUTE101_ZIGZAGOON
-	setobjectxy LOCALID_PLAYER, 6, 13
+	setobjectxy LOCALID_PLAYER, 18, 29
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	special ChooseStarter
@@ -297,3 +338,22 @@ Route101_Text_RouteSign:
 	.string "ROUTE 101\n"
 	.string "{UP_ARROW} OLDALE TOWN$"
 
+Route101_Text_Taillow:
+	.string "Taillow: Taii, taillow!$"
+
+Route101_Text_Wurmple:
+	.string "Wurmple: Wurm…$"
+
+Route101_Text_Lotad:
+	.string "Lotad: Lo-lotad!$"
+
+Route101_Text_Zigzagoon:
+	.string "Zigzagoon: Zigzaag!$"
+
+Route101_Text_Poochyena:
+	.string "Poochyena: Grrr… Pooch!$"
+
+Route101_Text_TipsSign:
+	.string "TRAINER TIPS\p"
+	.string "Ledges can be jumped from above.\n"
+	.string "On the way back, skip the tall grass!$"

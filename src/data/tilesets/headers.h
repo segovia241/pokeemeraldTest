@@ -877,6 +877,17 @@ const struct Tileset gTileset_RemasterLittleroot =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_RemasterWoods =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_RemasterWoods,
+    .palettes = gTilesetPalettes_RemasterWoods,
+    .metatiles = gMetatiles_RemasterWoods,
+    .metatileAttributes = gMetatileAttributes_RemasterWoods,
+    .callback = NULL,
+};
+
 #else
 
 // FRLG tilesets

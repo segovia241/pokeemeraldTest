@@ -10,6 +10,7 @@
 #include "palette.h"
 #include "sound.h"
 #include "sprite.h"
+#include "tilesets.h"
 #include "trig.h"
 #include "wild_encounter_ow.h"
 #include "constants/event_objects.h"
@@ -17,6 +18,9 @@
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "constants/species.h"
+
+extern const struct SpritePalette gSpritePalette_TallGrassBw2;
+extern const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassBw2;
 
 #define OBJ_EVENT_PAL_TAG_NONE 0x11FF // duplicate of define in event_object_movement.c
 #define PAL_TAG_REFLECTION_OFFSET 0x0800 // reflection tag value is paletteTag + 0x0800
@@ -436,8 +440,19 @@ u32 FldEff_TallGrass(void)
     u8 spriteId;
     s16 x = gFieldEffectArguments[0];
     s16 y = gFieldEffectArguments[1];
+    const struct SpriteTemplate *template = gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS];
+
+    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral)
+    {
+        template = &gFieldEffectObjectTemplate_TallGrassBw2;
+        if (IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2) == 0xFF)
+        {
+            LoadSpritePalette(&gSpritePalette_TallGrassBw2);
+            UpdateSpritePaletteWithWeather(IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2), FALSE);
+        }
+    }
     SetSpritePosToOffsetMapCoords(&x, &y, 8, 8);
-    spriteId = CreateSpriteAtEndUnchecked(gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS], x, y, 0);
+    spriteId = CreateSpriteAtEndUnchecked(template, x, y, 0);
     if (spriteId != MAX_SPRITES)
     {
         struct Sprite *sprite = &gSprites[spriteId];

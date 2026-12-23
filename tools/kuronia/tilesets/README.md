@@ -80,10 +80,17 @@ whackahack.com/foro/threads/tutorial-de-mapping.47749 y pokemon-kanto-redemption
 5. Algo detrás de cada casa. Charcos de formas distintas. Flores y rocas con moderación, junto a elementos naturales.
 6. Un rasgo propio por mapa; desniveles para dar profundidad.
 
-## Ruta 101 (boceto, aún no está en la ROM)
+## Ruta 101 (en la ROM)
 
-`route101.py` es el plano (filas de claro, arena, agua, meseta, hierba y adornos) y `mkroute.py` lo une con las piezas y
-funciones de `remaster.py`. Es un trazado propio; de Hoenn Adventures solo se tomaron ideas.
-- Subir obliga a cruzar la hierba del oeste; bajar se puede por la repisa sin pisarla. El guion lo comprueba.
-- Escena de Birch: coordenadas originales + (4, 11). Hay que ampliar los disparadores que impiden irse.
-- La salida norte necesita una entrada (warp) a Oldale mientras Oldale no use el mismo tileset primario.
+`mkroute.py` une `route101.py` (el plano) con las piezas de `remaster.py` y con `route_write.py` (lo que escribe en el
+juego). Trazado propio; de Hoenn Adventures solo se tomaron ideas. Sirve de plantilla para las rutas siguientes.
+- Secundario `remaster_woods`: rutas de bosque. Lleva la hierba alta en la paleta 10. El primario no puede cambiar
+  (el guion lo comprueba): lo comparten todos los mapas.
+- Hierba alta: la de Blanco 2 / Negro 2, elegida por Joaquin entre nueve (`previews/mapa/hierba_alta_*.png`), con las texturas de
+  NoomEngine. Al pisarla se usa su propia animación (`gFieldEffectObjectTemplate_TallGrassBw2`) en todo mapa con el
+  primario `RemasterGeneral`; los demás conservan la de Esmeralda.
+- Subir obliga a cruzar la hierba; bajar se puede por la repisa. Una repisa sin sitio donde caer no se puede saltar.
+- Escena de Birch: coordenadas originales + (12, 16) en el mapa. Los avisos «Don't leave me» cierran las filas 21 y 29.
+- Salidas por entrada (warp) con comportamiento de flecha: 0x65 al sur, 0x64 al norte. Oldale tiene una pieza nueva
+  (0x291, el camino con 0x65) hasta que se rehaga; entonces puede volver la conexión sin corte.
+- Pruebas: `MAPA=16 scene.py …` con `v:96=0` (rescate) o `v:96=3 f:700=1 f:720=1 f:750=1` (paseo libre).

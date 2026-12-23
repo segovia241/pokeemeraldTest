@@ -12,5 +12,6 @@ crown=crown[:crown.index("t = at(10, 13)")] if "t = at(10, 13)" in crown else cr
 tail=s[s.index("beh = {**{d: 0x69 for d in doors}"):s.index("if '--write' in sys.argv:")]
 route=open('/tmp/kt/route101.py').read()
 out=head+route.replace('#RIM#',rim).replace('#TREES#',trees).replace('#SLIM#',slim).replace('#CROWN#',crown)+tail
+out=out.replace('range(6) if part == 0 else range(10)','range(6) if part == 0 else range(11)')+open('/tmp/kt/route_write.py').read()
 out=out.replace("/tmp/kt/o3.pkl","/tmp/kt/o4.pkl").replace("{**{d: 0x69 for d in doors}, (10, 0): NORTH_WARP, (11, 0): NORTH_WARP}","dict(BEH)")
 open('/tmp/kt/r101.py','w').write(out)

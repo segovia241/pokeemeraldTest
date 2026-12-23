@@ -137,6 +137,22 @@ const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrass = {
     .callback = UpdateTallGrassFieldEffect,
 };
 
+// The tall grass of the remade maps is Black 2's, and so is what moves when it is stepped on.
+const struct SpritePalette gSpritePalette_TallGrassBw2 = {gFieldEffectObjectPalette_TallGrassBw2, FLDEFF_PAL_TAG_TALL_GRASS_BW2};
+
+static const struct SpriteFrameImage sPicTable_TallGrassBw2[] = {
+    overworld_ascending_frames(gFieldEffectObjectPic_TallGrassBw2, 2, 2),
+};
+
+const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassBw2 = {
+    .tileTag = TAG_NONE,
+    .paletteTag = FLDEFF_PAL_TAG_TALL_GRASS_BW2,
+    .oam = &gObjectEventBaseOam_16x16,
+    .anims = sAnimTable_TallGrass,
+    .images = sPicTable_TallGrassBw2,
+    .callback = UpdateTallGrassFieldEffect,
+};
+
 static const struct SpriteFrameImage sPicTable_Ripple[] = {
     overworld_ascending_frames(gFieldEffectObjectPic_Ripple, 2, 2),
 };

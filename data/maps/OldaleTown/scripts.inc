@@ -308,11 +308,7 @@ OldaleTown_Movement_RivalApproachPlayer3:
 
 OldaleTown_Movement_RivalExit:
 	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
-	walk_down
+	set_invisible
 	step_end
 
 OldaleTown_Movement_WatchRivalExit:

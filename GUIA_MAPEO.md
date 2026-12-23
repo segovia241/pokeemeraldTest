@@ -173,13 +173,17 @@ conectados, casas desalineadas, 8 Pokémon con los que se puede hablar.
 Falta: las dos casas son el mismo modelo, no hay ningún desnivel, el lago no tiene rocas ni fondo, hay varias flores
 sueltas y 17 vistas con una esquina vacía.
 
-Próxima, Ruta 101: hoy conserva los gráficos originales y el salto desde la villa se nota. Metas: hierba cerca del 38 %,
-manchas por debajo del 60 % de su rectángulo, camino directo de vuelta con repisas y el rescate de Birch intacto.
+### Ruta 101
+
+En la ROM desde el 23 de diciembre de 2026. Cumple: hierba obligatoria a la ida y repisa a la vuelta, mancha principal al
+58 % de su rectángulo, camino que se tuerce, charca de un solo lado escalonado.
+Falta: hierba en el 24 % del suelo (Adventures, 38 %), no hay tronco caído y el cruce central baja al 57 % de relleno.
 
 ## Lo que ya se probó y no gustó
 
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].
 - **Pokémon en techos y árboles, o atravesando obstáculos** [J].
+- **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].
 
 ## Fuentes
 

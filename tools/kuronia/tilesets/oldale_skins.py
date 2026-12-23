@@ -80,8 +80,8 @@ def nature(n):
     if n == 'EM':
         sh = EM; g = sh(1); e = (sh(1), sh(2)); t_ = ring(sh, [[280, 281, 282], [288, 289, 290], [296, 297, 298]])
         return ground(lambda x, y: t_(x, y) if on(x, y) else g, lambda k: Image.new('RGBA', (16, 16)), []), key(sh.join([[30, 31], [38, 39]]), *e), key(sh(37), *e), key(sh(37), *e), key(FR(159), FR(1), FR(8), FR(220)), key(sh(3), *e), 'em'
-    if n == 'TE':
-        h, b = tes('hierba_del_bosque'), tes('camino_borde47'); c = tes('camino')
+    if n in ('TE', 'TP'):
+        w_ = 'camino' if n == 'TE' else 'camino_de_piedra'; b = tes(w_ + '_borde47'); c = tes(w_)
         gr = tes('hierba'); q = lambda x, y: gr.crop((x % 4 * 16, y % 4 * 16, x % 4 * 16 + 16, y % 4 * 16 + 16))
         t = tes('arbol'); r = tes('roca_grande').resize((18, 18), Image.LANCZOS)
         rk = Image.new('RGBA', (16, 16)); rr = tes('roca_grande').resize((16, 16), 0); rk.alpha_composite(rr)
@@ -115,6 +115,28 @@ def family(n):
         g = S['HG'](1); br = [cells(HM, x, y) for x, y in ((12, 22), (13, 22), (14, 23), (15, 20), (10, 23), (11, 8), (10, 8))]
         o1 = key(cells(HM, 9, 2, 4, 5), *br); gr = key(cells(HV, 41, 16, 4, 5), g); c = key(cells(HV, 38, 32, 5, 7), g, S['HG'](78), S['HG'](69), S['HG'](70), S['HG'](77), *[cells(HV, x, y) for x in (36, 37, 43) for y in range(31, 40)]); m = key(cells(HV, 49, 24, 4, 6), g)
         return [(o1, 1), (o1, 1), (c, 2), (m, 1)] if n == 'HG' else [(gr, 1), (gr, 1), (c, 2), (m, 1)]
+    if n in ('HP', 'HF', 'HC', 'HW', 'HL'):                 # other towns of the HGSS pack; Center and Mart are the same everywhere
+        T = lambda f: rgba(Image.open(P + SETS['HG'] + '/previews/' + f + '.png')); g = S['HG'](1); _, _, c, m = family('HG'); k = lambda im, b, *gr: key(cells(im, *b), g, *[cells(im, *q) for q in gr])
+        if n == 'HP':
+            im = T('PalletTown'); a = np.array(cells(im, 5, 5, 7, 8)); a[96:, :16] = np.array(cells(im, 5, 13).resize((16, 32), 0)); a = Image.fromarray(a); h = key(a, g, cells(im, 5, 5), cells(im, 4, 9), cells(im, 11, 5), cells(im, 12, 9), cells(im, 5, 13), cells(im, 12, 11), cells(im, 12, 12), cells(im, 12, 6), cells(im, 12, 7)); h1 = h2 = (h, 2)
+        if n == 'HF': im = T('FuchsiaCity'); w = [(45, 34), (44, 33), (40, 33), (45, 33), (36, 34), (45, 35)]; h1 = (k(im, (41, 34, 4, 6), *w), 1); h2 = (k(im, (37, 34, 4, 6), *w), 1)
+        if n == 'HF':                                       # the walls' shadow on the grass goes too, and the ledge behind the cream house
+            sh_ = lambda x, y: {tuple(np.array(im)[y * 16 + j, x * 16 + i, :3]) for i in (0, 1) for j in range(16)}
+            z = np.array(cells(im, 37, 34, 4, 6)); z[:16, 38:] = np.array(g)[0, 0]; G = [cells(im, *q) for q in w]
+            h1 = (key(cells(im, 41, 34, 4, 6), g, *G, extra=sh_(41, 38) | sh_(41, 39)), 1); h2 = (key(Image.fromarray(z), g, *G, extra=sh_(41, 38) | sh_(41, 39)), 1)
+        if n == 'HC': im = T('CeruleanCity'); h1 = h2 = (k(im, (38, 20, 4, 6), (37, 22), (37, 24)), 1)
+        if n == 'HW': im = T('PewterCity'); h1 = h2 = (k(im, (41, 13, 4, 6), (39, 12), (40, 13), (45, 13), (45, 14), (40, 14), (40, 15), (45, 15), (45, 16), (45, 17), (45, 18), (43, 19), (41, 12), (42, 12)), 1)
+        if n == 'HL': im = T('LavenderTown'); h1 = h2 = (k(im, (10, 14, 4, 5), (9, 14), (9, 15), (9, 16), (9, 17), (14, 14), (14, 16), (14, 18), (14, 17), (12, 13)), 1)
+        return [h1, h2, c, m]
+    if n in ('BO', 'BE'):                                    # Black 2 / White 2, from NoomEngine's models; the shop is the house with the open front
+        import bwh
+        def B(m, d, box):
+            b = bwh.render([m]); x0, y0, x1, y1 = box
+            if d: q = bwh.render([d]).resize((x1 - x0, y1 - y0), Image.LANCZOS); b.alpha_composite(q, (x0, y0))
+            return b, ('c', (x0 + x1) // 2)
+        pc = B('mobiliario/pc_01', 'puertas/door_pc', (32, 59, 51, 77)); shop = B('compartidos/t06_house_04', None, (16, 50, 42, 66))
+        if n == 'BO': return [B('compartidos/t06_house_01', 'puertas/door_normal02', (20, 58, 34, 72)), B('compartidos/t06_house_02', 'puertas/door_normal02', (23, 40, 38, 52)), pc, shop]
+        return [B('aspertia_city/c12_build_01', 'puertas/door_c12_01', (14, 57, 28, 70)), B('aspertia_city/c12_house_01', 'puertas/door_normal01', (25, 69, 39, 83)), pc, shop]
     if n in ('EM', 'EV'):
         e = (EM(1), EM(2)); T = lambda f: rgba(Image.open(f'/tmp/kt/tn_{f}.png')); pb, vt = T('PetalburgCity'), T('VerdanturfTown'); pale = [cells(OL, x, y) for x, y in ((10, 11), (9, 12), (11, 12), (12, 17), (9, 9))]
         c = lambda x, y: key(cells(OL, x, y, 4, 4), *e, *pale); pc, mt = (c(5, 13), 1), (c(13, 3), 1)
@@ -138,13 +160,13 @@ def flower_set(kind):
     f = S['B8'](4); return dict(o=f, b=f, r=f, w=f)
 T_ = -1
 def town(nat, fam, people=False):
-    N = nature(nat); gd, tree, thin, bush, rock, sign, fk = N; im = blob47(*gd) if nat == 'TE' else gd; L = []; px = lambda x: (x + OX) * 16; py = lambda y: (y + OY) * 16
+    N = nature(nat); gd, tree, thin, bush, rock, sign, fk = N; im = blob47(*gd) if nat in ('TE', 'TP') else gd; L = []; px = lambda x: (x + OX) * 16; py = lambda y: (y + OY) * 16
     corner = {(x, y) for x, y in O['wood'] if (x + 1, y) in O['wood'] and (x + 1, y + 1) in O['wood']}
     trees = [p for p in TREES]
     if nat == 'B8':
         for x, y in O['wood']: L.append((y, 0, thin, px(x), py(y)))
     else:
-        for x, y in trees: L.append((y + 1, 0, tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat == 'TE' else 0)))
+        for x, y in trees: L.append((y + 1, 0, tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') else 0)))
     for x, y in O['slims_']: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
@@ -158,7 +180,7 @@ def town(nat, fam, people=False):
                 if (b == T_).all(): continue
                 f = np.zeros((16, 16, 4), np.uint8); f[..., 0] = (b & 31) * 255 // 31; f[..., 1] = (b >> 5 & 31) * 255 // 31; f[..., 2] = (b >> 10 & 31) * 255 // 31; f[..., 3] = (b != T_) * 255; im.alpha_composite(Image.fromarray(f), (px(x), py(y)))
             else: im.alpha_composite(fs[k], (px(x), py(y)))
-    for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x - dc), py(y + 1) - b.height))
+    for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
     if nat == 'B8': old = S['B8'].join([[18, 18, 18], [18, 18, 18]])
     else: old = tree
     L.append((11, 1, old, px(8) + 24 - old.width // 2, py(12) - old.height))

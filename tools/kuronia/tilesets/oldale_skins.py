@@ -75,13 +75,36 @@ def kz(x, y, w, h, shadow=0):
 class KS:
     def __call__(s, i): return KZ.crop((i % 140 * 16, i // 140 * 16, i % 140 * 16 + 16, i // 140 * 16 + 16))
 KTREE = dict(K1=(22, 3, 36, 41), K2=(884, 3, 40, 44), K3=(1628, 107, 40, 53)); KBIG = dict(K1=(1172, 67, 56, 60), K2=(21, 64, 53, 62), K3=(1628, 107, 40, 53))
-LAWN = None; VR = {}
+LAWN = None; VR = {}; OVR = {}; EXTRA = []
+def rounded(im, c, q, r_out=7, r_in=6):
+    """Teselia's path with its corners rounded: the shape cut by circles, the border drawn again from its own five colours."""
+    from scipy.ndimage import distance_transform_edt as dist
+    a = np.array(im); M = np.zeros((H * 16, W * 16), bool); C = np.zeros_like(M); t = np.arange(16) + .5; YY, XX = np.meshgrid(t, t, indexing='ij')
+    for y in range(-OY, H - OY):
+        for x in range(-OX, W - OX): M[(y + OY) * 16:(y + OY) * 16 + 16, (x + OX) * 16:(x + OX) * 16 + 16] = on(x, y)
+    for y in range(-OY, H - OY):
+        for x in range(-OX, W - OX):
+            py_, px_ = (y + OY) * 16, (x + OX) * 16
+            for dx in (-1, 1):
+                for dy in (-1, 1):
+                    s_, u, v, w = on(x, y), on(x + dx, y), on(x, y + dy), on(x + dx, y + dy); X = XX if dx < 0 else 16 - XX; Y = YY if dy < 0 else 16 - YY
+                    if s_ and not u and not v: r = r_out
+                    elif not s_ and u and v and w: r = r_in
+                    else: continue
+                    M[py_:py_ + 16, px_:px_ + 16][(X < r) & (Y < r) & ((X - r) ** 2 + (Y - r) ** 2 > r * r)] = not s_
+                    cx, cy = px_ + (0 if dx < 0 else 16), py_ + (0 if dy < 0 else 16); C[max(cy - 12, 0):cy + 12, max(cx - 12, 0):cx + 12] = True
+    d = np.ceil(dist(np.pad(M, 1, mode='edge'))[1:-1, 1:-1] - .5).astype(int); d[M] = np.maximum(d[M], 1); prof = [(140, 206, 107), (123, 181, 107), (198, 181, 107), (206, 189, 123), (231, 214, 140)]
+    sand_ = np.tile(np.array(c)[..., :3], (H, W, 1)); lawn = np.zeros_like(sand_)
+    for y in range(H):
+        for x in range(W): lawn[y * 16:y * 16 + 16, x * 16:x * 16 + 16] = np.array(rgba(q(x, y)))[..., :3]
+    for k in range(0, 7): m = C & (d == k if k < 6 else d >= 6); a[m, :3] = lawn[m] if k == 0 else prof[k - 1] if k < 6 else sand_[m]
+    return Image.fromarray(a)
 def kground(v):
     """The lawns of the user's sheet: (edge, tufts, colour change)."""
     edge, tf, tone = v; ks = KS(); i = lambda x, y: y * 140 + x; sand_ = ks(i(2, 16))
     class Over:                                              # rings with a hole: the sand goes under
         def __call__(s, k): c = sand_.copy(); c.alpha_composite(ks(k)); return c
-    if edge == 'tes': N = nature('TE'); return blob47(*N[0])
+    if edge == 'tes': N = nature('TE'); g_ = blob47(*N[0]); return rounded(g_, N[0][1], N[0][0]) if tf == 'red' else g_
     x0, gi = dict(liso=(1, i(1, 20)), roto=(7, i(1, 20)), oliva=(10, i(15, 20)))[edge]; sh = Over()
     T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in range(x0, x0 + 3) if (x, y) != (x0 + 1, 16)] + [i(x, y) for y in (18, 19) for x in (x0, x0 + 1)], i(2, 16), gi); g = ks(gi)
     TF = dict(no=[], mata=[(20, 22), (5, 21), (20, 22), (20, 22)], trebol=[(10, 20), (10, 21), (20, 22)], oliva=[(13, 20), (13, 20), (7, 23), (14, 20)])[tf]
@@ -170,7 +193,7 @@ def family(n):
         return [h1, h2, c, m]
     if n[0] == 'K':                                          # box on the sheet, door from the left
         c1, m1 = ((561, 1090, 78, 94), 38), ((660, 1104, 66, 80), 19); c2, m2 = ((929, 1112, 78, 72), 39), ((1024, 1113, 64, 71), 24); c3, m3 = ((1280, 1103, 80, 84), 39), ((1377, 1124, 62, 63), 26)
-        l = dict(KA=[((548, 1245, 70, 83), 17), ((548, 1389, 70, 83), 17), c1, m1], KB=[((765, 1246, 70, 82), 27), ((961, 1253, 62, 75), 22), c1, m1], KC=[((1152, 1230, 64, 98), 24), ((1232, 1241, 64, 86), 24), c2, m2], KD=[((1481, 1236, 78, 92), 29), ((1760, 1393, 64, 81), 24), c3, m3])[n]
+        l = dict(KA=[((548, 1245, 70, 83), 17), ((548, 1389, 70, 83), 17), c1, m1], KB=[((765, 1246, 70, 82), 27), ((961, 1253, 62, 75), 22), c1, m1], KC=[((1152, 1230, 64, 98), 24), ((1232, 1241, 64, 86), 24), c2, m2], KD=[((1481, 1236, 78, 92), 29), ((1760, 1393, 64, 81), 24), c3, m3], KE=[((548, 1245, 70, 83), 17), ((548, 1389, 70, 83), 17), c3, m3])[n]
         return [(kz(*b), ('c', d)) for b, d in l]
     if n in ('BO', 'BE'):                                    # Black 2 / White 2, from NoomEngine's models; the shop is the house with the open front
         import bwh
@@ -215,11 +238,11 @@ def town(nat, fam, people=False):
     for x, y in O['slims_']: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
-    for x, y in ns['SIGNS']: L.append((y, 1, sign, px(x), py(y + 1) - sign.height))
+    for x, y in OVR.get('signs', ns['SIGNS']): L.append((y, 1, sign, px(x), py(y + 1) - sign.height))
     fs = flower_set(fk)
     for k, l in ns['BEDS'].items():
         for x, y, v in l:
-            if (x, y) in O['solid'] or (x, y) in sand: continue
+            if (x, y) in O['solid'] or (x, y) in sand or (x, y) in OVR.get('clear', ()): continue
             if fk == 'gs':
                 b = O['cover'][py(y):py(y) + 16, px(x):px(x) + 16]
                 if (b == T_).all(): continue
@@ -233,7 +256,8 @@ def town(nat, fam, people=False):
     if nat != 'B8': L.append((4, 1, t2, px(7) + 24 - t2.width // 2, py(5) - t2.height))
     bench = KZ.crop((80, 210, 112, 226)) if nat[0] == 'K' else O['bench_']
     if nat != 'B8':
-        for x, y in ((2, 9), (15, 9))[:1 if fam in ('KA', 'KB') else 2]: L.append((y, 1, bench, px(x), py(y + 1) - (32 if nat[0] != 'K' else bench.height)))
+        for x, y in OVR.get('logs', ((2, 9), (15, 9))[:1 if fam in ('KA', 'KB') else 2]): L.append((y, 1, bench, px(x), py(y + 1) - (32 if nat[0] != 'K' else bench.height)))
+    L += [(y, 1.5, b, px(x) + 8 - b.width // 2, py(y + 1) - b.height - 1) for b, x, y in EXTRA]
     for _, _, b, x, y in sorted(L, key=lambda q: (q[0], q[1])):
         c = Image.new('RGBA', im.size); c.paste(b, (x, y)); im = Image.alpha_composite(im, c)
     return im.convert('RGB').crop((5 * 16, 2 * 16, 30 * 16, 27 * 16))

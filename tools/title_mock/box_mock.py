@@ -67,7 +67,77 @@ def alt_b():
     m.text(im, x + 4, 113, 'Leftovers', 'small', T['soft']); m.text(im, x + 4, 124, 'Naughty', 'small', T['soft'])
     foot(im, (('SEL', 'Mode'), ('L R', 'Box'), ('START', 'All boxes'), ('B', 'Leave'))); return finish(im)
 
+# --- a second design: order first. Every place of the box is a cell, so the grid reads even when half empty; the box
+# has a color of its own (its wallpaper's) instead of a picture behind the icons; the Pokemon under the cursor has
+# the summary's plate and stands in a region of its type's color; the party comes over that panel. ---------------
+
+mix = sm.mix
+PSY = (240, 88, 136); GROUND = (10, 14, 24); WHITE = (255, 255, 255)
+NAMES = ['Zekrom', 'Kyurem', 'Gardevoir', 'Mudkip', 'Charizard', 'Snorlax']; LEVELS = [70, 68, 45, 5, 100, 33]
+
+def head(im, box_color, name='BOX 1', mode=('MOVE', (90, 150, 255))):
+    d = ImageDraw.Draw(im)
+    # a small screen for the PC, its title, the cursor's mode as a chip of its color
+    d.rounded_rectangle((5, 3, 19, 13), 2, fill=(20, 60, 90), outline=(120, 230, 230)); d.line((9, 15, 15, 15), fill=(120, 230, 230)); d.line((12, 13, 12, 15), fill=(120, 230, 230))
+    m.text(im, 25, 1, 'PC', 'narrow', T['ink']); d = ImageDraw.Draw(im)
+    w = m.width(mode[0]) + 8; d.rounded_rectangle((48, 4, 48 + w, 14), 3, fill=mix(GROUND, mode[1], 0.6), outline=mode[1]); m.text(im, 52, 2, mode[0], 'small', WHITE)
+    # the box's name on a plate of the box's color, between arrows; which box of how many
+    d = ImageDraw.Draw(im); x0, x1 = 112, 216
+    b.capsule(d, x0, x1, 3, 12, mix(GROUND, box_color, 0.6), mix(box_color, WHITE, 0.5)); m.text(im, (x0 + x1) // 2 - m.width(name) // 2, 2, name, 'small', WHITE); d = ImageDraw.Draw(im)
+    d.polygon([(98, 9), (104, 4), (104, 14)], fill=WHITE); d.polygon([(230, 9), (224, 4), (224, 14)], fill=WHITE)
+    m.text(im, 0, 0, '', 'small', WHITE)
+
+def grid(im, x, y, box_color, cursor=2, held=None):
+    d = ImageDraw.Draw(im); d.rounded_rectangle((x - 3, y - 3, x + 146, y + 122), 5, fill=T['panel'], outline=mix(box_color, GROUND, 0.35))
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 24; cy = y + (i // 6) * 24; on = i == cursor
+        d.rounded_rectangle((cx + 1, cy + 1, cx + 22, cy + 22), 3, fill=mix(GROUND, box_color, 0.42 if on else 0.16 if mon else 0.07), outline=WHITE if on else mix(GROUND, box_color, 0.3))
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 24; cy = y + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 4, cy - 8 - (3 if i == cursor else 0)))
+    d = ImageDraw.Draw(im); cx = x + (cursor % 6) * 24; cy = y + (cursor // 6) * 24
+    for (ax, ay, sx, sy) in ((cx, cy, 1, 1), (cx + 23, cy, -1, 1), (cx, cy + 23, 1, -1), (cx + 23, cy + 23, -1, -1)):      # corner marks around the chosen cell
+        d.line((ax, ay, ax + 5 * sx, ay), fill=WHITE); d.line((ax, ay, ax, ay + 5 * sy), fill=WHITE)
+
+def info2(im, x, y):
+    """The summary's plate and region, small: the picture in a band of its type's color, then its data."""
+    w, h = 84, 123; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y - 3, x + w, y + h - 1), 5, fill=T['panel'], outline=T['edge'])
+    rect = [(x + 2, y), (x + w - 2, y), (x + w - 2, y + 66), (x + 2, y + 66)]; c = mix((8, 10, 18), PSY, 0.72)
+    band = lambda t0, t1: dg.clip(dg.clip(rect, 1, 2, t0 + x + 2 * y, False), 1, 2, t1 + x + 2 * y, True)
+    d.polygon(rect, fill=mix((8, 10, 18), PSY, 0.2)); d.polygon(band(58, 400), fill=c); d.polygon(band(58, 76), fill=mix(c, WHITE, 0.14)); d.polygon(band(150, 400), fill=mix(c, (8, 10, 18), 0.3))
+    d.polygon(band(52, 59), fill=(4, 6, 10)); d.polygon(band(55, 57), fill=(232, 255, 255))
+    im.alpha_composite(dg.outlined(dg.front('gardevoir'), mix(PSY, WHITE, 0.8)), (x + 9, y))
+    d = ImageDraw.Draw(im); d.rectangle((x + 1, y + 67, x + w - 1, y + 80), fill=mix(GROUND, PSY, 0.45)); d.line((x + 1, y + 67, x + w - 1, y + 67), fill=mix(PSY, WHITE, 0.55))
+    m.text(im, x + 5, y + 66, 'Gardevoir', 'small', WHITE, (0, 16, 32)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x + w - 12, y + 69))
+    m.text(im, x + 5, y + 81, 'Lv.45', 'small', (250, 214, 90))
+    for j, typ in enumerate(('psychic', 'fairy')): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + w - 38 + j * 17, y + 81))
+    d = ImageDraw.Draw(im); d.line((x + 5, y + 96, x + w - 5, y + 96), fill=T['edge'])
+    m.text(im, x + 5, y + 96, 'Leftovers', 'small', T['ink']); m.text(im, x + 5, y + 106, 'Naughty', 'small', T['soft'])
+
+def party2(im, x, y, cursor=1):
+    """The party over the info panel: one row each, as the bag's list."""
+    w, h = 84, 123; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y - 3, x + w, y + h - 1), 5, fill=T['panel'], outline=T['slant'])
+    m.text(im, x + 6, y - 3, 'Party', 'small', WHITE); d = ImageDraw.Draw(im); d.line((x + 5, y + 10, x + w - 5, y + 10), fill=T['slant'])
+    for i, mon in enumerate(PARTY):
+        ry = y + 13 + i * 18; on = i == cursor; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((x + 3, ry, x + w - 3, ry + 16), 3, fill=b.LIT if on else (18, 22, 34), outline=b.EDGE_ON if on else (18, 22, 34))
+        im.alpha_composite(icon(*mon).crop((0, 6, 32, 28)), (x - 2, ry - 4)); m.text(im, x + 27, ry + 1, NAMES[i], 'small', WHITE if on else T['ink'])
+
+def v2(state):
+    im = b.backdrop(); color = (70, 150, 110)
+    if state == 0:
+        head(im, color, mode=('MENU', (255, 90, 90))); info2(im, 4, 21); grid(im, 93, 21, color, cursor=2)
+        foot(im, (('SEL', 'Mode'), ('L R', 'Box'), ('START', 'Party'), ('B', 'Leave')))
+    else:
+        head(im, (150, 110, 200), name='FAVORITES', mode=('MOVE', (90, 150, 255))); party2(im, 4, 21); grid(im, 93, 21, (150, 110, 200), cursor=14, held=2)
+        im.alpha_composite(icon('gardevoir', 1), (93 + 2 * 24 - 4, 21 + 2 * 24 - 16))       # carried: lifted over the cell it will go to
+        foot(im, (('A', 'Put down'), ('L R', 'Box'), ('START', 'Box'), ('B', 'Back')))
+    return finish(im)
+
 if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i, im in enumerate((alt_a(), alt_b())): sheet.paste(im.resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_boceto_v1.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
+    for i in range(2): sheet.paste(v2(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')

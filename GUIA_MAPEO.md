@@ -200,6 +200,8 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 
 - **Repisa de tierra como muro de una terraza en un pueblo** (Pueblo Escaso): innecesaria. La repisa es solo para saltar en las
   rutas; una altura de verdad pide otra pieza, pared de roca con cara visible [J].
+- **Césped libre que no lleva a nada** (detrás de una tienda, al costado de una casa, entre un camino y un árbol): se ve vacío aunque
+  la medida de relleno lo apruebe. El bosque llega hasta la espalda y los lados del edificio, y el camino hasta lo que rodea [J].
 - **Agrandar un pueblo sin motivo**: la primera versión medía 28 x 28 y el original 20 x 20. Partir del tamaño original y crecer solo si
   algo no cabe [J].
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].

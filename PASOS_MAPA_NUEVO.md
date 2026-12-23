@@ -52,6 +52,7 @@ Este documento es el **proceso**. Los criterios de composición están en `GUIA_
   - `route_metrics.py` en rutas: cantidad y forma de la hierba alta.
   - Alcance a pie: todas las puertas, carteles y salidas; en rutas, qué se puede evitar y qué no.
 - [ ] Repasar la lista de `GUIA_MAPEO.md` §12 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
+- [ ] Buscar **césped sin uso**: por cada claro de 2 x 3 o más, decir para qué sirve; si no hay respuesta, cerrarlo.
 - [ ] Dibujar personajes y Pokémon en su sitio, solo sobre casillas transitables. Sprites solo de Tessera o NoomEngine.
 - [ ] Guardar `previews/mapa/<mapa>_boceto.png` (y `.gif` si hay agua o flores en movimiento).
 - [ ] Enviar la imagen, decir en pocas líneas la idea y los fallos conocidos, y **preguntar si lo aprueba**.

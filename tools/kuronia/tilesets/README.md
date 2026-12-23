@@ -113,5 +113,5 @@ The first 24 metatiles of both houses are fixed: moving boxes, book, computer an
 
 `mktown.py oldale.py 36x30 SALIDA.pkl GUION.py` une el plano con las piezas de `remaster.py`; `GUION.py DIR` lo dibuja y `oldale_people.py`
 añade personajes. Sirve de plantilla para los pueblos siguientes. Edificios de Ikarus que no estaban en uso: la casa verde de la jardinera
-(Tileset2), la ocre y el árbol viejo (Tileset8). Pueblo de 20x20, como el original, en un mapa de 36x30. Medidas: simetría 22, 85 piezas por pantalla.
-La dependienta sube por las columnas 4 y 5 (filas 7 a 11): deben quedar libres.
+(Tileset2), la ocre y el árbol viejo (Tileset8), el árbol de otoño (Tileset58). Pueblo de 20x20, como el original, en un mapa de 36x30. Medidas: simetría 30, 87 piezas por pantalla.
+La dependienta sube por las columnas 4 y 5 (filas 6 a 11): deben quedar libres.

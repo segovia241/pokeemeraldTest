@@ -9,6 +9,7 @@
 #include "constants/songs.h"
 #include "constants/metatile_labels.h"
 #include "data/remaster_doors.h"
+#include "data/oldale_doors.h"
 
 #define DOOR_SOUND_NORMAL  0
 #define DOOR_SOUND_SLIDING 1
@@ -353,6 +354,38 @@ static const u8 sDoorAnimPalettes_TrainerTowerRoofElevator[] = {11, 11, 2, 2, 2,
 static const struct DoorGraphics sDoorAnimGraphicsTable[] =
 {
 #if !IS_FRLG
+    {
+        .metatileNum = METATILE_KuroniaOldale_Door_HouseRed,
+        .tileset = &gTileset_KuroniaOldale,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_OldaleHouseRed,
+        .palettes = sDoorAnimPalettes_OldaleHouseRed
+    },
+    {
+        .metatileNum = METATILE_KuroniaOldale_Door_HouseBlue,
+        .tileset = &gTileset_KuroniaOldale,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_OldaleHouseBlue,
+        .palettes = sDoorAnimPalettes_OldaleHouseBlue
+    },
+    {
+        .metatileNum = METATILE_KuroniaOldale_Door_Center,
+        .tileset = &gTileset_KuroniaOldale,
+        .sound = DOOR_SOUND_SLIDING,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_OldaleCenter,
+        .palettes = sDoorAnimPalettes_OldaleCenter
+    },
+    {
+        .metatileNum = METATILE_KuroniaOldale_Door_Mart,
+        .tileset = &gTileset_KuroniaOldale,
+        .sound = DOOR_SOUND_SLIDING,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_OldaleMart,
+        .palettes = sDoorAnimPalettes_OldaleMart
+    },
     {
         .metatileNum = METATILE_RemasterLittleroot_Door_House,
         .tileset = &gTileset_RemasterLittleroot,

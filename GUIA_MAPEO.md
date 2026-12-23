@@ -180,6 +180,12 @@ En la ROM desde el 23 de diciembre de 2026. Cumple: hierba obligatoria a la ida 
 58 % de su rectángulo, camino que se tuerce, charca de un solo lado escalonado.
 Falta: hierba en el 24 % del suelo (Adventures, 38 %), no hay tronco caído y el cruce central baja al 57 % de relleno.
 
+### Pueblo Escaso
+
+En la ROM desde el 23 de diciembre de 2026. Terraza cerrada por un muro de roca irregular, tres escaleras, arco de entrada y árbol
+dorado en la plaza. Tiene su propio par de tilesets (13 paletas, 975 tiles), así que no toca el primario de Villa Raíz.
+Falta: simetría 44 (meta 40), nada se mueve salvo personajes y Pokémon, y su césped no coincide con el de los mapas vecinos.
+
 ## 14. Interiores
 Criterio propio, sacado de aplicar esta guía a las casas y el laboratorio de Villa Raíz (sin fuente externa todavía).
 1. **Primero el núcleo**: las casillas que pisan las escenas (puerta, escalera, tele, mesa) no se tocan. Se crece alrededor.

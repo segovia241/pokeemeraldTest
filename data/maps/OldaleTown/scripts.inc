@@ -16,12 +16,12 @@ OldaleTown_EventScript_SetOldaleState::
 	return
 
 OldaleTown_EventScript_BlockWestEntrance::
-	setobjectxyperm LOCALID_FOOTPRINTS_MAN, 1, 11
+	setobjectxyperm LOCALID_FOOTPRINTS_MAN, 12, 19
 	setobjectmovementtype LOCALID_FOOTPRINTS_MAN, MOVEMENT_TYPE_FACE_LEFT
 	return
 
 OldaleTown_EventScript_MoveMartEmployee::
-	setobjectxyperm LOCALID_OLDALE_MART_EMPLOYEE, 13, 14
+	setobjectxyperm LOCALID_OLDALE_MART_EMPLOYEE, 16, 21
 	setobjectmovementtype LOCALID_OLDALE_MART_EMPLOYEE, MOVEMENT_TYPE_FACE_DOWN
 	return
 
@@ -46,6 +46,7 @@ OldaleTown_EventScript_MartEmployee::
 	case DIR_SOUTH, OldaleTown_EventScript_GoToMartSouth
 	case DIR_NORTH, OldaleTown_EventScript_GoToMartNorth
 	case DIR_EAST, OldaleTown_EventScript_GoToMartEast
+	case DIR_WEST, OldaleTown_EventScript_GoToMartWest
 	end
 
 OldaleTown_EventScript_GoToMartSouth::
@@ -64,6 +65,13 @@ OldaleTown_EventScript_GoToMartNorth::
 
 OldaleTown_EventScript_GoToMartEast::
 	applymovement LOCALID_PLAYER, OldaleTown_Movement_PlayerEast
+	applymovement LOCALID_OLDALE_MART_EMPLOYEE, OldaleTown_Movement_EmployeeEast
+	waitmovement 0
+	goto OldaleTown_EventScript_ExplainPokemonMart
+	end
+
+OldaleTown_EventScript_GoToMartWest::
+	applymovement LOCALID_PLAYER, OldaleTown_Movement_PlayerWest
 	applymovement LOCALID_OLDALE_MART_EMPLOYEE, OldaleTown_Movement_EmployeeEast
 	waitmovement 0
 	goto OldaleTown_EventScript_ExplainPokemonMart
@@ -102,10 +110,10 @@ OldaleTown_Movement_EmployeeEast:
 	step_end
 
 OldaleTown_Movement_EmployeeSouth:
-	walk_left
-	walk_up
-	walk_up
 	walk_right
+	walk_up
+	walk_up
+	walk_left
 	walk_up
 	walk_up
 	walk_up
@@ -143,6 +151,16 @@ OldaleTown_Movement_Unknown1:
 
 OldaleTown_Movement_PlayerEast:
 	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	step_end
+
+OldaleTown_Movement_PlayerWest:
+	walk_left
 	walk_up
 	walk_up
 	walk_up
@@ -243,16 +261,6 @@ OldaleTown_EventScript_RivalTrigger2::
 	goto OldaleTown_EventScript_ShowRivalMessage
 	end
 
-OldaleTown_EventScript_RivalTrigger3::
-	lockall
-	applymovement LOCALID_OLDALE_RIVAL, OldaleTown_Movement_RivalApproachPlayer3
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	setvar VAR_0x8009, 1
-	goto OldaleTown_EventScript_ShowRivalMessage
-	end
-
 OldaleTown_EventScript_ShowRivalMessage::
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, OldaleTown_EventScript_ShowMayMessage
@@ -295,14 +303,9 @@ OldaleTown_EventScript_DoExitMovement2::
 
 OldaleTown_Movement_RivalApproachPlayer1:
 	walk_left
-	walk_left
 	step_end
 
 OldaleTown_Movement_RivalApproachPlayer2:
-	walk_left
-	step_end
-
-OldaleTown_Movement_RivalApproachPlayer3:
 	face_left
 	step_end
 
@@ -335,6 +338,45 @@ OldaleTown_Movement_ReturnToOriginalPosition:
 	walk_left
 	step_end
 
+OldaleTown_EventScript_Zigzagoon::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ZIGZAGOON, CRY_MODE_NORMAL
+	msgbox OldaleTown_Text_Zigzagoon, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+OldaleTown_EventScript_Taillow::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TAILLOW, CRY_MODE_NORMAL
+	msgbox OldaleTown_Text_Taillow, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+OldaleTown_EventScript_Skitty::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
+	msgbox OldaleTown_Text_Skitty, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+OldaleTown_Text_Zigzagoon:
+	.string "ZIGZAGOON: Zigzaa!$"
+
+OldaleTown_Text_Taillow:
+	.string "TAILLOW: Tailow!$"
+
+OldaleTown_Text_Skitty:
+	.string "SKITTY: Nyaa!$"
+
 OldaleTown_Text_SavingMyProgress:
 	.string "I want to take a rest, so I'm saving my\n"
 	.string "progress.$"
@@ -346,7 +388,7 @@ OldaleTown_Text_IWorkAtPokemonMart:
 
 OldaleTown_Text_ThisIsAPokemonMart:
 	.string "This is a POKéMON MART.\n"
-	.string "Just look for our blue roof.\p"
+	.string "Just look for our blue walls.\p"
 	.string "We sell a variety of goods including\n"
 	.string "POKé BALLS for catching POKéMON.\p"
 	.string "Here, I'd like you to have this as\n"

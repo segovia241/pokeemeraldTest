@@ -240,6 +240,12 @@ const u16 gMetatileAttributes_KuroniaLab[] = INCBIN_U16("data/tilesets/primary/k
 const u16 gMetatiles_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatile_attributes.bin");
 
+const u16 gMetatiles_KuroniaOldale[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldale[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale/metatile_attributes.bin");
+
 const u16 gMetatiles_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatiles.bin");
 const u16 gMetatileAttributes_RemasterWoods[] = INCBIN_U16("data/tilesets/secondary/remaster_woods/metatile_attributes.bin");
 

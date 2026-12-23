@@ -114,10 +114,10 @@
     {
       "id": "LAYOUT_OLDALE_TOWN",
       "name": "OldaleTown_Layout",
-      "width": 20,
-      "height": 20,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Petalburg",
+      "width": 38,
+      "height": 35,
+      "primary_tileset": "gTileset_KuroniaOldale",
+      "secondary_tileset": "gTileset_KuroniaOldaleSecondary",
       "border_filepath": "data/layouts/OldaleTown/border.bin",
       "blockdata_filepath": "data/layouts/OldaleTown/map.bin",
       "layout_version": "emerald"

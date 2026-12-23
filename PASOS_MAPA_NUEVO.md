@@ -106,7 +106,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 |---|---|---|
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
 | Ruta 101 | En la ROM | Más hierba; unión sin corte con Pueblo Escaso |
-| Pueblo Escaso | En boceto | — |
+| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores; flores animadas; uniones sin corte; césped de Villa Raíz y Ruta 101 distinto |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
 
 ## Tiles permitidos
@@ -118,8 +118,8 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | GS Chronicles, Ikarus | todas | permitidas |
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
-| El mismo tileset | casa roja con chimenea, arco con enredadera | propuestas, **sin aprobar** (la roca y el árbol ámbar ya no se usan) |
-| El mismo tileset | muro de roca en anillo (rojiza, gris parda u ocre) | propuesto, **sin aprobar** |
+| El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |
+| El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 

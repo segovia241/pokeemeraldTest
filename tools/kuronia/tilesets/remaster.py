@@ -24,12 +24,13 @@ def v555(a):
 hexv = lambda s: (int(s[1:3], 16) >> 3) | (int(s[3:5], 16) >> 3) << 5 | (int(s[5:7], 16) >> 3) << 10
 rgb = lambda v: np.stack([(v & 31) * 255 // 31, (v >> 5 & 31) * 255 // 31, (v >> 10 & 31) * 255 // 31], -1).astype(np.uint8)
 
-_gs = v555(Image.open(PACK + 'blocks/General.png'))
+_gs = v555(Image.open(PACK + 'blocks/General.png')); _gs[_gs == hexv('#52bdb4')] = hexv('#5ab494')
 gs = lambda i: _gs[i // 8 * 16:i // 8 * 16 + 16, i % 8 * 16:i % 8 * 16 + 16]
 _ik = {k: v555(b) for k, b in ik.build(1).items()}
 ikb = lambda i: _ik[i]
 ip = [[c[0] >> 3 | (c[1] >> 3) << 5 | (c[2] >> 3) << 10 for c in p] for p in ik.pals(0)[:7] + ik.pals(1)[7:]]
 gp = [[hexv(c) for c in p] for p in json.load(open(PACK + 'tiles/General_palettes.json'))['palettes']]
+for p in gp: p[:] = [hexv('#5ab494') if c == hexv('#52bdb4') else c for c in p]
 PALS = [ip[1], gp[2], gp[3], gp[4], gp[5], gp[6], ip[7], ip[11], ip[12], ip[2], [0] * 16, [0] * 16, [0] * 16]
 GRASS = gs(1)
 BG = set(np.unique(np.concatenate([ikb(i).ravel() for i in (0, 1, 654, 662)])))
@@ -179,7 +180,7 @@ SIGN = (14, 9)
 # The layout is that of Littleroot Town in Pokemon Hoenn Adventures (map by Master Brock and
 # Jack Johnson), at the user's request, drawn with our own tiles. Rows of cells: (y, first x, last x).
 rows = lambda r: {(x, y) for y, a, b in r for x in range(a, b + 1)}
-sand = rows([(y, 10, 11) for y in range(-5, 10)] + [(9, 9, 11), (10, 5, 16), (10, 19, 22), (11, 5, 22), (12, 11, 20), (13, 14, 17),
+sand = rows([(y, 10, 11) for y in range(1, 10)] + [(9, 9, 11), (10, 5, 16), (10, 19, 22), (11, 5, 22), (12, 11, 20), (13, 14, 17),
              (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 20), (19, 19, 21), (20, 19, 21), (21, 19, 21),
              (22, 12, 20), (23, 12, 20), (19, 5, 7), (20, 5, 7)])
 light = set()
@@ -203,13 +204,13 @@ for x in range(8, 19):                                               # the south
 
 # The wood: trees of 2x2 cells, by their top left cell.
 at_y = lambda y, *xs: {(x, y) for x in xs}
-wood = (at_y(-1, 0, 2, 4, 6, 8, 12, 14, 16, 18, 20, 22, 24, 26) | at_y(1, 0, 2, 4, 6, 14, 16, 18, 20, 22, 24, 26)
-        | at_y(3, 0, 2, 13, 15, 17, 19, 26) | at_y(5, 0, 2, 13, 15, 17, 19, 26) | at_y(7, 0, 15, 17, 26)
-        | {(0, y) for y in range(11, 29, 2)} | {(2, y) for y in range(21, 29, 2)} | {(4, y) for y in range(23, 29, 2)}
-        | at_y(23, 8, 10) | {(x, 27) for x in range(6, 22, 2)}
-        | {(24, y) for y in range(10, 36, 2)} | {(26, y) for y in range(9, 29, 2)} | {(20, 14), (22, 15), (22, 17), (22, 21), (22, 23), (22, 25), (22, 27)}
-        | {(x, y) for x in range(-OX, 36, 2) for y in range(-7, 36, 2) if (x < 0 or x >= 28 or y < -1 or y > 28) and x != 10 and not (y > 28 and x == 24)} | {(10, y) for y in (29, 31, 33, 35)}
-        )
+# In Adventures a tree's top row is y, its foot y + 2; ours has its tip, crown and foot in those same rows.
+wood = (at_y(-1, 0, 2, 4, 6, 8, *range(12, 28, 2)) | at_y(1, 0, 2, 4, 6, *range(14, 28, 2)) | at_y(3, 0, 2, 13, 15, 17, 19, 26)
+        | at_y(5, 0, 2, 13, 15, 17, 19, 26) | at_y(7, 0, 15, 17, 26) | at_y(9, 24, 26) | at_y(11, 0, 24, 26) | at_y(13, 0, 20, 22, 24, 26)
+        | at_y(15, 0, 22, 24, 26) | at_y(17, 0, 22, 24, 26) | at_y(19, 0, 2, 24, 26) | at_y(21, 0, 2, 4, 22, 24, 26)
+        | at_y(23, 0, 2, 4, 8, 10, 22, 24, 26) | {(x, y) for x in range(0, 28, 2) for y in range(25, 36, 2)}
+        | {(x, y) for x in range(-OX, 36, 2) for y in range(-9, 36, 2) if (x < 0 or x >= 28 or y < -1) and x != 10})
+wood = {(x, y + 1) for x, y in wood}
 cells = {(x + a, y + b) for x, y in wood for a in (0, 1) for b in (0, 1)}
 GREENS = set(np.unique(GRASS)) | {hexv(c) for c in ('#5acd83', '#4ab47b', '#41a462', '#31945a', '#297b5a')}
 for x, y in sorted(wood, key=lambda p: p[1]):
@@ -247,21 +248,47 @@ def slim(x, y):
     """A thin tree, as the hedges are made of: foot at (x, y), body and tip over the player above it."""
     put(cover, x, y, cut(ikb(35), set(np.unique(GRASS)))); solid.add((x, y))
     put(over, x, y - 1, cut(ikb(27))); put(over, x, y - 2, cut(ikb(19)))
-for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (22, 13), (23, 13), (21, 18)]
+for x, y in sorted([(3, 8), (9, 8), (12, 8), (14, 8), (13, 9), (19, 8), (20, 8), (17, 10), (18, 10), (4, 12), (21, 13), (22, 13), (21, 16), (23, 20)]
                    + [(x, 13) for x in range(3, 11)] + [(x, 25) for x in range(13, 21)], key=lambda p: p[1]): slim(x, y)
 obj(cut(join(ikb, [[99], [107]]), BG), 3, 8, 1, 1)                       # Brendan's letterbox
 obj(cut(join(ikb, [[856], [864]]), BG), 20, 8, 1, 1)                     # May's
 obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
 obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
-def fence(x, y, n): obj(cut(join(ikb, [[827] + [828] * (n - 2) + [829]])), x, y, 0, 0)
-fence(8, 1, 2); fence(12, 1, 2); fence(1, 9, 2)
-def row(ids, x, y):
-    for k, i in enumerate(ids): put(cover, x + k, y, flower(i))
-row((26, 4, 334), 6, 9); row((4,), 2, 10); row((26,), 13, 13); row((4, 334), 13, 14); row((26,), 19, 13); row((4,), 19, 15)
-row((4,), 22, 19); row((4, 334), 6, 21); row((26,), 6, 22); row((26,), 12, 4)
+put(cover, 2, 9, cut(ikb(828))); solid.add((2, 9))
+def recolour(b, m):
+    b = b.copy(); src = b.copy()
+    for k, v in m.items(): b[src == hexv(k)] = hexv(v)
+    return b
+BLOOM = flower(334); TONES = sorted(set(np.unique(BLOOM)) - {T}, key=lambda v: int(rgb(np.array(v)).sum()))
+def bloom(x, y, ramp):
+    b = BLOOM.copy()
+    for k, v in enumerate(TONES): b[BLOOM == v] = hexv(ramp[min(k, len(ramp) - 1)] if len(TONES) <= len(ramp) else ramp[k * len(ramp) // len(TONES)])
+    put(cover, x, y, b)
+for x, y in ((6, 9), (13, 13), (19, 13), (7, 22)): bloom(x, y, ('#c85010', '#f08030', '#f89840'))
+for x, y in ((7, 9), (13, 14), (21, 17), (8, 22)): bloom(x, y, ('#1070a8', '#18a0e8', '#28c0f0'))
+for x, y in ((8, 9), (12, 3), (1, 10), (14, 14), (19, 15), (9, 22), (7, 23)): bloom(x, y, ('#a82808', '#c85010', '#e0e0c8'))
 for x, y in ((5, 9), (22, 9)): ground[at(x, y)] = gs(34); done.add((x, y))
-for x, y in ((12, 9), (2, 13), (23, 10), (21, 22)): obj(cut(ikb(57)), x, y, 0, 0)
-obj(cut(ikb(50)), 23, 19, 0, 0)
+for x, y in ((12, 9), (2, 13), (24, 9), (4, 21), (22, 21), (12, 25), (23, 13)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
+
+def art(lines, key, h, w):
+    a = np.full((h, w), T)
+    for y, l in enumerate(lines):
+        for x, ch in enumerate(l):
+            if ch in key: a[y, x] = hexv(key[ch])
+    return a
+# A bench of our own: slatted back, seat, two legs.
+K = {'o': '#283038', 'd': '#384048', 'm': '#686860', 'l': '#909088', 'h': '#c0c0b8', 'w': '#e0e0c8', 'b': '#1070a8', 's': '#18a0e8'}
+wide = lambda a, m, z: a + m * (32 - len(a) - len(z)) + z
+BENCH = [' ' * 32] * 10 + [wide(' o', 'o', 'o '), wide(' oh', 'w', 'ho '), wide(' ol', 's', 'lo '), wide(' ol', 'b', 'lo '), wide(' oo', 'o', 'oo '),
+         wide(' oh', 'w', 'ho '), wide(' ol', 's', 'lo '), wide(' ol', 'b', 'lo '), wide(' oo', 'o', 'oo '), wide('oh', 'w', 'ho'), wide('ow', 'h', 'wo'),
+         wide('ol', 'l', 'lo'), wide('oo', 'o', 'oo'), wide('om', 'd', 'mo'), wide(' oo', ' ', 'oo '), wide(' ol', ' ', 'lo '), wide(' oo', ' ', 'oo ')]
+bench = art(BENCH, K, 32, 32)
+for bx in (8, 12):
+    for c in (0, 1):
+        put(over, bx + c, 1, bench[:16, c * 16:c * 16 + 16]); put(cover, bx + c, 2, bench[16:, c * 16:c * 16 + 16]); solid.add((bx + c, 2))
+LILY = ['', '', '', '', '    ooooooo', '  oolllllloo', ' ollmmllloo ', 'ollmmmlloo  o', 'olmmmmmmlllmo', 'ommmmmmmmmmmo', ' oommmmmmmoo', '   ooooooo']
+lily = art(['  ' + l for l in LILY], {'o': '#315a41', 'm': '#73a44a', 'l': '#a4ee52'}, 16, 16)
+for x, y in ((11, 16), (15, 19)): ground[at(x, y)] = gs(238); cover[at(x, y)] = lily
 # A big tree's crown is 3 pixels wider than its two cells at each side: that rim goes into the cells beside it.
 for x, y in corners:
     for nx, i in ((x - 1, 12), (x + 2, 11)):
@@ -270,10 +297,14 @@ for x, y in corners:
         if (over[t] != T).any() and (cover[t] == T).all(): cover[t], over[t] = over[t].copy(), T       # each on a layer, so on a palette, of its own
         layer = over if (over[t] == T).all() and (nx, y) not in wood and (cover[t] != T).any() else cover if (cover[t] == T).all() or (over[t] == T).all() else over
         layer[t] = np.where(edge != T, edge, layer[t])
-# tufts and clover, in small groups, where nothing else stands
-for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(0, 28) for y in range(0, 26) if (x // 2 * 7 + y // 2 * 11) % 2 == 0 and (x * 3 + y) % 4 < 2]:
-    s = at(x, y)
-    if (x, y) not in done and (cover[s] == T).all() and (ground[s] == GRASS).all(): ground[s] = gs(i)
+# every tuft where Adventures has its own: grass blades, and little weeds
+BLADES = [(11, 0), (12, 2), (9, 3), (9, 5), (9, 6), (12, 4), (12, 6), (4, 10), (22, 10 + 13), (2, 11), (23, 11), (23, 12), (18, 13), (20, 14), (21, 18),
+          (22, 20), (6, 21), (11, 22), (21, 22), (7, 24), (21, 24), (0, 10), (23, 10)]
+WEEDS = [(9, 2), (9, 4), (12, 5), (18, 9), (19, 9), (4, 9), (3, 10), (3, 11), (23, 9), (7, 21), (10, 22), (6, 23), (21, 23), (2, 17), (2, 15), (9, 21)]
+for l, i in ((BLADES, 2), (WEEDS, 3)):
+    for x, y in l:
+        t = at(x, y)
+        if (x, y) not in done and (cover[t] == T).all() and (ground[t] == GRASS).all(): ground[t] = gs(i)
 for d in doors: solid.add(d)
 
 seen = {(10, 10)}; todo = [(10, 10)]

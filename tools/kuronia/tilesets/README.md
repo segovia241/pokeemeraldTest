@@ -45,6 +45,15 @@ Pendiente en el primario: el borde del mar (GS 104-106) tiene algún color aprox
 - **Delgado** (Ikarus): tres celdas, punta 19, cuerpo 27, pie 35. Sin el 35 queda a medias.
 - La punta ocupa la celda de encima: no poner ahí flores, rocas ni carteles.
 
+### Pasar un mapa de Hoenn Adventures a nuestras piezas
+
+Nada a ojo: leer los números de bloque de su mapa y colocar cada pieza en su celda.
+
+- Árbol grande: si su copa empieza en la fila `y`, la punta del nuestro va en `y`, la copa en `y+1` y el pie en `y+2`.
+- Arbolito: su mitad de arriba es nuestro cuerpo (27) y la de abajo nuestro pie (35), en las mismas celdas.
+- Los solapamientos (setos con el pie tapado, piedras asomando tras un árbol) se conservan: son parte del aspecto.
+- Bancos y nenúfares son dibujos nuestros; las flores azules y rojas, las de GS recoloreadas.
+
 ## Créditos (obligatorios si se usan)
 
 **Ikarus Lost Property v2.4**: Ikarus. Correcciones: LibertyTwins. Gráficos: Alucus, ChaoticCherryCake, Cilerba,

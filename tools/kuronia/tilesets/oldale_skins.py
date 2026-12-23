@@ -67,7 +67,19 @@ def ring(sh, r3):                                      # a path of whole cells: 
     def tile(x, y):
         n, s_, w, e = on(x, y - 1), on(x, y + 1), on(x - 1, y), on(x + 1, y); return sh(r3[0 if not n else 2 if not s_ else 1][0 if not w else 2 if not e else 1])
     return tile
+KZ = rgba(Image.open('/tmp/kt/kz.png'))                  # the sheet the user sent on 23 December
+def kz(x, y, w, h, shadow=0):
+    c = KZ.crop((x - shadow, y, x + w + shadow, y + h + shadow)); a = np.array(c)
+    if not shadow: a[a[..., 3] < 200] = 0
+    return Image.fromarray(a)
+class KS:
+    def __call__(s, i): return KZ.crop((i % 140 * 16, i // 140 * 16, i % 140 * 16 + 16, i // 140 * 16 + 16))
+KTREE = dict(K1=(22, 3, 36, 41), K2=(884, 3, 40, 44), K3=(1628, 107, 40, 53)); KBIG = dict(K1=(1172, 67, 56, 60), K2=(21, 64, 53, 62), K3=(1628, 107, 40, 53))
 def nature(n):
+    if n[0] == 'K':
+        sh = KS(); i = lambda x, y: y * 140 + x; T = auto(sh, [i(x, y) for y in (15, 16, 17) for x in (1, 2, 3)] + [i(x, y) for y in (18, 19) for x in (1, 2)], i(2, 16), i(1, 20)); g = sh(i(1, 20))
+        thin = kz(1743, 124, 16, 36, 2) if n == 'K3' else kz(241, 194, 14, 30, 2)
+        return ground(lambda x, y: g, T, []), kz(*KTREE[n], 5), thin, kz(48, 320, 16, 16), kz(896, 1008, 16, 16), kz(1409, 880, 14, 15), 'kz'
     if n == 'FR':
         sh = FR; g = sh(1); T = auto(sh, [211, 212, 213, 219, 220, 221, 227, 228, 229], 220, 1); e = (sh(1), sh(8), sh(9))
         return ground(lambda x, y: g, T, []), key(sh.join([[14, 15], [30, 31], [38, 39]]), *e), key(sh.join([[18], [34]]), *e), key(sh(5), *e), key(sh(159), *e, sh(220)), key(sh(3), *e), 'fr'
@@ -128,6 +140,10 @@ def family(n):
         if n == 'HW': im = T('PewterCity'); h1 = h2 = (k(im, (41, 13, 4, 6), (39, 12), (40, 13), (45, 13), (45, 14), (40, 14), (40, 15), (45, 15), (45, 16), (45, 17), (45, 18), (43, 19), (41, 12), (42, 12)), 1)
         if n == 'HL': im = T('LavenderTown'); h1 = h2 = (k(im, (10, 14, 4, 5), (9, 14), (9, 15), (9, 16), (9, 17), (14, 14), (14, 16), (14, 18), (14, 17), (12, 13)), 1)
         return [h1, h2, c, m]
+    if n[0] == 'K':                                          # box on the sheet, door from the left
+        c1, m1 = ((561, 1090, 78, 94), 38), ((660, 1104, 66, 80), 19); c2, m2 = ((929, 1112, 78, 72), 39), ((1024, 1113, 64, 71), 24); c3, m3 = ((1280, 1103, 80, 84), 39), ((1377, 1124, 62, 63), 26)
+        l = dict(KA=[((548, 1245, 70, 83), 17), ((548, 1389, 70, 83), 17), c1, m1], KB=[((765, 1246, 70, 82), 27), ((961, 1253, 62, 75), 22), c1, m1], KC=[((1152, 1230, 64, 98), 24), ((1232, 1241, 64, 86), 24), c2, m2], KD=[((1481, 1236, 78, 92), 29), ((1760, 1393, 64, 81), 24), c3, m3])[n]
+        return [(kz(*b), ('c', d)) for b, d in l]
     if n in ('BO', 'BE'):                                    # Black 2 / White 2, from NoomEngine's models; the shop is the house with the open front
         import bwh
         def B(m, d, box):
@@ -154,6 +170,7 @@ def flower_set(kind):
     if kind == 'gs':
         g = S['GS'](1); return {k: None for k in 'obrw'}
     if kind in ('hg', 'mm'): sh = S['HG']; f = key(sh(413), sh(1)); w = key(S['MM'](4), S['MM'](1)); return dict(o=w, b=w, r=w, w=w) if kind == 'mm' else dict(o=f, b=f, r=f, w=f)
+    if kind == 'kz': f = kz(176, 336, 16, 16); q = kz(192, 336, 16, 16); v = kz(192, 352, 16, 16); return dict(w=f, o=q, r=q, b=v)
     if kind == 'fr': f = key(FR(4), FR(1), FR(8)); return dict(o=f, b=f, r=f, w=f)
     if kind == 'em': f = key(EM(4), EM(1)); return dict(o=f, b=f, r=f, w=f)
     if kind == 'te': f = tes('flores_capa0').crop((0, 0, 16, 16)); p = tes('flores_rosas').resize((16, 16), Image.LANCZOS); q = tes('flores_rosas').resize((16, 16), 0); return dict(o=f, w=f, b=q, r=q)
@@ -166,7 +183,7 @@ def town(nat, fam, people=False):
     if nat == 'B8':
         for x, y in O['wood']: L.append((y, 0, thin, px(x), py(y)))
     else:
-        for x, y in trees: L.append((y + 1, 0, tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') else 0)))
+        for x, y in trees: L.append((y + 1, 0, tree, px(x) + 16 - tree.width // 2, py(y + 2) - tree.height + (4 if nat in ('TE', 'TP') or nat[0] == 'K' else 0)))
     for x, y in O['slims_']: L.append((y, 1, thin, px(x) + 8 - thin.width // 2, py(y + 1) - thin.height))
     for x, y in O['bush_'] : L.append((y, 1, bush, px(x), py(y)))
     for x, y in ids(57): L.append((y, 1, rock, px(x), py(y))) if (x, y) in O['solid'] else None
@@ -182,12 +199,13 @@ def town(nat, fam, people=False):
             else: im.alpha_composite(fs[k], (px(x), py(y)))
     for (b, dc), (x, y) in zip(family(fam), DOOR): L.append((y, 2, b, px(x) + 8 - dc[1] if isinstance(dc, tuple) else px(x - dc), py(y + 1) - b.height))
     if nat == 'B8': old = S['B8'].join([[18, 18, 18], [18, 18, 18]])
-    else: old = tree
+    else: old = kz(*KBIG[nat], 5) if nat[0] == 'K' else tree
     L.append((11, 1, old, px(8) + 24 - old.width // 2, py(12) - old.height))
-    if nat != 'B8': L.append((4, 1, tree, px(7) + 8, py(5) - tree.height))
-    bench = O['bench_']
+    t2 = KZ.crop((1456, 0, 1504, 48)) if nat[0] == 'K' else tree
+    if nat != 'B8': L.append((4, 1, t2, px(7) + 8, py(5) - t2.height))
+    bench = KZ.crop((80, 210, 112, 226)) if nat[0] == 'K' else O['bench_']
     if nat != 'B8':
-        for x, y in ((2, 9), (15, 9)): L.append((y, 1, bench, px(x), py(y + 1) - 32))
+        for x, y in ((2, 9), (15, 9))[:1 if fam in ('KA', 'KB') else 2]: L.append((y, 1, bench, px(x), py(y + 1) - (32 if nat[0] != 'K' else bench.height)))
     for _, _, b, x, y in sorted(L, key=lambda q: (q[0], q[1])):
         c = Image.new('RGBA', im.size); c.paste(b, (x, y)); im = Image.alpha_composite(im, c)
     return im.convert('RGB').crop((5 * 16, 2 * 16, 30 * 16, 27 * 16))

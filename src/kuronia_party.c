@@ -82,7 +82,7 @@ struct KMon
     u8 spriteId;
     u8 weight;              // 0 to 16: how much of the chosen one it is, now
     u8 weightFrom;
-    u8 drop;                // how far its feet are from where the shadow lies: the chosen one stands that much lower
+    s8 drop;                // where a battle would stand it: lower by the species' offset, higher by its elevation (the chosen one only)
     bool8 colorsStale;
     u16 picTile;            // in the sprites' tiles: the picture whole, and cut
     u16 cutTile;
@@ -521,7 +521,8 @@ static void PlaceSprites(void)
         }
         shadow->x = x;
         shadow->y = y + 27;
-        shadow->invisible = FALSE;
+        // The third generation's rule: only those that stand off the ground (an elevation) cast a shadow
+        shadow->invisible = sK.mons[sK.chosen].isEgg || gSpeciesInfo[sK.mons[sK.chosen].species].enemyMonElevation == 0;
     }
     else
     {
@@ -1021,6 +1022,7 @@ void KParty_SetMon(u8 slot, enum Species species, u32 personality, bool32 isShin
     mon->types[1] = isEgg ? TYPE_NORMAL : GetSpeciesType(species, 1);
     mon->weight = mon->weightFrom = 0;
     mon->colorsStale = TRUE;
+    mon->drop = isEgg ? 0 : (s32)gSpeciesInfo[species].frontPicYOffset - (s32)gSpeciesInfo[species].enemyMonElevation;
     mon->spriteId = SPRITE_NONE;
     mon->palette = GetMonSpritePalFromSpeciesAndPersonalityIsEgg(species, isShiny, personality, isEgg);
     sK.orderStale = TRUE;
@@ -1032,20 +1034,6 @@ void KParty_SetMon(u8 slot, enum Species species, u32 personality, bool32 isShin
         struct SpritePalette palette = { .data = mon->palette, .tag = TAG_PIC + slot };
 
         LoadSpecialPokePicIsEgg(buffer, species, personality, TRUE, isEgg);
-        {
-            // Its lowest row with something in it: small ones are drawn in the middle of the picture, and would float over the shadow
-            const u32 *words = buffer;
-            s32 row, tile;
-
-            for (row = 63; row > 0; row--)
-            {
-                for (tile = 0; tile < 8 && words[((row >> 3) * 8 + tile) * 8 + (row & 7)] == 0; tile++)
-                    ;
-                if (tile < 8)
-                    break;
-            }
-            mon->drop = (row < 59) ? 59 - row : 0;
-        }
         mon->picTile = LoadSpriteSheet(&sheet);
         sheet.tag = TAG_PIC + PARTY_SIZE + slot;
         mon->cutTile = LoadSpriteSheet(&sheet);

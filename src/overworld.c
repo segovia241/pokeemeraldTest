@@ -4063,8 +4063,8 @@ void KuroniaTest_WildMoves(struct ScriptContext *ctx)
 // For testing the party menu (data/scripts/kuronia_test.inc): the team is replaced by six in several states.
 void KuroniaTest_GiveTeam(struct ScriptContext *ctx)
 {
-    static const u16 sSpecies[PARTY_SIZE] = {SPECIES_ZEKROM, SPECIES_GARDEVOIR, SPECIES_MUDKIP, SPECIES_EEVEE, SPECIES_CHARIZARD, SPECIES_SNORLAX};
-    static const u8 sLevels[PARTY_SIZE] = {70, 45, 15, 20, 100, 33};
+    static const u16 sSpecies[PARTY_SIZE] = {SPECIES_ZEKROM, SPECIES_GARDEVOIR, SPECIES_MASQUERAIN, SPECIES_EEVEE, SPECIES_CHARIZARD, SPECIES_SNORLAX};
+    static const u8 sLevels[PARTY_SIZE] = {70, 45, 25, 20, 100, 33};      // Masquerain floats: it has an elevation, and so a shadow
     static const u16 sItems[PARTY_SIZE] = {ITEM_NONE, ITEM_LEFTOVERS, ITEM_NONE, ITEM_NONE, ITEM_ORAN_BERRY, ITEM_NONE};
     static const u32 sStatus[PARTY_SIZE] = {0, STATUS1_PARALYSIS, 0, STATUS1_BURN, STATUS1_POISON, 0};
     static const u8 sHpParts[PARTY_SIZE] = {8, 2, 3, 6, 4, 0};      // eighths of the full HP

@@ -160,6 +160,13 @@ KTr_es_Start:
 	.4byte gKBoxText_Close, KTr_es_152
 	.4byte gKBoxText_OT, KTr_es_153
 	.4byte Kuronia_Text_TestGiverBoxes, KTr_es_154
+	.4byte gKNamingText_Player, KTr_es_155
+	.4byte gKNamingText_Rival, KTr_es_156
+	.4byte gKNamingText_Box, KTr_es_157
+	.4byte gKNamingText_Mon, KTr_es_158
+	.4byte gKNamingText_Walda, KTr_es_159
+	.4byte gKNamingText_Code, KTr_es_160
+	.4byte gKNamingText_Delete, KTr_es_161
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -477,4 +484,18 @@ KTr_es_153: @ gKBoxText_OT
 	.string "EO $"
 KTr_es_154: @ Kuronia_Text_TestGiverBoxes
 	.string "Entonces, ¿quieres abrir las cajas\ndel PC? Pondré algunos POKéMON.$"
+KTr_es_155: @ gKNamingText_Player
+	.string "¿Tu nombre?$"
+KTr_es_156: @ gKNamingText_Rival
+	.string "¿Nombre del rival?$"
+KTr_es_157: @ gKNamingText_Box
+	.string "¿Nombre de la caja?$"
+KTr_es_158: @ gKNamingText_Mon
+	.string "¿Mote de {STR_VAR_1}?$"
+KTr_es_159: @ gKNamingText_Walda
+	.string "Dile las palabras.$"
+KTr_es_160: @ gKNamingText_Code
+	.string "Escribe el código:$"
+KTr_es_161: @ gKNamingText_Delete
+	.string "Borrar$"
 

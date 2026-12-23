@@ -346,3 +346,25 @@ EO
 
 [Kuronia_Text_TestGiverBoxes]
 Entonces, ¿quieres abrir las cajas\ndel PC? Pondré algunos POKéMON.
+
+# --- Entrada de texto (src/kuronia_naming.c)
+[gKNamingText_Player]
+¿Tu nombre?
+
+[gKNamingText_Rival]
+¿Nombre del rival?
+
+[gKNamingText_Box]
+¿Nombre de la caja?
+
+[gKNamingText_Mon]
+¿Mote de {STR_VAR_1}?
+
+[gKNamingText_Walda]
+Dile las palabras.
+
+[gKNamingText_Code]
+Escribe el código:
+
+[gKNamingText_Delete]
+Borrar

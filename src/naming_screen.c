@@ -1,5 +1,6 @@
 #include "global.h"
 #include "naming_screen.h"
+#include "kuronia_naming.h"
 #include "malloc.h"
 #include "palette.h"
 #include "task.h"
@@ -399,6 +400,10 @@ static const u8 sText_MoveOkBack[] = _("{DPAD_NONE}MOVE  {A_BUTTON}OK  {B_BUTTON
 
 void DoNamingScreen(u8 templateNum, u8 *destBuffer, u16 monSpeciesOrPlayerGender, u16 monGender, u32 monPersonality, MainCallback returnCallback)
 {
+    // Kuronia's text entry takes every ask; what follows is the game's own screen, kept unused.
+    KNaming_Open(templateNum, destBuffer, monSpeciesOrPlayerGender, monGender, monPersonality, returnCallback);
+    return;
+
     sNamingScreen = Alloc(sizeof(struct NamingScreenData));
     if (!sNamingScreen)
     {

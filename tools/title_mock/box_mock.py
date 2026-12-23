@@ -207,10 +207,75 @@ def v3(state):
         im.alpha_composite(icon('gardevoir', 1), (4 + 4 + 39 - 8, 3 + 19 + 9 - 18))     # carried over the party's second place
     return finish(im)
 
+# --- a fourth design: light, as Black 2's boxes are, and with two parts only: the box on its own wallpaper (Kuronia's
+# art as it is: the name's plate and the ground of 6 by 5), and one panel at the left for the Pokemon under the
+# cursor, which the party's tray takes the place of. ---------------------------------------------------------------
+
+L_BACK = (222, 232, 244); L_GRID = (208, 221, 238); L_BACK2 = (204, 218, 240); L_LINE = (110, 160, 230); L_PANEL = (250, 252, 255); L_EDGE = (120, 160, 220)
+L_INK = (40, 56, 96); L_SOFT = (104, 120, 150); L_BAR = (56, 92, 160)
+
+def light_backdrop():
+    im = Image.new('RGBA', (240, 160), L_BACK + (255,)); d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=L_GRID)
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=L_GRID)
+    d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=L_BACK2); d.line((168, 0, 104, 160), fill=L_LINE, width=2); return im
+
+def light_box(im, x, y, wall, name, cursor=None, held=None, mode=(232, 72, 72)):
+    art = Image.open(W + 'wallpaper_%02d.png' % wall).convert('RGBA').crop((0, 11, 168, 153)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((x - 2, y + 24, x + 169, y + 143), 4, fill=(60, 76, 110)); im.alpha_composite(art, (x, y)); d = ImageDraw.Draw(im)
+    tw = m.width(name); d.rounded_rectangle((x + 84 - tw // 2 - 5, y + 5, x + 84 + tw // 2 + 5, y + 18), 3, fill=(255, 255, 255, 230), outline=L_EDGE); m.text(im, x + 84 - tw // 2, y + 4, name, 'small', L_INK)
+    d = ImageDraw.Draw(im)
+    for ax, sgn in ((x + 12, -1), (x + 156, 1)):
+        d.ellipse((ax - 8, y + 4, ax + 8, y + 20), fill=L_PANEL, outline=L_EDGE); d.polygon([(ax + 4 * sgn, y + 12), (ax - 2 * sgn, y + 7), (ax - 2 * sgn, y + 17)], fill=L_BAR)
+    gy = y + 22
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4 - (3 if i == cursor else 0)))
+    if cursor is not None:
+        cx = x + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; d = ImageDraw.Draw(im)
+        for (ax, ay, sx, sy) in ((cx + 1, cy + 1, 1, 1), (cx + 26, cy + 1, -1, 1), (cx + 1, cy + 22, 1, -1), (cx + 26, cy + 22, -1, -1)):
+            d.line((ax, ay, ax + 6 * sx, ay), fill=mode, width=2); d.line((ax, ay, ax, ay + 6 * sy), fill=mode, width=2)
+        hand(im, cx + 22, cy + 4, mode)
+
+def light_info(im, x, y):
+    w = 62; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 139), 5, fill=L_PANEL, outline=L_EDGE)
+    d.rounded_rectangle((x + 2, y + 2, x + w - 2, y + 15), 3, fill=L_BAR); m.text(im, x + 6, y + 1, 'Gardevoir', 'small', (255, 255, 255))
+    d = ImageDraw.Draw(im); d.rectangle((x + 1, y + 17, x + w - 1, y + 82), fill=mix(L_PANEL, PSY, 0.22)); d.ellipse((x + 8, y + 70, x + 54, y + 81), fill=mix(L_PANEL, PSY, 0.45))
+    im.alpha_composite(dg.front('gardevoir'), (x - 1, y + 17))
+    m.text(im, x + 5, y + 83, 'Lv.45', 'small', L_INK); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x + w - 12, y + 86))
+    for j, typ in enumerate(('psychic', 'fairy')): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + 5 + j * 17, y + 96))
+    d = ImageDraw.Draw(im); d.line((x + 5, y + 114, x + w - 5, y + 114), fill=L_GRID)
+    m.text(im, x + 5, y + 113, 'Leftovers', 'small', L_INK); m.text(im, x + 5, y + 124, 'Naughty', 'small', L_SOFT)
+
+def light_tray(im, x, y, cursor=1):
+    w = 62; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 139), 5, fill=L_PANEL, outline=L_LINE)
+    d.rounded_rectangle((x + 2, y + 2, x + w - 2, y + 15), 3, fill=L_BAR); m.text(im, x + w // 2 - m.width('Party') // 2, y + 1, 'Party', 'small', (255, 255, 255))
+    for i, mon in enumerate(PARTY):
+        col, row = i % 2, i // 2; px = x + 3 + col * 29; py = y + 20 + row * 30 + col * 10; on = i == cursor; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((px, py, px + 27, py + 25), 4, fill=(190, 222, 255) if on else (228, 236, 248), outline=L_BAR if on else (170, 190, 220))
+        im.alpha_composite(icon(*mon), (px - 2, py - 6 - (2 if on else 0)))
+    d = ImageDraw.Draw(im); yy = y + 118; d.line((x + 5, yy - 2, x + w - 5, yy - 2), fill=L_GRID); m.text(im, x + 5, yy - 3, NAMES[cursor], 'small', L_INK); m.text(im, x + 5, yy + 8, 'Lv.%d' % LEVELS[cursor], 'small', L_SOFT)
+
+def light_foot(im, mode=0, party=False):
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=L_BAR); d.line((0, 146, 240, 146), fill=(160, 200, 250)); x = 6
+    for i, c in enumerate(((232, 72, 72), (72, 132, 240), (60, 180, 100))):
+        on = i == mode; d.rounded_rectangle((x, 149, x + 10, 158), 2, fill=c if on else mix(L_BAR, c, 0.45), outline=(255, 255, 255) if on else mix(L_BAR, c, 0.7)); x += 13
+    x += 4
+    for key, what, lit in (('SEL', 'Cursor', False), ('START', 'Party', party), ('B', 'Close', False)):
+        w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (110, 150, 215)); m.text(im, x + 3, 146, key, 'small', L_BAR if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (255, 255, 255)); x += w + m.width(what) + 9
+
+def v4(state):
+    im = light_backdrop()
+    if state == 0: light_info(im, 3, 3); light_box(im, 69, 2, 0, 'BOX 1', cursor=2); light_foot(im, 0, False)
+    else:
+        light_tray(im, 3, 3, cursor=1); light_box(im, 69, 2, 12, 'FAVORITES', cursor=None, held=2); light_foot(im, 1, True)
+        im.alpha_composite(icon('gardevoir', 1), (3 + 3 + 29 + 4, 3 + 20 + 10 - 16)); hand(im, 3 + 3 + 29 + 24, 3 + 20 + 10 + 2, (72, 132, 240))
+    return finish(im)
+
 if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
-    for i in range(2): sheet.paste(v2(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto_v2.png')
-    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i in range(2): sheet.paste(v3(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_boceto_v3.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
+    for i in range(2): sheet.paste(v4(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')

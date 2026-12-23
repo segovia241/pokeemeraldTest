@@ -37,7 +37,38 @@ def screen(name):
     d = ImageDraw.Draw(im); d.polygon([(15, 31), (15, 39), (20, 35)], fill=s['ink'])
     return finish(im)
 
+# --- after Black 2: whoever speaks does it in a white balloon whose tail points at them; what the game itself says
+# (an item found, a sign) comes in a grey band with white letters. Drawn from memory of the game, not from its art.
+INK2, EDGE2, SHADE2 = (64, 64, 72), (72, 80, 96), (200, 206, 216)
+
+def balloon(im, box, tail_x=None, tail_up=True):
+    x0, y0, x1, y1 = box; d = ImageDraw.Draw(im)
+    d.rounded_rectangle((x0, y0, x1, y1), 8, fill=EDGE2); d.rounded_rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), 7, fill=(255, 255, 255)); d.rounded_rectangle((x0 + 2, y1 - 5, x1 - 2, y1 - 2), 3, fill=SHADE2); d.rounded_rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 4), 6, fill=(255, 255, 255))
+    if tail_x is not None:
+        if tail_up: d.polygon([(tail_x - 6, y0 + 1), (tail_x + 6, y0 + 1), (tail_x + 3, y0 - 9)], fill=(255, 255, 255)); d.line([(tail_x - 6, y0), (tail_x + 3, y0 - 9), (tail_x + 6, y0)], fill=EDGE2)
+        else: d.polygon([(tail_x - 6, y1 - 1), (tail_x + 6, y1 - 1), (tail_x + 3, y1 + 9)], fill=(255, 255, 255)); d.line([(tail_x - 6, y1), (tail_x + 3, y1 + 9), (tail_x + 6, y1)], fill=EDGE2)
+
+def bw2(kind):
+    im = Image.open(FIELD).convert('RGBA')
+    if kind == 'talk':
+        balloon(im, (6, 114, 233, 157), tail_x=96)
+        for i, line in enumerate(LINES): m.text(im, 16, 117 + i * 16, line, 'small', INK2)
+        d = ImageDraw.Draw(im); d.polygon([(217, 145), (225, 145), (221, 150)], fill=(224, 64, 64))
+        balloon(im, (180, 66, 233, 108)); d = ImageDraw.Draw(im); d.rounded_rectangle((185, 71, 228, 86), 4, fill=(255, 226, 120)); m.text(im, 198, 70, 'YES', 'small', INK2); m.text(im, 198, 87, 'NO', 'small', INK2)
+        d = ImageDraw.Draw(im); d.polygon([(189, 75), (189, 83), (194, 79)], fill=INK2)
+    elif kind == 'system':
+        over = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(over); d.rectangle((0, 116, 239, 159), fill=(40, 44, 56, 216)); d.line((0, 116, 239, 116), fill=(200, 206, 216, 255)); d.line((0, 118, 239, 118), fill=(90, 98, 116, 255)); im.alpha_composite(over)
+        m.text(im, 12, 120, 'You found a Potion!', 'small', (255, 255, 255)); m.text(im, 12, 136, 'You put it in the Medicine pocket.', 'small', (255, 255, 255))
+        d = ImageDraw.Draw(im); d.polygon([(221, 147), (229, 147), (225, 152)], fill=(255, 255, 255))
+    else:
+        balloon(im, (6, 6, 233, 49), tail_x=150, tail_up=False)
+        m.text(im, 16, 9, 'The balloon moves up when the one', 'small', INK2); m.text(im, 16, 25, 'who speaks is low on the screen.', 'small', INK2)
+        balloon(im, (6, 66, 100, 140)); d = ImageDraw.Draw(im); d.rounded_rectangle((11, 87, 95, 102), 4, fill=(255, 226, 120))
+        for i, t in enumerate(('WITHDRAW', 'DEPOSIT', 'MOVE', 'SEE YA!')): m.text(im, 25, 70 + i * 16, t, 'small', INK2)
+        d = ImageDraw.Draw(im); d.polygon([(15, 91), (15, 99), (20, 95)], fill=INK2)
+    return finish(im)
+
 if __name__ == '__main__':
-    names = ('pill', 'dark', 'teal'); sheet = Image.new('RGB', (len(names) * 484 + 4, 324 + 4), (20, 20, 20))
-    for i, n in enumerate(names): sheet.paste(screen(n).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/dialogo_boceto.png')
+    names = ('talk', 'system', 'top'); sheet = Image.new('RGB', (len(names) * 484 + 4, 324 + 4), (20, 20, 20))
+    for i, n in enumerate(names): sheet.paste(bw2(n).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/dialogo_bw2_boceto.png')

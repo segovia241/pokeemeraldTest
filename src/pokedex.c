@@ -4769,7 +4769,8 @@ static void UNUSED PrintDecimalNum(u8 windowId, u16 num, u8 left, u8 top)
 
 // The footprints are drawn on WIN_FOOTPRINT, which uses BG palette 15 (loaded with graphics/text_window/message_box.gbapal)
 // The footprint pixels are stored as 1BPP, and set to the below color index in this palette when converted to 4BPP.
-#define FOOTPRINT_COLOR_IDX  2
+// Kuronia: 3, the text's shadow, is the dark one now that the message box is dark and its text (2) white.
+#define FOOTPRINT_COLOR_IDX  3
 
 #define NUM_FOOTPRINT_TILES  4
 

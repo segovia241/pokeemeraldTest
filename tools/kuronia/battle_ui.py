@@ -464,16 +464,12 @@ def tessera_boxes(root='.'):
     def tile_words(t8): return '{' + ', '.join('0x%08X' % sum(int(t8[r, c]) << (4 * c) for c in range(8)) for r in range(8)) + '}'
     lines += ['// the player\'s box, row 24 to 31, with no numbers on it (16 tiles of 4bpp)', 'static const u32 sKuroniaPlayerNumberRow[16][8] =', '{']
     lines += ['    ' + tile_words(player[24:32, tx * 8:tx * 8 + 8]) + ',' for tx in range(16)] + ['};', '']
-    # a status mark covers the plate's "HP" letters (three tiles of the row 16..23): those tiles as they are without it
     foe = np.asarray(Image.open(os.path.join(root, D, 'healthbox_singles_opponent.png')))
     # the name and the level stand right over the plate (their line ends at row 17) and their tails and dark edge
     # reach the plate's first rows: those rows as the plate has them, to put back
     assert not player[:18].any() and not foe[:18].any(), 'something of a plate is where the name goes'
     lines += ['// rows 18 to 20 of the boxes as the plates have them: the player\'s, the foe\'s', 'static const u8 sKuroniaPlateRows[2][3][128] =', '{']
     lines += ['    {' + ', '.join('{' + c_bytes(sh[r]) + '}' for r in (18, 19, 20)) + '},' for sh in (player, foe)] + ['};', '']
-    lines += ['#define KURONIA_PLAYER_STATUS_TILE (2 * 8 + 4)', '#define KURONIA_FOE_STATUS_TILE (2 * 8 + 2)',
-              '// the three tiles a status mark covers, without it: the player\'s, the foe\'s', 'static const u32 sKuroniaStatusTiles[2][3][8] =', '{']
-    lines += ['    {' + ', '.join(tile_words(sh[16:24, x:x + 8]) for x in range(x0, x0 + 24, 8)) + '},' for sh, x0 in ((player, 32), (foe, 16))] + ['};', '']
     # the status marks' letters: white (they were the old box's light inside, color 2)
     for name in ('status', 'status2', 'status3', 'status4'):
         f = os.path.join(root, D, name + '.png')

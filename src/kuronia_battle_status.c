@@ -144,13 +144,9 @@ static const u8 *StatusShortName(u32 mark)
     return sNames[mark];
 }
 
-// The battler's status mark (see sKuroniaStatusMarks), or -1.
-static s32 StatusMarkOf(enum BattlerId battler)
+// A status' mark (see sKuroniaStatusMarks), or -1.
+static s32 MarkOfStatus(u32 status)
 {
-    u32 status = gBattleMons[battler].status1;
-
-    if (gBattleMons[battler].hp == 0)
-        return 6;
     if (status & STATUS1_BURN)
         return 0;
     if (status & (STATUS1_FREEZE | STATUS1_FROSTBITE))
@@ -164,6 +160,26 @@ static s32 StatusMarkOf(enum BattlerId battler)
     if (status & STATUS1_SLEEP)
         return 4;
     return -1;
+}
+
+static s32 StatusMarkOf(enum BattlerId battler)
+{
+    return gBattleMons[battler].hp == 0 ? 6 : MarkOfStatus(gBattleMons[battler].status1);
+}
+
+// For the HP boxes: the picture of a status' mark (32 pixels a row, of which 1 to 19 of the first six rows are the
+// mark), or NULL without a status. A box has a single color to spare for it: `color`, for all but the letters, which
+// are the pixels of value `letter`.
+const u8 *KuroniaStatus_Mark(u32 status, u16 *color, u32 *letter)
+{
+    static const u16 sPlateColors[] = {RGB(25, 5, 3), RGB(1, 14, 25), RGB(25, 16, 0), RGB(21, 6, 21), RGB(14, 14, 14), RGB(14, 2, 18)};
+    s32 mark = MarkOfStatus(status);
+
+    if (mark < 0)
+        return NULL;
+    *color = sPlateColors[mark];
+    *letter = mark == 5 ? 15 : 1;       // the bad poison's letters are not white in Tessera's
+    return sKuroniaStatusMarks[mark];
 }
 
 static void DestroyIcon(void)

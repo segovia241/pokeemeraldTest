@@ -52,6 +52,7 @@
 
 static EWRAM_DATA u8 sKuroniaShownLevel[MAX_BATTLERS_COUNT] = {0};
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon);
+static void KuroniaDrawStatusMark(u32 healthboxSpriteId, u32 status);
 static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp);
 
 
@@ -1930,12 +1931,22 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     battler = gSprites[healthboxSpriteId].hMain_Battler;
     healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
     status = GetMonData(GetBattlerMon(battler), MON_DATA_STATUS);
+    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+    {
+        KuroniaDrawStatusMark(healthboxSpriteId, status);
+        KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));       // a name's tails reach the mark's first row
+        if (status == 0 && ShouldShowHealthbar(battler))
+            CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 64);
+        TryAddPokeballIconToHealthbox(healthboxSpriteId, TRUE);
+        return;
+    }
+
     if (IsOnPlayerSide(battler))
     {
         switch (GetBattlerCoordsIndex(battler))
         {
         case BATTLE_COORDS_SINGLES:
-            tileNumAdder = KURONIA_PLAYER_STATUS_TILE;     // Kuronia: over the plate's "HP" letters (was 0x1A)
+            tileNumAdder = 0x1A;
             break;
         default:
             tileNumAdder = 0x12;
@@ -1947,7 +1958,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
         if (B_HP_PERCENTAGE_DISPLAY && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
             tileNumAdder = 0x19;
         else if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
-            tileNumAdder = KURONIA_FOE_STATUS_TILE;        // Kuronia: over the plate's "HP" letters
+            tileNumAdder = 0x11;
         else
             tileNumAdder = 0x11;
     }
@@ -1988,12 +1999,8 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
 
         for (i = 0; i < 3; i++)
         {
-            if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES && !B_HP_PERCENTAGE_DISPLAY)     // Kuronia: the plate's own picture comes back
-                statusGfxPtr = (const u8 *)sKuroniaStatusTiles[!IsOnPlayerSide(battler)][i];
             CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder + i) * TILE_SIZE_4BPP), 32);
         }
-        if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)      // Kuronia: the name stands on those tiles' first rows
-            KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
 
         if (ShouldShowHealthbar(battler))
             CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_1), (void *)(OBJ_VRAM0 + gSprites[healthBarSpriteId].oam.tileNum * TILE_SIZE_4BPP), 64);
@@ -2008,8 +2015,6 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     FillPalette(sStatusIconColors[statusPalId], OBJ_PLTT_OFFSET + pltAdder, PLTT_SIZEOF(1));
     CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_OFFSET + pltAdder], (u16 *)OBJ_PLTT + pltAdder, PLTT_SIZEOF(1));
     CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder) * TILE_SIZE_4BPP), 96);
-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)      // Kuronia: the name stands on those tiles' first rows
-        KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
     if ((!B_HP_PERCENTAGE_DISPLAY && !IsOnPlayerSide(battler)) || GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES)
     {
         if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
@@ -3913,6 +3918,37 @@ static void KuroniaPrintOnBox(u32 leftSpriteId, u32 fontId, s32 x, u32 y, u32 co
 
 // The name at the left, and at the right the gender's sign, "Lv." in yellow and the level: all standing right on
 // the plate, where Tessera's Kuronia scene has them (the box's corner there is 8 above the plate's picture).
+// The status' mark (Tessera's, 19x6) on the plate, in the free stretch before the letters "HP": the player's between
+// the crest of the types and them, the foe's at the plate's left end. Without a status the plate's weave comes back.
+static void KuroniaDrawStatusMark(u32 healthboxSpriteId, u32 status)
+{
+    enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
+    s32 left = IsOnPlayerSide(battler) ? KURONIA_PLAYER_PLATE_X + 14 : KURONIA_FOE_PLATE_X + 2;
+    u32 top = KURONIA_PLAYER_PLATE_Y + 9;
+    u32 x, y, letter;
+    u16 color;
+    const u8 *mark = KuroniaStatus_Mark(status, &color, &letter);
+
+    for (y = 0; y < 6; y++)
+    {
+        for (x = 1; x < 20; x++)
+        {
+            u32 pixel = ((left + x + top + y) & 1) ? 11 : 6;        // the weave
+
+            if (mark != NULL)
+                pixel = mark[y * 32 + x] == letter ? 1 : 12 + battler;
+            KuroniaPutPixel(healthboxSpriteId, left + x, top + y, pixel);
+        }
+    }
+    if (mark != NULL)
+    {
+        u32 offset = OBJ_PLTT_ID(gSprites[healthboxSpriteId].oam.paletteNum) + 12 + battler;
+
+        FillPalette(color, offset, PLTT_SIZEOF(1));
+        CpuCopy16(&gPlttBufferUnfaded[offset], (u16 *)PLTT + offset, PLTT_SIZEOF(1));
+    }
+}
+
 static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
 {
     static const u8 sText_Lv[] = _("Lv.");
@@ -3929,6 +3965,7 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
     bool32 caption = GetIndicatorPalTag(battler) == TAG_NONE;      // a gimmick's mark takes the place of "Lv."
     s32 at;
     s16 saved1, saved2;
+    u32 status = GetMonData(GetBattlerMon(battler), MON_DATA_STATUS);
 
     if (illusionMon != NULL)
         mon = illusionMon;
@@ -3989,6 +4026,8 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
             }
         }
     }
+    if (status != 0)        // its first row was taken away with the old letters
+        KuroniaDrawStatusMark(healthboxSpriteId, status);
 }
 
 // The player's HP in Tessera's own numbers, on the plate under the gauge, ending 16 before the plate's end.
@@ -4021,6 +4060,8 @@ static void KuroniaDrawHpNumbers(u32 healthboxSpriteId, s32 currHp, s32 maxHp)
             }
         }
     }
+    if (GetMonData(GetBattlerMon(gSprites[healthboxSpriteId].hMain_Battler), MON_DATA_STATUS) != 0)      // its last two rows were in the row put back
+        KuroniaDrawStatusMark(healthboxSpriteId, GetMonData(GetBattlerMon(gSprites[healthboxSpriteId].hMain_Battler), MON_DATA_STATUS));
 }
 
 // The Pokémon's types: tabs in each type's color with its symbol, as Tessera's Kuronia battle scene has them. The

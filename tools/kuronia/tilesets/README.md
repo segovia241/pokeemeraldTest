@@ -108,3 +108,10 @@ In the game: `littleroot_interiors_v7.py` draws the rooms and `littleroot_interi
 `kuronia_house_blue`, `kuronia_house_pink` and `kuronia_lab` (one primary and one secondary each, 13 palettes chosen together) and
 the six layouts. It needs the two sheets above at /tmp/dl/int/a.png and b.png (Pablus94's at half size as b1.png); they are not kept here.
 The first 24 metatiles of both houses are fixed: moving boxes, book, computer and televisions, off and lit (METATILE_KuroniaHouse_*).
+
+## Pueblo Escaso (boceto, no está en la ROM)
+
+`mktown.py oldale.py 38 SALIDA.pkl GUION.py` une el plano con las piezas de `remaster.py`; `GUION.py DIR` lo dibuja y `oldale_people.py`
+añade personajes. Sirve de plantilla para los pueblos siguientes. Edificios de Ikarus que no estaban en uso: la casa verde de la jardinera
+(Tileset2), la ocre y el árbol viejo (Tileset8). La escalera de 4 peldaños es dibujo propio. Medidas: simetría 24, 64 piezas por pantalla.
+La dependienta sube por las columnas 5 y 6 (filas 8 a 15): deben quedar libres.

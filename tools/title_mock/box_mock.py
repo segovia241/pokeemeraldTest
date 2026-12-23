@@ -516,7 +516,6 @@ def v8(state):
             col, row = i % 2, i // 2; px = sx + 3 + col * 29; py = sy + 18 + row * 29 + col * 8; on = i == 1; d = ImageDraw.Draw(im)
             d.rounded_rectangle((px, py, px + 26, py + 24), 4, fill=(70, 78, 104) if on else t['cell'], outline=(255, 255, 255) if on else t['rule']); im.alpha_composite(icon(*mon), (px - 3, py - 7))
         d = ImageDraw.Draw(im); d.line((sx + 1, sy + 113, sx + w - 1, sy + 113), fill=(96, 96, 108)); rows(((NAMES[1], t['ink']), ('Lv.%d' % LEVELS[1], t['soft'])), sy + 114)
-        d = ImageDraw.Draw(im); d.rectangle((sx + 30, sy + 133, sx + 56, sy + 135), fill=t['ground']); d.rectangle((sx + 30, sy + 133, sx + 36, sy + 135), fill=(224, 80, 72))
     # the box: a frame that holds every icon, a place's shade under each of them, a brighter one under the cursor
     wall, name, cursor, held, count = ((0, 'BOX 1', 8, None, '1/14'), (12, 'FAVORITES', None, 2, '2/14'))[state]
     d = ImageDraw.Draw(im); d.rounded_rectangle((bx - 3, by - 1, bx + 170, by + 143), 3, fill=t['frame'], outline=(96, 96, 108)); im.alpha_composite(toned(wall, *t['wall']), (bx, by + 1))
@@ -525,14 +524,13 @@ def v8(state):
     for i in range(30):
         cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
         if i == cursor: do.rounded_rectangle((cx + 1, cy + 1, cx + 26, cy + 23), 4, fill=(255, 255, 255, 70), outline=(255, 255, 255, 200))
-        else: do.ellipse((cx + 5, cy + 16, cx + 22, cy + 23), fill=(0, 0, 0, 46))
     im.alpha_composite(over); d = ImageDraw.Draw(im)
     for ax, ch in ((bx + 2, -1), (bx + 150, 1)):
         d.rounded_rectangle((ax, by + 4, ax + 15, by + 18), 2, fill=t['frame'], outline=(120, 120, 132))
         for k in (0, 5):
             x0, x1 = (ax + 7 + k, ax + 4 + k) if ch < 0 else (ax + 4 + k, ax + 7 + k)
             for o in (0, 1): d.line([(x0 + o, by + 8), (x1 + o, by + 11), (x0 + o, by + 14)], fill=(255, 255, 255))
-    tw = m.width(name); m.text(im, bx + 84 - tw // 2, by + 3, name, 'small', (255, 255, 255)); m.text(im, bx + 146 - m.width(count), by + 3, count, 'small', (150, 150, 162)) if tw < 50 else None
+    tw = m.width(name); m.text(im, bx + 84 - tw // 2, by + 3, name, 'small', (255, 255, 255))
     for i, mon in enumerate(BOX):
         cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
         if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))

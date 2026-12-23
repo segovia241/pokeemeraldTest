@@ -1,10 +1,10 @@
-# mktown.py PLAN HEIGHT PICKLE OUT.py : a town's plan (oldale.py...) with the pieces and rules of remaster.py. Then: python3 OUT.py DIR
+# mktown.py PLAN WxH PICKLE OUT.py : a town's plan (oldale.py...) with the pieces and rules of remaster.py. Then: python3 OUT.py DIR
 import sys
-plan,Ht,pk,dst=sys.argv[1:5]
+plan,size,pk,dst=sys.argv[1:5]; Wd,Ht=size.split("x")
 s=open('/tmp/kt/town3.py').read()
 def between(a,b):
     i=s.index(a); return s[i:s.index(b,i)]
-head=s[:s.index("# The layout is that of Littleroot")].replace("OX, OY, W, H = 8, 5, 44, 39","OX, OY, W, H = 8, 5, 44, "+Ht)
+head=s[:s.index("# The layout is that of Littleroot")].replace("OX, OY, W, H = 8, 5, 44, 39",f"OX, OY, W, H = 8, 5, {Wd}, {Ht}")
 trees=between("cells = {(x + a, y + b) for x, y in wood","def shade(")
 shade=between("def shade(","house = cut(")
 slim=between("def slim(x, y):","SLIM = [")

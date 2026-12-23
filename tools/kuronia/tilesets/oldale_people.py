@@ -21,11 +21,11 @@ def way(a,b,ok):
     return o[::-1]
 near=lambda p,ok:min(ok,key=lambda c:(c[0]-p[0])**2+(c[1]-p[1])**2)
 N_=lambda x,y:near((x,y),free)
-STILL=[('seedot','D',N_(12,14)),('taillow','R',N_(7,9)),('taillow','L',N_(13,24)),('skitty','D',N_(22,10)),('wurmple','R',N_(20,15))]
+STILL=[('seedot','D',N_(11,10)),('taillow','R',N_(6,8)),('taillow','L',N_(13,16)),('skitty','D',N_(15,8)),('wurmple','R',N_(10,3))]
 def rt(a,b,ok): w=way(near(a,ok),near(b,ok),ok); return w+w[-2:0:-1]
-WALK=[('zigzagoon',rt((1,23),(5,23),free))]
-EMP=(5,15); assert all((5,y) in free and (6,y) in free for y in range(8,16)),[(x,y) for x in (5,6) for y in range(8,16) if (x,y) not in free]
-PEOPLE=[('mart_employee.png',0,EMP),('maniac.png',1 if 0 else 0,N_(-3,17)),('girl_3.png',0,N_(19,14)),('expert_m.png',0,N_(8,18)),]
+WALK=[('zigzagoon',rt((3,18),(6,18),free))]
+EMP=(4,11); assert all((x,y) in free for x in (4,5) for y in range(7,12)),[(x,y) for x in (4,5) for y in range(7,12) if (x,y) not in free]
+PEOPLE=[('mart_employee.png',0,EMP),('maniac.png',0,N_(-2,10)),('girl_3.png',0,N_(16,15)),('expert_m.png',0,N_(10,13))]
 used={c for *_,c in STILL}|{c for _,_,c in PEOPLE}; print('en agua',[s for s in []],'bloqueados',[c for c in used if c not in free and c not in deep]); print(WALK)
 def frame(k,N=24):
     b=Image.open(f'/tmp/kt/o6/f{k//2%8}.png').convert('RGBA'); L=[]
@@ -37,5 +37,5 @@ def frame(k,N=24):
     for _,m,x,y in sorted(L,key=lambda q:q[0]): b.alpha_composite(m,(x+OX*16,y+OY*16))
     top=np.array(Image.open(f'/tmp/kt/o6/f{k//2%8}.png').convert('RGBA')); top[O['over']==-1]=0; b.alpha_composite(Image.fromarray(top)); return b.convert('RGB')
 fs=[frame(k) for k in range(24)]
-fs[5].crop((64,16,608,560)).resize((1088,1088),0).save('/tmp/out/pueblo_escaso_boceto.png')
-g=[f.crop((100,48,596,560)).resize((744,768),0).quantize(200,dither=0) for f in fs]; g[0].save('/tmp/out/pueblo_escaso_boceto.gif',save_all=True,append_images=g[1:],duration=190,loop=0)
+fs[5].crop((40,24,536,464)).resize((992,880),0).save('/tmp/out/pueblo_escaso_boceto.png')
+g=[f.crop((40,24,536,464)).resize((744,660),0).quantize(200,dither=0) for f in fs]; g[0].save('/tmp/out/pueblo_escaso_boceto.gif',save_all=True,append_images=g[1:],duration=190,loop=0)

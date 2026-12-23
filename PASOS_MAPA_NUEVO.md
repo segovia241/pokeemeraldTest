@@ -34,6 +34,8 @@ Este documento es el **proceso**. Los criterios de composición están en `GUIA_
 
 - [ ] Responder en una línea cada una: qué lugar es, por qué existe, cuál es su **único** punto de interés.
 - [ ] Decidir qué lo diferencia de los mapas ya hechos (relieve, agua, edificios, tipo de borde).
+- [ ] Partir del **tamaño original**. Crecer solo si algo no cabe, y decir por qué.
+- [ ] Desnivel solo si aporta algo. Repisa = salto en rutas; altura = pared de roca.
 - [ ] Elegir modelos de edificio que no repitan los de los pueblos vecinos.
 - [ ] Reservar primero las casillas de las escenas; después terreno, edificios, camino, bosque, adornos y vida, en ese orden.
 - [ ] Que la salida y la entrada de dos mapas vecinos coincidan en columnas y anchura.

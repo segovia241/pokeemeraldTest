@@ -198,6 +198,10 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 
 ## Lo que ya se probó y no gustó
 
+- **Repisa de tierra como muro de una terraza en un pueblo** (Pueblo Escaso): innecesaria. La repisa es solo para saltar en las
+  rutas; una altura de verdad pide otra pieza, pared de roca con cara visible [J].
+- **Agrandar un pueblo sin motivo**: la primera versión medía 28 x 28 y el original 20 x 20. Partir del tamaño original y crecer solo si
+  algo no cabe [J].
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].
 - **Pokémon en techos y árboles, o atravesando obstáculos** [J].
 - **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].

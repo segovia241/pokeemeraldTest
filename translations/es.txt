@@ -265,3 +265,65 @@ Olvidar
 Cancelar
 [gKSummaryText_HintCantForget]
 ¡No se puede olvidar!
+
+# --- Opciones (src/kuronia_options.c)
+[gKOptionsText_Title]
+Opciones
+[gKOptionsText_TextSpeed]
+Vel. del texto
+[gKOptionsText_BattleScene]
+Animaciones
+[gKOptionsText_BattleStyle]
+Estilo combate
+[gKOptionsText_Sound]
+Sonido
+[gKOptionsText_ButtonMode]
+Botones
+[gKOptionsText_Frame]
+Marco
+[gKOptionsText_Language]
+Idioma
+[gKOptionsText_Slow]
+Lenta
+[gKOptionsText_Mid]
+Media
+[gKOptionsText_Fast]
+Rápida
+[gKOptionsText_On]
+Sí
+[gKOptionsText_Off]
+No
+[gKOptionsText_Shift]
+Cambio
+[gKOptionsText_Set]
+Mantener
+[gKOptionsText_Stereo]
+Estéreo
+[gKOptionsText_Type]
+Tipo {STR_VAR_1}
+[gKOptionsText_HelpTextSpeed]
+La velocidad a la que aparece el texto.
+[gKOptionsText_HelpBattleScene]
+Si los movimientos muestran su animación.
+[gKOptionsText_HelpBattleStyle]
+Cambio: cambiar de Pokémon al caer un rival.
+[gKOptionsText_HelpSound]
+Cómo se oyen la música y los sonidos.
+[gKOptionsText_HelpButtonMode]
+Qué hacen los botones L y R.
+[gKOptionsText_HelpFrame]
+El marco de las cajas de mensaje.
+[gKOptionsText_HelpLanguage]
+El idioma de los menús.
+[gKOptionsText_HelpCards]
+¿Conservar estas opciones?
+[gKOptionsText_Save]
+Guardar cambios
+[gKOptionsText_Discard]
+Volver sin guardar
+[gKOptionsText_HintChange]
+Cambiar
+[gKOptionsText_HintChoose]
+Elegir
+[gKOptionsText_HintBack]
+Volver

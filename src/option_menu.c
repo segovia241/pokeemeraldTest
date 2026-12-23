@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_options.h"
 #include "option_menu.h"
 #include "bg.h"
 #include "gpu_regs.h"
@@ -167,6 +168,12 @@ static void VBlankCB(void)
 
 void CB2_InitOptionMenu(void)
 {
+    // Kuronia: its own options menu (src/kuronia_options.c); what follows is the game's, kept unused
+    if (TRUE)
+    {
+        CB2_KuroniaOptions();
+        return;
+    }
     switch (gMain.state)
     {
     default:

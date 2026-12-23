@@ -124,6 +124,36 @@ KTr_es_Start:
 	.4byte gKSummaryText_HintForget, KTr_es_116
 	.4byte gKSummaryText_HintCancel, KTr_es_117
 	.4byte gKSummaryText_HintCantForget, KTr_es_118
+	.4byte gKOptionsText_Title, KTr_es_119
+	.4byte gKOptionsText_TextSpeed, KTr_es_120
+	.4byte gKOptionsText_BattleScene, KTr_es_121
+	.4byte gKOptionsText_BattleStyle, KTr_es_122
+	.4byte gKOptionsText_Sound, KTr_es_123
+	.4byte gKOptionsText_ButtonMode, KTr_es_124
+	.4byte gKOptionsText_Frame, KTr_es_125
+	.4byte gKOptionsText_Language, KTr_es_126
+	.4byte gKOptionsText_Slow, KTr_es_127
+	.4byte gKOptionsText_Mid, KTr_es_128
+	.4byte gKOptionsText_Fast, KTr_es_129
+	.4byte gKOptionsText_On, KTr_es_130
+	.4byte gKOptionsText_Off, KTr_es_131
+	.4byte gKOptionsText_Shift, KTr_es_132
+	.4byte gKOptionsText_Set, KTr_es_133
+	.4byte gKOptionsText_Stereo, KTr_es_134
+	.4byte gKOptionsText_Type, KTr_es_135
+	.4byte gKOptionsText_HelpTextSpeed, KTr_es_136
+	.4byte gKOptionsText_HelpBattleScene, KTr_es_137
+	.4byte gKOptionsText_HelpBattleStyle, KTr_es_138
+	.4byte gKOptionsText_HelpSound, KTr_es_139
+	.4byte gKOptionsText_HelpButtonMode, KTr_es_140
+	.4byte gKOptionsText_HelpFrame, KTr_es_141
+	.4byte gKOptionsText_HelpLanguage, KTr_es_142
+	.4byte gKOptionsText_HelpCards, KTr_es_143
+	.4byte gKOptionsText_Save, KTr_es_144
+	.4byte gKOptionsText_Discard, KTr_es_145
+	.4byte gKOptionsText_HintChange, KTr_es_146
+	.4byte gKOptionsText_HintChoose, KTr_es_147
+	.4byte gKOptionsText_HintBack, KTr_es_148
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -369,4 +399,64 @@ KTr_es_117: @ gKSummaryText_HintCancel
 	.string "Cancelar$"
 KTr_es_118: @ gKSummaryText_HintCantForget
 	.string "¡No se puede olvidar!$"
+KTr_es_119: @ gKOptionsText_Title
+	.string "Opciones$"
+KTr_es_120: @ gKOptionsText_TextSpeed
+	.string "Vel. del texto$"
+KTr_es_121: @ gKOptionsText_BattleScene
+	.string "Animaciones$"
+KTr_es_122: @ gKOptionsText_BattleStyle
+	.string "Estilo combate$"
+KTr_es_123: @ gKOptionsText_Sound
+	.string "Sonido$"
+KTr_es_124: @ gKOptionsText_ButtonMode
+	.string "Botones$"
+KTr_es_125: @ gKOptionsText_Frame
+	.string "Marco$"
+KTr_es_126: @ gKOptionsText_Language
+	.string "Idioma$"
+KTr_es_127: @ gKOptionsText_Slow
+	.string "Lenta$"
+KTr_es_128: @ gKOptionsText_Mid
+	.string "Media$"
+KTr_es_129: @ gKOptionsText_Fast
+	.string "Rápida$"
+KTr_es_130: @ gKOptionsText_On
+	.string "Sí$"
+KTr_es_131: @ gKOptionsText_Off
+	.string "No$"
+KTr_es_132: @ gKOptionsText_Shift
+	.string "Cambio$"
+KTr_es_133: @ gKOptionsText_Set
+	.string "Mantener$"
+KTr_es_134: @ gKOptionsText_Stereo
+	.string "Estéreo$"
+KTr_es_135: @ gKOptionsText_Type
+	.string "Tipo {STR_VAR_1}$"
+KTr_es_136: @ gKOptionsText_HelpTextSpeed
+	.string "La velocidad a la que aparece el texto.$"
+KTr_es_137: @ gKOptionsText_HelpBattleScene
+	.string "Si los movimientos muestran su animación.$"
+KTr_es_138: @ gKOptionsText_HelpBattleStyle
+	.string "Cambio: cambiar de Pokémon al caer un rival.$"
+KTr_es_139: @ gKOptionsText_HelpSound
+	.string "Cómo se oyen la música y los sonidos.$"
+KTr_es_140: @ gKOptionsText_HelpButtonMode
+	.string "Qué hacen los botones L y R.$"
+KTr_es_141: @ gKOptionsText_HelpFrame
+	.string "El marco de las cajas de mensaje.$"
+KTr_es_142: @ gKOptionsText_HelpLanguage
+	.string "El idioma de los menús.$"
+KTr_es_143: @ gKOptionsText_HelpCards
+	.string "¿Conservar estas opciones?$"
+KTr_es_144: @ gKOptionsText_Save
+	.string "Guardar cambios$"
+KTr_es_145: @ gKOptionsText_Discard
+	.string "Volver sin guardar$"
+KTr_es_146: @ gKOptionsText_HintChange
+	.string "Cambiar$"
+KTr_es_147: @ gKOptionsText_HintChoose
+	.string "Elegir$"
+KTr_es_148: @ gKOptionsText_HintBack
+	.string "Volver$"
 

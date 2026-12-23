@@ -167,57 +167,79 @@ def centroid(poly):
         x0, y0 = poly[i]; x1, y1 = poly[(i + 1) % len(poly)]; f = x0 * y1 - x1 * y0; area += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
     return cx / (3 * area), cy / (3 * area)
 
+ICON_PAL = dict(zekrom=2, kyurem=0, gardevoir=1, mudkip=0, charizard=0, snorlax=3)
+TOP = 28        # the strip at the head, for the six icons and nothing else
+
 def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
-    """The screen cut by five parallel lines running from lower left to upper right: the first of the party has the
-    upper left corner and the last the lower right one, both triangles, and the four between them are bands. Each
-    has the same share of the screen but the chosen one, which has `weight` shares and shows its data."""
-    W, Hh = 240, HC; k = W / Hh; dark = (8, 10, 18)
+    """A strip at the head with the six icons. Under it the screen is cut by five parallel lines running from lower
+    left to upper right: the first of the party has the upper left corner and the last the lower right one, both
+    triangles, and the four between them are bands. The chosen one has `weight` shares of the room and shows its
+    picture whole and its data; the others only their picture, cut by their region."""
+    W = 240; Hh = HC - TOP; k = W / Hh; dark = (8, 10, 18)
     im = Image.new('RGBA', (240, 160), dark + (255,)); n = len(team)
     shares = [weight if i == chosen else 1.0 for i in range(n)]; total = sum(shares); f = 0; bounds = [0.0]
     for sh in shares:
         f += sh / total; by_area = W * (2 * f) ** 0.5 if f <= 0.5 else 2 * W - W * (2 * max(0.0, 1 - f)) ** 0.5
         bounds.append((by_area + 2 * W * f) / 2)       # between equal areas (thin bands, large corners) and equal widths (the reverse)
-    rect = [(0, 0), (W, 0), (W, Hh), (0, Hh)]; over = []
+    rect = [(0, TOP), (W, TOP), (W, HC), (0, HC)]; over = []; C = k * TOP       # a cut is x + k*y = t + C
+    ux, uy = k / (1 + k * k) ** 0.5, -1 / (1 + k * k) ** 0.5                      # along a band, toward the upper right
     for i in range(n):
         name, lv, hp, mx, folder, types, gender, state = team[i]; on = i == chosen; fainted = hp == 0
-        poly = clip(clip(rect, 1, k, bounds[i], False), 1, k, bounds[i + 1], True); gx, gy = centroid(poly)
-        base = mix(dark, TYPE[types[0]], 0.70 if on else 0.36)
+        poly = clip(clip(rect, 1, k, bounds[i] + C, False), 1, k, bounds[i + 1] + C, True); gx, gy = centroid(poly)
+        base = mix(dark, TYPE[types[0]], 0.72 if on else 0.34)
         if fainted: base = (150, 28, 34) if on else (70, 16, 20)
         mask = Image.new('L', (240, 160), 0); ImageDraw.Draw(mask).polygon(poly, fill=255)
         layer = Image.new('RGBA', (240, 160), base + (255,)); d = ImageDraw.Draw(layer)
-        # two tones: the half of the region toward the lower right is deeper
-        mid = (bounds[i] + bounds[i + 1]) / 2; d.polygon(clip(rect, 1, k, mid, False), fill=mix(base, dark, 0.28))
+        # three tones across the region: lighter along its upper cut, deeper along its lower one
+        span = bounds[i + 1] - bounds[i]
+        d.polygon(clip(rect, 1, k, bounds[i] + C + span * (0.16 if on else 0.22), True), fill=mix(base, (255, 255, 255), 0.14 if on else 0.07))
+        d.polygon(clip(rect, 1, k, bounds[i] + C + span * 0.62, False), fill=mix(base, dark, 0.26))
+        d.polygon(clip(rect, 1, k, bounds[i] + C + span * 0.86, False), fill=mix(base, dark, 0.46))
+        if on:      # fine lines along it, as a plate's sheen
+            for q in (0.24, 0.28):
+                t = bounds[i] + C + span * q; d.line([(t - k * TOP, TOP), (t - k * HC, HC)], fill=mix(base, (255, 255, 255), 0.26))
         pic = front(folder)
         if on:
             # along the band: the picture toward the lower left, its data toward the upper right
-            ux, uy = k / (1 + k * k) ** 0.5, -1 / (1 + k * k) ** 0.5
-            sx = int(min(max(gx - ux * 34, 34), W - 34)); sy = int(min(max(gy - uy * 34, 34), Hh - 34))
-            px = int(min(max(gx + ux * 46 - 40, 4), W - 86)); py = int(min(max(gy + uy * 46 - 22, 4), Hh - 50))
-            if abs(px + 40 - sx) < 70 and abs(py + 20 - sy) < 46: px = sx + 36 if sx < W / 2 else sx - 118       # never over the picture
-            px = min(max(px, 4), W - 86)
-            d.ellipse((sx - 34, sy + 16, sx + 34, sy + 32), fill=mix(base, dark, 0.55)); over.append((pic, (sx - 32, sy - 32), (px, py), team[i]))
+            sx = int(min(max(gx - ux * 36, 36), W - 36)); sy = int(min(max(gy - uy * 36, TOP + 34), HC - 36))
+            px = int(min(max(gx + ux * 50 - 44, 4), W - 92)); py = int(min(max(gy + uy * 50 - 24, TOP + 4), HC - 52))
+            if abs(px + 44 - sx) < 76 and abs(py + 24 - sy) < 50: px = sx + 38 if sx < W / 2 else sx - 126      # never over the picture
+            px = min(max(px, 4), W - 92)
+            d.ellipse((sx - 36, sy + 18, sx + 36, sy + 34), fill=mix(base, dark, 0.6)); over.append((pic, (sx - 32, sy - 32), (px, py), team[i]))
         else:
-            a = np.asarray(pic).astype(float); a[..., :3] = (a[..., :3].mean(axis=2, keepdims=True) * 0.55) if fainted else a[..., :3] * 0.66
+            a = np.asarray(pic).astype(float); a[..., :3] = (a[..., :3].mean(axis=2, keepdims=True) * 0.55) if fainted else a[..., :3] * 0.62
             layer.alpha_composite(Image.fromarray(a.astype(np.uint8)), (int(gx) - 32, int(gy) - 32))
         im.paste(layer, (0, 0), mask)
     d = ImageDraw.Draw(im)
     for i in range(1, n):       # the cuts: a dark gap with a thin line, bright on both sides of the chosen one
-        t = bounds[i]; line = clip([(-50, -50), (300, -50), (300, 300), (-50, 300)], 1, k, t, True); seg = [(t, 0), (0, t / k)]
-        d.line(seg, fill=(4, 6, 10), width=3); d.line(seg, fill=(232, 255, 255) if i in (chosen, chosen + 1) else (36, 52, 78))
+        t = bounds[i] + C; seg = [(t - k * TOP, TOP), (t - k * HC, HC)]; bright = i in (chosen, chosen + 1)
+        d.line(seg, fill=(4, 6, 10), width=5 if bright else 3); d.line(seg, fill=(232, 255, 255) if bright else (40, 58, 86))
     for pic, at, (px, py), mon in over:
-        name, lv, hp, mx, folder, types, gender, state = mon
-        im.alpha_composite(pic, at); d = ImageDraw.Draw(im)
-        # its data on a small dark plate: name, gender, level, state, Kuronia's HP
-        d.rounded_rectangle((px + 1, py + 2, px + 83, py + 47), 3, fill=(2, 4, 8)); d.rounded_rectangle((px, py, px + 82, py + 45), 3, fill=(10, 14, 24), outline=mix(TYPE[types[0]], (255, 255, 255), 0.55))
-        m.text(im, px + 5, py, name, 'normal', (255, 255, 255), (0, 16, 32))
-        if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (px + 71, py + 3))
-        m.text(im, px + 5, py + 13, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
-        if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (px + 46, py + 17))
-        lab = p.hp_label('HP'); im.alpha_composite(lab, (px + 4, py + 27)); d = ImageDraw.Draw(im)
-        bx = px + 5 + lab.width; d.rectangle((bx, py + 28, bx + 56, py + 32), fill=(16, 16, 16)); d.rectangle((bx + 1, py + 29, bx + 55, py + 31), fill=(156, 148, 156))
-        if hp: d.rectangle((bx + 1, py + 29, bx + 1 + max(1, 54 * hp // mx), py + 31), fill=(0, 220, 70) if hp * 2 > mx else (240, 200, 0) if hp * 5 > mx else (240, 50, 60))
-        num = p.digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (px + 79 - num.width, py + 35))
-    d = ImageDraw.Draw(im); d.rectangle((0, HC, 240, 160), fill=(8, 10, 18)); d.line((0, HC, 240, HC), fill=(60, 150, 230))
+        name, lv, hp, mx, folder, types, gender, state = mon; accent = mix(TYPE[types[0]], (255, 255, 255), 0.55) if hp else (255, 170, 180)
+        im.alpha_composite(pic, at)
+        # its data on a plate with cut corners, edged in its type's color: name, gender, level, state, Kuronia's HP
+        w, h = 88, 46; shape = p.octagon(px, py, w, h, 5); d = ImageDraw.Draw(im)
+        d.polygon(p.octagon(px + 1, py + 2, w, h, 5), fill=(2, 4, 8)); d.polygon(shape, fill=(10, 14, 24)); d.polygon(p.octagon(px, py, w, 16, 5)[:4] + [(px + w - 1, py + 15), (px, py + 15)], fill=mix((10, 14, 24), TYPE[types[0]], 0.45))
+        d.line(shape + [shape[0]], fill=accent); d.line((px + 1, py + 16, px + w - 2, py + 16), fill=accent)
+        m.text(im, px + 7, py + 1, name, 'normal', (255, 255, 255), (0, 16, 32))
+        if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (px + w - 14, py + 4))
+        m.text(im, px + 6, py + 16, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
+        if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (px + w - 38, py + 20))
+        lab = p.hp_label('HP'); im.alpha_composite(lab, (px + 5, py + 29)); p.gauge(im, px + 6 + lab.width, py + 30, hp, mx)
+        num = p.digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (px + w - 6 - num.width, py + 36))
+    # the head: the six icons, each on a small leaning plate of its type's color; the chosen one's lit, with a mark
+    d = ImageDraw.Draw(im); d.rectangle((0, 0, 240, TOP - 1), fill=(8, 10, 18))
+    for i in range(n):
+        name, lv, hp, mx, folder, types, gender, state = team[i]; on = i == chosen; cx = 22 + i * 39
+        c = TYPE[types[0]] if hp else (190, 40, 50); poly = [(cx - 14, 4), (cx + 20, 4), (cx + 14, TOP - 4), (cx - 20, TOP - 4)]
+        d.polygon(poly, fill=mix(dark, c, 0.75 if on else 0.30)); d.line(poly + [poly[0]], fill=(232, 255, 255) if on else (40, 58, 86))
+        icon = m.mon_icon(folder, ICON_PAL[folder])
+        if not on: a = np.asarray(icon).astype(float); a[..., :3] *= 0.6; icon = Image.fromarray(a.astype(np.uint8))
+        im.alpha_composite(icon.crop((0, 4, 32, 32)), (cx - 16, -2)); d = ImageDraw.Draw(im)
+        if on: d.polygon([(cx - 4, TOP - 3), (cx + 4, TOP - 3), (cx, TOP + 2)], fill=(232, 255, 255))
+    d.line((0, TOP - 1, 240, TOP - 1), fill=(60, 150, 230))
+    if chosen is not None: cx = 22 + chosen * 39; d.polygon([(cx - 4, TOP - 2), (cx + 4, TOP - 2), (cx, TOP + 3)], fill=(232, 255, 255))
+    d.rectangle((0, HC, 240, 160), fill=(8, 10, 18)); d.line((0, HC, 240, HC), fill=(60, 150, 230))
     m.text(im, 8, 144, message, 'small', (236, 240, 248)); p.plate(im, 178, 145, 58, 14, 'normal', cut=4); m.text(im, 190, 144, 'Cancel', 'small', (255, 255, 255), (0, 16, 32))
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 

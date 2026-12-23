@@ -217,8 +217,8 @@ static EWRAM_DATA u8 *sPartyBgTilemapBuffer = NULL;
 EWRAM_DATA bool8 gPartyMenuUseExitCallback = 0;
 EWRAM_DATA enum PartySlot gSelectedMonPartyId = PARTY_SLOT_0;
 EWRAM_DATA MainCallback gPostMenuFieldCallback = NULL;
-static EWRAM_DATA u16 *sSlot1TilemapBuffer = 0; // for switching party slots
-static EWRAM_DATA u16 *sSlot2TilemapBuffer = 0; //
+static EWRAM_DATA u8 sKShownSlot = 0;   // Kuronia: whose data the plate has (KPARTY_NONE for nobody's)
+static EWRAM_DATA u8 sKCheckSlot = 0;
 EWRAM_DATA u8 gSelectedOrderFromParty[PARTY_SIZE] = {0};
 static EWRAM_DATA enum Item sPartyMenuItemId = 0;
 EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are the current pos of Slot 1, 4-7 are Slot 2, and so on
@@ -241,17 +241,18 @@ static void InitPartyMenuWindows(enum PartyMenuLayout);
 static void LoadPartyMenuWindows(void);
 static void InitPartyMenuBoxes(enum PartyMenuLayout);
 static void LoadPartyMenuBoxes(enum PartyMenuLayout);
-static void LoadPartyMenuPokeballGfx(void);
 static bool8 CreatePartyMonSpritesLoop(void);
 static bool8 RenderPartyMenuBoxes(void);
 static void CreateCancelConfirmPokeballSprites(void);
 static void CreateCancelConfirmWindows(u8);
 static void Task_ExitPartyMenu(u8);
 static void FreePartyPointers(void);
-static void PartyPaletteBufferCopy(u8);
 static void DisplayPartyPokemonDataForMultiBattle(u8);
 static void LoadPartyBoxPalette(struct PartyMenuBox *, u8);
 static void DrawEmptySlot(u8 windowId);
+static void KRefresh(bool32 atOnce);
+static void KSetMon(u8 slot);
+static void RenderPartyMenuBox(u8 slot);
 static void DisplayPartyPokemonDataForRelearner(u8);
 static void DisplayPartyPokemonDataForContest(u8);
 static void DisplayPartyPokemonDataForChooseNumber(u8);
@@ -287,10 +288,8 @@ static void CreatePartyMonPokeballSprite(struct Pokemon *, struct PartyMenuBox *
 static void CreatePartyMonIconSprite(struct Pokemon *, struct PartyMenuBox *);
 static void CreatePartyMonStatusSprite(struct Pokemon *, struct PartyMenuBox *);
 static u8 CreateSmallPokeballButtonSprite(u8, u8);
-static void DrawCancelConfirmButtons(void);
 static u8 CreatePokeballButtonSprite(u8, u8);
 static void AnimateSelectedPartyIcon(u8, u8);
-static void PartyMenuStartSpriteAnim(u8, u8);
 static u8 GetPartyBoxPaletteFlags(u8, u8);
 static bool8 PartyBoxPal_ParnterOrDisqualifiedInArena(u8);
 static enum PartySlot GetPartyIdFromBattleSlot(enum PartyBattleOrder);
@@ -335,10 +334,7 @@ static void Task_UpdateHeldItemSprite(u8);
 static void Task_HandleSelectionMenuInput(u8);
 static void CB2_ShowPokemonSummaryScreen(void);
 static void UpdatePartyToBattleOrder(void);
-static void SlidePartyMenuBoxOneStep(u8);
-static void Task_SlideSelectedSlotsOffscreen(u8);
 static void SwitchPartyMon(void);
-static void Task_SlideSelectedSlotsOnscreen(u8);
 static void CB2_SelectBagItemToGive(void);
 static void CB2_GiveHoldItem(void);
 static void CB2_WriteMailToGiveMon(void);
@@ -595,6 +591,8 @@ static void RefreshPartyMenu(void) //Refreshes the party menu without restarting
 static void CB2_UpdatePartyMenu(void)
 {
     RunTasks();
+    KRefresh(FALSE);        // Kuronia: who is chosen, how each one looks
+    KParty_Update();
     AnimateSprites();
     BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
@@ -603,6 +601,7 @@ static void CB2_UpdatePartyMenu(void)
 
 static void VBlankCB_PartyMenu(void)
 {
+    KParty_VBlank();
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
@@ -691,16 +690,9 @@ static bool8 ShowPartyMenu(void)
         LoadHeldItemIcons();
         gMain.state++;
         break;
-    case 12:
-        LoadPartyMenuPokeballGfx();
-        gMain.state++;
-        break;
+    case 12:    // Kuronia: no Poke Ball, no state icons; an icon's palette is loaded with its icon
     case 13:
-        LoadPartyMenuAilmentGfx();
-        gMain.state++;
-        break;
     case 14:
-        LoadMonIconPalettes();
         gMain.state++;
         break;
     case 15:
@@ -731,6 +723,8 @@ static bool8 ShowPartyMenu(void)
     case 20:
         CreateTask(sPartyMenuInternal->task, 0);
         DisplayPartyMenuStdMessage(sPartyMenuInternal->messageId);
+        KRefresh(TRUE);         // Kuronia: all drawn before the screen comes out of black
+        KParty_Update();
         gMain.state++;
         break;
     case 21:
@@ -798,15 +792,8 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 10:
-        LoadPartyMenuPokeballGfx();
-        gMain.state++;
-        break;
     case 11:
-        LoadPartyMenuAilmentGfx();
-        gMain.state++;
-        break;
     case 12:
-        LoadMonIconPalettes();
         gMain.state++;
         break;
     case 13:
@@ -832,6 +819,8 @@ static bool8 ReloadPartyMenu(void)
         gMain.state++;
         break;
     case 17:
+        KRefresh(TRUE);
+        KParty_Update();
         BlendPalettes(PALETTES_ALL, 16, RGB_WHITEALPHA);
         gPaletteFade.bufferTransferDisabled = FALSE;
         gMain.state++;
@@ -891,57 +880,13 @@ static bool8 AllocPartyMenuBg(void)
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
+    ShowBg(3);
     return TRUE;
 }
 
 static bool8 AllocPartyMenuBgGfx(void)
 {
-    switch (sPartyMenuInternal->data[0])
-    {
-    case 0:
-        KParty_LoadBackdrop(1, sPartyBgTilemapBuffer);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 1:
-        if (!IsDma3ManagerBusyWithBgCopy())
-            sPartyMenuInternal->data[0]++;
-        break;
-    case 2:
-        KParty_LoadSlotPalette(3);      // the first plate's; the cases below copy it to the other five
-        CpuCopy16(gPlttBufferUnfaded, sPartyMenuInternal->palBuffer, 11 * PLTT_SIZE_4BPP);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 3:
-        PartyPaletteBufferCopy(4);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 4:
-        PartyPaletteBufferCopy(5);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 5:
-        PartyPaletteBufferCopy(6);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 6:
-        PartyPaletteBufferCopy(7);
-        sPartyMenuInternal->data[0]++;
-        break;
-    case 7:
-        PartyPaletteBufferCopy(8);
-        sPartyMenuInternal->data[0]++;
-        break;
-    default:
-        return TRUE;
-    }
-    return FALSE;
-}
-
-static void PartyPaletteBufferCopy(u8 palNum)
-{
-    u8 offset = PLTT_ID(palNum);
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(3)], &gPlttBufferUnfaded[offset], PLTT_SIZE_4BPP);
-    CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(3)], &gPlttBufferFaded[offset], PLTT_SIZE_4BPP);
+    return TRUE;    // Kuronia: all of it is loaded with the windows (KParty_Init)
 }
 
 static void FreePartyPointers(void)
@@ -971,12 +916,14 @@ static void LoadPartyMenuBoxes(enum PartyMenuLayout layout)
     {
         sPartyMenuBoxes[i].infoRects = &sPartyBoxInfoRects[PARTY_BOX_RIGHT_COLUMN];
         sPartyMenuBoxes[i].spriteCoords = sPartyMenuSpriteCoords[layout][i];
-        sPartyMenuBoxes[i].windowId = i;
+        sPartyMenuBoxes[i].windowId = KPARTY_WIN_SCRATCH;   // Kuronia: only the chosen one's data is on the plate (KRefresh)
         sPartyMenuBoxes[i].monSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].itemSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].pokeballSpriteId = SPRITE_NONE;
         sPartyMenuBoxes[i].statusSpriteId = SPRITE_NONE;
     }
+    sKShownSlot = KPARTY_NONE;
+    sKCheckSlot = 0;
 
     // The first party mon goes in the left column
     sPartyMenuBoxes[0].infoRects = &sPartyBoxInfoRects[PARTY_BOX_LEFT_COLUMN];
@@ -991,35 +938,26 @@ static void RenderPartyMenuBox(u8 slot)
 {
     struct PartyMenuBox *menuBox = &sPartyMenuBoxes[slot];
 
+    if (menuBox->windowId != KPARTY_WIN_PLATE)
+        return;     // Kuronia: only the chosen one's data is shown; KRefresh draws it when it becomes the chosen one
+
     if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE && gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL_SHOWCASE_PARTNER)
     {
         DisplayPartyPokemonDataForMultiBattle(slot);
-        if (gMultiPartnerParty[slot].species == SPECIES_NONE)
-            LoadPartyBoxPalette(menuBox, PARTY_PAL_NO_MON);
-        else
+        if (gMultiPartnerParty[slot].species != SPECIES_NONE)
             LoadPartyBoxPalette(menuBox, PARTY_PAL_MULTI_ALT);
-        CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
-        PutWindowTilemap(menuBox->windowId);
-        ScheduleBgCopyTilemapToVram(2);
     }
     else if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE && slot >= MULTI_PARTY_SIZE)
     {
         DisplayPartyPokemonDataForMultiBattle(slot);
-        if (gMultiPartnerParty[slot - MULTI_PARTY_SIZE].species == SPECIES_NONE)
-            LoadPartyBoxPalette(menuBox, PARTY_PAL_NO_MON);
-        else
+        if (gMultiPartnerParty[slot - MULTI_PARTY_SIZE].species != SPECIES_NONE)
             LoadPartyBoxPalette(menuBox, PARTY_PAL_MULTI_ALT);
-        CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
-        PutWindowTilemap(menuBox->windowId);
-        ScheduleBgCopyTilemapToVram(2);
     }
     else if (gPartiesCount[B_TRAINER_PLAYER] != 0)
     {
         if (GetMonData(GetPartyMonFromPartyMenuId(slot), MON_DATA_SPECIES) == SPECIES_NONE)
         {
             DrawEmptySlot(menuBox->windowId);
-            LoadPartyBoxPalette(menuBox, PARTY_PAL_NO_MON);
-            CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
         }
         else
         {
@@ -1036,16 +974,12 @@ static void RenderPartyMenuBox(u8 slot)
             else if (!DisplayPartyPokemonDataForMoveTutorOrEvolutionItem(slot))
                 DisplayPartyPokemonData(slot);
 
-            if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE || gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
-                AnimatePartySlot(slot, 0);
-            else if (gPartyMenu.slotId == slot)
-                AnimatePartySlot(slot, 1);
-            else
-                AnimatePartySlot(slot, 0);
+            if (!GetMonData(GetPartyMonFromPartyMenuId(slot), MON_DATA_IS_EGG))
+                KParty_DrawState(menuBox->windowId, GetMonAilment(GetPartyMonFromPartyMenuId(slot)));
+            AnimatePartySlot(slot, 1);
         }
-        PutWindowTilemap(menuBox->windowId);
-        ScheduleBgCopyTilemapToVram(0);
     }
+    CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
 }
 
 static void DisplayPartyPokemonData(u8 slot)
@@ -1222,7 +1156,7 @@ static void DisplayPartyPokemonDataForMultiBattle(u8 slot)
         StringCopy(gStringVar1, partnerMon->nickname);
         StringGet_Nickname(gStringVar1);
         ConvertInternationalPlayerName(gStringVar1);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, gStringVar1, 0, menuBox->infoRects->dimensions, 62);
+        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, gStringVar1, 0, menuBox->infoRects->dimensions, 70);
         DisplayPartyPokemonLevel(partnerMon->level, menuBox);
         DisplayPartyPokemonGender(partnerMon->gender, partnerMon->species, partnerMon->nickname, menuBox);
         DisplayPartyPokemonHP(partnerMon->hp, partnerMon->maxhp, menuBox);
@@ -1292,6 +1226,7 @@ static void CreatePartyMonSprites(u8 slot)
         CreatePartyMonPokeballSprite(mon, menuBox);
         CreatePartyMonStatusSprite(mon, menuBox);
     }
+    KSetMon(slot);      // Kuronia: its front picture, in its region
 }
 
 static bool8 CreatePartyMonSpritesLoop(void)
@@ -1309,28 +1244,23 @@ static void CreateCancelConfirmPokeballSprites(void)
      || gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
     {
         // The showcase has no Cancel/Confirm buttons
-        KParty_HideCancelPlate((u16 *)sPartyBgTilemapBuffer);
-        ScheduleBgCopyTilemapToVram(1);
+        KParty_DrawFoot(FALSE, FALSE, NULL, NULL);
     }
     else
     {
+        // Kuronia: the buttons are part of the foot; the sprites stay, unseen, for the code that uses them
         if (sPartyMenuInternal->chooseNumber)
-        {
             sPartyMenuInternal->spriteIdConfirmPokeball = CreateSmallPokeballButtonSprite(0xBF, 0x88);
-            DrawCancelConfirmButtons();
-            sPartyMenuInternal->spriteIdCancelPokeball = CreateSmallPokeballButtonSprite(0xBF, 0x98);
-        }
-        else
-        {
-            sPartyMenuInternal->spriteIdCancelPokeball = CreatePokeballButtonSprite(198, 148);
-        }
+        sPartyMenuInternal->spriteIdCancelPokeball = CreatePokeballButtonSprite(198, 148);
+        KParty_DrawFoot(TRUE, sPartyMenuInternal->chooseNumber, gPartyMenu.menuType == PARTY_MENU_TYPE_SPIN_TRADE ? gText_Cancel2 : gText_Cancel, gMenuText_Confirm);
         AnimatePartySlot(gPartyMenu.slotId, 1);
     }
 }
 
+// Kuronia: a place's own part of being chosen is its icon's bounce and the plate's colors; the rest (the regions,
+// the pictures, whose data the plate has) follows from the menu's state every frame, in KRefresh.
 void AnimatePartySlot(u8 slot, u8 animNum)
 {
-    u8 spriteId;
     struct PartyMenuBox *menuBox = &sPartyMenuBoxes[slot];
 
     switch (slot)
@@ -1340,38 +1270,115 @@ void AnimatePartySlot(u8 slot, u8 animNum)
         {
             LoadPartyBoxPalette(menuBox, GetPartyBoxPaletteFlags(slot, animNum));
             AnimateSelectedPartyIcon(menuBox->monSpriteId, animNum);
-            PartyMenuStartSpriteAnim(menuBox->pokeballSpriteId, animNum);
         }
         return;
     case PARTY_SIZE: // Confirm
-        if (animNum == 0)
-            SetBgTilemapPalette(1, 23, 16, 7, 2, 1);
-        else
-            SetBgTilemapPalette(1, 23, 16, 7, 2, 2);
-        spriteId = sPartyMenuInternal->spriteIdConfirmPokeball;
+        KParty_LightButton(TRUE, animNum != 0);
         break;
     case PARTY_SIZE + 1: // Cancel
-        // The position of the Cancel button changes if Confirm is present
-        if (!sPartyMenuInternal->chooseNumber)
-        {
-            if (animNum == 0)
-                SetBgTilemapPalette(1, 23, 17, 7, 2, 1);
-            else
-                SetBgTilemapPalette(1, 23, 17, 7, 2, 2);
-        }
-        else if (animNum == 0)
-        {
-            SetBgTilemapPalette(1, 23, 18, 7, 2, 1);
-        }
-        else
-        {
-            SetBgTilemapPalette(1, 23, 18, 7, 2, 2);
-        }
-        spriteId = sPartyMenuInternal->spriteIdCancelPokeball;
+        KParty_LightButton(FALSE, animNum != 0);
         break;
     }
-    PartyMenuStartSpriteAnim(spriteId, animNum);
-    ScheduleBgCopyTilemapToVram(1);
+}
+
+// The same branches as CreatePartyMonSprites: a multi battle's showcase shows the partner's Pokemon.
+static bool32 KSlotInfo(u8 slot, enum Species *species, u32 *personality, bool32 *isShiny, bool32 *isEgg, u32 *hp)
+{
+    struct Pokemon *party = NULL;
+    s8 partySlot = 0;
+
+    GetPartyAndSlotFromPartyMenuId(slot, &party, &partySlot);
+    if ((gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE && gPartyMenu.layout == PARTY_LAYOUT_MULTI_FULL_SHOWCASE_PARTNER)
+     || (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE && slot >= MULTI_PARTY_SIZE))
+    {
+        const struct MultiPartnerMenuPokemon *partnerMon = &gMultiPartnerParty[partySlot];
+
+        *species = partnerMon->species;
+        *personality = partnerMon->personality;
+        *isShiny = FALSE;
+        *isEgg = FALSE;
+        *hp = partnerMon->hp;
+    }
+    else
+    {
+        struct Pokemon *mon = &party[partySlot];
+
+        *species = GetMonData(mon, MON_DATA_SPECIES);
+        *personality = GetMonData(mon, MON_DATA_PERSONALITY);
+        *isShiny = GetMonData(mon, MON_DATA_IS_SHINY);
+        *isEgg = GetMonData(mon, MON_DATA_IS_EGG);
+        *hp = *isEgg ? 1 : GetMonData(mon, MON_DATA_HP);
+    }
+    return *species != SPECIES_NONE;
+}
+
+static void KSetMon(u8 slot)
+{
+    enum Species species;
+    u32 personality, hp;
+    bool32 isShiny, isEgg;
+
+    KSlotInfo(slot, &species, &personality, &isShiny, &isEgg, &hp);
+    KParty_SetMon(slot, species, personality, isShiny, isEgg);
+    if (slot == sKShownSlot)
+        sKShownSlot = KPARTY_NONE;      // its data is to be drawn anew
+}
+
+static void KRefresh(bool32 atOnce)
+{
+    enum Species species;
+    u32 personality, hp, slot, cursor = KPARTY_NONE;
+    bool32 isShiny, isEgg;
+
+    if (sPartyMenuBoxes == NULL || sPartyMenuInternal == NULL)
+        return;
+
+    if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
+    {
+        s8 current = *GetCurrentPartySlotPtr();
+
+        if (current >= 0 && current < PARTY_SIZE)
+            cursor = current;
+    }
+
+    // One place a frame: is its Pokemon still the one shown? (Another form, an evolution, a fusion...)
+    slot = sKCheckSlot;
+    sKCheckSlot = (sKCheckSlot + 1) % PARTY_SIZE;
+    KSlotInfo(slot, &species, &personality, &isShiny, &isEgg, &hp);
+    if (!KParty_HasMon(slot, species, personality, isEgg))
+        KSetMon(slot);
+
+    for (slot = 0; slot < PARTY_SIZE; slot++)
+    {
+        u32 look = KPARTY_LOOK_NORMAL;
+
+        if (!KParty_HasMon(slot, SPECIES_NONE, 0, FALSE))
+        {
+            KSlotInfo(slot, &species, &personality, &isShiny, &isEgg, &hp);
+            if ((gPartyMenu.action == PARTY_ACTION_SWITCH || gPartyMenu.action == PARTY_ACTION_SOFTBOILED) && slot == gPartyMenu.slotId && slot != cursor)
+                look = KPARTY_LOOK_MARKED;
+            else if (hp == 0)
+                look = KPARTY_LOOK_FAINTED;
+            KParty_SetLook(slot, look);
+        }
+        else if (slot == cursor)
+        {
+            cursor = KPARTY_NONE;
+        }
+    }
+
+    if (cursor != sKShownSlot)
+    {
+        for (slot = 0; slot < PARTY_SIZE; slot++)
+            sPartyMenuBoxes[slot].windowId = KPARTY_WIN_SCRATCH;
+        sKShownSlot = cursor;
+        if (cursor != KPARTY_NONE)
+        {
+            sPartyMenuBoxes[cursor].windowId = KPARTY_WIN_PLATE;
+            RenderPartyMenuBox(cursor);
+        }
+    }
+    KParty_Choose(cursor, atOnce);
 }
 
 static u8 GetPartyBoxPaletteFlags(u8 slot, u8 animNum)
@@ -1410,15 +1417,6 @@ static bool8 PartyBoxPal_ParnterOrDisqualifiedInArena(u8 slot)
         return TRUE;
 
     return FALSE;
-}
-
-static void DrawCancelConfirmButtons(void)
-{
-    // Confirm over Cancel: the backdrop's one plate, at both rows.
-    KParty_HideCancelPlate((u16 *)sPartyBgTilemapBuffer);
-    KParty_CopyCancelPlate((u16 *)sPartyBgTilemapBuffer, 16);
-    KParty_CopyCancelPlate((u16 *)sPartyBgTilemapBuffer, 18);
-    ScheduleBgCopyTilemapToVram(1);
 }
 
 static void SwapPartyPokemon(struct Pokemon *mon1, struct Pokemon *mon2)
@@ -1816,9 +1814,9 @@ static bool32 PartySlotHasMon(s32 slot)
     return slot >= 0 && slot < PARTY_SIZE && GetMonData(GetPartyMonFromPartyMenuId(slot), MON_DATA_SPECIES) != SPECIES_NONE;
 }
 
-// Kuronia: the plates stand in two columns (0, 2, 4 at the left; 1, 3, 5 at the right), whatever the layout.
-// Up and down go along a column, left and right across; under the last row are Confirm (PARTY_SIZE), when there
-// is one, and Cancel (PARTY_SIZE + 1), and from them one comes round to the top.
+// Kuronia: the regions follow one another from the upper left corner to the lower right one, so up and left go
+// to the one before and down and right to the one after; past the last are Confirm (PARTY_SIZE), when there is
+// one, and Cancel (PARTY_SIZE + 1), and from them one comes round to the first.
 static void UpdatePartySelectionGrid(s8 *slotPtr, s8 movementDir)
 {
     s32 slot = *slotPtr, next;
@@ -1826,66 +1824,35 @@ static void UpdatePartySelectionGrid(s8 *slotPtr, s8 movementDir)
     switch (movementDir)
     {
     case MENU_DIR_UP:
+    case MENU_DIR_LEFT:
         if (slot == PARTY_SIZE + 1 && sPartyMenuInternal->chooseNumber)
         {
             slot = PARTY_SIZE;
         }
-        else if (slot >= PARTY_SIZE)
+        else
         {
-            for (next = PARTY_SIZE - 1; next >= 0 && !PartySlotHasMon(next); next--)
+            for (next = (slot >= PARTY_SIZE ? PARTY_SIZE : slot) - 1; next >= 0 && !PartySlotHasMon(next); next--)
                 ;
             if (next >= 0)
                 slot = next;
-        }
-        else
-        {
-            for (next = slot - 2; next >= 0 && !PartySlotHasMon(next); next -= 2)
-                ;
-            slot = (next >= 0) ? next : PARTY_SIZE + 1;
+            else if (slot < PARTY_SIZE)
+                slot = PARTY_SIZE + 1;
         }
         break;
     case MENU_DIR_DOWN:
+    case MENU_DIR_RIGHT:
         if (slot == PARTY_SIZE)
         {
             slot = PARTY_SIZE + 1;
         }
-        else if (slot == PARTY_SIZE + 1)
-        {
-            for (next = 0; next < PARTY_SIZE && !PartySlotHasMon(next); next++)
-                ;
-            if (next < PARTY_SIZE)
-                slot = next;
-        }
         else
         {
-            for (next = slot + 2; next < PARTY_SIZE && !PartySlotHasMon(next); next += 2)
+            for (next = (slot >= PARTY_SIZE ? -1 : slot) + 1; next < PARTY_SIZE && !PartySlotHasMon(next); next++)
                 ;
             if (next < PARTY_SIZE)
                 slot = next;
-            else
+            else if (slot < PARTY_SIZE)
                 slot = sPartyMenuInternal->chooseNumber ? PARTY_SIZE : PARTY_SIZE + 1;
-        }
-        break;
-    case MENU_DIR_LEFT:
-    case MENU_DIR_RIGHT:
-        if (slot < PARTY_SIZE)
-        {
-            // The one beside it; if that place is empty, the nearest one of the other column
-            s32 other = slot ^ 1, distance;
-
-            for (distance = 0; distance < PARTY_SIZE; distance += 2)
-            {
-                if (PartySlotHasMon(other - distance))
-                {
-                    slot = other - distance;
-                    break;
-                }
-                if (PartySlotHasMon(other + distance))
-                {
-                    slot = other + distance;
-                    break;
-                }
-            }
         }
         break;
     }
@@ -2284,86 +2251,32 @@ static void LoadPartyMenuWindows(void)
     DeactivateAllTextPrinters();
     for (i = 0; i < PARTY_SIZE; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
-    KParty_LoadBoxes(0, 0x4F, 13, 14, 15);      // Kuronia: the game's own boxes, dark
+    KParty_LoadBoxes(KPARTY_BG_TEXT, 0x4F, 13, 14, 15);     // Kuronia: the game's own boxes, dark
+    KParty_Init((u16 *)sPartyBgTilemapBuffer);
 }
 
 static void CreateCancelConfirmWindows(bool8 chooseNumber)
 {
-    u8 confirmWindowId;
-    u8 cancelWindowId;
-    u8 offset;
-    u8 mainOffset;
-
-    if (gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_SHOWCASE
-     && gPartyMenu.menuType != PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
-    {
-        if (chooseNumber)
-        {
-            confirmWindowId = AddWindow(&sConfirmButtonWindowTemplate);
-            FillWindowPixelBuffer(confirmWindowId, PIXEL_FILL(0));
-            mainOffset = GetStringCenterAlignXOffset(FONT_SMALL, gMenuText_Confirm, 48);
-            AddTextPrinterParameterized4(confirmWindowId, FONT_SMALL, mainOffset, 1, 0, 0, sFontColorTable[0], TEXT_SKIP_DRAW, gMenuText_Confirm);
-            PutWindowTilemap(confirmWindowId);
-            CopyWindowToVram(confirmWindowId, COPYWIN_GFX);
-            cancelWindowId = AddWindow(&sMultiCancelButtonWindowTemplate);
-            offset = 0;
-        }
-        else
-        {
-            cancelWindowId = AddWindow(&sCancelButtonWindowTemplate);
-            offset = 3;
-        }
-        FillWindowPixelBuffer(cancelWindowId, PIXEL_FILL(0));
-
-        // Branches are functionally identical. Second branch is never reached, Spin Trade wasnt fully implemented
-        if (gPartyMenu.menuType != PARTY_MENU_TYPE_SPIN_TRADE)
-        {
-            mainOffset = GetStringCenterAlignXOffset(FONT_SMALL, gText_Cancel, 48);
-            AddTextPrinterParameterized3(cancelWindowId, FONT_SMALL, mainOffset + offset, 1, sFontColorTable[0], TEXT_SKIP_DRAW, gText_Cancel);
-        }
-        else
-        {
-            mainOffset = GetStringCenterAlignXOffset(FONT_SMALL, gText_Cancel2, 48);
-            AddTextPrinterParameterized3(cancelWindowId, FONT_SMALL, mainOffset + offset, 1, sFontColorTable[0], TEXT_SKIP_DRAW, gText_Cancel2);
-        }
-        PutWindowTilemap(cancelWindowId);
-        CopyWindowToVram(cancelWindowId, COPYWIN_GFX);
-        ScheduleBgCopyTilemapToVram(0);
-    }
+    // Kuronia: the buttons and their words are drawn with the foot (CreateCancelConfirmPokeballSprites)
 }
 
-// Kuronia: a place's plate, or the part of it under a rectangle of tiles (to print anew over it). The first of
-// the party has a pattern of its own. `hideHP` made no difference: the gauge is drawn apart (KParty_DrawHp).
+// Kuronia: the plate, or the part of it under a rectangle of tiles (to print anew over it). `hideHP` makes no
+// difference: the gauge is drawn apart (KParty_DrawHp).
 static void BlitBitmapToPartyWindow_RightColumn(u8 windowId, u8 x, u8 y, u8 width, u8 height, bool8 hideHP)
 {
-    KParty_BlitPlate(windowId, windowId == 0 ? KPARTY_PLATE_LEADER : KPARTY_PLATE_OTHER, x, y, width, height);
+    KParty_BlitPlate(windowId, x, y, width, height);
 }
 
 static void DrawEmptySlot(u8 windowId)
 {
-    KParty_BlitPlate(windowId, KPARTY_PLATE_EMPTY, 0, 0, 0, 0);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
 }
 
-// Kuronia: a plate changes look by the four colors of its palette that are the plate's own.
+// Kuronia: the plate takes its colors from the Pokemon's type.
 static void LoadPartyBoxPalette(struct PartyMenuBox *menuBox, u8 palFlags)
 {
-    u8 paletteNum = GetWindowAttribute(menuBox->windowId, WINDOW_PALETTE_NUM);
-    bool32 chosen = (palFlags & PARTY_PAL_SELECTED) != 0;
-    u32 look;
-
-    if (palFlags & PARTY_PAL_NO_MON)
-        look = KPARTY_LOOK_EMPTY;
-    else if (palFlags & PARTY_PAL_SWITCHING)
-        look = KPARTY_LOOK_MARKED;
-    else if (palFlags & (PARTY_PAL_TO_SOFTBOIL | PARTY_PAL_TO_SWITCH))
-        look = chosen ? KPARTY_LOOK_MARKED_CHOSEN : KPARTY_LOOK_MARKED;
-    else if (palFlags & PARTY_PAL_FAINTED)
-        look = chosen ? KPARTY_LOOK_FAINTED_CHOSEN : KPARTY_LOOK_FAINTED;
-    else if (palFlags & PARTY_PAL_MULTI_ALT)
-        look = chosen ? KPARTY_LOOK_PARTNER_CHOSEN : KPARTY_LOOK_PARTNER;
-    else
-        look = chosen ? KPARTY_LOOK_CHOSEN : KPARTY_LOOK_NORMAL;
-    KParty_SetLook(paletteNum, look);
+    if (!(palFlags & PARTY_PAL_NO_MON))
+        KParty_PlateLook(menuBox->windowId, menuBox - sPartyMenuBoxes);
 }
 
 static void DisplayPartyPokemonBarDetail(u8 windowId, const u8 *str, u8 color, const u8 *align)
@@ -2385,7 +2298,7 @@ static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox
         if (c == 1)
             menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
         GetMonNickname(mon, nickname);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0, menuBox->infoRects->dimensions, 62);
+        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0, menuBox->infoRects->dimensions, 70);
     }
 }
 
@@ -2393,14 +2306,11 @@ static void DisplayPartyPokemonLevelCheck(struct Pokemon *mon, struct PartyMenuB
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        u8 ailment = GetMonAilment(mon);
-        if (ailment == AILMENT_NONE || ailment == AILMENT_PKRS)
-        {
-            if (c != 0)
-                menuBox->infoRects->blitFunc(menuBox->windowId, 0, 3, 6, 2, FALSE);
-            if (c != 2)
-                DisplayPartyPokemonLevel(GetMonData(mon, MON_DATA_LEVEL), menuBox);
-        }
+        // Kuronia: the level always; the state's tag stands beside it
+        if (c != 0)
+            menuBox->infoRects->blitFunc(menuBox->windowId, 0, 2, 4, 2, FALSE);
+        if (c != 2)
+            DisplayPartyPokemonLevel(GetMonData(mon, MON_DATA_LEVEL), menuBox);
     }
 }
 
@@ -2409,7 +2319,7 @@ static void DisplayPartyPokemonLevel(u8 level, struct PartyMenuBox *menuBox)
     ConvertIntToDecimalStringN(gStringVar2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
     StringCopy(gStringVar1, gText_LevelSymbol);
     StringAppend(gStringVar1, gStringVar2);
-    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 0, &menuBox->infoRects->dimensions[4]);
+    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 1, &menuBox->infoRects->dimensions[4]);
 }
 
 static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
@@ -2417,7 +2327,7 @@ static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *mon, struct Pa
     u8 nickname[POKEMON_NAME_LENGTH + 1];
 
     if (c == 1)
-        menuBox->infoRects->blitFunc(menuBox->windowId, 13, 0, 2, 2, FALSE);
+        menuBox->infoRects->blitFunc(menuBox->windowId, 10, 0, 2, 2, FALSE);
     GetMonNickname(mon, nickname);
     DisplayPartyPokemonGender(GetMonGender(mon), GetMonData(mon, MON_DATA_SPECIES), nickname, menuBox);
 }
@@ -2436,7 +2346,7 @@ static void DisplayPartyPokemonHPCheck(struct Pokemon *mon, struct PartyMenuBox 
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 6, 3, 9, 2, FALSE);
+            menuBox->infoRects->blitFunc(menuBox->windowId, 3, 5, 9, 2, FALSE);
         if (c != 2)
             DisplayPartyPokemonHP(GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP), menuBox);
     }
@@ -2453,7 +2363,7 @@ static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuB
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 6, 3, 9, 2, FALSE);
+            menuBox->infoRects->blitFunc(menuBox->windowId, 3, 5, 9, 2, FALSE);
         if (c != 2)
             DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
     }
@@ -2530,7 +2440,13 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             *windowPtr = AddWindow(&sOrderWhichApplianceMsgWindowTemplate);
             break;
         default:
-            *windowPtr = AddWindow(&sDefaultPartyMsgWindowTemplate);
+            {
+                struct WindowTemplate template = sDefaultPartyMsgWindowTemplate;
+
+                if (sPartyMenuInternal->chooseNumber)
+                    template.width = 15;        // Confirm stands beside Cancel
+                *windowPtr = AddWindow(&template);
+            }
             break;
         }
 
@@ -2544,9 +2460,20 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             if (gPartiesCount[B_TRAINER_PLAYER] == 0)
                 stringId = PARTY_MSG_NO_POKEMON;
         }
-        DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
         StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
-        AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
+        if (GetWindowAttribute(*windowPtr, WINDOW_HEIGHT) == 2)
+        {
+            // Kuronia: one line, in the foot, without a frame
+            FillWindowPixelBuffer(*windowPtr, PIXEL_FILL(1));
+            AddTextPrinterParameterized(*windowPtr, GetFontIdToFit(gStringVar4, FONT_NORMAL, 0, GetWindowAttribute(*windowPtr, WINDOW_WIDTH) * 8), gStringVar4, 0, 1, 0, 0);
+            PutWindowTilemap(*windowPtr);
+            CopyWindowToVram(*windowPtr, COPYWIN_GFX);
+        }
+        else
+        {
+            DrawStdFrameWithCustomTileAndPalette(*windowPtr, FALSE, 0x4F, 13);
+            AddTextPrinterParameterized(*windowPtr, FONT_NORMAL, gStringVar4, 0, 1, 0, 0);
+        }
         ScheduleBgCopyTilemapToVram(2);
     }
 }
@@ -2913,190 +2840,16 @@ static void CursorCb_Switch(u8 taskId)
     gTasks[taskId].func = Task_HandleChooseMonInput;
 }
 
-#define tSlot1Left     data[0]
-#define tSlot1Top      data[1]
-#define tSlot1Width    data[2]
-#define tSlot1Height   data[3]
-#define tSlot2Left     data[4]
-#define tSlot2Top      data[5]
-#define tSlot2Width    data[6]
-#define tSlot2Height   data[7]
-#define tSlot1Offset   data[8]
-#define tSlot2Offset   data[9]
-#define tSlot1SlideDir data[10]
-#define tSlot2SlideDir data[11]
-
 static void SwitchSelectedMons(u8 taskId)
 {
-    s16 *data = gTasks[taskId].data;
-    u8 windowIds[2];
-
-    if (gPartyMenu.slotId2 == gPartyMenu.slotId)
+    if (gPartyMenu.slotId2 != gPartyMenu.slotId)
     {
-        FinishTwoMonAction(taskId);
-    }
-    else
-    {
-        // Initialize switching party mons slide animation
-        windowIds[0] = sPartyMenuBoxes[gPartyMenu.slotId].windowId;
-        tSlot1Left = GetWindowAttribute(windowIds[0], WINDOW_TILEMAP_LEFT);
-        tSlot1Top = GetWindowAttribute(windowIds[0], WINDOW_TILEMAP_TOP);
-        tSlot1Width = GetWindowAttribute(windowIds[0], WINDOW_WIDTH);
-        tSlot1Height = GetWindowAttribute(windowIds[0], WINDOW_HEIGHT);
-        tSlot1Offset = 0;
-        if (tSlot1Left < KPARTY_WINDOW_W)
-            tSlot1SlideDir = -1;
-        else
-            tSlot1SlideDir = 1;
-        windowIds[1] = sPartyMenuBoxes[gPartyMenu.slotId2].windowId;
-        tSlot2Left = GetWindowAttribute(windowIds[1], WINDOW_TILEMAP_LEFT);
-        tSlot2Top = GetWindowAttribute(windowIds[1], WINDOW_TILEMAP_TOP);
-        tSlot2Width = GetWindowAttribute(windowIds[1], WINDOW_WIDTH);
-        tSlot2Height = GetWindowAttribute(windowIds[1], WINDOW_HEIGHT);
-        tSlot2Offset = 0;
-        if (tSlot2Left < KPARTY_WINDOW_W)
-            tSlot2SlideDir = -1;
-        else
-            tSlot2SlideDir = 1;
-        sSlot1TilemapBuffer = Alloc(tSlot1Width * (tSlot1Height << 1));
-        sSlot2TilemapBuffer = Alloc(tSlot2Width * (tSlot2Height << 1));
-        CopyToBufferFromBgTilemap(0, sSlot1TilemapBuffer, tSlot1Left, tSlot1Top, tSlot1Width, tSlot1Height);
-        CopyToBufferFromBgTilemap(0, sSlot2TilemapBuffer, tSlot2Left, tSlot2Top, tSlot2Width, tSlot2Height);
-        ClearWindowTilemap(windowIds[0]);
-        ClearWindowTilemap(windowIds[1]);
-        gPartyMenu.action = PARTY_ACTION_SWITCHING;
-        AnimatePartySlot(gPartyMenu.slotId, 1);
-        AnimatePartySlot(gPartyMenu.slotId2, 1);
-        SlidePartyMenuBoxOneStep(taskId);
-        gTasks[taskId].func = Task_SlideSelectedSlotsOffscreen;
-    }
-}
-
-// returns FALSE if the slot has slid fully offscreen / back onscreen
-static bool8 TryMovePartySlot(s16 x, s16 width, u8 *leftMove, u8 *newX, u8 *newWidth)
-{
-    if (x + width < 0)
-        return FALSE;
-    if (x >= 32)
-        return FALSE;
-
-    if (x < 0)
-    {
-        *leftMove = x * -1;
-        *newX = 0;
-        *newWidth = width + x;
-    }
-    else
-    {
-        *leftMove = 0;
-        *newX = x;
-        if (x + width >= 32)
-            *newWidth = 32 - x;
-        else
-            *newWidth = width;
-
-    }
-    return TRUE;
-}
-
-static void MoveAndBufferPartySlot(const void *rectSrc, s16 x, s16 y, s16 width, s16 height, s16 dir)
-{
-    u8 srcX, newX, newWidth;
-
-    if (TryMovePartySlot(x, width, &srcX, &newX, &newWidth))
-    {
-        FillBgTilemapBufferRect_Palette0(0, 0, newX, y, newWidth, height);
-        if (TryMovePartySlot(x + dir, width, &srcX, &newX, &newWidth))
-            CopyRectToBgTilemapBufferRect(0, rectSrc, srcX, 0, width, height, newX, y, newWidth, height, 17, 0, 0);
-    }
-}
-
-static void MovePartyMenuBoxSprites(struct PartyMenuBox *menuBox, s16 offset)
-{
-    gSprites[menuBox->pokeballSpriteId].x2 += offset * 8;
-    gSprites[menuBox->itemSpriteId].x2 += offset * 8;
-    gSprites[menuBox->monSpriteId].x2 += offset * 8;
-    gSprites[menuBox->statusSpriteId].x2 += offset * 8;
-}
-
-static void SlidePartyMenuBoxSpritesOneStep(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-
-    if (tSlot1SlideDir != 0)
-        MovePartyMenuBoxSprites(&sPartyMenuBoxes[gPartyMenu.slotId], tSlot1SlideDir);
-    if (tSlot2SlideDir != 0)
-        MovePartyMenuBoxSprites(&sPartyMenuBoxes[gPartyMenu.slotId2], tSlot2SlideDir);
-}
-
-static void SlidePartyMenuBoxOneStep(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-
-    if (tSlot1SlideDir != 0)
-        MoveAndBufferPartySlot(sSlot1TilemapBuffer, tSlot1Left + tSlot1Offset, tSlot1Top, tSlot1Width, tSlot1Height, tSlot1SlideDir);
-    if (tSlot2SlideDir != 0)
-        MoveAndBufferPartySlot(sSlot2TilemapBuffer, tSlot2Left + tSlot2Offset, tSlot2Top, tSlot2Width, tSlot2Height, tSlot2SlideDir);
-    ScheduleBgCopyTilemapToVram(0);
-}
-
-static void Task_SlideSelectedSlotsOffscreen(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-    u16 slidingSlotPositions[2];
-
-    SlidePartyMenuBoxOneStep(taskId);
-    SlidePartyMenuBoxSpritesOneStep(taskId);
-    tSlot1Offset += tSlot1SlideDir;
-    tSlot2Offset += tSlot2SlideDir;
-    slidingSlotPositions[0] = tSlot1Left + tSlot1Offset;
-    slidingSlotPositions[1] = tSlot2Left + tSlot2Offset;
-
-    // Both slots have slid offscreen
-    if (slidingSlotPositions[0] > 33 && slidingSlotPositions[1] > 33)
-    {
-        tSlot1SlideDir *= -1;
-        tSlot2SlideDir *= -1;
+        // Kuronia: no plates to slide away; the two change regions at once
         SwitchPartyMon();
-        DisplayPartyPokemonData(gPartyMenu.slotId);
-        DisplayPartyPokemonData(gPartyMenu.slotId2);
-        PutWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId].windowId);
-        PutWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId2].windowId);
-        CopyToBufferFromBgTilemap(0, sSlot1TilemapBuffer, tSlot1Left, tSlot1Top, tSlot1Width, tSlot1Height);
-        CopyToBufferFromBgTilemap(0, sSlot2TilemapBuffer, tSlot2Left, tSlot2Top, tSlot2Width, tSlot2Height);
-        ClearWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId].windowId);
-        ClearWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId2].windowId);
-        gTasks[taskId].func = Task_SlideSelectedSlotsOnscreen;
+        KParty_SwapMons(gPartyMenu.slotId, gPartyMenu.slotId2);
+        sKShownSlot = KPARTY_NONE;
     }
-}
-
-static void Task_SlideSelectedSlotsOnscreen(u8 taskId)
-{
-    s16 *data = gTasks[taskId].data;
-
-    SlidePartyMenuBoxOneStep(taskId);
-    SlidePartyMenuBoxSpritesOneStep(taskId);
-
-    // Both slots have slid back onscreen
-    if (tSlot1SlideDir == 0 && tSlot2SlideDir == 0)
-    {
-        PutWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId].windowId);
-        PutWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId2].windowId);
-        ScheduleBgCopyTilemapToVram(0);
-        Free(sSlot1TilemapBuffer);
-        Free(sSlot2TilemapBuffer);
-        FinishTwoMonAction(taskId);
-    }
-    // Continue sliding
-    else
-    {
-        tSlot1Offset += tSlot1SlideDir;
-        tSlot2Offset += tSlot2SlideDir;
-        if (tSlot1Offset == 0)
-            tSlot1SlideDir = 0;
-        if (tSlot2Offset == 0)
-            tSlot2SlideDir = 0;
-    }
+    FinishTwoMonAction(taskId);
 }
 
 static void SwitchMenuBoxSprites(u8 *spriteIdPtr1, u8 *spriteIdPtr2)
@@ -3152,19 +2905,6 @@ static void FinishTwoMonAction(u8 taskId)
     DisplayPartyMenuStdMessage(PARTY_MSG_CHOOSE_MON);
     gTasks[taskId].func = Task_HandleChooseMonInput;
 }
-
-#undef tSlot1Left
-#undef tSlot1Top
-#undef tSlot1Width
-#undef tSlot1Height
-#undef tSlot2Left
-#undef tSlot2Top
-#undef tSlot2Width
-#undef tSlot2Height
-#undef tSlot1Offset
-#undef tSlot2Offset
-#undef tSlot1SlideDir
-#undef tSlot2SlideDir
 
 static void CursorCb_Cancel1(u8 taskId)
 {
@@ -4123,8 +3863,13 @@ static void CreatePartyMonIconSpriteParameterized(enum Species species, u32 pid,
 {
     if (species != SPECIES_NONE)
     {
+        // Kuronia: only the palettes the party's icons need, so the front pictures have room for theirs
+        if (isEgg)
+            LoadMonIconPalette(SPECIES_EGG);
+        else
+            LoadMonIconPalettePersonality(species, pid);
         menuBox->monSpriteId = CreateMonIconIsEgg(species, SpriteCB_MonIcon, menuBox->spriteCoords[0], menuBox->spriteCoords[1], 4, pid, isEgg);
-        gSprites[menuBox->monSpriteId].oam.priority = priority;
+        gSprites[menuBox->monSpriteId].oam.priority = 1;    // over the strip, under the game's boxes
     }
 }
 
@@ -4158,26 +3903,12 @@ static void UpdatePartyMonHPBar(u8 spriteId, struct Pokemon *mon)
 static void AnimateSelectedPartyIcon(u8 spriteId, u8 animNum)
 {
     gSprites[spriteId].data[0] = 0;
+    gSprites[spriteId].x2 = 0;
+    gSprites[spriteId].y2 = 0;
     if (animNum == 0)
-    {
-        if (gSprites[spriteId].x == 16)
-        {
-            gSprites[spriteId].x2 = 0;
-            gSprites[spriteId].y2 = -4;
-        }
-        else
-        {
-            gSprites[spriteId].x2 = -4;
-            gSprites[spriteId].y2 = 0;
-        }
         gSprites[spriteId].callback = SpriteCB_UpdatePartyMonIcon;
-    }
     else
-    {
-        gSprites[spriteId].x2 = 0;
-        gSprites[spriteId].y2 = 0;
         gSprites[spriteId].callback = SpriteCB_BouncePartyMonIcon;
-    }
 }
 
 static void SpriteCB_BouncePartyMonIcon(struct Sprite *sprite)
@@ -4212,7 +3943,7 @@ static void CreatePartyMonHeldItemSpriteParameterized(enum Species species, enum
     if (species != SPECIES_NONE)
     {
         menuBox->itemSpriteId = CreateSprite(&sSpriteTemplate_HeldItem, menuBox->spriteCoords[2], menuBox->spriteCoords[3], 0);
-        gSprites[menuBox->itemSpriteId].oam.priority = 0;
+        gSprites[menuBox->itemSpriteId].oam.priority = 1;
         ShowOrHideHeldItemSprite(item, menuBox);
     }
 }
@@ -4299,93 +4030,42 @@ static void SpriteCB_HeldItem(struct Sprite *sprite)
     }
 }
 
+// Kuronia: no Poke Ball beside a Pokemon or on the buttons, and the state is a tag on the plate. Sprites with
+// nothing to show stay in their places for the code that moves or swaps them.
 static void CreatePartyMonPokeballSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-    {
-        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
-        gSprites[menuBox->pokeballSpriteId].invisible = TRUE;   // Kuronia: the plates have no Poké Ball; the sprite stays for the code that moves it
-    }
+        menuBox->pokeballSpriteId = CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 static void CreatePartyMonPokeballSpriteParameterized(enum Species species, struct PartyMenuBox *menuBox)
 {
     if (species != SPECIES_NONE)
-    {
-        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
-        gSprites[menuBox->pokeballSpriteId].oam.priority = 0;
-        gSprites[menuBox->pokeballSpriteId].invisible = TRUE;
-    }
+        menuBox->pokeballSpriteId = CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 // For Cancel when Confirm isnt present
 static u8 CreatePokeballButtonSprite(u8 x, u8 y)
 {
-    u8 spriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, x, y, 8);
-
-    gSprites[spriteId].oam.priority = 2;
-    gSprites[spriteId].invisible = TRUE;
-    return spriteId;
+    return CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 // For Confirm and Cancel when both are present
 static u8 CreateSmallPokeballButtonSprite(u8 x, u8 y)
 {
-    u8 spriteId = CreateSprite(&sSpriteTemplate_MenuPokeballSmall, x, y, 8);
-
-    gSprites[spriteId].invisible = TRUE;
-    return spriteId;
-}
-
-static void PartyMenuStartSpriteAnim(u8 spriteId, u8 animNum)
-{
-    StartSpriteAnim(&gSprites[spriteId], animNum);
-}
-
-// Might explain the large blank section in gPartyMenuPokeballSmall_Gfx
-// At the very least this is how the unused anim cmds for sSpriteAnimTable_MenuPokeballSmall were meant to be accessed
-static void UNUSED SpriteCB_BounceConfirmCancelButton(u8 spriteId, u8 spriteId2, u8 animNum)
-{
-    if (animNum == 0)
-    {
-        StartSpriteAnim(&gSprites[spriteId], 2);
-        StartSpriteAnim(&gSprites[spriteId2], 4);
-        gSprites[spriteId].y2 = 0;
-        gSprites[spriteId2].y2 = 0;
-    }
-    else
-    {
-        StartSpriteAnim(&gSprites[spriteId], 3);
-        StartSpriteAnim(&gSprites[spriteId2], 5);
-        gSprites[spriteId].y2 = -4;
-        gSprites[spriteId2].y2 = 4;
-    }
-}
-
-static void LoadPartyMenuPokeballGfx(void)
-{
-    LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeball);
-    LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);
-    LoadSpritePalette(&sSpritePalette_MenuPokeball);
+    return CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-    {
-        menuBox->statusSpriteId = CreateSprite(&gSpriteTemplate_StatusIcons, menuBox->spriteCoords[4], menuBox->spriteCoords[5], 0);
-        SetPartyMonAilmentGfx(mon, menuBox);
-    }
+        menuBox->statusSpriteId = CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 static void CreatePartyMonStatusSpriteParameterized(enum Species species, u8 status, struct PartyMenuBox *menuBox)
 {
     if (species != SPECIES_NONE)
-    {
-        menuBox->statusSpriteId = CreateSprite(&gSpriteTemplate_StatusIcons, menuBox->spriteCoords[4], menuBox->spriteCoords[5], 0);
-        UpdatePartyMonAilmentGfx(status, menuBox);
-        gSprites[menuBox->statusSpriteId].oam.priority = 0;
-    }
+        menuBox->statusSpriteId = CreateInvisibleSprite(SpriteCallbackDummy);
 }
 
 static void SetPartyMonAilmentGfx(struct Pokemon *mon, struct PartyMenuBox *menuBox)
@@ -4393,19 +4073,11 @@ static void SetPartyMonAilmentGfx(struct Pokemon *mon, struct PartyMenuBox *menu
     UpdatePartyMonAilmentGfx(GetMonAilment(mon), menuBox);
 }
 
+// Kuronia: the state's tag on the plate. The sprite is never seen, which the code reads as "show the level".
 static void UpdatePartyMonAilmentGfx(u8 status, struct PartyMenuBox *menuBox)
 {
-    switch (status)
-    {
-    case AILMENT_NONE:
-    case AILMENT_PKRS:
-        gSprites[menuBox->statusSpriteId].invisible = TRUE;
-        break;
-    default:
-        StartSpriteAnim(&gSprites[menuBox->statusSpriteId], status - 1);
-        gSprites[menuBox->statusSpriteId].invisible = FALSE;
-        break;
-    }
+    KParty_DrawState(menuBox->windowId, status);
+    CopyWindowToVram(menuBox->windowId, COPYWIN_GFX);
 }
 
 void LoadPartyMenuAilmentGfx(void)

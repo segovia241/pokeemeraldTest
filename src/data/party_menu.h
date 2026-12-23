@@ -1,7 +1,7 @@
 static const struct BgTemplate sPartyMenuBgTemplates[] =
 {
     {
-        .bg = 0,
+        .bg = 0,                // Kuronia: the chosen Pokemon's plate (see kuronia_party.h for the four of them)
         .charBaseIndex = 0,
         .mapBaseIndex = 31,
         .screenSize = 0,
@@ -11,7 +11,7 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
     },
     {
         .bg = 1,
-        .charBaseIndex = 2,     // Kuronia: the backdrop's tiles apart from the windows' (see kuronia_party.h)
+        .charBaseIndex = 2,     // the regions' tiles apart from the windows'
         .mapBaseIndex = 30,
         .screenSize = 0,
         .paletteMode = 0,
@@ -27,23 +27,32 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
         .priority = 0,
         .baseTile = 0
     },
+    {
+        .bg = 3,                // strip and foot
+        .charBaseIndex = 0,
+        .mapBaseIndex = 27,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 1,
+        .baseTile = 0
+    },
 };
 
-// Kuronia: every place of the party is the same plate (include/kuronia_party.h), so both entries are alike.
-// Of each rectangle only what the code still reads is kept true: where the name and the level are printed, and
-// the gauge's fill.
+// Kuronia: one plate for whoever is chosen (include/kuronia_party.h), so both entries are alike. Of each
+// rectangle only what the code still reads is kept true: where the name and the level are printed, and the
+// gauge's fill.
 #define KPARTY_INFO_RECTS                                           \
     {                                                               \
         BlitBitmapToPartyWindow_RightColumn,                        \
         {                                                           \
-            41,  2, 64, 16, /* Nickname */                          \
-             8, 25, 40, 16, /* Level */                             \
-           104,  0,  8, 16, /* Gender (drawn by KParty_DrawGender) */ \
-            56, 24, 64, 16, /* HP (drawn by KParty_DrawHpNumbers) */  \
-            56, 24, 64, 16, /* Max HP (the same) */                 \
+             7,  1, 72, 16, /* Nickname */                          \
+             6, 17, 32, 16, /* Level */                             \
+            80,  0,  8, 16, /* Gender (drawn by KParty_DrawGender) */ \
+            24, 40, 72, 16, /* HP (drawn by KParty_DrawHpNumbers) */  \
+            24, 40, 72, 16, /* Max HP (the same) */                 \
             KPARTY_GAUGE_X, KPARTY_GAUGE_Y, KPARTY_GAUGE_W, 3 /* HP bar */ \
         },                                                          \
-        42, 17, 64, 16      /* Description text (e.g. NO USE) */    \
+        6, 33, 84, 16       /* Description text (e.g. NO USE) */    \
     }
 
 static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =
@@ -56,15 +65,16 @@ static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =
 // Each layout array has an array for each of the 6 party slots
 // The array for each slot has the sprite coords of its various sprites in the following order
 // Pokémon icon (x, y), held item (x, y), status condition (x, y), menu Poké Ball (x, y)
-// Kuronia: the same for every layout, from where each plate stands (its corner at (2, 1) of its window).
+// Kuronia: the same for every layout: each icon on its plate of the strip (KParty_GetIconPos), the held item's
+// mark at its foot. The other two are not shown.
 #define KPARTY_SPRITE_COORDS \
     { \
-        { 21,  14,  31,  24,  23,  31,  21,  14}, \
-        {141,  22, 151,  32, 143,  39, 141,  22}, \
-        { 21,  54,  31,  64,  23,  71,  21,  54}, \
-        {141,  62, 151,  72, 143,  79, 141,  62}, \
-        { 21,  94,  31, 104,  23, 111,  21,  94}, \
-        {141, 102, 151, 112, 143, 119, 141, 102}, \
+        { 22, 10,  33, 20, 0, 0, 0, 0}, \
+        { 61, 10,  72, 20, 0, 0, 0, 0}, \
+        {100, 10, 111, 20, 0, 0, 0, 0}, \
+        {139, 10, 150, 20, 0, 0, 0, 0}, \
+        {178, 10, 189, 20, 0, 0, 0, 0}, \
+        {217, 10, 228, 20, 0, 0, 0, 0}, \
     }
 
 static const u8 sPartyMenuSpriteCoords[PARTY_LAYOUT_COUNT][PARTY_SIZE][4 * 2] =
@@ -82,8 +92,8 @@ static const u8 sPartyMenuSpriteCoords[PARTY_LAYOUT_COUNT][PARTY_SIZE][4 * 2] =
 // Text colors for BG, FG, and Shadow in that order
 static const u8 sFontColorTable[][3] =
 {
-    {TEXT_COLOR_TRANSPARENT, 6, 7},  // Default: white with a dark edge, in a plate's palette (tools/kuronia/party_screen.py)
-    {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_GREEN},      // Unused
+    {TEXT_COLOR_TRANSPARENT, 6, 7},  // Default: white with a dark edge, in the plate's palette (tools/kuronia/party_screen.py)
+    {TEXT_COLOR_TRANSPARENT, 11, 7}, // Kuronia: the level, in the gauge's yellow
     {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_2,  TEXT_DYNAMIC_COLOR_3},  // Gender symbol
     {TEXT_COLOR_WHITE,       TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_LIGHT_GRAY}, // Selection actions
     {TEXT_COLOR_WHITE,       TEXT_COLOR_BLUE,       TEXT_COLOR_LIGHT_BLUE}, // Field moves
@@ -91,63 +101,63 @@ static const u8 sFontColorTable[][3] =
     {TEXT_COLOR_WHITE,       TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_RED},  // Move relearner
 };
 
-// Kuronia: one arrangement for every layout: two columns of plates, the right one a row of tiles lower. The
-// first window takes the tiles the old backdrop had (1 to 0x4E), the rest those of the old windows.
+// Kuronia: one arrangement for every layout (include/kuronia_party.h). The windows take the tiles the six plates
+// had: 1 to 0x4E and 0x63 to 0x1DE (the boxes' frame is at 0x4F).
 static const struct WindowTemplate sKuroniaPartyMenuWindowTemplate[] =
 {
-    { // Party mon 1
-        .bg = 0,
+    [KPARTY_WIN_PLATE] = {
+        .bg = KPARTY_BG_PLATE,
         .tilemapLeft = 0,
         .tilemapTop = 0,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 3,
-        .baseBlock = 0x1,
-    },
-    { // Party mon 2
-        .bg = 0,
-        .tilemapLeft = 15,
-        .tilemapTop = 1,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 4,
+        .width = KPARTY_PLATE_W,
+        .height = KPARTY_PLATE_H,
+        .paletteNum = KPARTY_PAL_PLATE,
         .baseBlock = 0x63,
     },
-    { // Party mon 3
-        .bg = 0,
+    [KPARTY_WIN_SCRATCH] = {    // never put on the map
+        .bg = KPARTY_BG_PLATE,
         .tilemapLeft = 0,
-        .tilemapTop = 5,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 5,
-        .baseBlock = 0xAE,
+        .tilemapTop = 16,
+        .width = KPARTY_PLATE_W,
+        .height = KPARTY_PLATE_H,
+        .paletteNum = KPARTY_PAL_SCRATCH,
+        .baseBlock = 0xB7,
     },
-    { // Party mon 4
-        .bg = 0,
-        .tilemapLeft = 15,
-        .tilemapTop = 6,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 6,
-        .baseBlock = 0xF9,
-    },
-    { // Party mon 5
-        .bg = 0,
+    [KPARTY_WIN_STRIP] = {
+        .bg = KPARTY_BG_BASE,
         .tilemapLeft = 0,
-        .tilemapTop = 10,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 7,
-        .baseBlock = 0x144,
+        .tilemapTop = 0,
+        .width = 30,
+        .height = 4,
+        .paletteNum = KPARTY_PAL_STRIP,
+        .baseBlock = 0x10B,
     },
-    { // Party mon 6
-        .bg = 0,
-        .tilemapLeft = 15,
-        .tilemapTop = 11,
-        .width = KPARTY_WINDOW_W,
-        .height = KPARTY_WINDOW_H,
-        .paletteNum = 8,
-        .baseBlock = 0x18F,
+    [KPARTY_WIN_FOOT] = {
+        .bg = KPARTY_BG_BASE,
+        .tilemapLeft = 0,
+        .tilemapTop = 18,
+        .width = 30,
+        .height = 2,
+        .paletteNum = KPARTY_PAL_FOOT,
+        .baseBlock = 0x1,
+    },
+    [4] = {     // these two only keep WIN_MSG at its number
+        .bg = KPARTY_BG_BASE,
+        .tilemapLeft = 30,
+        .tilemapTop = 0,
+        .width = 1,
+        .height = 1,
+        .paletteNum = KPARTY_PAL_FOOT,
+        .baseBlock = 0x3E,
+    },
+    [5] = {
+        .bg = KPARTY_BG_BASE,
+        .tilemapLeft = 31,
+        .tilemapTop = 0,
+        .width = 1,
+        .height = 1,
+        .paletteNum = KPARTY_PAL_FOOT,
+        .baseBlock = 0x3F,
     },
     [WIN_MSG] = {
         .bg = 2,
@@ -161,45 +171,12 @@ static const struct WindowTemplate sKuroniaPartyMenuWindowTemplate[] =
     DUMMY_WIN_TEMPLATE
 };
 
-static const struct WindowTemplate sCancelButtonWindowTemplate =
-{
-    .bg = 0,
-    .tilemapLeft = 24,
-    .tilemapTop = 17,
-    .width = 6,
-    .height = 2,
-    .paletteNum = 3,
-    .baseBlock = 0x3D4,
-};
-
-static const struct WindowTemplate sMultiCancelButtonWindowTemplate =
-{
-    .bg = 0,
-    .tilemapLeft = 24,
-    .tilemapTop = 18,
-    .width = 6,
-    .height = 2,
-    .paletteNum = 3,
-    .baseBlock = 0x3D4,
-};
-
-static const struct WindowTemplate sConfirmButtonWindowTemplate =
-{
-    .bg = 0,
-    .tilemapLeft = 24,
-    .tilemapTop = 16,
-    .width = 6,
-    .height = 2,
-    .paletteNum = 3,
-    .baseBlock = 0x3E0,
-};
-
 static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
-    .width = 21,
+    .tilemapLeft = 3,
+    .tilemapTop = 18,
+    .width = 19,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x24F,
@@ -208,8 +185,8 @@ static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
+    .tilemapLeft = 3,
+    .tilemapTop = 18,
     .width = 16,
     .height = 2,
     .paletteNum = 15,
@@ -219,9 +196,9 @@ static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
-    .width = 20,
+    .tilemapLeft = 3,
+    .tilemapTop = 18,
+    .width = 19,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x299,
@@ -230,8 +207,8 @@ static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
+    .tilemapLeft = 3,
+    .tilemapTop = 18,
     .width = 18,
     .height = 2,
     .paletteNum = 15,
@@ -241,8 +218,8 @@ static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
 static const struct WindowTemplate sWhichMoveMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 1,
-    .tilemapTop = 17,
+    .tilemapLeft = 3,
+    .tilemapTop = 18,
     .width = 16,
     .height = 2,
     .paletteNum = 15,

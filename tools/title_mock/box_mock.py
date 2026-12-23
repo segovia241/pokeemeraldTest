@@ -272,10 +272,82 @@ def v4(state):
         im.alpha_composite(icon('gardevoir', 1), (3 + 3 + 29 + 4, 3 + 20 + 10 - 16)); hand(im, 3 + 3 + 29 + 24, 3 + 20 + 10 + 2, (72, 132, 240))
     return finish(im)
 
+# --- a fifth: the fourth with the color taken down (the wallpapers washed toward the screen's grey-blue, one accent,
+# the Pokemon the only strong colors) and Black 2's kind of cursor: a gloved hand over the place, edged in the
+# mode's color, that closes when it carries something (the game's own hand's shapes, in white). ------------------
+
+def glove(frame, color):
+    src = Image.open('graphics/pokemon_storage/hand_cursor.png').convert('RGBA').crop((0, frame * 32, 32, frame * 32 + 32)); a = np.asarray(src).copy(); bg = tuple(a[0, 0])
+    out = np.zeros_like(a)
+    for y in range(32):
+        for x in range(32):
+            c = tuple(a[y, x])
+            if c == bg: continue
+            lum = (int(c[0]) + int(c[1]) + int(c[2])) / 3
+            out[y, x] = (tuple(int(v * 0.55) for v in color) if lum < 110 else (214, 220, 232) if lum < 190 else (255, 255, 255)) + (255,)
+    return Image.fromarray(out)
+
+def muted(wall, keep=0.42):
+    art = Image.open(W + 'wallpaper_%02d.png' % wall).convert('RGBA').crop((0, 11, 168, 153)); a = np.asarray(art).astype(float)
+    g = a[..., :3].mean(axis=2, keepdims=True); a[..., :3] = (a[..., :3] * 0.5 + g * 0.5) * keep + np.array([214, 224, 238]) * (1 - keep); return Image.fromarray(a.astype(np.uint8))
+
+def calm_box(im, x, y, wall, name, cursor=None, held=None, mode=(232, 72, 72)):
+    d = ImageDraw.Draw(im); d.rounded_rectangle((x - 2, y + 24, x + 169, y + 143), 4, fill=(120, 136, 168)); im.alpha_composite(muted(wall), (x, y)); d = ImageDraw.Draw(im)
+    tw = m.width(name); d.rounded_rectangle((x + 84 - tw // 2 - 6, y + 5, x + 84 + tw // 2 + 6, y + 18), 3, fill=(250, 252, 255), outline=(140, 160, 200)); m.text(im, x + 84 - tw // 2, y + 4, name, 'small', L_INK)
+    d = ImageDraw.Draw(im)
+    for ax, sgn in ((x + 12, -1), (x + 156, 1)): d.polygon([(ax + 5 * sgn, y + 12), (ax - 3 * sgn, y + 6), (ax - 3 * sgn, y + 18)], fill=(250, 252, 255), outline=(90, 110, 150))
+    gy = y + 22
+    for i, mon in enumerate(BOX):
+        cx = x + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
+    if cursor is not None:
+        cx = x + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(glove(0, mode), (cx + 2, cy - 22))
+
+def calm_info(im, x, y, folder='gardevoir', name='Gardevoir', level='Lv.45', types=('psychic', 'fairy')):
+    w = 62; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 139), 5, fill=L_PANEL, outline=(150, 168, 204))
+    m.text(im, x + 5, y + 1, name, 'small', L_INK); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (x + w - 11, y + 4)); d = ImageDraw.Draw(im)
+    d.rectangle((x + 1, y + 16, x + w - 1, y + 82), fill=(232, 238, 247)); d.polygon([(x + 40, y + 16), (x + w - 1, y + 16), (x + w - 1, y + 82), (x + 8, y + 82)], fill=(222, 230, 243)); d.ellipse((x + 8, y + 70, x + 54, y + 81), fill=(204, 214, 232))
+    im.alpha_composite(dg.front(folder), (x - 1, y + 17))
+    m.text(im, x + 5, y + 83, level, 'small', L_INK)
+    for j, typ in enumerate(types): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % typ).convert('RGBA'), (x + 5 + j * 17, y + 96))
+    d = ImageDraw.Draw(im); d.line((x + 5, y + 114, x + w - 5, y + 114), fill=L_GRID); m.text(im, x + 5, y + 113, 'Leftovers', 'small', L_INK); m.text(im, x + 5, y + 124, 'Naughty', 'small', L_SOFT)
+
+def calm_tray(im, x, y, cursor=1):
+    w = 62; d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 139), 5, fill=L_PANEL, outline=(150, 168, 204)); m.text(im, x + w // 2 - m.width('Party') // 2, y + 1, 'Party', 'small', L_INK)
+    d = ImageDraw.Draw(im); d.line((x + 5, y + 15, x + w - 5, y + 15), fill=L_GRID)
+    for i, mon in enumerate(PARTY):
+        col, row = i % 2, i // 2; px = x + 3 + col * 29; py = y + 20 + row * 30 + col * 10; on = i == cursor; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((px, py, px + 27, py + 25), 4, fill=(214, 226, 244) if on else (236, 241, 249), outline=(90, 120, 180) if on else (196, 208, 228))
+        im.alpha_composite(icon(*mon), (px - 2, py - 6))
+    d = ImageDraw.Draw(im); yy = y + 118; d.line((x + 5, yy - 2, x + w - 5, yy - 2), fill=L_GRID); m.text(im, x + 5, yy - 3, NAMES[cursor], 'small', L_INK); m.text(im, x + 5, yy + 8, 'Lv.%d' % LEVELS[cursor], 'small', L_SOFT)
+
+def calm_foot(im, mode=0, party=False):
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=(44, 58, 92)); d.line((0, 146, 240, 146), fill=(150, 168, 204)); x = 6
+    for i, c in enumerate(((232, 72, 72), (72, 132, 240), (60, 180, 100))):
+        on = i == mode; d.rounded_rectangle((x, 149, x + 10, 158), 2, fill=c if on else mix((44, 58, 92), c, 0.4), outline=(255, 255, 255) if on else mix((44, 58, 92), c, 0.65))
+        x += 13
+    x += 4
+    for key, what, lit in (('SEL', 'Cursor', False), ('START', 'Party', party), ('B', 'Close', False)):
+        w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (92, 108, 148)); m.text(im, x + 3, 146, key, 'small', (44, 58, 92) if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (226, 232, 244)); x += w + m.width(what) + 9
+
+def calm_backdrop():
+    im = Image.new('RGBA', (240, 160), (226, 232, 242, 255)); d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=(216, 224, 237))
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(216, 224, 237))
+    d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(214, 222, 237)); d.line((168, 0, 104, 160), fill=(170, 190, 224), width=2); return im
+
+def v5(state):
+    im = calm_backdrop()
+    if state == 0: calm_info(im, 3, 3, 'eevee', 'Eevee', 'Lv.20', ('normal',)); calm_box(im, 69, 2, 0, 'BOX 1', cursor=8); calm_foot(im, 0, False)
+    else:
+        calm_tray(im, 3, 3, cursor=1); calm_box(im, 69, 2, 12, 'FAVORITES', cursor=None, held=2); calm_foot(im, 1, True)
+        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 16)); im.alpha_composite(glove(3, (72, 132, 240)), (px + 2, py - 34))
+    return finish(im)
+
 if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
-    for i in range(2): sheet.paste(v3(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto_v3.png')
-    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i in range(2): sheet.paste(v4(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_boceto_v4.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
+    for i in range(2): sheet.paste(v5(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')

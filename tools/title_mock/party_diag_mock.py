@@ -150,15 +150,80 @@ def stairs(chosen=2, team=TEAM, message='Choose a Pokémon.'):
     m.text(im, 8, 144, message, 'small', (236, 240, 248)); p.plate(im, 178, 145, 58, 14, 'normal', cut=4); m.text(im, 190, 144, 'Cancel', 'small', (255, 255, 255), (0, 16, 32))
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
+def clip(poly, a, b, c, keep_less):
+    """The part of a polygon where a*x + b*y <= c (or >= c)."""
+    out = []; n = len(poly)
+    for i in range(n):
+        p0, p1 = poly[i], poly[(i + 1) % n]; v0 = a * p0[0] + b * p0[1] - c; v1 = a * p1[0] + b * p1[1] - c
+        if not keep_less: v0, v1 = -v0, -v1
+        if v0 <= 0: out.append(p0)
+        if (v0 < 0 < v1) or (v1 < 0 < v0):
+            t = v0 / (v0 - v1); out.append((p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t))
+    return out
+
+def centroid(poly):
+    area = cx = cy = 0
+    for i in range(len(poly)):
+        x0, y0 = poly[i]; x1, y1 = poly[(i + 1) % len(poly)]; f = x0 * y1 - x1 * y0; area += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
+    return cx / (3 * area), cy / (3 * area)
+
+def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
+    """The screen cut by five parallel lines running from lower left to upper right: the first of the party has the
+    upper left corner and the last the lower right one, both triangles, and the four between them are bands. Each
+    has the same share of the screen but the chosen one, which has `weight` shares and shows its data."""
+    W, Hh = 240, HC; k = W / Hh; dark = (8, 10, 18)
+    im = Image.new('RGBA', (240, 160), dark + (255,)); n = len(team)
+    shares = [weight if i == chosen else 1.0 for i in range(n)]; total = sum(shares); f = 0; bounds = [0.0]
+    for sh in shares:
+        f += sh / total; by_area = W * (2 * f) ** 0.5 if f <= 0.5 else 2 * W - W * (2 * max(0.0, 1 - f)) ** 0.5
+        bounds.append((by_area + 2 * W * f) / 2)       # between equal areas (thin bands, large corners) and equal widths (the reverse)
+    rect = [(0, 0), (W, 0), (W, Hh), (0, Hh)]; over = []
+    for i in range(n):
+        name, lv, hp, mx, folder, types, gender, state = team[i]; on = i == chosen; fainted = hp == 0
+        poly = clip(clip(rect, 1, k, bounds[i], False), 1, k, bounds[i + 1], True); gx, gy = centroid(poly)
+        base = mix(dark, TYPE[types[0]], 0.70 if on else 0.36)
+        if fainted: base = (150, 28, 34) if on else (70, 16, 20)
+        mask = Image.new('L', (240, 160), 0); ImageDraw.Draw(mask).polygon(poly, fill=255)
+        layer = Image.new('RGBA', (240, 160), base + (255,)); d = ImageDraw.Draw(layer)
+        # two tones: the half of the region toward the lower right is deeper
+        mid = (bounds[i] + bounds[i + 1]) / 2; d.polygon(clip(rect, 1, k, mid, False), fill=mix(base, dark, 0.28))
+        pic = front(folder)
+        if on:
+            # along the band: the picture toward the lower left, its data toward the upper right
+            ux, uy = k / (1 + k * k) ** 0.5, -1 / (1 + k * k) ** 0.5
+            sx = int(min(max(gx - ux * 34, 34), W - 34)); sy = int(min(max(gy - uy * 34, 34), Hh - 34))
+            px = int(min(max(gx + ux * 46 - 40, 4), W - 86)); py = int(min(max(gy + uy * 46 - 22, 4), Hh - 50))
+            if abs(px + 40 - sx) < 70 and abs(py + 20 - sy) < 46: px = sx + 36 if sx < W / 2 else sx - 118       # never over the picture
+            px = min(max(px, 4), W - 86)
+            d.ellipse((sx - 34, sy + 16, sx + 34, sy + 32), fill=mix(base, dark, 0.55)); over.append((pic, (sx - 32, sy - 32), (px, py), team[i]))
+        else:
+            a = np.asarray(pic).astype(float); a[..., :3] = (a[..., :3].mean(axis=2, keepdims=True) * 0.55) if fainted else a[..., :3] * 0.66
+            layer.alpha_composite(Image.fromarray(a.astype(np.uint8)), (int(gx) - 32, int(gy) - 32))
+        im.paste(layer, (0, 0), mask)
+    d = ImageDraw.Draw(im)
+    for i in range(1, n):       # the cuts: a dark gap with a thin line, bright on both sides of the chosen one
+        t = bounds[i]; line = clip([(-50, -50), (300, -50), (300, 300), (-50, 300)], 1, k, t, True); seg = [(t, 0), (0, t / k)]
+        d.line(seg, fill=(4, 6, 10), width=3); d.line(seg, fill=(232, 255, 255) if i in (chosen, chosen + 1) else (36, 52, 78))
+    for pic, at, (px, py), mon in over:
+        name, lv, hp, mx, folder, types, gender, state = mon
+        im.alpha_composite(pic, at); d = ImageDraw.Draw(im)
+        # its data on a small dark plate: name, gender, level, state, Kuronia's HP
+        d.rounded_rectangle((px + 1, py + 2, px + 83, py + 47), 3, fill=(2, 4, 8)); d.rounded_rectangle((px, py, px + 82, py + 45), 3, fill=(10, 14, 24), outline=mix(TYPE[types[0]], (255, 255, 255), 0.55))
+        m.text(im, px + 5, py, name, 'normal', (255, 255, 255), (0, 16, 32))
+        if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (px + 71, py + 3))
+        m.text(im, px + 5, py + 13, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
+        if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (px + 46, py + 17))
+        lab = p.hp_label('HP'); im.alpha_composite(lab, (px + 4, py + 27)); d = ImageDraw.Draw(im)
+        bx = px + 5 + lab.width; d.rectangle((bx, py + 28, bx + 56, py + 32), fill=(16, 16, 16)); d.rectangle((bx + 1, py + 29, bx + 55, py + 31), fill=(156, 148, 156))
+        if hp: d.rectangle((bx + 1, py + 29, bx + 1 + max(1, 54 * hp // mx), py + 31), fill=(0, 220, 70) if hp * 2 > mx else (240, 200, 0) if hp * 5 > mx else (240, 50, 60))
+        num = p.digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (px + 79 - num.width, py + 35))
+    d = ImageDraw.Draw(im); d.rectangle((0, HC, 240, 160), fill=(8, 10, 18)); d.line((0, HC, 240, HC), fill=(60, 150, 230))
+    m.text(im, 8, 144, message, 'small', (236, 240, 248)); p.plate(im, 178, 145, 58, 14, 'normal', cut=4); m.text(im, 190, 144, 'Cancel', 'small', (255, 255, 255), (0, 16, 32))
+    return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
+
 def main():
-    # three ways to be diagonal, to choose from: 1 leaning strips, 2 bands at 45 degrees, 3 cards down a diagonal
-    makers = [lambda sel: frame(sel, tilt=0.35), lambda sel: frame(sel, slant=1.0, tilt=0.5, narrow=27), lambda sel: stairs(sel)]
-    out = Image.new('RGB', (488 * 3 + 8, 24 + 320 + 8 + 160 + 8), (18, 18, 22))
-    for k, make in enumerate(makers):
-        x = 8 + k * 488
-        tag = Image.new('RGB', (40, 12), (18, 18, 22)); m.text(tag, 2, -2, 'Opcion %d' % (k + 1), 'small', (250, 214, 90)); out.paste(tag.resize((80, 24), Image.NEAREST), (x, 0))
-        out.paste(make(2).resize((480, 320), Image.NEAREST), (x, 24))
-        out.paste(make(0), (x, 352)); out.paste(make(5), (x + 240, 352))
+    out = Image.new('RGB', (720 + 8 + 240 + 16, 512), (18, 18, 22)); out.paste(corners(2).resize((720, 480), Image.NEAREST), (8, 8))
+    for j, sel in enumerate((0, 5, 3)): out.paste(corners(sel), (736, 8 + j * 168))
     out.save('previews/menu/equipo_diagonal_boceto.png')
 
 if __name__ == '__main__':

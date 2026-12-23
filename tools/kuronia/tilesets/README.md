@@ -14,10 +14,24 @@ y copiarse a `/tmp/kt` (`python3 -I /tmp/kt/town.py`).
 Un solo par de tilesets en formato Esmeralda (512/512 tiles, 6+7 paletas), con las paletas de los propios paquetes:
 `remaster_general` (primario, para cualquier mapa: naturaleza de GS; Centro, Tienda, Gimnasio y mobiliario de Ikarus)
 y `remaster_littleroot` (secundario: casas, laboratorio). Bocetos: `previews/mapa/{villa_raiz_remasterizada,tileset_fusion}.png`.
-La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mantiene 36x41 y las coordenadas de puertas,
-disparadores y salida. **Falta** (tras el visto bueno): escribir los ficheros del juego, el borde, y mover los carteles
-de las casas a los buzones: (2,8)->(7,8) y (17,8)->(12,8) en coordenadas del pueblo (sumar 8,5).
-Pendiente en el primario: el borde de río (GS 8-10, 104-106) tiene algún color aproximado.
+La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mide 36x32: el pueblo original de 20x20 con 8 celdas de bosque a los lados, 5 arriba y 7 abajo.
+**Falta** (tras el visto bueno): escribir los ficheros del juego, el borde y `map.json`. Posiciones en coordenadas del
+pueblo (sumar 8,5): puertas (5,8) (14,8) (7,16); carteles (7,8) (12,8), pueblo (13,12), laboratorio (5,17); chico (14,17).
+Revisar `scripts.inc` de Villa Raíz (salida del laboratorio) porque la puerta vuelve a su sitio original.
+
+### Cómo mapear (visto en los mapas que publicó Hoenn Adventures)
+
+Solo se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, página 3); no se copió ni arte ni trazado.
+
+1. Compacto: los edificios casi se tocan con el bosque; nada de campos vacíos ni pasillos largos.
+2. El camino cambia de ancho, se escalona una celda cada pocas y acaba en muñones ante las puertas.
+3. El cruce es una plaza, con el cartel en una isla de césped.
+4. El borde del bosque entra y sale; árboles sueltos pegados a casas y orillas.
+5. El agua es irregular, en una esquina, y el bosque la cierra.
+6. Sombra a la derecha de los edificios.
+7. Flores, rocas y arbustos en grupos de 2 o 3, junto a algo; nunca repartidos por igual.
+
+Pendiente en el primario: el borde del mar (GS 104-106) tiene algún color aproximado.
 
 ## Créditos (obligatorios si se usan)
 

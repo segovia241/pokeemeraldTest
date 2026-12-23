@@ -4,6 +4,7 @@ V3.2 (buildings, furniture), and Littleroot Town redrawn with it.
 
 primary/remaster_general: reusable by any outdoor map (nature, Center, Mart, Gym).
 secondary/remaster_littleroot: the houses, the lab and what only the town uses.
+Its layout follows what Hoenn Adventures' published maps teach (see README).
 Colours are never invented: every palette is one of the packs' own.
 
   remaster.py OUT_DIR [--write POKEEMERALD]   (sources: see README.md)
@@ -15,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ik
 PACK = '/tmp/dl/pack/GBA-Tileset-Patches/GS Chronicles Tilesets/'
 T = -1
-OX, OY, W, H = 8, 5, 36, 41
+OX, OY, W, H = 8, 5, 36, 32
 
 def v555(a):
     a = np.asarray(a.convert('RGB') if isinstance(a, Image.Image) else a).astype(int) >> 3
@@ -117,6 +118,9 @@ GYM = [R(496, 7), R(504, 7), R(512, 7), R(520, 7), [528, 529, 530, 489, 532, 533
 gsid = {}
 # The pond's rim shares no palette with its water: water below, rim (and its grass) above.
 POND = (229, 230, 231, 237, 239, 245, 246, 247)
+SHORE = (8, 9, 10, 16, 18, 25, 32)
+BLUES = list(np.unique(gs(17)))
+shore = lambda i: np.where(np.isin(gs(i), BLUES), T, gs(i))
 rim = lambda i: np.where(gs(i) == gs(238)[8, 8], T, gs(i))
 def behaviour(i):
     if i in (17, 96, 238, 113, 121): return WATER
@@ -125,7 +129,8 @@ def behaviour(i):
 for row in GS_ROWS:
     for i in row:
         b = gs(i)
-        if i in POND: gsid[i] = ts.add(gs(238), rim(i), NONE, 0)
+        if i in SHORE: gsid[i] = ts.add(gs(17), shore(i), NONE, 0)
+        elif i in POND: gsid[i] = ts.add(gs(238), rim(i), NONE, 0)
         else: gsid[i] = ts.add(GRASS, flower(i) if i in (4, 26, 46, 334) else cut(b), NONE, 0, behaviour(i))
 n_gs = len(ts.meta[0])
 IK_ROWS = [[50, 57, 67, 75, 92, 100, 76, 82], [176, 177, 99, 107]]
@@ -138,6 +143,7 @@ print('primary: tiles', len(ts.tiles[0]), 'metatiles', len(ts.meta[0]), '| off p
 # --- Littleroot --------------------------------------------------------------
 ground = np.tile(GRASS, (H, W)); cover = np.full((H * 16, W * 16), T); over = cover.copy()
 solid = set(); water = set()
+wood = set()
 def at(x, y): return slice((y + OY) * 16, (y + OY) * 16 + 16), slice((x + OX) * 16, (x + OX) * 16 + 16)
 inside = lambda x, y: -OX <= x < W - OX and -OY <= y < H - OY
 def put(layer, x, y, b):
@@ -146,6 +152,7 @@ def obj(img, x, y, solid_from, over_to):
     """img's cells at (x, y): rows < over_to are drawn over the player, rows >= solid_from block."""
     for r in range(img.shape[0] // 16):
         for c in range(img.shape[1] // 16):
+            assert (x + c, y + r) not in wood or r < over_to, f'something stands in the wood at {(x + c, y + r)}'
             b = img[r * 16:r * 16 + 16, c * 16:c * 16 + 16]
             if (b == T).all(): continue
             put(over if r < over_to else cover, x + c, y + r, b)
@@ -168,19 +175,31 @@ done = set()
 box = lambda x0, y0, x1, y1: {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 LIGHT = [5, 6, 13, 14, 21, 22, 23, 29, 30, 31, 37, 38, 39]
 SAND = [86, 87, 92, 93, 94, 95, 100, 101, 102, 103, 109, 110, 111]
-light = box(0, 13, 6, 20) | box(1, 12, 5, 21) | box(11, 12, 18, 17) | box(3, 27, 16, 30)| box(5, 26, 14, 31)
-sand = box(10, -5, 11, 11) | box(3, 9, 16, 11) | box(7, 11, 9, 27) | box(7, 25, 14, 27)
+SIGN = (13, 12)
+# The path never runs straight for long: it steps one cell, widens into a square
+# around the town's sign and ends in stubs at the doors.
+sand = (box(10, -5, 11, 9) | box(9, 1, 11, 3) | box(10, 5, 12, 6) | box(4, 9, 15, 10) | box(3, 10, 8, 11) | box(14, 9, 17, 10)
+        | box(9, 9, 12, 12) | box(11, 9, 15, 14) | box(11, 14, 13, 18) | box(12, 15, 14, 17) | box(6, 17, 12, 18) | box(7, 17, 8, 18))
+sand -= {SIGN}
+light = box(-1, 11, 1, 14) | box(0, 13, 2, 16)
 light -= {(x + a, y + b) for x, y in sand for a in (-1, 0, 1) for b in (-1, 0, 1)}
 area(light, LIGHT, 30); area(sand, SAND, 103)
 
-def clearing(x, y):
-    for cx, cy, rx, ry in ((9.5, 6.5, 11.5, 7.0), (9.5, 13.0, 11.5, 6.0), (9.5, 20.5, 10.8, 11.0)):
-        a = math.atan2(y - cy, x - cx); k = 1 + .06 * math.sin(3 * a + cx) + .04 * math.sin(5 * a + cy)
-        if ((x - cx) / rx / k) ** 2 + ((y - cy) / ry / k) ** 2 <= 1: return True
-    return False
+# The lake fills a corner, with a step in its shore; the wood closes it at the south.
+lake = box(17, 13, 19, 14) | box(15, 15, 19, 18)
+for x, y in sorted(lake):
+    w = lambda a, b: (x + a, y + b) in lake or y + b > 18
+    n, e, o = w(0, -1), w(1, 0), w(-1, 0)
+    i = 8 if not n and not o else 10 if not n and not e else 9 if not n else 16 if not o else 18 if not e else 32 if not w(-1, -1) else 25 if not w(1, -1) else 0
+    ground[at(x, y)] = gs(17 if i or (x + 2 * y) % 3 == 0 else 238)
+    if i: put(cover, x, y, shore(i))
+    solid.add((x, y)); done.add((x, y)); water.add((x, y))
+
+# The wood: trees on a 2x2 grid; per row, where it opens. Its edge goes in and out.
+OPEN = {-1: (10,), 1: (6, 8, 10, 12), 3: range(2, 18, 2), 5: range(2, 20, 2), 7: range(0, 20, 2), 9: range(-2, 20, 2),
+        11: range(-2, 18, 2), 13: range(-2, 20, 2), 15: range(0, 20, 2), 17: range(4, 20, 2), 19: (6, 8, 10, 12)}
 wood = {(x, y) for x in range(-OX, W - OX, 2) for y in range(-OY - 2, H - OY + 2, 2)
-        if not (x == 10 and y < 5) and (y < 1 or not clearing(x + .5, y + .5))}
-wood -= {(x, y) for x, y in wood if (x, y + 2) not in wood and (x, y - 2) not in wood and y > 1}
+        if x not in OPEN.get(y, (10,) if y < 0 else ())}
 for x, y in sorted(wood, key=lambda p: p[1]):
     below, above = (x, y + 2) in wood, (x, y - 2) in wood
     for r, ids in ((0, (27, 28)), (1, (52, 44) if below else (35, 36))):
@@ -191,43 +210,43 @@ for x, y in sorted(wood, key=lambda p: p[1]):
             put(cover, x + c, y + r, b); solid.add((x + c, y + r))
     if not above:
         for c in (0, 1): put(over, x + c, y - 1, cut(gs((19, 20)[c])))
+corners, wood = wood, {(x + a, y + b) for x, y in wood for a in (0, 1) for b in (0, 1)}
 def tree(x, y): obj(cut(join(gs, [[19, 20], [27, 28], [35, 36]])), x, y, 1, 1)
+
+def shade(x, y0, y1):
+    """A building's shadow on the lawn at its right: 8 pixels wide, slanted at the top."""
+    px, py0, py1 = (x + OX) * 16, (y0 + OY) * 16, (y1 + OY + 1) * 16
+    lawn = np.isin(ground, list(np.unique(GRASS)) + list(np.unique(gs(2))))
+    for py in range(py0, py1):
+        n = min(8, (py - py0) // 2 + 1)
+        ground[py, px:px + n] = np.where(lawn[py, px:px + n], hexv('#5ab494'), ground[py, px:px + n])
 
 house = cut(join(ikb, [[662, 729 + 0, 730, 731, 662], R(736, 5), R(744, 5), R(752, 5), R(760, 5), R(768, 5)]), BG)
 lab = cut(join(ikb, [R(784, 5) + [662, 662], R(792, 7), R(800, 7), R(808, 7), R(816, 7)]), BG)
+lab[:, 6 * 16 + 5:] = T                                              # the lab without its side fence
 obj(house[:, ::-1], 2, 3, 2, 2); obj(house, 13, 3, 2, 2)
-obj(lab, 10, 20, 1, 1)
-solid.discard((16, 21)); solid |= {(16, y) for y in range(21, 25)}
-doors = [(5, 8), (14, 8), (13, 24)]
+obj(lab, 4, 12, 1, 1); solid.discard((10, 13)); solid |= {(10, y) for y in range(14, 17)}
+shade(7, 5, 8); shade(18, 5, 8)
+doors = [(5, 8), (14, 8), (7, 16)]
 obj(cut(join(ikb, [[99], [107]])), 7, 7, 1, 1)                       # Brendan's letterbox
 obj(cut(join(ikb, [[856], [864]])), 12, 7, 1, 1)                     # May's
-obj(cut(join(ikb, [[92], [100]])), 5, 11, 1, 1)                      # the town's board
-obj(cut(ikb(76)), 15, 25, 0, 0)                                      # the lab's plate
-lightp = ground.copy()
-for r, row in enumerate(((229, 230, 230, 231), (237, 96, 238, 239), (237, 238, 96, 239), (245, 246, 246, 247))):
-    for c, i in enumerate(row):
-        ground[at(1 + c, 14 + r)] = gs(i if i == 96 else 238)
-        if i in POND:
-            b = rim(i); g0 = cut(gs(i)) == T                          # around the rim, the ground that was there
-            b[g0] = lightp[(OY + 14 + r) * 16:(OY + 15 + r) * 16, (OX + 1 + c) * 16:(OX + 2 + c) * 16][g0]; cover[at(1 + c, 14 + r)] = b
-        solid.add((1 + c, 14 + r)); done.add((1 + c, 14 + r))
-water = {(2, 15), (3, 15), (2, 16), (3, 16)}
-fence = lambda n: cut(join(ikb, [[827] + [828] * (n - 2) + [829]]))
-obj(fence(6), 12, 16, 0, 0)
-for y in (13, 14, 15):
-    for x in range(12, 18): put(cover, x, y, flower(26 if (x + 2 * y) % 5 == 0 else 4))
-for x, y in ((3, 22), (4, 22), (3, 23), (4, 23), (5, 23), (9, 29), (10, 29), (11, 29), (9, 30), (12, 30), (0, 9), (1, 10), (17, 11)):
-    put(cover, x, y, flower(334 if (x + y) % 3 == 0 else 26))
-for x, y in ((3, 25), (5, 18), (12, 29), (18, 7)): obj(cut(ikb(50)), x, y, 0, 0)
-for x, y in ((6, 19), (4, 28)): obj(cut(ikb(57)), x, y, 0, 0)
-for x, y in ((0, 24), (8, -3)): pass
-tree(0, 3); tree(18, 17); tree(1, 24)
-# tufts and clover, in patches, where nothing else stands
-for x, y, i in [(7, 3, 2), (8, 4, 2), (3, 12, 3), (13, 11, 0)] + [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(-1, 20) for y in range(2, 32) if (x * 7 + y * 11) % 9 < 2]:
-    if i and (x, y) not in done and (cover[at(x, y)] == T).all(): ground[at(x, y)] = gs(i)
+obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign, on its bit of lawn
+obj(cut(ikb(76)), 5, 17, 0, 0)                                       # the lab's plate
+def fence(x, y, n): obj(cut(join(ikb, [[827] + [828] * (n - 2) + [829]])), x, y, 0, 0)
+fence(0, 15, 3)
+for x, y, i in ((-1, 12, 26), (0, 12, 4), (1, 12, 4), (-1, 13, 4), (0, 13, 334), (1, 13, 4), (0, 14, 4), (1, 14, 26), (2, 14, 4),
+                (18, 9, 334), (19, 9, 4), (18, 4, 4), (8, 4, 26), (7, 3, 4), (8, 19, 4), (9, 19, 26), (16, 11, 26), (4, 1, 4), (13, 2, 334)):
+    if (cover[at(x, y)] == T).all(): put(cover, x, y, flower(i))
+for x, y in ((1, 8), (12, 3), (3, 14), (12, 19), (17, 11)): obj(cut(ikb(50)), x, y, 0, 0)
+for x, y in ((-1, 10), (18, 6)): obj(cut(ikb(57)), x, y, 0, 0)
+tree(15, 12)
+# tufts and clover, in small groups, where nothing else stands
+for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(-2, 20) for y in range(1, 21) if (x // 2 * 7 + y // 2 * 11) % 5 == 0 and (x + y) % 2 == 0]:
+    s = at(x, y)
+    if (x, y) not in done and (cover[s] == T).all() and (ground[s] == GRASS).all(): ground[s] = gs(i)
 for d in doors: solid.add(d)
 
-need = box(10, 0, 11, 9) | box(8, 2, 9, 3) | box(3, 9, 16, 10) | {(12, 13), (4, 13), (13, 25), (8, 11), (2, 10), (1, 10)}
+need = box(10, 0, 11, 9) | box(8, 2, 9, 3) | box(3, 9, 16, 10) | {(12, 13), (14, 17), (7, 17), (8, 11), (2, 10), (6, 10), (6, 9)}
 assert not need & solid, sorted(need & solid)
 seen = {(10, 10)}; todo = [(10, 10)]
 while todo:

@@ -16,7 +16,7 @@ Cada regla indica de dónde viene: [n] = fuente al final, [M] = medido, [J] = Jo
 
 ## 2. Lo que dicen los números [M]
 
-| Media por mapa | Adventures, pueblos | Esmeralda, pueblos | Villa Raíz en la ROM | Boceto asimétrico |
+| Media por mapa | Adventures, pueblos | Esmeralda, pueblos | Villa Raíz anterior | Villa Raíz actual |
 |---|---|---|---|---|
 | Piezas distintas por pantalla | **60** | 43 | 61 | 70 |
 | Pantalla ocupada por la pieza más repetida | **21 %** | 33 % | 9 % | 10 % |
@@ -74,6 +74,21 @@ que es lo que se mira.
 - Montaña y desniveles: contorno irregular, cada nivel con forma distinta al de abajo [1], no más de 2 zigzags seguidos [9].
 - El desnivel es lo que más elogian en los duelos de mapas [11][12]. **Es lo que todavía no usamos.**
 
+### Cómo hacer un desnivel
+
+1. Dibuja el relieve **solo**, antes que árboles y hierba, y deja los huecos de las escaleras [14].
+2. De abajo hacia arriba, un nivel cada vez; cada meseta tiene una sola altura en todo su borde [15][16].
+3. Tramos rectos cortos. La pared necesita algo de curva [14][15].
+4. La pared no se corta de golpe: sale del mapa o se une a otra [14]. Dos paredes no se cruzan [14].
+5. Altura habitual de 2 casillas; tope de 3 o 4 [14].
+6. Escaleras y pasos entre paredes de 2 casillas o más: los de 1 agobian [16].
+7. Piedras y escombros **al pie**, como si se hubieran caído, y más planta abajo que arriba [15].
+
+### Repisas
+
+- Obligan a cruzar la hierba a la ida y dejan volver rápido [17]. Cierran una zona sin levantar un muro.
+- Medido [M]: una media de 23 casillas de repisa por ruta en Adventures y 30 en Esmeralda. En la Ruta 101, 9 y 13.
+
 ## 7. Adornos
 
 - Flores **en parejas en diagonal** [8], en grupos de 2 a 4 colores junto a casas, agua o cruces. Una suelta, rara vez.
@@ -81,7 +96,7 @@ que es lo que se mira.
 - Objetos hechos por personas con motivo: el banco mira algo, el cartel está donde se decide, el buzón junto a la puerta.
 - Cerca del 60 % de la pantalla con algo que no sea suelo, y ninguna esquina vacía [4].
 - Freno: pasarse cansa. Demasiado adorno, hierba o color saturado es la otra crítica habitual [11][12][13].
-- Hierba alta: en el paso y en manchas irregulares en las rutas [3]; en un pueblo queda rara [8].
+- Hierba alta: en el paso y en manchas irregulares en las rutas [3]; en un pueblo queda rara [8]. Medidas en la sección 10.
 
 ## 8. Vida
 
@@ -105,11 +120,39 @@ que es lo que se mira.
 | Árboles | Cierran y enmarcan | Marcan la dirección |
 | Relieve | Poco | Repisas para volver rápido y desvíos con premio |
 
+### Hierba alta en las rutas [M]
+
+Media de las 15 rutas con hierba en ambos juegos:
+
+| | Adventures | Esmeralda |
+|---|---|---|
+| Hierba sobre el suelo pisable | 18 % | 19 % |
+| Manchas por ruta | **7,2** | 5,5 |
+| Tamaño típico de una mancha (casillas) | **15** | 24 |
+| Cuánto llena su propio rectángulo | **61 %** | 67 % |
+
+Misma cantidad de hierba, repartida en manchas más pequeñas y menos cuadradas. En la Ruta 101 se ve claro: la misma hierba
+(38 %), pero cada mancha llena el 43 % de su rectángulo en vez del 69 %. **Meta: menos del 60 %.**
+
+### Orden para una ruta [17]
+
+Borde de árboles, dos caminos (uno largo con hierba y otro directo para volver), hierba, repisas, carteles donde empieza la
+hierba, y al final tocones, flores y matas en las esquinas vacías. Las flores, en diagonal, de 2 a 4 [14].
+
 ## 11. Límites de la GBA
 
 - Pantalla: 7 casillas a cada lado y unas 5 arriba y abajo. Mapear unas 6 más allá de lo alcanzable [9].
 - 512 tiles primarios y 512 secundarios. Reutilizar en espejo da variedad gratis (las 6 variantes de flor no gastan ninguno).
 - Las flores y el agua animadas tienen tiles propios en el primario: no crear copias.
+
+### Al pasar un mapa a la ROM
+
+- Mover una puerta arrastra: evento de entrada, cartel, camión, curación, posiciones en `scripts.inc` y salida del camión.
+- Cada hueco nuevo junto a una salida puede dejar **saltarse un disparador** de la historia: revisar a mano.
+- Ningún Pokémon sobre el recorrido de una escena. El guion mueve a la gente sin mirar choques.
+- Pokémon en el agua: elevación 1 y sin reflejo (`GetGroundEffectFlags_Reflection`), o parecen flotar.
+- El juego admite 16 personajes activos a la vez cerca de la pantalla. Villa Raíz tiene 17 en total, repartidos.
+- `tools/kuronia/emu/scene.py` arranca en cualquier punto y momento de la historia para probar escenas sin jugar el inicio.
 
 ## 12. Lista antes de enseñar un boceto
 
@@ -125,9 +168,13 @@ que es lo que se mira.
 
 ## 13. Villa Raíz con esta guía
 
-Cumple: simetría 36, 70 piezas por pantalla, mínimo 63 % lleno, caminos conectados, casas desalineadas.
+En la ROM desde el 23 de diciembre de 2026. Cumple: simetría 36, 70 piezas por pantalla, mínimo 63 % lleno, caminos
+conectados, casas desalineadas, 8 Pokémon con los que se puede hablar.
 Falta: las dos casas son el mismo modelo, no hay ningún desnivel, el lago no tiene rocas ni fondo, hay varias flores
 sueltas y 17 vistas con una esquina vacía.
+
+Próxima, Ruta 101: hoy conserva los gráficos originales y el salto desde la villa se nota. Metas: hierba cerca del 38 %,
+manchas por debajo del 60 % de su rectángulo, camino directo de vuelta con repisas y el rescate de Birch intacto.
 
 ## Lo que ya se probó y no gustó
 
@@ -149,6 +196,10 @@ sueltas y 17 vistas con una esquina vacía.
 11. Duelo de rutas Sutto: whackahack.com/foro/threads/ruta-basica-sutto-vs.54713
 12. Duelo de rutas Fran: whackahack.com/foro/threads/ruta-fran-vs.53229
 13. Duelo de bosques Aarón y Sage: whackahack.com/foro/threads/…48292
+14. Mapping Routes, ejemplo de montaña: daily.pokecommunity.com/2017/09/14/fangame-tutorials-mapping-routes/4
+15. Mapping Cliffs: rpgmakerweb.com/blog/tips-and-tricks-mapping-cliffs
+16. Map Showcase and Review, p. 48: pokecommunity.com/showthread.php?p=9146399
+17. Mapping Routes, ruta inicial (…/2) y How To Make Your Maps Stand Out: daily.pokecommunity.com/2016/12/04/make-maps-stand
 
 Son opiniones de aficionados, no reglas oficiales. Leídas en diciembre de 2026 a través de resúmenes; las imágenes de los
 hilos no se pudieron ver.

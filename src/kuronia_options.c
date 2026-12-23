@@ -26,7 +26,7 @@
 
 // The screen's palette: the save screen's (tools/kuronia/save_screen.py)
 enum { C_NONE, C_BACK, C_BOX, C_BACK2, C_SLANT, C_MARK_A, C_MARK_B, C_PANEL, C_BAND, C_EDGE, C_WHITE, C_SOFT, C_LIT, C_LIT_BAND, C_LIT_EDGE, C_SHADOW };
-enum { OPT_TEXT_SPEED, OPT_BATTLE_SCENE, OPT_BATTLE_STYLE, OPT_SOUND, OPT_BUTTON_MODE, OPT_FRAME, OPT_LANGUAGE, OPT_COUNT, ROW_CARDS = OPT_COUNT };
+enum { OPT_TEXT_SPEED, OPT_BATTLE_SCENE, OPT_BATTLE_STYLE, OPT_SOUND, OPT_BUTTON_MODE, OPT_FONT, OPT_LANGUAGE, OPT_COUNT, ROW_CARDS = OPT_COUNT };
 
 #define PAL_SCREEN  13
 #define TAG_ICON    0xD7B2
@@ -44,7 +44,10 @@ const u8 gKOptionsText_BattleScene[] = _("Battle Scene");
 const u8 gKOptionsText_BattleStyle[] = _("Battle Style");
 const u8 gKOptionsText_Sound[] = _("Sound");
 const u8 gKOptionsText_ButtonMode[] = _("Button Mode");
-const u8 gKOptionsText_Frame[] = _("Frame");
+const u8 gKOptionsText_Frame[] = _("Font");
+const u8 gKOptionsText_FontEmerald[] = _("Classic");     // Emerald's own
+const u8 gKOptionsText_FontNarrow[] = _("Narrow");
+const u8 gKOptionsText_FontSmall[] = _("Small");
 const u8 gKOptionsText_Language[] = _("Language");
 const u8 gKOptionsText_Slow[] = _("Slow");
 const u8 gKOptionsText_Mid[] = _("Mid");
@@ -66,7 +69,7 @@ const u8 gKOptionsText_HelpBattleScene[] = _("Whether moves show their animation
 const u8 gKOptionsText_HelpBattleStyle[] = _("Shift: change Pokémon when a foe faints.");
 const u8 gKOptionsText_HelpSound[] = _("How music and sounds are played.");
 const u8 gKOptionsText_HelpButtonMode[] = _("What the L and R buttons do.");
-const u8 gKOptionsText_HelpFrame[] = _("The frame around the message boxes.");
+const u8 gKOptionsText_HelpFrame[] = _("The typeface of the message boxes.");
 const u8 gKOptionsText_HelpLanguage[] = _("The language of the menus.");
 const u8 gKOptionsText_HelpCards[] = _("Keep these options?");
 const u8 gKOptionsText_Save[] = _("Save changes");
@@ -95,9 +98,10 @@ static const u8 *const sChoices[OPT_COUNT][MAX_CHOICES] =
     [OPT_BATTLE_STYLE] = {gKOptionsText_Shift, gKOptionsText_Set},
     [OPT_SOUND] = {gKOptionsText_Mono, gKOptionsText_Stereo},
     [OPT_BUTTON_MODE] = {gKOptionsText_Normal, gKOptionsText_LR, gKOptionsText_LEqualsA},
+    [OPT_FONT] = {gKOptionsText_FontEmerald, gKOptionsText_FontNarrow, gKOptionsText_FontSmall},
     [OPT_LANGUAGE] = {gKOptionsText_English, gKOptionsText_Spanish},
 };
-static const u8 sCounts[OPT_COUNT] = {3, 2, 2, 2, 3, WINDOW_FRAMES_COUNT, 2};
+static const u8 sCounts[OPT_COUNT] = {3, 2, 2, 2, 3, 3, 2};
 
 static const struct BgTemplate sBgTemplate = { .bg = 0, .charBaseIndex = 0, .mapBaseIndex = 31, .priority = 1 };
 static const struct WindowTemplate sWindows[] =
@@ -154,7 +158,7 @@ static bool32 Changed(void)
 
 static const u8 *ChoiceText(u32 option, u32 value)
 {
-    if (option == OPT_FRAME)
+    if (option == OPT_COUNT)    // once the frame's row, with a number for a choice; no row is like that now
     {
         ConvertIntToDecimalStringN(gStringVar1, value + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
         StringExpandPlaceholders(gStringVar4, gKOptionsText_Type);
@@ -221,7 +225,7 @@ static void DrawRows(void)
             }
         }
         Print(FONT_SMALL, 16, y - 1, on ? C_WHITE : C_SOFT, sNames[option]);
-        if (option == OPT_FRAME)
+        if (option == OPT_COUNT)
         {
             const u8 *text = ChoiceText(option, sO.values[option]);
 
@@ -324,7 +328,7 @@ static void Leave(bool32 save)
         gSaveBlock2Ptr->optionsBattleStyle = sO.values[OPT_BATTLE_STYLE];
         gSaveBlock2Ptr->optionsSound = sO.values[OPT_SOUND];
         gSaveBlock2Ptr->optionsButtonMode = sO.values[OPT_BUTTON_MODE];
-        gSaveBlock2Ptr->optionsWindowFrameType = sO.values[OPT_FRAME];
+        gSaveBlock2Ptr->kuroniaDialogFont = sO.values[OPT_FONT];
         gKuroniaLanguage = KLANG_ENGLISH + sO.values[OPT_LANGUAGE];
         gSaveBlock2Ptr->kuroniaLanguage = gKuroniaLanguage;
         SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);
@@ -465,7 +469,7 @@ void CB2_KuroniaOptions(void)
     sO.values[OPT_BATTLE_STYLE] = gSaveBlock2Ptr->optionsBattleStyle;
     sO.values[OPT_SOUND] = gSaveBlock2Ptr->optionsSound;
     sO.values[OPT_BUTTON_MODE] = min(gSaveBlock2Ptr->optionsButtonMode, 2);
-    sO.values[OPT_FRAME] = gSaveBlock2Ptr->optionsWindowFrameType % WINDOW_FRAMES_COUNT;
+    sO.values[OPT_FONT] = min(gSaveBlock2Ptr->kuroniaDialogFont, 2);
     sO.values[OPT_LANGUAGE] = gKuroniaLanguage == KLANG_SPANISH ? 1 : 0;
     for (i = 0; i < OPT_COUNT; i++)
         sO.saved[i] = sO.values[i];

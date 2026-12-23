@@ -112,7 +112,7 @@ con `git add -f`.
 | Opciones | hecho | `kuronia_options.c` |
 | Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
-| Cuadros de diálogo | en curso | `tools/title_mock/dialog_mock.py` |
+| Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
 | Tienda, ficha de entrenador, Pokédex, elección de género, mapa, cartel de zona | sin tocar | — |
 
 ### Cajas del PC (en pausa)
@@ -129,11 +129,16 @@ de `cajas_otras_formas.png`; el último boceto fue el panal a pantalla completa 
 los bocetos están en `previews/menu/cajas_*.png` y en `tools/title_mock/box_mock.py` (`v1`…`v13`, `alt_*`,
 `box_*`, `shape_*`).
 
-### Cuadros de diálogo (en curso)
+### Cuadros de diálogo (hecho, a falta de revisión)
 
-Eligió el **segundo** de `dialogo_bw2_boceto.png`: banda gris oscura translúcida de lado a lado con letras blancas.
-Pidió además que el tipo de letra sea **el de Esmeralda** y que **en Opciones se pueda elegir el tipo de letra de
-los cuadros de mensaje**.
+Eligió el **segundo** de `dialogo_bw2_boceto.png`: banda gris oscura de lado a lado con letras blancas, con la
+letra de Esmeralda. Está en la ROM (`tools/kuronia/dialog_box.py` → `graphics/kuronia/dialog/`): `band.png`
+sustituye a `message_box.png` (tiles y paleta 15 del mapa), `frame.png` es el marco único de las demás ventanas
+(`LoadUserWindowBorderGfx`), y la fila inferior del marco se rellena en `WindowFunc_DrawDialogueFrame`. En Opciones,
+la fila «Marco» pasó a ser **«Letra»** (Clásica / Estrecha / Pequeña → `gSaveBlock2Ptr->kuroniaDialogFont`,
+`KuroniaDialogFont()` en `menu.c`). **No hecho:** la banda es opaca, no translúcida (el mezclado del mapa lo usa el
+clima). **Sin revisar:** cómo se ven los cuadros en pantallas no rehechas (tienda, PC, etc.), que usan su propia
+paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ## Cosas pendientes anotadas (no pedidas aún)
 

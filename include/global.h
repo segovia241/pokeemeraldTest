@@ -639,6 +639,7 @@ struct SaveBlock2
              u16 optionsBattleSceneOff:1; // whether battle animations are disabled
              u16 regionMapZoom:1; // whether the map is zoomed in
              u16 kuroniaLanguage:2; // enum KuroniaLanguage (kuronia_lang.h); 0 in games saved before it existed
+             u16 kuroniaDialogFont:2; // the message boxes' typeface (KuroniaDialogFont in menu.c): Emerald's, narrow, small
              //u16 padding1:4;
              //u16 padding2;
     /*0x18*/ struct Pokedex pokedex;

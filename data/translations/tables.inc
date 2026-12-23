@@ -131,44 +131,47 @@ KTr_es_Start:
 	.4byte gKOptionsText_Sound, KTr_es_123
 	.4byte gKOptionsText_ButtonMode, KTr_es_124
 	.4byte gKOptionsText_Frame, KTr_es_125
-	.4byte gKOptionsText_Language, KTr_es_126
-	.4byte gKOptionsText_Slow, KTr_es_127
-	.4byte gKOptionsText_Mid, KTr_es_128
-	.4byte gKOptionsText_Fast, KTr_es_129
-	.4byte gKOptionsText_On, KTr_es_130
-	.4byte gKOptionsText_Off, KTr_es_131
-	.4byte gKOptionsText_Shift, KTr_es_132
-	.4byte gKOptionsText_Set, KTr_es_133
-	.4byte gKOptionsText_Stereo, KTr_es_134
-	.4byte gKOptionsText_Type, KTr_es_135
-	.4byte gKOptionsText_HelpTextSpeed, KTr_es_136
-	.4byte gKOptionsText_HelpBattleScene, KTr_es_137
-	.4byte gKOptionsText_HelpBattleStyle, KTr_es_138
-	.4byte gKOptionsText_HelpSound, KTr_es_139
-	.4byte gKOptionsText_HelpButtonMode, KTr_es_140
-	.4byte gKOptionsText_HelpFrame, KTr_es_141
-	.4byte gKOptionsText_HelpLanguage, KTr_es_142
-	.4byte gKOptionsText_HelpCards, KTr_es_143
-	.4byte gKOptionsText_Save, KTr_es_144
-	.4byte gKOptionsText_Discard, KTr_es_145
-	.4byte gKOptionsText_HintChange, KTr_es_146
-	.4byte gKOptionsText_HintChoose, KTr_es_147
-	.4byte gKOptionsText_HintBack, KTr_es_148
-	.4byte gKBoxText_Party, KTr_es_149
-	.4byte gKBoxText_Mode, KTr_es_150
-	.4byte gKBoxText_Box, KTr_es_151
-	.4byte gKBoxText_Close, KTr_es_152
-	.4byte gKBoxText_OT, KTr_es_153
-	.4byte Kuronia_Text_TestGiverBoxes, KTr_es_154
-	.4byte gKNamingText_Player, KTr_es_155
-	.4byte gKNamingText_Rival, KTr_es_156
-	.4byte gKNamingText_Box, KTr_es_157
-	.4byte gKNamingText_Mon, KTr_es_158
-	.4byte gKNamingText_Walda, KTr_es_159
-	.4byte gKNamingText_Code, KTr_es_160
-	.4byte gKNamingText_Delete, KTr_es_161
-	.4byte Kuronia_Text_TestGiverNickname, KTr_es_162
-	.4byte Kuronia_Text_TestGiverOwnName, KTr_es_163
+	.4byte gKOptionsText_FontEmerald, KTr_es_126
+	.4byte gKOptionsText_FontNarrow, KTr_es_127
+	.4byte gKOptionsText_FontSmall, KTr_es_128
+	.4byte gKOptionsText_Language, KTr_es_129
+	.4byte gKOptionsText_Slow, KTr_es_130
+	.4byte gKOptionsText_Mid, KTr_es_131
+	.4byte gKOptionsText_Fast, KTr_es_132
+	.4byte gKOptionsText_On, KTr_es_133
+	.4byte gKOptionsText_Off, KTr_es_134
+	.4byte gKOptionsText_Shift, KTr_es_135
+	.4byte gKOptionsText_Set, KTr_es_136
+	.4byte gKOptionsText_Stereo, KTr_es_137
+	.4byte gKOptionsText_Type, KTr_es_138
+	.4byte gKOptionsText_HelpTextSpeed, KTr_es_139
+	.4byte gKOptionsText_HelpBattleScene, KTr_es_140
+	.4byte gKOptionsText_HelpBattleStyle, KTr_es_141
+	.4byte gKOptionsText_HelpSound, KTr_es_142
+	.4byte gKOptionsText_HelpButtonMode, KTr_es_143
+	.4byte gKOptionsText_HelpFrame, KTr_es_144
+	.4byte gKOptionsText_HelpLanguage, KTr_es_145
+	.4byte gKOptionsText_HelpCards, KTr_es_146
+	.4byte gKOptionsText_Save, KTr_es_147
+	.4byte gKOptionsText_Discard, KTr_es_148
+	.4byte gKOptionsText_HintChange, KTr_es_149
+	.4byte gKOptionsText_HintChoose, KTr_es_150
+	.4byte gKOptionsText_HintBack, KTr_es_151
+	.4byte gKBoxText_Party, KTr_es_152
+	.4byte gKBoxText_Mode, KTr_es_153
+	.4byte gKBoxText_Box, KTr_es_154
+	.4byte gKBoxText_Close, KTr_es_155
+	.4byte gKBoxText_OT, KTr_es_156
+	.4byte Kuronia_Text_TestGiverBoxes, KTr_es_157
+	.4byte gKNamingText_Player, KTr_es_158
+	.4byte gKNamingText_Rival, KTr_es_159
+	.4byte gKNamingText_Box, KTr_es_160
+	.4byte gKNamingText_Mon, KTr_es_161
+	.4byte gKNamingText_Walda, KTr_es_162
+	.4byte gKNamingText_Code, KTr_es_163
+	.4byte gKNamingText_Delete, KTr_es_164
+	.4byte Kuronia_Text_TestGiverNickname, KTr_es_165
+	.4byte Kuronia_Text_TestGiverOwnName, KTr_es_166
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -427,81 +430,87 @@ KTr_es_123: @ gKOptionsText_Sound
 KTr_es_124: @ gKOptionsText_ButtonMode
 	.string "Botones$"
 KTr_es_125: @ gKOptionsText_Frame
-	.string "Marco$"
-KTr_es_126: @ gKOptionsText_Language
+	.string "Letra$"
+KTr_es_126: @ gKOptionsText_FontEmerald
+	.string "Clásica$"
+KTr_es_127: @ gKOptionsText_FontNarrow
+	.string "Estrecha$"
+KTr_es_128: @ gKOptionsText_FontSmall
+	.string "Pequeña$"
+KTr_es_129: @ gKOptionsText_Language
 	.string "Idioma$"
-KTr_es_127: @ gKOptionsText_Slow
+KTr_es_130: @ gKOptionsText_Slow
 	.string "Lenta$"
-KTr_es_128: @ gKOptionsText_Mid
+KTr_es_131: @ gKOptionsText_Mid
 	.string "Media$"
-KTr_es_129: @ gKOptionsText_Fast
+KTr_es_132: @ gKOptionsText_Fast
 	.string "Rápida$"
-KTr_es_130: @ gKOptionsText_On
+KTr_es_133: @ gKOptionsText_On
 	.string "Sí$"
-KTr_es_131: @ gKOptionsText_Off
+KTr_es_134: @ gKOptionsText_Off
 	.string "No$"
-KTr_es_132: @ gKOptionsText_Shift
+KTr_es_135: @ gKOptionsText_Shift
 	.string "Cambio$"
-KTr_es_133: @ gKOptionsText_Set
+KTr_es_136: @ gKOptionsText_Set
 	.string "Mantener$"
-KTr_es_134: @ gKOptionsText_Stereo
+KTr_es_137: @ gKOptionsText_Stereo
 	.string "Estéreo$"
-KTr_es_135: @ gKOptionsText_Type
+KTr_es_138: @ gKOptionsText_Type
 	.string "Tipo {STR_VAR_1}$"
-KTr_es_136: @ gKOptionsText_HelpTextSpeed
+KTr_es_139: @ gKOptionsText_HelpTextSpeed
 	.string "La velocidad a la que aparece el texto.$"
-KTr_es_137: @ gKOptionsText_HelpBattleScene
+KTr_es_140: @ gKOptionsText_HelpBattleScene
 	.string "Si los movimientos muestran su animación.$"
-KTr_es_138: @ gKOptionsText_HelpBattleStyle
+KTr_es_141: @ gKOptionsText_HelpBattleStyle
 	.string "Cambio: cambiar de Pokémon al caer un rival.$"
-KTr_es_139: @ gKOptionsText_HelpSound
+KTr_es_142: @ gKOptionsText_HelpSound
 	.string "Cómo se oyen la música y los sonidos.$"
-KTr_es_140: @ gKOptionsText_HelpButtonMode
+KTr_es_143: @ gKOptionsText_HelpButtonMode
 	.string "Qué hacen los botones L y R.$"
-KTr_es_141: @ gKOptionsText_HelpFrame
-	.string "El marco de las cajas de mensaje.$"
-KTr_es_142: @ gKOptionsText_HelpLanguage
+KTr_es_144: @ gKOptionsText_HelpFrame
+	.string "El tipo de letra de los cuadros de mensaje.$"
+KTr_es_145: @ gKOptionsText_HelpLanguage
 	.string "El idioma de los menús.$"
-KTr_es_143: @ gKOptionsText_HelpCards
+KTr_es_146: @ gKOptionsText_HelpCards
 	.string "¿Conservar estas opciones?$"
-KTr_es_144: @ gKOptionsText_Save
+KTr_es_147: @ gKOptionsText_Save
 	.string "Guardar cambios$"
-KTr_es_145: @ gKOptionsText_Discard
+KTr_es_148: @ gKOptionsText_Discard
 	.string "Volver sin guardar$"
-KTr_es_146: @ gKOptionsText_HintChange
+KTr_es_149: @ gKOptionsText_HintChange
 	.string "Cambiar$"
-KTr_es_147: @ gKOptionsText_HintChoose
+KTr_es_150: @ gKOptionsText_HintChoose
 	.string "Elegir$"
-KTr_es_148: @ gKOptionsText_HintBack
+KTr_es_151: @ gKOptionsText_HintBack
 	.string "Volver$"
-KTr_es_149: @ gKBoxText_Party
+KTr_es_152: @ gKBoxText_Party
 	.string "Equipo$"
-KTr_es_150: @ gKBoxText_Mode
+KTr_es_153: @ gKBoxText_Mode
 	.string "Modo$"
-KTr_es_151: @ gKBoxText_Box
+KTr_es_154: @ gKBoxText_Box
 	.string "Caja$"
-KTr_es_152: @ gKBoxText_Close
+KTr_es_155: @ gKBoxText_Close
 	.string "Salir$"
-KTr_es_153: @ gKBoxText_OT
+KTr_es_156: @ gKBoxText_OT
 	.string "EO $"
-KTr_es_154: @ Kuronia_Text_TestGiverBoxes
+KTr_es_157: @ Kuronia_Text_TestGiverBoxes
 	.string "Entonces, ¿quieres abrir las cajas\ndel PC? Pondré algunos POKéMON.$"
-KTr_es_155: @ gKNamingText_Player
+KTr_es_158: @ gKNamingText_Player
 	.string "¿Tu nombre?$"
-KTr_es_156: @ gKNamingText_Rival
+KTr_es_159: @ gKNamingText_Rival
 	.string "¿Nombre del rival?$"
-KTr_es_157: @ gKNamingText_Box
+KTr_es_160: @ gKNamingText_Box
 	.string "¿Nombre de la caja?$"
-KTr_es_158: @ gKNamingText_Mon
+KTr_es_161: @ gKNamingText_Mon
 	.string "¿Mote de {STR_VAR_1}?$"
-KTr_es_159: @ gKNamingText_Walda
+KTr_es_162: @ gKNamingText_Walda
 	.string "Dile las palabras.$"
-KTr_es_160: @ gKNamingText_Code
+KTr_es_163: @ gKNamingText_Code
 	.string "Escribe el código:$"
-KTr_es_161: @ gKNamingText_Delete
+KTr_es_164: @ gKNamingText_Delete
 	.string "Borrar$"
-KTr_es_162: @ Kuronia_Text_TestGiverNickname
+KTr_es_165: @ Kuronia_Text_TestGiverNickname
 	.string "¿Le pones un mote a tu primer POKéMON?$"
-KTr_es_163: @ Kuronia_Text_TestGiverOwnName
+KTr_es_166: @ Kuronia_Text_TestGiverOwnName
 	.string "Entonces, ¿cambias tu propio nombre?$"
 

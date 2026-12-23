@@ -280,7 +280,13 @@ Sonido
 [gKOptionsText_ButtonMode]
 Botones
 [gKOptionsText_Frame]
-Marco
+Letra
+[gKOptionsText_FontEmerald]
+Clásica
+[gKOptionsText_FontNarrow]
+Estrecha
+[gKOptionsText_FontSmall]
+Pequeña
 [gKOptionsText_Language]
 Idioma
 [gKOptionsText_Slow]
@@ -312,7 +318,7 @@ Cómo se oyen la música y los sonidos.
 [gKOptionsText_HelpButtonMode]
 Qué hacen los botones L y R.
 [gKOptionsText_HelpFrame]
-El marco de las cajas de mensaje.
+El tipo de letra de los cuadros de mensaje.
 [gKOptionsText_HelpLanguage]
 El idioma de los menús.
 [gKOptionsText_HelpCards]

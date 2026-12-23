@@ -79,3 +79,11 @@ whackahack.com/foro/threads/tutorial-de-mapping.47749 y pokemon-kanto-redemption
    lo mide desde cada casilla transitable (`remaster.py` guarda antes `/tmp/kt/o3.pkl`).
 5. Algo detrás de cada casa. Charcos de formas distintas. Flores y rocas con moderación, junto a elementos naturales.
 6. Un rasgo propio por mapa; desniveles para dar profundidad.
+
+## Ruta 101 (boceto, aún no está en la ROM)
+
+`route101.py` es el plano (filas de claro, arena, agua, meseta, hierba y adornos) y `mkroute.py` lo une con las piezas y
+funciones de `remaster.py`. Es un trazado propio; de Hoenn Adventures solo se tomaron ideas.
+- Subir obliga a cruzar la hierba del oeste; bajar se puede por la repisa sin pisarla. El guion lo comprueba.
+- Escena de Birch: coordenadas originales + (4, 11). Hay que ampliar los disparadores que impiden irse.
+- La salida norte necesita una entrada (warp) a Oldale mientras Oldale no use el mismo tileset primario.

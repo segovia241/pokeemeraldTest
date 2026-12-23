@@ -491,8 +491,65 @@ def v7(state):
     m.text(im, x, 146, lv, 'small', t['soft']); x += m.width(lv) + 8; im.alpha_composite(Image.open(K + 'type_icons/%s.png' % ('normal', 'psychic')[state]).convert('RGBA'), (x, 147)); x += 20; m.text(im, x, 146, item, 'small', (228, 232, 242))
     return finish(im)
 
+# --- the fourth of those (graphite, panel at the left) worked over -------------------------------------------------
+
+def v8(state):
+    t = THEMES['graphite']; im = Image.new('RGBA', (240, 160), t['back'] + (255,))
+    for y in range(0, 146, 2):
+        for x in range(y % 4 // 2, 240, 2): im.putpixel((x, y), t['grid'] + (255,))
+    modes = ((200, 0, 0), (0, 96, 216), (216, 164, 0)); mode = modes[state]; bx, by, sx, sy, w = 68, 2, 2, 2, 61; d = ImageDraw.Draw(im)
+    # the side panel: a head, the picture's well, and rows that alternate as Black 2's cards do
+    d.rounded_rectangle((sx, sy, sx + w, sy + 141), 3, fill=t['panel'], outline=(96, 96, 108)); d.rectangle((sx + 1, sy + 1, sx + w - 1, sy + 13), fill=(58, 58, 68))
+    def rows(lines, top):
+        for j, (text, color) in enumerate(lines):
+            yy = top + j * 11; dd = ImageDraw.Draw(im)
+            if j % 2 == 0: dd.rectangle((sx + 1, yy + 3, sx + w - 1, yy + 13), fill=(40, 40, 47))
+            m.text(im, sx + 5, yy, text, 'small', color)
+    if state == 0:
+        m.text(im, sx + 5, sy - 1, 'Eevee', 'small', (255, 255, 255)); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (sx + w - 11, sy + 3)); d = ImageDraw.Draw(im)
+        d.rectangle((sx + 1, sy + 14, sx + w - 1, sy + 79), fill=t['well']); d.polygon([(sx + 38, sy + 14), (sx + w - 1, sy + 14), (sx + w - 1, sy + 79), (sx + 6, sy + 79)], fill=(56, 56, 66)); d.ellipse((sx + 8, sy + 66, sx + 53, sy + 77), fill=t['ground'])
+        im.alpha_composite(dg.front('eevee'), (sx - 1, sy + 14)); im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (sx + 3, sy + 16)); d = ImageDraw.Draw(im); d.line((sx + 1, sy + 80, sx + w - 1, sy + 80), fill=(96, 96, 108))
+        rows((('Lv.20', t['ink']), ('Leftovers', t['ink']), ('Naughty', t['soft']), ('Run Away', t['soft']), ('OT Kuro', t['soft'])), sy + 81)
+    else:
+        m.text(im, sx + w // 2 - m.width('Party') // 2, sy - 1, 'Party', 'small', (255, 255, 255))
+        for i, mon in enumerate(PARTY):
+            col, row = i % 2, i // 2; px = sx + 3 + col * 29; py = sy + 18 + row * 29 + col * 8; on = i == 1; d = ImageDraw.Draw(im)
+            d.rounded_rectangle((px, py, px + 26, py + 24), 4, fill=(70, 78, 104) if on else t['cell'], outline=(255, 255, 255) if on else t['rule']); im.alpha_composite(icon(*mon), (px - 3, py - 7))
+        d = ImageDraw.Draw(im); d.line((sx + 1, sy + 113, sx + w - 1, sy + 113), fill=(96, 96, 108)); rows(((NAMES[1], t['ink']), ('Lv.%d' % LEVELS[1], t['soft'])), sy + 114)
+        d = ImageDraw.Draw(im); d.rectangle((sx + 30, sy + 133, sx + 56, sy + 135), fill=t['ground']); d.rectangle((sx + 30, sy + 133, sx + 36, sy + 135), fill=(224, 80, 72))
+    # the box: a frame that holds every icon, a place's shade under each of them, a brighter one under the cursor
+    wall, name, cursor, held, count = ((0, 'BOX 1', 8, None, '1/14'), (12, 'FAVORITES', None, 2, '2/14'))[state]
+    d = ImageDraw.Draw(im); d.rounded_rectangle((bx - 3, by - 1, bx + 170, by + 143), 3, fill=t['frame'], outline=(96, 96, 108)); im.alpha_composite(toned(wall, *t['wall']), (bx, by + 1))
+    gy = by + 22; over = Image.new('RGBA', (240, 160), (0, 0, 0, 0)); do = ImageDraw.Draw(over)
+    do.rectangle((bx, by + 1, bx + 167, by + 21), fill=(22, 22, 26, 150))
+    for i in range(30):
+        cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if i == cursor: do.rounded_rectangle((cx + 1, cy + 1, cx + 26, cy + 23), 4, fill=(255, 255, 255, 70), outline=(255, 255, 255, 200))
+        else: do.ellipse((cx + 5, cy + 16, cx + 22, cy + 23), fill=(0, 0, 0, 46))
+    im.alpha_composite(over); d = ImageDraw.Draw(im)
+    for ax, ch in ((bx + 2, -1), (bx + 150, 1)):
+        d.rounded_rectangle((ax, by + 4, ax + 15, by + 18), 2, fill=t['frame'], outline=(120, 120, 132))
+        for k in (0, 5):
+            x0, x1 = (ax + 7 + k, ax + 4 + k) if ch < 0 else (ax + 4 + k, ax + 7 + k)
+            for o in (0, 1): d.line([(x0 + o, by + 8), (x1 + o, by + 11), (x0 + o, by + 14)], fill=(255, 255, 255))
+    tw = m.width(name); m.text(im, bx + 84 - tw // 2, by + 3, name, 'small', (255, 255, 255)); m.text(im, bx + 146 - m.width(count), by + 3, count, 'small', (150, 150, 162)) if tw < 50 else None
+    for i, mon in enumerate(BOX):
+        cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
+    if cursor is not None:
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 12, cy - 10))
+    else:
+        px, py = sx + 3 + 29, sy + 18 + 8; im.alpha_composite(icon('gardevoir', 1), (px - 3, py - 15)); im.alpha_composite(arrow(mode), (px + 11, py - 21))
+    # the foot: the three ways of the cursor as Black 2 has them over its box, then the keys
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=t['foot']); d.line((0, 146, 240, 146), fill=(96, 96, 108)); x = 4
+    for i, c in enumerate(modes):
+        on = i == state; d.rounded_rectangle((x, 149, x + 12, 158), 2, fill=c if on else mix(t['foot'], c, 0.35), outline=(255, 255, 255) if on else mix(t['foot'], c, 0.6)); x += 15
+    x += 3
+    for key, what, lit in (('SEL', 'Mode', False), ('START', 'Party', state == 1), ('L R', 'Box', False), ('B', 'Close', False)):
+        kw = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + kw, 158), 3, fill=(255, 255, 255) if lit else t['key']); m.text(im, x + 3, 146, key, 'small', t['foot'] if lit else (255, 255, 255)); m.text(im, x + kw + 3, 146, what, 'small', (228, 228, 236)); x += kw + m.width(what) + 6
+    return finish(im)
+
 if __name__ == '__main__':
-    rows = (lambda i: v6('graphite', i), lambda i: v6('terminal', i, True), v7); sheet = Image.new('RGB', (2 * 484 + 4, len(rows) * 324 + 4), (20, 20, 20))
-    for r, f in enumerate(rows):
-        for i in range(2): sheet.paste(f(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4 + r * 324))
-    sheet.save('previews/menu/cajas_alternativas_2.png')
+    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (20, 20, 20))
+    for i in range(2): sheet.paste(v8(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
+    sheet.save('previews/menu/cajas_boceto.png')

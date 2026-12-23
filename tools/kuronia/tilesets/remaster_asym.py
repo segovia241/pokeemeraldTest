@@ -420,7 +420,7 @@ print('town cells from the primary', int((grid < 512).sum()), '/', grid.size)
 assert len(ts.tiles[0]) <= 512 and len(ts.tiles[1]) <= 512 and max(map(len, ts.meta.values())) <= 512
 
 print('animated:', {k: (v['first'], len(v['frames'][0])) for k, v in ts.groups.items()}, 'cells left still', getattr(ts, 'still', 0))
-import pickle; pickle.dump(dict(solid=solid,seen=seen,lake=lake,over=over,cover=cover,ground=ground,sand=sand,grass=GRASS),open('/tmp/kt/o3.pkl','wb')); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+import pickle; pickle.dump(dict(grid=grid,solid=solid,seen=seen,lake=lake,over=over,cover=cover,ground=ground,sand=sand,grass=GRASS),open('/tmp/kt/o3.pkl','wb')); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 im = np.block([[[ts.draw(grid[y, x])] for x in range(W)] for y in range(H)]) if 0 else np.concatenate([np.concatenate([ts.draw(m) for m in r], 1) for r in grid], 0)
 Image.fromarray(im).save(f'{out}/town.png')
 keep = list(ts.tiles[0]); SQ = {'flower': (0, 0, 1, 1, 0, 0, 2, 2), 'grass': (0, 0, 1, 1, 0, 0, 2, 2), 'water': (0, 0, 1, 2, 3, 3, 2, 1), 'shore': (0,) * 8, 'lily': (0, 0, 1, 1, 0, 0, 1, 1)}

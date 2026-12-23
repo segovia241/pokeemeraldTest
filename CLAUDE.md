@@ -57,6 +57,10 @@ ROM: `pokeemerald.gba`. Copia para enviar: `/tmp/out/pokeemerald-kuronia-test.gb
 Commits: `git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "..."` (mensaje en inglés, en
 imperativo o descriptivo corto, p. ej. `Text entry: Tessera Kuronia's, for every text the game asks`).
 
+## Mapas
+
+Antes de tocar un mapa, leer `GUIA_MAPEO.md` (composición, medidas y lista de comprobación) y `tools/kuronia/tilesets/README.md` (piezas).
+
 ## Probar en el emulador
 
 Herramientas en `tools/kuronia/emu/` (mGBA bajo Xvfb, teclas con xdotool, capturas con ImageMagick):

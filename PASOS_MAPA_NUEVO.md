@@ -119,6 +119,9 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |
+| El mismo tileset | casas grandes azul y roja (Villa Raíz) | aprobadas: las marcó en rojo |
+| El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | en el boceto de Villa Raíz, **sin aprobar** |
+| El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |

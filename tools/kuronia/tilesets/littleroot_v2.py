@@ -39,13 +39,16 @@ LAB=((265,1810,94,110),47)
 def door_():
     o=Image.new('RGBA',(14,14),(88,176,226,255)); d=ImageDraw.Draw(o); d.rectangle((0,0,13,1),fill=(84,154,198,255)); d.rectangle((0,4,13,5),fill=(84,154,198,255)); d.rectangle((0,6,13,11),fill=(114,190,232,255)); d.rectangle((6,0,7,13),fill=(78,78,78,255)); d.rectangle((0,13,13,13),fill=(50,42,38,255)); return o
 DOORP=door_()
+def green_lab():                                            # Ikarus' lab, the one Littleroot already had, without its side fence
+    I=ikset(1); L_=lambda a,n:list(range(a,a+n)); b=I.join([L_(784,5)+[662,662],L_(792,7),L_(800,7),L_(808,7),L_(816,7)])
+    a=np.array(key(b,I(0),I(1),I(654),I(662))); return Image.fromarray(a[:,:6*16+5])
+LABG=green_lab()
 def setup(st):
     M.sand.clear(); M.sand.update(SANDV); M.TREES[:]=TV; O['slims_']=list(SL); O['bush_']=list(BUSH); M.ns['PROPS'][57]=[]; M.ns['BEDS']={}; M.DOOR=DV
     M.town.__globals__['DOOR']=DV
     fam=[]
     for b,d,_ in SETS[st]: fam.append((kz(*b),('c',d)))
-    lab=kz(*LAB[0]); a=np.array(lab); gl=np.array(kz(1377,1124,62,63))                        # the Mart's glass door instead of the boarded one
-    pane=Image.fromarray(gl[40:60,18:30]); lab.paste(Image.new('RGBA',(16,16),(56,48,48,255)),(39,92)); lab.paste(DOORP,(40,93)); fam.append((lab,('c',LAB[1]))); M.family=lambda f:fam
+    fam.append((LABG,('c',3*16+8))); M.family=lambda f:fam
     W=M.OVR; W.clear()
     GOLDV=[(7,24),(22,14)]
     L=[(lakecell(x,y),x,y) for x,y in sorted(LAKE)]+[(lily(k),x,y) for (x,y),k in LILY.items()]
@@ -61,11 +64,7 @@ M.nature=nat
 def shots(U,OV,F,x0=-8,y0=-5,w=W0,h=H0): X,Y=(x0+17)*16,(y0+13)*16; return F.convert('RGB').crop((X,Y,X+w*16,Y+h*16))
 if __name__=='__main__':
     F_=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',n); R3={}
-    for st in 'ABC': setup(st); R3[st]=shots(*M.town('KV','x'),-2,-1,30,29)
     setup('A'); M.EXTRA[:]=[(who('nate'),12,8),(who('lass'),17,12),(who('youngster'),19,22),(who('scientist_m'),7,20),(who('mom'),8,10)]
     for p,dd,x,y in (('lotad','D',13,16),('surskit','R',14,19),('taillow','R',14,11),('skitty','D',22,12),('zigzagoon','R',13,23)): M.EXTRA.append((mon(p)[dd][0],x,y))
     P='/home/claude/pokeemeraldTest/previews/mapa/'
     m=shots(*M.town('KV','x'),-2,-1,30,29); m.resize((m.width*3,m.height*3),0).save(P+'villa_raiz_nueva_boceto.png')
-    old=Image.open('/tmp/kt/o3/town.png').convert('RGB').crop((96,64,576,528)); o=Image.new('RGB',(1460,1500),'#14161c'); d=ImageDraw.Draw(o)
-    for k,(t,q) in enumerate((('Ahora en la ROM',old),('1  casa azul y casa roja',R3['A']),('2  casa naranja y casa rosa',R3['B']),('3  casas de madera',R3['C']))): x,y=k%2*732,k//2*750; o.paste(q.resize((728,704),Image.LANCZOS),(x,y+42)); d.text((x+8,y+9),t,font=F_(22),fill='#ffd24a')
-    o.save(P+'villa_raiz_nueva_opciones.png')

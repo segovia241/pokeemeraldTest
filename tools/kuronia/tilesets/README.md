@@ -56,3 +56,12 @@ Scarex, Anonyboy, Chaos Rush, zetavares.
 **Trazado de Villa Raíz**: Pokémon Hoenn Adventures, mapas de Master Brock y Jack Johnson (Team Hoenn).
 
 Hojas ya separadas de ambos: Elvie (Facets).
+
+## Trazado orgánico (boceto, aún no está en la ROM)
+
+`remaster_organic.py OUT` dibuja otra Villa Raíz con las mismas piezas, siguiendo lo pedido: nada rectangular.
+- Caminos y lago son curvas (Catmull-Rom con ancho variable), no filas de casillas; la distancia al borde se redondea
+  en las esquinas de cada casilla y el ruido es simétrico, para que los bordes se repitan (y en espejo) y quepan.
+- Bosque: filas alternas corridas una casilla, huecos con árboles finos y arbustos, borde que ondula.
+- Pokémon y personas solo en casillas transitables y con sentido (los de agua en el lago).
+- Uso: 509/512 tiles primarios, 420/512 secundarios. Usa los archivos auxiliares de `/tmp/o2.pkl` solo para el boceto.

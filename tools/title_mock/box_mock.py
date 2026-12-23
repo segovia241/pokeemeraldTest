@@ -350,8 +350,8 @@ ARROW = (".........CC",
 
 def arrow(color):
     """The cursor after Black 2's: a flat arrow with a long sharp head that comes down from the right and puts its point
-    on the place's upper corner, in the mode's color, edged in white."""
-    im = Image.new('RGBA', (13, 13), (0, 0, 0, 0)); on = {(x + 1, y + 1) for y, row in enumerate(ARROW) for x, ch in enumerate(row) if ch == 'C'}
+    on the place's upper corner, in the mode's color, edged in white. One 16x16 sprite: the point is its lower left corner (1, 14)."""
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); on = {(x + 1, y + 4) for y, row in enumerate(ARROW) for x, ch in enumerate(row) if ch == 'C'}
     for (x, y) in on:
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1): im.putpixel((x + dx, y + dy), (255, 255, 255, 255))
@@ -378,12 +378,12 @@ def v5(state):
         cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
         if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
     if cursor is not None:
-        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 10, cy - 8))
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 10, cy - 11))
     else:
-        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 10, py - 18))
+        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 10, py - 21))
     # the foot: one bar, grey as the rest; the cursor's color is the arrow's own
     d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=(70, 80, 104)); d.line((0, 146, 240, 146), fill=(170, 180, 204)); x = 6
-    im.alpha_composite(arrow(mode), (x - 2, 147)); x += 16
+    im.alpha_composite(arrow(mode), (x - 2, 144)); x += 16
     for key, what, lit in (('SEL', ('Menu', 'Move')[state], False), ('START', 'Party', state == 1), ('L R', 'Box', False), ('B', 'Close', False)):
         w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (112, 122, 148)); m.text(im, x + 3, 146, key, 'small', (60, 70, 96) if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (232, 236, 244)); x += w + m.width(what) + 8
     return finish(im)
@@ -392,3 +392,4 @@ if __name__ == '__main__':
     sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
     for i in range(2): sheet.paste(v5(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
     sheet.save('previews/menu/cajas_boceto.png')
+    both = Image.new('RGBA', (32, 16), (0, 0, 0, 0)); both.paste(arrow((192, 0, 0)), (0, 0)); both.paste(arrow((0, 88, 208)), (16, 0)); both.save('previews/menu/cajas_cursor_16x16.png')

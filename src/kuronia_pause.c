@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_pause.h"
+#include "kuronia_gfx.h"
 #include "bg.h"
 #include "constants/rgb.h"
 #include "data.h"
@@ -173,6 +174,8 @@ struct KuroniaPause
     u8 taskId;
     s32 pos;                    // 8.8: which option is in the middle
     s32 target;
+    u8 built;                   // how many of the team's cards have been drawn (one a frame, see BuildCard)
+    u16 headPalette[16];        // the headers' colors, a pair for each card
     u32 dimMask;                // the palettes that are darkened: bits 0-15 the backgrounds', 16-31 the sprites'
 };
 
@@ -357,24 +360,24 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     headPalette[c2] = Darker(sTypeColors[type2 < NUMBER_OF_MON_TYPES ? type2 : TYPE_NORMAL], 10);
 
     // Header: the first type's color, and the second's from a slanted cut near the right end.
-    FillWindowPixelRect(win, c1, x0, y0, CARD_W, 16);
+    KuroniaFillRect(win, c1, x0, y0, CARD_W, 16);
     for (y = 0; y < 16; y++)
     {
         s32 from = CARD_W - 18 - y / 2;
 
-        FillWindowPixelRect(win, c2, x0 + from, y0 + y, CARD_W - from, 1);
+        KuroniaFillRect(win, c2, x0 + from, y0 + y, CARD_W - from, 1);
         Px(win, x0 + from - 1, y0 + y, H_EDGE);
     }
     // Body.
-    FillWindowPixelRect(win, C_CARD, x0, y0 + 16, CARD_W, CARD_H - 16);
-    FillWindowPixelRect(win, C_DARK, x0, y0 + 16, CARD_W, 1);
+    KuroniaFillRect(win, C_CARD, x0, y0 + 16, CARD_W, CARD_H - 16);
+    KuroniaFillRect(win, C_DARK, x0, y0 + 16, CARD_W, 1);
     // The edge, with the corners cut round. The header's edge is drawn in the header's palette, the body's in its own.
-    FillWindowPixelRect(win, H_EDGE, x0, y0, CARD_W, 1);
-    FillWindowPixelRect(win, H_EDGE, x0, y0, 1, 16);
-    FillWindowPixelRect(win, H_EDGE, x0 + CARD_W - 1, y0, 1, 16);
-    FillWindowPixelRect(win, C_EDGE, x0, y0 + 16, 1, CARD_H - 16);
-    FillWindowPixelRect(win, C_EDGE, x0 + CARD_W - 1, y0 + 16, 1, CARD_H - 16);
-    FillWindowPixelRect(win, C_EDGE, x0, y0 + CARD_H - 1, CARD_W, 1);
+    KuroniaFillRect(win, H_EDGE, x0, y0, CARD_W, 1);
+    KuroniaFillRect(win, H_EDGE, x0, y0, 1, 16);
+    KuroniaFillRect(win, H_EDGE, x0 + CARD_W - 1, y0, 1, 16);
+    KuroniaFillRect(win, C_EDGE, x0, y0 + 16, 1, CARD_H - 16);
+    KuroniaFillRect(win, C_EDGE, x0 + CARD_W - 1, y0 + 16, 1, CARD_H - 16);
+    KuroniaFillRect(win, C_EDGE, x0, y0 + CARD_H - 1, CARD_W, 1);
     for (x = 0; x < 2; x++)
     {
         s32 left = x0, right = x0 + CARD_W - 1, top = y0, bottom = y0 + CARD_H - 1;
@@ -389,7 +392,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
     for (y = 0; y < 21; y++)
     {
         static const u8 sHalf[21] = { 6, 9, 10, 11, 12, 13, 13, 14, 14, 14, 14, 14, 14, 14, 13, 13, 12, 11, 10, 9, 6 };
-        FillWindowPixelRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 17 + y, sHalf[y] * 2, 1);
+        KuroniaFillRect(win, C_KEY, x0 + 18 - sHalf[y], y0 + 17 + y, sHalf[y] * 2, 1);
     }
 
     // Header: the name, and the level at the right end.
@@ -432,7 +435,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         }
         Print(win, font, x0 + nameX, y0 + 2, H_WHITE, H_EDGE, text);
         if (nameX + nameW > CARD_W - pad - w - 1)
-            FillWindowPixelRect(win, c2, x0 + CARD_W - pad - w - 1, y0 + 1, w + pad, 15);
+            KuroniaFillRect(win, c2, x0 + CARD_W - pad - w - 1, y0 + 1, w + pad, 15);
         Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - pad - w, y0 + 2, H_GOLD, H_EDGE, shown);
     }
 
@@ -445,7 +448,7 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
         if (state != NULL)
         {
             w = GetStringWidth(FONT_SMALL_NARROWER, state, 0);
-            FillWindowPixelRect(win, stateColor, x0 + CARD_W - 6 - w, y0 + 17, w + 3, 8);
+            KuroniaFillRect(win, stateColor, x0 + CARD_W - 6 - w, y0 + 17, w + 3, 8);
             Px(win, x0 + CARD_W - 6 - w, y0 + 17, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 17, C_CARD);
             Px(win, x0 + CARD_W - 6 - w, y0 + 24, C_CARD); Px(win, x0 + CARD_W - 4, y0 + 24, C_CARD);
             Print(win, FONT_SMALL_NARROWER, x0 + CARD_W - 4 - w, y0 + 14, stateColor == C_RED_D ? C_WHITE : C_DARK, 0, state);
@@ -471,21 +474,23 @@ static void DrawCard(u32 slot, struct Pokemon *mon, u16 *headPalette)
 
         fill = HpFill(mon, &color, &edge);
         if (hp != 0)    // a fainted one shows no bar at all
-            FillWindowPixelRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 4);
+            KuroniaFillRect(win, C_DARK, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, HP_BAR_W - HP_BAR_IN_SPRITE, 4);
         if (fill > HP_BAR_IN_SPRITE)
         {
-            FillWindowPixelRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 4);
-            FillWindowPixelRect(win, color, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y + 1, fill - HP_BAR_IN_SPRITE, 2);
+            KuroniaFillRect(win, edge, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y, fill - HP_BAR_IN_SPRITE, 4);
+            KuroniaFillRect(win, color, x0 + HP_SPRITE_X + 32, y0 + HP_BAR_Y + 1, fill - HP_BAR_IN_SPRITE, 2);
         }
     }
     (void)species;
 }
 
-static void DrawTeam(void)
+// The team's window, empty: its cards are drawn one a frame by BuildCard. Drawing the six at once held the game
+// for ten frames each time the menu opened.
+static void BeginTeam(void)
 {
-    u16 headPalette[16];
+    u16 *headPalette = sPause->headPalette;
     u16 *map;
-    u32 i, count = CalculatePlayerPartyCount();
+    u32 i;
     s32 x, y;
 
     for (i = 0; i < 16; i++)
@@ -496,26 +501,6 @@ static void DrawTeam(void)
 
     LoadSpritePaletteWithTag(sBodyPalette, TAG_HP);
     FillWindowPixelBuffer(sPause->teamWindow, PIXEL_FILL(0));
-    for (i = 0; i < count && i < PARTY_SIZE; i++)
-    {
-        struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
-        u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
-        u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
-
-        DrawCard(i, mon, headPalette);
-        LoadMonIconPalettePersonality(species, personality);
-        sPause->monSpecies[i] = species;
-        sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
-                                              TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 18,
-                                              TEAM_TOP * 8 + (i / TEAM_COLS) * CARD_PITCH_Y + 25, 1, personality);
-        if (sPause->monSprites[i] != MAX_SPRITES)
-            gSprites[sPause->monSprites[i]].oam.priority = 0;
-        if (!GetMonData(mon, MON_DATA_IS_EGG))
-        {
-            if (GetMonData(mon, MON_DATA_HP) != 0)
-                MakeHpSprite(i, mon);
-        }
-    }
     LoadPalette(headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
 
     PutWindowTilemap(sPause->teamWindow);
@@ -533,6 +518,37 @@ static void DrawTeam(void)
         }
     }
     CopyWindowToVram(sPause->teamWindow, COPYWIN_FULL);
+    sPause->built = 0;
+}
+
+// The next card of the team, with its icon and the sprite of its HP bar. FALSE once there is none left.
+static bool32 BuildCard(void)
+{
+    u32 i = sPause->built;
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
+    u32 species, personality;
+
+    if (i >= PARTY_SIZE || i >= CalculatePlayerPartyCount())
+    {
+        sPause->built = PARTY_SIZE;
+        return FALSE;
+    }
+    sPause->built++;
+    species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+    personality = GetMonData(mon, MON_DATA_PERSONALITY);
+    DrawCard(i, mon, sPause->headPalette);
+    LoadMonIconPalettePersonality(species, personality);
+    sPause->monSpecies[i] = species;
+    sPause->monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon,
+                                          TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 18,
+                                          TEAM_TOP * 8 + (i / TEAM_COLS) * CARD_PITCH_Y + 25, 1, personality);
+    if (sPause->monSprites[i] != MAX_SPRITES)
+        gSprites[sPause->monSprites[i]].oam.priority = 0;
+    if (!GetMonData(mon, MON_DATA_IS_EGG) && GetMonData(mon, MON_DATA_HP) != 0)
+        MakeHpSprite(i, mon);
+    LoadPalette(sPause->headPalette, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
+    CopyWindowToVram(sPause->teamWindow, COPYWIN_GFX);
+    return TRUE;
 }
 
 static void DrawBar(void)
@@ -541,7 +557,7 @@ static void DrawBar(void)
     u8 text[32];
 
     FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
-    FillWindowPixelRect(win, C_ACCENT, 0, 0, 240, 1);
+    KuroniaFillRect(win, C_ACCENT, 0, 0, 240, 1);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     Print(win, FONT_NARROW, (240 - GetStringWidth(FONT_NARROW, text, 0)) / 2, 0, C_WHITE, 0, text);
     PutWindowTilemap(win);
@@ -630,7 +646,7 @@ static void HLine(u32 win, s32 x0, s32 x1, s32 y, u32 color)
     if (x1 > 239)
         x1 = 239;
     if (x1 >= x0)
-        FillWindowPixelRect(win, color, x0, y, x1 - x0 + 1, 1);
+        KuroniaFillRect(win, color, x0, y, x1 - x0 + 1, 1);
 }
 
 static void DrawOptionCard(u32 win, u32 option, s32 o)
@@ -843,8 +859,9 @@ static void Task_KuroniaPause(u8 taskId)
         DestroyTask(taskId);
         return;
     }
-    // The map goes dark once nothing else is fading it.
-    if (sPause->fadeStep == 0 && sPause->dimStep < DIM_STEPS && !gPaletteFade.active
+    // The map goes dark once nothing else is fading it, and once the team's cards are all there: their icons'
+    // palettes must be loaded before the palettes are kept, or they would be darkened as the map's.
+    if (sPause->built >= PARTY_SIZE && sPause->fadeStep == 0 && sPause->dimStep < DIM_STEPS && !gPaletteFade.active
      && gWeatherPtr->palProcessingState == WEATHER_PAL_STATE_IDLE && KeepPalettes())
     {
         sPause->dimStep++;
@@ -866,6 +883,10 @@ static void Task_KuroniaPause(u8 taskId)
     {
         sPause->moving = d != 0 && sPause->pos != sPause->target;
         DrawCarousel();
+    }
+    else if (sPause->built < PARTY_SIZE)
+    {
+        BuildCard();        // on a frame the carousel does not ask for
     }
 }
 
@@ -912,10 +933,13 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     sPause->caroWindow = AddWindow(&sCaroWindow);
     sPause->barWindow = AddWindow(&sBarWindow);
     MakeWheel();
-    DrawTeam();
+    BeginTeam();
+    // The carousel is drawn by the task on its first frame (as when it has just moved), and the team's cards one
+    // on each frame after that: all of it at once held the game for fourteen frames.
+    FillWindowPixelBuffer(sPause->caroWindow, PIXEL_FILL(0));
     PutWindowTilemap(sPause->caroWindow);
-    DrawCarousel();
     CopyWindowToVram(sPause->caroWindow, COPYWIN_FULL);
+    sPause->moving = TRUE;
     DrawBar();
     sPause->taskId = CreateTask(Task_KuroniaPause, 0x51);
 }
@@ -1017,6 +1041,7 @@ bool32 KuroniaPause_FadeOut(void)
 {
     if (sPause == NULL || !sPause->open)
         return TRUE;
+    sPause->built = PARTY_SIZE;     // no more cards are drawn once the palettes are kept for the fade
     if (!KeepPalettes())
         sPause->fadeStep = FADE_STEPS;
     else

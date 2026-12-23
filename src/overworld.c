@@ -216,6 +216,7 @@ COMMON_DATA u8 gFieldLinkPlayerCount = 0;
 
 u8 gTimeOfDay;
 struct TimeBlendSettings gTimeBlend;
+extern bool8 gKuroniaLightHidden;
 s16 gTimeUpdateCounter; // playTimeVBlanks will eventually overflow, so this is used to update TOD
 
 // EWRAM vars
@@ -1864,7 +1865,10 @@ static void OverworldBasic(void)
     UpdateTilesetAnimations();
     DoScheduledBgTilemapCopiesToVram();
     // Every minute if no palette fade is active, update TOD blending as needed
-    if (!gPaletteFade.active && --gTimeUpdateCounter <= 0)
+    // Kuronia: not while the pause menu or the save screen is up. Both darken the map's palettes themselves, and
+    // this update writes them anew from the undarkened ones: the map came back bright behind the menu. The
+    // update is made as soon as they close.
+    if (!gPaletteFade.active && !gKuroniaLightHidden && --gTimeUpdateCounter <= 0)
     {
         struct TimeBlendSettings cachedBlend = gTimeBlend;
         u32 *bld0 = (u32*)&cachedBlend;

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_bag.h"
+#include "kuronia_gfx.h"
 #include "bg.h"
 #include "item.h"
 #include "menu.h"
@@ -104,7 +105,7 @@ static void Print(u8 windowId, u8 font, u8 x, u8 y, u8 color, const u8 *text)
 static void Rect(u8 windowId, u8 color, s32 x, s32 y, s32 width, s32 height)
 {
     if (width > 0 && height > 0)
-        FillWindowPixelRect(windowId, PIXEL_FILL(color), x, y, width, height);
+        KuroniaFillRect(windowId, color, x, y, width, height);
 }
 
 // A piece of the sheet of small pictures (cells of 16x16, tools/kuronia/bag_screen.py).
@@ -239,6 +240,7 @@ void KBag_ListRow(u8 windowId, u8 row, const u8 *name, u32 flags, u16 count)
     u32 edge = (flags & KBAG_ROW_MOVING) ? C_GOLD : chosen ? C_EDGE_ON : C_ROW;
     u32 i;
 
+    Rect(windowId, C_NONE, 0, y, 229 - LIST_X, 12);     // what the row had before
     for (i = 0; i < 12; i++)
     {
         s32 x0 = left + sInset[i], x1 = ROW_RIGHT - sInset[i];
@@ -263,6 +265,13 @@ void KBag_ListRow(u8 windowId, u8 row, const u8 *name, u32 flags, u16 count)
         Print(windowId, FONT_SMALL, 219 - LIST_X - GetStringWidth(FONT_SMALL, text, 0), y - 2, chosen ? C_WHITE : C_INK, text);
         Print(windowId, FONT_SMALL, 200 - LIST_X, y - 2, chosen ? C_EDGE_ON : C_SOFT, sText_Times);
     }
+}
+
+// After the list has scrolled its window by a row: what the scroll left above the first row and under the last.
+void KBag_ListScrolled(u8 windowId)
+{
+    Rect(windowId, C_NONE, 0, 0, 144, KBAG_LIST_TOP - LIST_Y);
+    Rect(windowId, C_NONE, 0, KBAG_LIST_TOP - LIST_Y + KBAG_ROWS_SHOWN * KBAG_ROW_PITCH, 144, 8);
 }
 
 // The bar at the right says where in the list one is.

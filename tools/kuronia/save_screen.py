@@ -10,10 +10,17 @@ S = 'tools/kuronia/tessera/save/'
 # The screen's palette, in the game's 5 bits a channel. The C code names the same places (enum in kuronia_save.c).
 PAL5 = [(0, 31, 0), (1, 2, 3), (2, 3, 4), (3, 4, 7), (7, 18, 28), (2, 3, 6), (4, 6, 10), (3, 3, 5), (4, 5, 8), (9, 10, 14),
         (29, 30, 31), (17, 19, 22), (3, 9, 15), (5, 12, 20), (17, 25, 31), (0, 0, 1)]
-BACK, GRID, BACK2, SLANT, MARK_A, MARK_B = 1, 2, 3, 4, 5, 6
+BACK, GRID, BACK2, SLANT, MARK_A, MARK_B, PANEL, BAND, EDGE = 1, 2, 3, 4, 5, 6, 7, 8, 9
+BOX = GRID     # the message's box has the grid's color (C_BOX in the C code)
 
 def write_pal(path, cols):
     with open(path, 'w', newline='\r\n') as f: f.write('JASC-PAL\n0100\n16\n' + ''.join('%d %d %d\n' % c for c in cols))
+
+def box(d, x, y, w, h, fill, edge):
+    """A filled box with an edge and its four corners taken off (Box in the C code)."""
+    d.rectangle((x, y, x + w - 1, y + h - 1), fill=fill, outline=edge)
+    for cx, cy, ix, iy in ((x, y, 1, 1), (x + w - 1, y, -1, 1), (x, y + h - 1, 1, -1), (x + w - 1, y + h - 1, -1, -1)):
+        d.point((cx, cy), fill=BACK); d.point((cx + ix, cy + iy), fill=edge)
 
 def backdrop():
     im = Image.new('P', (240, 160), BACK); d = ImageDraw.Draw(im)
@@ -26,7 +33,10 @@ def backdrop():
         for x in range(112):
             px, py = 150 + x, 70 + y
             if mark[y, x] and px < 240 and py < 160 and a[py, px] != SLANT: a[py, px] = MARK_B if a[py, px] == BACK2 else MARK_A
-    out = Image.fromarray(a, 'P'); cols = [tuple(v * 255 // 31 for v in c) for c in PAL5]
+    out = Image.fromarray(a, 'P'); d = ImageDraw.Draw(out)
+    # the two boxes that never change, so that the game does not have to fill them each time: the message's and the report's
+    box(d, 5, 27, 230, 20, BOX, SLANT); box(d, 5, 50, 230, 85, PANEL, EDGE); d.rectangle((6, 54, 233, 88), fill=BAND)
+    cols = [tuple(v * 255 // 31 for v in c) for c in PAL5]
     out.putpalette([v for c in cols for v in c]); out.save(OUT + 'backdrop.png'); write_pal(OUT + 'backdrop.pal', cols)
 
 def slot():

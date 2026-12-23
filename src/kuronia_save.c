@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_save.h"
+#include "kuronia_gfx.h"
 #include "bg.h"
 #include "event_data.h"
 #include "main.h"
@@ -16,6 +17,7 @@
 #include "save.h"
 #include "sound.h"
 #include "sprite.h"
+#include "task.h"
 #include "string_util.h"
 #include "strings.h"
 #include "text.h"
@@ -76,6 +78,8 @@ struct KuroniaSave
     const u8 *message;
     const u8 *cards[2];
     u8 chosen;
+    bool8 drawn;                // the whole screen has been drawn once; after that only what changes is
+    u8 drawStep;                // what is left of the first drawing (Task_KuroniaSaveDraw)
 };
 
 static EWRAM_DATA struct KuroniaSave sSave = {0};
@@ -99,18 +103,7 @@ static void Print(u32 font, s32 x, s32 y, u32 fg, const u8 *str)
 
 static void Px(s32 x, s32 y, u32 color)
 {
-    FillWindowPixelRect(sSave.window, color, x, y, 1, 1);
-}
-
-// A filled box with an edge and its four corners taken off.
-static void Box(s32 x, s32 y, s32 w, s32 h, u32 fill, u32 edge, u32 corner)
-{
-    u32 win = sSave.window;
-
-    FillWindowPixelRect(win, edge, x, y, w, h);
-    FillWindowPixelRect(win, fill, x + 1, y + 1, w - 2, h - 2);
-    Px(x, y, corner); Px(x + w - 1, y, corner); Px(x, y + h - 1, corner); Px(x + w - 1, y + h - 1, corner);
-    Px(x + 1, y + 1, edge); Px(x + w - 2, y + 1, edge); Px(x + 1, y + h - 2, edge); Px(x + w - 2, y + h - 2, edge);
+    KuroniaFillRect(sSave.window, color, x, y, 1, 1);
 }
 
 // Hours and minutes as H:MM.
@@ -140,10 +133,10 @@ static void Card(u32 index, const u8 *text)
         s32 right = x + w - 1 - (row < 6 ? 6 - row : 0);
 
         if (row == 0 || row == h - 1)
-            FillWindowPixelRect(win, edge, x, y + row, right - x + 1, 1);
+            KuroniaFillRect(win, edge, x, y + row, right - x + 1, 1);
         else
         {
-            FillWindowPixelRect(win, chosen && row < 6 ? C_LIT_BAND : fill, x, y + row, right - x + 1, 1);
+            KuroniaFillRect(win, chosen && row < 6 ? C_LIT_BAND : fill, x, y + row, right - x + 1, 1);
             Px(x, y + row, edge);
             Px(right, y + row, edge);
             if (row < 6)
@@ -153,43 +146,77 @@ static void Card(u32 index, const u8 *text)
     Print(FONT_SMALL_NARROW, x + (w - GetStringWidth(FONT_SMALL_NARROW, text, 0)) / 2, y + 2, chosen ? C_WHITE : C_SOFT, text);
 }
 
-static void Draw(void)
+// The window's pixels from tile row `first` on, `count` rows of them, as the backdrop has them.
+static void Restore(u32 first, u32 count)
 {
-    u32 win = sSave.window;
-    u8 text[40];
-    u32 i, n;
+    CpuFastCopy((const u8 *)sBackdropGfx + first * 30 * 32, gWindows[sSave.window].tileData + first * 30 * 32, count * 30 * 32);
+}
 
-    CpuCopy32(sBackdropGfx, gWindows[win].tileData, 30 * 20 * 32);
-
-    // Title, and the game's own clock at the right (its count of days means nothing to the player).
-    Print(FONT_NARROW, 36, 3, C_WHITE, gKSaveText_Title);
-    RtcCalcLocalTime();
-    Clock(text, gLocalTime.hours, gLocalTime.minutes);
-    Print(FONT_SMALL, 234 - GetStringWidth(FONT_SMALL, text, 0), 5, C_SOFT, text);
-
-    // The message.
-    Box(5, 27, 230, 20, C_BOX, C_SLANT, C_BACK);
+// The message in its box (the box itself is part of the backdrop, tile rows 3 to 5).
+static void DrawMessage(void)
+{
+    Restore(3, 3);
     if (sSave.message != NULL)
     {
         u32 font = GetStringWidth(FONT_NARROW, sSave.message, 0) <= 216 ? FONT_NARROW : FONT_SMALL_NARROW;
 
         Print(font, 12, font == FONT_NARROW ? 28 : 30, C_WHITE, sSave.message);
     }
+}
 
-    // The report: a band for the party (icons and stands are sprites), then captions beside values.
-    Box(5, 50, 230, 85, C_PANEL, C_EDGE, C_BACK);
-    FillWindowPixelRect(win, C_BAND, 6, 54, 228, 35);
+static void DrawLastSaved(void)
+{
+    u8 text[16];
+
+    KuroniaFillRect(sSave.window, C_PANEL, 74, 118, 60, 13);
+    if (sLastValid && !gDifferentSaveFile)
+    {
+        Clock(text, sLastHours, sLastMinutes);
+        Print(FONT_SMALL, 74, 117, C_WHITE, text);
+    }
+    else
+        Print(FONT_SMALL, 74, 117, C_WHITE, gKSaveText_Never);
+}
+
+// The two choices, or neither (tile rows 17 to 19).
+static void DrawCards(void)
+{
+    Restore(17, 3);
+    if (sSave.cards[0] != NULL)
+    {
+        Card(0, sSave.cards[0]);
+        Card(1, sSave.cards[1]);
+    }
+}
+
+// The whole screen is drawn in three frames (drawn at once it held the game for fourteen): first the backdrop,
+// which has the boxes, with the title and the message; then the report; then the choices.
+static void DrawFirst(void)
+{
+    u8 text[40];
+
+    Restore(0, 20);
+    // Title, and the game's own clock at the right (its count of days means nothing to the player).
+    Print(FONT_NARROW, 36, 3, C_WHITE, gKSaveText_Title);
+    RtcCalcLocalTime();
+    Clock(text, gLocalTime.hours, gLocalTime.minutes);
+    Print(FONT_SMALL, 234 - GetStringWidth(FONT_SMALL, text, 0), 5, C_SOFT, text);
+    DrawMessage();
+    CopyWindowToVram(sSave.window, COPYWIN_FULL);
+}
+
+// The report: captions beside values, under the band of the party (whose icons and stands are sprites).
+static void DrawReport(void)
+{
+    u8 text[40];
+    u32 i, n;
+
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     Row(12, 74, 89, gKSaveText_Location, text);
     Clock(text, gSaveBlock2Ptr->playTimeHours, gSaveBlock2Ptr->playTimeMinutes);
     Row(12, 74, 103, gKSaveText_PlayTime, text);
-    if (sLastValid && !gDifferentSaveFile)
-    {
-        Clock(text, sLastHours, sLastMinutes);
-        Row(12, 74, 117, gKSaveText_LastSaved, text);
-    }
-    else
-        Row(12, 74, 117, gKSaveText_LastSaved, gKSaveText_Never);
+    Print(FONT_SMALL, 12, 117, C_SOFT, gKSaveText_LastSaved);
+    DrawLastSaved();
     for (i = 0, n = 0; i < NUM_BADGES; i++)
     {
         if (FlagGet(FLAG_BADGE01_GET + i))
@@ -199,14 +226,30 @@ static void Draw(void)
     Row(138, 190, 103, gKSaveText_Badges, text);
     ConvertIntToDecimalStringN(text, IsNationalPokedexEnabled() ? GetNationalPokedexCount(FLAG_GET_CAUGHT) : GetHoennPokedexCount(FLAG_GET_CAUGHT), STR_CONV_MODE_LEFT_ALIGN, 4);
     Row(138, 190, 117, gKSaveText_Pokedex, text);
+    CopyWindowToVram(sSave.window, COPYWIN_GFX);
+}
 
-    // The choices.
-    if (sSave.cards[0] != NULL)
+enum { DRAW_DONE, DRAW_REPORT, DRAW_CARDS };
+
+static void Task_KuroniaSaveDraw(u8 taskId)
+{
+    if (!sSave.open)
     {
-        Card(0, sSave.cards[0]);
-        Card(1, sSave.cards[1]);
+        DestroyTask(taskId);
+        return;
     }
-    CopyWindowToVram(win, COPYWIN_FULL);
+    switch (sSave.drawStep)
+    {
+    case DRAW_REPORT:
+        DrawReport();
+        sSave.drawStep = DRAW_CARDS;
+        break;
+    case DRAW_CARDS:
+        DrawCards();
+        CopyWindowToVram(sSave.window, COPYWIN_GFX);
+        sSave.drawStep = DRAW_DONE;
+        break;
+    }
 }
 
 void KuroniaSave_Open(void)
@@ -257,15 +300,17 @@ void KuroniaSave_Open(void)
             u32 species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
             u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
 
-            sSave.slotSprites[i] = CreateSprite(&template, x, 72 + 8, 1);
+                       sSave.slotSprites[i] = CreateSprite(&template, x, 72 + 8, 1);
             LoadMonIconPalettePersonality(species, personality);
             sSave.monSpecies[i] = species;
             sSave.monSprites[i] = CreateMonIcon(species, SpriteCB_MonIcon, x, 52 + 16, 0, personality);
             if (sSave.monSprites[i] != MAX_SPRITES)
                 gSprites[sSave.monSprites[i]].oam.priority = 0;
+           
         }
     }
-    Draw();
+    // Nothing is drawn until KuroniaSave_Show says what to ask: drawing here too held the game twice as long.
+    CreateTask(Task_KuroniaSaveDraw, 0x52);
 }
 
 void KuroniaSave_Show(const u8 *message, const u8 *first, const u8 *second, u32 chosen)
@@ -276,18 +321,37 @@ void KuroniaSave_Show(const u8 *message, const u8 *first, const u8 *second, u32 
     sSave.cards[0] = first;
     sSave.cards[1] = second;
     sSave.chosen = chosen;
-    Draw();
+    if (!sSave.drawn)
+    {
+        sSave.drawn = TRUE;
+        DrawFirst();
+        sSave.drawStep = DRAW_REPORT;
+    }
+    else if (sSave.drawStep == DRAW_DONE)       // only the message, the last save's time and the choices can have changed
+    {
+        DrawMessage();
+        DrawLastSaved();
+        DrawCards();
+        CopyWindowToVram(sSave.window, COPYWIN_GFX);
+    }
+    else
+    {
+        DrawMessage();      // the task is still to draw the rest, and will with the new choices
+        CopyWindowToVram(sSave.window, COPYWIN_GFX);
+    }
 }
 
 s32 KuroniaSave_Input(void)
 {
-    if (!sSave.open || sSave.cards[0] == NULL)
+    if (!sSave.open || sSave.cards[0] == NULL || sSave.drawStep != DRAW_DONE)
         return -1;
     if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT | DPAD_UP | DPAD_DOWN))
     {
         PlaySE(SE_SELECT);
         sSave.chosen ^= 1;
-        Draw();
+        Card(0, sSave.cards[0]);        // only the two cards change
+        Card(1, sSave.cards[1]);
+        CopyWindowToVram(sSave.window, COPYWIN_GFX);
     }
     else if (JOY_NEW(A_BUTTON))
     {

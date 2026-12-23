@@ -277,12 +277,12 @@ static const struct ListMenuTemplate sItemListMenu =
     .header_X = 0,
     .item_X = 8,
     .cursor_X = 0,
-    .upText_Y = 1,
+    .upText_Y = 2,
     .cursorPal = 1,
     .fillValue = 0,
     .cursorShadowPal = 3,
     .lettersSpacing = 0,
-    .itemVerticalPadding = 0,
+    .itemVerticalPadding = KBAG_ROW_PITCH - 12,   // with the font's 12, the rows' pitch: the list scrolls its window by that
     .scrollMultiple = LIST_NO_MULTIPLE_SCROLL,
     .fontId = FONT_SMALL,
     .cursorKind = CURSOR_INVISIBLE
@@ -440,6 +440,10 @@ static const struct WindowTemplate sContextMenuWindowTemplates[] =
 };
 
 EWRAM_DATA struct BagMenu *gBagMenu = 0;
+static EWRAM_DATA u16 sShownScroll = 0;     // what the list's window shows: from which item,
+static EWRAM_DATA u16 sShownRow = 0;        // and which row is lit
+static EWRAM_DATA u8 sPanelStage = 0;       // what is left to draw of the chosen item's panel (DrawPanelStage)
+static EWRAM_DATA s32 sPanelItem = 0;
 EWRAM_DATA struct BagPosition gBagPosition = {0};
 static EWRAM_DATA struct ListBuffer1 *sListBuffer1 = 0;
 static EWRAM_DATA struct ListBuffer2 *sListBuffer2 = 0;
@@ -646,6 +650,7 @@ static bool8 SetupBagMenu(void)
         gMain.state++;
         break;
     case 13:
+        sPanelStage = 0;
         KBag_CreatePocketSprite(gBagPosition.pocket);
         KBag_DrawTitle(WIN_TITLE);
         KBag_DrawPockets(WIN_POCKETS, gBagPosition.pocket);
@@ -814,45 +819,70 @@ static void GetItemNameFromPocket(u8 *dest, enum Item itemId)
     }
 }
 
-// Every row the list shows, the chosen one lit. Called whenever the cursor moves: the list's own printing is off.
-static void DrawList(struct ListMenu *list)
+static void DrawListRow(struct ListMenu *list, u32 row)
 {
+    u32 index = list->scrollOffset + row;
+    s32 id;
+    u32 flags = (row == list->selectedRow) ? KBAG_ROW_CHOSEN : 0;
+    u32 count = 0;
+
+    if (row >= list->template.maxShowed || index >= list->template.totalItems)
+        return;
+    id = list->template.items[index].id;
+    if (gBagPosition.pocket == POCKET_KEY_ITEMS)
+        flags |= KBAG_ROW_INDENT;
+    if (id == LIST_CANCEL)
+    {
+        flags |= KBAG_ROW_CLOSE;
+    }
+    else
+    {
+        struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, id);
+
+        if (gBagMenu->toSwapPos == id)
+            flags |= KBAG_ROW_MOVING;
+        if (gBagPosition.pocket == POCKET_KEY_ITEMS)
+        {
+            flags |= KBAG_ROW_BOX;
+            if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
+                flags |= KBAG_ROW_TICKED;
+        }
+        else if (!GetItemImportance(itemSlot.itemId))
+        {
+            flags |= KBAG_ROW_COUNT;
+            count = itemSlot.quantity;
+        }
+    }
+    KBag_ListRow(WIN_ITEM_LIST, row, sListBuffer2->name[index], flags, count);
+}
+
+// The list's rows, the chosen one lit; the list's own printing is off. Drawing the eight rows takes more than two
+// frames, so when the cursor has only moved the rows that changed are drawn: the one it left and the one it is
+// on, and, if the list scrolled (it moves its window's pixels by a row itself), the one that came in.
+static void DrawList(struct ListMenu *list, bool32 whole)
+{
+    s32 scrolled = (s32)list->scrollOffset - (s32)sShownScroll;
     u32 row;
 
-    KBag_ListBegin(WIN_ITEM_LIST);
-    for (row = 0; row < list->template.maxShowed && list->scrollOffset + row < list->template.totalItems; row++)
+    if (whole || scrolled < -1 || scrolled > 1)
     {
-        u32 index = list->scrollOffset + row;
-        s32 id = list->template.items[index].id;
-        u32 flags = (row == list->selectedRow) ? KBAG_ROW_CHOSEN : 0;
-        u32 count = 0;
-
-        if (gBagPosition.pocket == POCKET_KEY_ITEMS)
-            flags |= KBAG_ROW_INDENT;
-        if (id == LIST_CANCEL)
-        {
-            flags |= KBAG_ROW_CLOSE;
-        }
-        else
-        {
-            struct ItemSlot itemSlot = GetBagItemIdAndQuantity(gBagPosition.pocket, id);
-
-            if (gBagMenu->toSwapPos == id)
-                flags |= KBAG_ROW_MOVING;
-            if (gBagPosition.pocket == POCKET_KEY_ITEMS)
-            {
-                flags |= KBAG_ROW_BOX;
-                if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
-                    flags |= KBAG_ROW_TICKED;
-            }
-            else if (!GetItemImportance(itemSlot.itemId))
-            {
-                flags |= KBAG_ROW_COUNT;
-                count = itemSlot.quantity;
-            }
-        }
-        KBag_ListRow(WIN_ITEM_LIST, row, sListBuffer2->name[index], flags, count);
+        KBag_ListBegin(WIN_ITEM_LIST);
+        for (row = 0; row < list->template.maxShowed; row++)
+            DrawListRow(list, row);
     }
+    else
+    {
+        if (scrolled != 0)
+        {
+            KBag_ListScrolled(WIN_ITEM_LIST);
+            DrawListRow(list, scrolled > 0 ? list->template.maxShowed - 1 : 0);
+        }
+        if ((s32)sShownRow - scrolled >= 0)
+            DrawListRow(list, sShownRow - scrolled);
+        DrawListRow(list, list->selectedRow);
+    }
+    sShownScroll = list->scrollOffset;
+    sShownRow = list->selectedRow;
     KBag_ListEnd(WIN_ITEM_LIST, list->template.maxShowed, list->template.totalItems, list->scrollOffset);
 }
 
@@ -873,22 +903,43 @@ static void DrawChosenItem(s32 itemIndex)
     }
 }
 
+// The chosen item's panel is drawn in two steps, each on its own frame: its picture, name and count; then its
+// description. Together with the list they took over three frames each time the cursor moved.
+static void DrawPanelStage(void)
+{
+    if (sPanelStage == 2)
+    {
+        RemoveBagItemIconSprite(gBagMenu->itemIconSlot ^ 1);
+        if (sPanelItem != LIST_CANCEL)
+           AddBagItemIconSprite(GetBagItemId(gBagPosition.pocket, sPanelItem), gBagMenu->itemIconSlot);
+        else
+           AddBagItemIconSprite(ITEM_LIST_END, gBagMenu->itemIconSlot);
+        gBagMenu->itemIconSlot ^= 1;
+        DrawChosenItem(sPanelItem);
+        sPanelStage = 1;
+    }
+    else if (sPanelStage == 1)
+    {
+        if (!gBagMenu->inhibitItemDescriptionPrint)
+            PrintItemDescription(sPanelItem);
+        sPanelStage = 0;
+    }
+}
+
 static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListMenu *list)
 {
     if (onInit != TRUE)
         PlaySE(SE_SELECT);
-    DrawList(list);
+    DrawList(list, onInit);
     if (gBagMenu->toSwapPos == NOT_SWAPPING)
     {
-        RemoveBagItemIconSprite(gBagMenu->itemIconSlot ^ 1);
-        if (itemIndex != LIST_CANCEL)
-           AddBagItemIconSprite(GetBagItemId(gBagPosition.pocket, itemIndex), gBagMenu->itemIconSlot);
-        else
-           AddBagItemIconSprite(ITEM_LIST_END, gBagMenu->itemIconSlot);
-        gBagMenu->itemIconSlot ^= 1;
-        DrawChosenItem(itemIndex);
-        if (!gBagMenu->inhibitItemDescriptionPrint)
-            PrintItemDescription(itemIndex);
+        sPanelItem = itemIndex;
+        sPanelStage = 2;
+        if (onInit)     // the list has just been made: all at once
+        {
+            DrawPanelStage();
+            DrawPanelStage();
+        }
     }
 }
 
@@ -1136,6 +1187,13 @@ static void Task_BagMenu_HandleInput(u8 taskId)
     u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];
     s32 listPosition;
 
+    if (sPanelStage != 0)       // what the last move of the cursor left to draw, before anything else is done
+    {
+        DrawPanelStage();
+        if (sPanelStage != 0 && !JOY_NEW(A_BUTTON | B_BUTTON | SELECT_BUTTON | START_BUTTON | DPAD_LEFT | DPAD_RIGHT | L_BUTTON | R_BUTTON))
+            return;             // its description comes on the next frame, unless a key asks for something now
+        DrawPanelStage();
+    }
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE && !gPaletteFade.active)
     {
         switch (GetSwitchBagPocketDirection())

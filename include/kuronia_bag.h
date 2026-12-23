@@ -48,6 +48,7 @@ void KBag_DrawPockets(u8 windowId, u8 open);
 void KBag_DrawFoot(u8 windowId, u8 pocket, bool8 canMove);
 void KBag_ListBegin(u8 windowId);
 void KBag_ListRow(u8 windowId, u8 row, const u8 *name, u32 flags, u16 count);
+void KBag_ListScrolled(u8 windowId);
 void KBag_ListEnd(u8 windowId, u16 shown, u16 total, u16 scroll);
 void KBag_DrawItem(u8 windowId, const u8 *name, u16 count);     // count 0: none shown
 void KBag_PrintDescription(u8 windowId, const u8 *text, bool8 bright);

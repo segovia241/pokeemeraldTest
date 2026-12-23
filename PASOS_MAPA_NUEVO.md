@@ -108,3 +108,17 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Ruta 101 | En la ROM | Más hierba; unión sin corte con Pueblo Escaso |
 | Pueblo Escaso | En boceto | — |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
+
+## Tiles permitidos
+
+Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chronicles, Ikarus y lo que él apruebe.
+
+| Fuente | Piezas | Estado |
+|---|---|---|
+| GS Chronicles, Ikarus | todas | permitidas |
+| Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
+| Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
+| El mismo tileset | casa roja con chimenea, arco con enredadera, árbol ámbar, roca | propuestas en la v3, **sin aprobar** |
+| Emerald, Rojo Fuego | cualquiera | **prohibidas** |
+
+Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

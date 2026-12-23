@@ -31,6 +31,10 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    64×64, línea de texto 11 px, pantalla 240×160) antes de proponer, y di lo que no cabe en vez de disimularlo.
 8. Sé franco con lo que no se probó y con lo que se dibujó «de memoria» sin referencia.
 
+9. **«Ya no vayas a usar tiles de Emerald y Rojo Fuego, solo los que apruebe yo y los que saques de GS y Ikarus».** Vale
+   para todo mapa nuevo, bocetos incluidos. Lo permitido, y dónde se apunta cada pieza que aprueba: «Tiles permitidos» en
+   `PASOS_MAPA_NUEVO.md`. Una pieza de otra fuente se enseña primero y no se usa hasta que la apruebe.
+
 ## Flujo de una interfaz, paso a paso
 
 1. Leer la pantalla equivalente de Tessera y la del juego (`src/<pantalla>.c`).

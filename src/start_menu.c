@@ -670,11 +670,20 @@ static bool8 KuroniaPauseLeaveCallback(void)
 // saved game is another adventure, then the saving and its outcome.
 enum { KSAVE_OPEN, KSAVE_ASK, KSAVE_ASK_DIFFERENT, KSAVE_SAVING, KSAVE_DO, KSAVE_DONE };
 
+// The pause menu opens again on the frame after the save screen closes, not on the same one. Opening it takes
+// more than a frame, and it loads its colors into the palette the save screen used: on the same frame the save
+// screen was still on the screen meanwhile, and showed for an instant in the menu's colors (red and yellow).
+static bool8 KuroniaSaveReopenMenu(void)
+{
+    InitStartMenu();
+    gMenuCallback = HandleStartMenuInput;
+    return FALSE;
+}
+
 static bool8 KuroniaSaveCallOff(void)
 {
     KuroniaSave_Close();
-    InitStartMenu();
-    gMenuCallback = HandleStartMenuInput;
+    gMenuCallback = KuroniaSaveReopenMenu;
     return FALSE;
 }
 

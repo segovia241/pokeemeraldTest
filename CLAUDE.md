@@ -1,0 +1,153 @@
+# Cómo se trabaja en este repositorio
+
+Notas para cualquier asistente (o persona) que continúe el trabajo. Describen **cómo** se ha venido trabajando con
+Joaquin, no solo qué hay hecho: síguelas tal cual para que el cambio de modelo no se note.
+
+## Qué es esto
+
+`segovia241/pokeemeraldTest`, rama **`expansion-test`**: pret/pokeemerald fusionado con pokeemerald-expansion, al que
+se le va rehaciendo cada interfaz con el aspecto de los proyectos propios de Joaquin:
+
+- **Tessera / «Kuronia»** (`segovia241/tessera`, módulo `addons/tessera_pokebw2`): es la referencia visual y de
+  comportamiento. Antes de rediseñar una pantalla, **lee cómo es la de Tessera** (escenas `.tscn`, guiones `.gd`,
+  arte en `art/bw2/ui/...`) y úsala de base, arte incluido.
+- **NoomEngine** (`segovia241/NoomEngine`): referencia secundaria.
+
+Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = pret.
+
+## Reglas de Joaquin (no negociables)
+
+1. **Responde en español.** Mensajes de commit y comentarios de código, en inglés (así está todo el repositorio).
+2. **«Primero haz las imágenes preview antes de pasarlas a ingame».** Toda interfaz empieza como boceto en
+   `previews/menu/` generado por un guion de `tools/title_mock/`. Solo cuando lo aprueba se toca la ROM.
+3. **«Regla, no detenerse hasta que quede idéntico, commitea cada avance que valga la pena».** Al pasar un boceto a
+   la ROM, el resultado debe verse como el boceto. Commit local tras cada avance útil.
+4. **Push solo cuando lo pide.** Lo dice con frases como «commitea y pushea». Sin esa orden, todo queda local y se
+   le dice el hash.
+5. Al implementar quiere **capturas reales del juego**, no solo el boceto, y la ROM enviada como archivo.
+6. Cuando un boceto no le gusta lo dice corto («se ve feo», «más», «no»). Entonces: **más alternativas en una sola
+   hoja**, numeradas, y preguntar cuál. Suele elegir por número («la segunda», «la fila 1»).
+7. Le importa que las cosas **quepan de verdad**: mide (iconos de 32×32 con dibujo de hasta 32×27, sprite frontal
+   64×64, línea de texto 11 px, pantalla 240×160) antes de proponer, y di lo que no cabe en vez de disimularlo.
+8. Sé franco con lo que no se probó y con lo que se dibujó «de memoria» sin referencia.
+
+## Flujo de una interfaz, paso a paso
+
+1. Leer la pantalla equivalente de Tessera y la del juego (`src/<pantalla>.c`).
+2. Boceto: `tools/title_mock/<algo>_mock.py` → `previews/menu/<algo>_boceto.png` (hoja a 2× con uno o varios
+   estados). Los bocetos reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
+   `finish`). La fuente de los bocetos no tiene Ñ ni tildes ni muchos símbolos: avisarlo.
+3. Enviar la hoja, explicar en pocas líneas qué cambia y qué cuesta, y **terminar con la pregunta de aprobación**.
+4. Aprobado: guion de arte `tools/kuronia/<pantalla>_screen.py` que escribe en `graphics/kuronia/<pantalla>/`
+   (PNG indexados, `.pal` JASC, mapas `.bin`) y, si hace falta, cabeceras en `src/data/`. El arte generado **se
+   commitea**; los `.4bpp/.gbapal` los construye `make`.
+5. Código: lo habitual es una pantalla nueva `src/kuronia_<pantalla>.c` + `include/kuronia_<pantalla>.h`, y que
+   la función de entrada original la llame y retorne (ver `option_menu.c`, `pokemon_summary_screen.c`,
+   `naming_screen.c`). Cuando la lógica original es enorme (cajas del PC, menú de equipo) se **reviste** el archivo
+   original conservando su lógica.
+6. Compilar, probar en el emulador, capturar, guardar las capturas en `previews/menu/<algo>_real*.png`.
+7. Commit local. Enviar ROM + capturas. Decir qué se probó y qué no.
+
+## Compilar
+
+```
+make -j3            # 1–3 min incremental; -Wall -Werror
+```
+ROM: `pokeemerald.gba`. Copia para enviar: `/tmp/out/pokeemerald-kuronia-test.gba`.
+Commits: `git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "..."` (mensaje en inglés, en
+imperativo o descriptivo corto, p. ej. `Text entry: Tessera Kuronia's, for every text the game asks`).
+
+## Probar en el emulador
+
+Herramientas en `tools/kuronia/emu/` (mGBA bajo Xvfb, teclas con xdotool, capturas con ImageMagick):
+
+```
+mkdir -p /tmp/et/m4 && cd /tmp/et
+cp <repo>/pokeemerald.gba exp.gba
+cp <repo>/tools/kuronia/emu/littleroot.sav exp.sav      # siempre partir de la partida limpia
+xvfb-run -a -s "-screen 0 720x480x24" python3 <repo>/tools/kuronia/emu/run.py '<teclas>' 10
+python3 <repo>/tools/kuronia/emu/big.py 0 1 2 /tmp/hoja.png   # une las capturas m4/uNN.png
+```
+Teclas, separadas por comas: `U D L R` cruceta, `A`, `B`, `S` Start, `K` Return, `E` Select, `wN` esperar N s,
+`!` captura (`m4/u00.png`, `u01`…). El segundo argumento son los segundos de espera al arrancar.
+
+Recetas (los tiempos fallan a veces: si una secuencia se desvía, alargar las esperas):
+
+- Arranque hasta el mapa: `K,w5,K,w4,A,w16,S,w3,B,w2`
+- Ir al científico de pruebas de Villa Raíz y hablarle: `R,R,R,U,U,U,w3,D,D,D,w3,D,D,R,R,R,w1,A,w4,A,w3`
+  (entra y sale de la casa para que el mapa recargue sus objetos).
+- El científico pregunta, en orden: ¿equipo? → ¿cajas del PC? → ¿mote al primer Pokémon? → ¿cambiar tu nombre?
+  «No» es `D,A,w5`; «Sí» es `A`. El primer «No» necesita `D,A` tras el texto; los siguientes igual.
+- Menú de pausa: carrusel; Opciones está una a la izquierda de Pokémon, la mochila una a la derecha.
+- Partida nueva: `K,w5,K,w3,D,A,w12` → combate de prueba (`KURONIA_BATTLE_TEST` en `include/config/general.h`,
+  sigue activado).
+
+`littleroot.sav` es una partida en Villa Raíz con equipo de seis; está en `.gitignore` por extensión y se añadió
+con `git add -f`.
+
+## Técnicas que ya están en uso (no reinventar)
+
+- **Ventana a pantalla completa** de 30×20 en BG0 dibujada entera por código (opciones, resumen, nombre): se
+  blitea arte con `BlitBitmapRectToWindow` y texto con `AddTextPrinterParameterized3`, y `CopyWindowToVram`.
+- **Traducciones**: `translations/es.txt` (`[etiqueta]` y debajo el texto). Las cadenas deben ser **globales**
+  (`const u8 gK...[] = _("...")`) para tener etiqueta. La traducción se aplica en la impresora de texto,
+  `GetStringWidth` y **`StringCopy`**: si copias una cadena a un búfer, usa `StringCopy` (no `StringCopyN`) o se
+  pierde. `data/translations/tables.inc` se genera y se commitea.
+- `LoadSpriteSheet` devuelve 0 para la primera hoja: no comprobar `!= 0`.
+- Paletas de BG/OBJ escasas: se reutilizan índices; cada guion de arte documenta su paleta en la cabecera.
+- Menú de equipo: estado derivado cada cuadro (`KRefresh`), campo diagonal por tiles (`x + 2y = t`).
+- NPC de pruebas: `data/scripts/kuronia_test.inc` + funciones `KuroniaTest_*` al final de `src/overworld.c`.
+
+## Estado de cada interfaz
+
+| Interfaz | Estado | Dónde |
+|---|---|---|
+| Título, menú principal, idioma | hecho | `kuronia_main_menu.c`, `kuronia_lang.c` |
+| Combate (barras, estados) | hecho | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
+| Menú de pausa (carrusel) | hecho | `kuronia_pause.c` |
+| Mochila | hecho | `kuronia_bag.c` |
+| Guardado | hecho | `kuronia_save.c` |
+| Menú de equipo (diagonal) | hecho | `kuronia_party.c` + `party_menu.c` |
+| Resumen (INFO / STATS / MOVS.) | hecho | `kuronia_summary.c` |
+| Opciones | hecho | `kuronia_options.c` |
+| Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
+| Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
+| Cuadros de diálogo | en curso | `tools/title_mock/dialog_mock.py` |
+| Tienda, ficha de entrenador, Pokédex, elección de género, mapa, cartel de zona | sin tocar | — |
+
+### Cajas del PC (en pausa)
+
+En la ROM está activa la versión «grafito» (`pokemon_storage_system.c` revestido, `tools/kuronia/box_screen.py`):
+panel izquierdo, bandeja del equipo 2×3, flecha 16×16 como la de BW2, 16 fondos de Kuronia de 21×18 tiles. Probado:
+mover cursor, cambiar caja, abrir equipo, menús, coger. **Sin probar:** soltar, depositar, retirar, liberar,
+selección múltiple, modo objetos. Fallo conocido: al volver del teclado el panel sale vacío hasta mover el cursor.
+
+Joaquin no quedó conforme: quiere **romper la estructura clásica**. Lo que dijo que le importa: ver bien la caja
+llena, aprovechar el espacio, **el equipo no necesita sitio propio** (se superpone 2×3 como en X/Y y se oculta), y
+solo datos del seleccionado (lo demás, solo iconos). Le gustó la variante 4 de `cajas_caja_primero.png` y las ideas
+de `cajas_otras_formas.png`; el último boceto fue el panal a pantalla completa (`cajas_panal_boceto.png`). Todos
+los bocetos están en `previews/menu/cajas_*.png` y en `tools/title_mock/box_mock.py` (`v1`…`v13`, `alt_*`,
+`box_*`, `shape_*`).
+
+### Cuadros de diálogo (en curso)
+
+Eligió el **segundo** de `dialogo_bw2_boceto.png`: banda gris oscura translúcida de lado a lado con letras blancas.
+Pidió además que el tipo de letra sea **el de Esmeralda** y que **en Opciones se pueda elegir el tipo de letra de
+los cuadros de mensaje**.
+
+## Cosas pendientes anotadas (no pedidas aún)
+
+- Menú de equipo sin probar: revivir, curas de estado, Caramelo Raro, piedras, cartas, dobles, huevos, equipos de
+  1/3/4/5, Confirmar (Frente).
+- Resumen sin probar desde el PC, en combate, huevos, movimiento que no se puede olvidar. No se portó: página de
+  concursos, recordador y renombrar desde el resumen, editor de marcas.
+- Entrada de texto: solo se verificó guardar con el nombre de caja.
+- `KURONIA_BATTLE_TEST` sigue activado.
+
+## Estilo de las respuestas a Joaquin
+
+- Lo primero, el resultado: qué archivo mirar y qué cambió. Sin relatar los pasos.
+- Listas cortas; una tabla solo para medidas o comparaciones.
+- Nombrar siempre el archivo de la hoja (`previews/menu/...png`) y enviarlo como archivo.
+- Decir el hash del commit y si hubo push.
+- Acabar con **una** pregunta concreta de qué sigue o qué aprueba.

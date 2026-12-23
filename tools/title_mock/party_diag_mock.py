@@ -30,19 +30,25 @@ def front(folder):
             if a[y, x] != 0: out[y, x] = pal[a[y, x]] + (255,)
     return Image.fromarray(out)
 
-def strip_poly(x0, x1):
-    s = int(HC * SLANT); return [(x0, 0), (x1, 0), (x1 - s, HC), (x0 - s, HC)]
+def strip_poly(x0, x1, slant=SLANT):
+    s = int(HC * slant); return [(x0, 0), (x1, 0), (x1 - s, HC), (x0 - s, HC)]
 
-def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked=None, cancel=False, team=TEAM):
-    im = Image.new('RGBA', (240, 160), (10, 14, 24, 255)); x = int(HC * SLANT) // 2       # so that the strips are centered at mid height
+def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked=None, cancel=False, team=TEAM, slant=SLANT, tilt=0.0):
+    """`slant`: how far the strips lean; `tilt`: how far the bands across a strip (name, panel, shading) lean the other way."""
+    im = Image.new('RGBA', (240, 160), (10, 14, 24, 255)); x = int(HC * slant) // 2       # so that the strips are centered at mid height
     wide = TOTAL - NARROW * 5
     for i in range(6):
         w = wide if i == chosen and not cancel else NARROW if not cancel else TOTAL // 6
         mon = team[i] if i < len(team) else None; on = i == chosen and not cancel
-        poly = strip_poly(x if i else -60, x + w if i < 5 else 300)        # the first and the last reach the screen's edges
+        poly = strip_poly(x if i else -60, x + w if i < 5 else 420, slant)        # the first and the last reach the screen's edges
         mask = Image.new('L', (240, 160), 0); ImageDraw.Draw(mask).polygon(poly, fill=255)
         layer = Image.new('RGBA', (240, 160), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
-        cx = lambda y, f=0.5: int(x + w * f - y * SLANT)        # a point of the strip at that height
+        cx = lambda y, f=0.5: int(x + w * f - y * slant)        # a point of the strip at that height
+        def across(y0, y1, fill, line=None):
+            """A band across the strip from height y0 to y1 at its middle, leaning by `tilt`."""
+            e = lambda y, xx: y - tilt * (xx - cx(max(0, min(HC, y))))        # each edge leans about the strip's middle at its own height
+            d.polygon([(-200, e(y0, -200)), (440, e(y0, 440)), (440, e(y1, 440)), (-200, e(y1, -200))], fill=fill)
+            if line: d.line([(-200, e(line[0], -200)), (440, e(line[0], 440))], fill=line[1])
         if mon is None:
             d.rectangle((0, 0, 240, 160), fill=(14, 20, 34))
             for yy in range(2, HC, 3): d.line((0, yy, 240, yy), fill=(20, 34, 56))
@@ -55,9 +61,8 @@ def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked
             light = mix(base, (255, 255, 255), 0.16); deep = mix(base, dark, 0.38); deeper = mix(base, dark, 0.62)
             # the strip darkens toward its foot in three steps, each cut along the slant's own cross direction
             d.rectangle((0, 0, 240, 160), fill=base)
-            d.polygon([(0, 0), (240, 0), (240, 10), (0, 44)], fill=light)
-            d.polygon([(0, 104), (240, 70), (240, 160), (0, 160)], fill=deep)
-            d.polygon([(0, 132), (240, 98), (240, 160), (0, 160)], fill=deeper)
+            t0 = tilt; tilt_ = tilt
+            across(-200, 26, light); across(88, 400, deep); across(116, 400, deeper)
             if on:      # fine lines along the slant, as a plate's sheen
                 for k in (0.16, 0.20, 0.86): d.line([(cx(0, k), 0), (cx(HC, k), HC)], fill=mix(base, (255, 255, 255), 0.22))
             pic = front(folder)
@@ -72,11 +77,11 @@ def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked
             d = ImageDraw.Draw(layer)
             if on:      # the whole of it: the name on a band at the head, and a panel at the foot with level, state and HP
                 accent = mix(c1, (255, 255, 255), 0.55) if not fainted else (255, 170, 180)
-                d.rectangle((0, 0, 240, 17), fill=mix(dark, base, 0.25)); d.line((0, 18, 240, 18), fill=accent)
+                across(-200, 18, mix(dark, base, 0.25), (18, accent))
                 m.text(layer, cx(4, 0) + 8, 1, name, 'normal', (255, 255, 255), (0, 16, 32))
                 if gender: layer.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (cx(8, 1) - 15, 4))
                 d = ImageDraw.Draw(layer); yb = 102
-                d.rectangle((0, yb, 240, HC), fill=mix(dark, base, 0.22)); d.line((0, yb, 240, yb), fill=accent)
+                across(yb, 400, mix(dark, base, 0.22), (yb, accent))
                 m.text(layer, cx(yb + 4, 0) + 9, yb + 1, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
                 if state: layer.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (cx(yb + 6, 1) - 40, yb + 5))
                 lab = p.hp_label('HP'); gx = cx(yb + 18, 0) + 8
@@ -100,8 +105,13 @@ def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
 def main():
-    out = Image.new('RGB', (720 + 8 + 240 + 16, 512), (18, 18, 22)); out.paste(frame(2).resize((720, 480), Image.NEAREST), (8, 8))
-    out.paste(frame(0), (736, 8)); out.paste(frame(5), (736, 176)); out.paste(frame(2, actions=('Summary', 'Switch', 'Item', 'Cancel'), message='Do what with it?'), (736, 344))
+    # two readings of "diagonal": (A) the same strips with everything across them leaning too; (B) the strips
+    # themselves leaning much more, at 45 degrees
+    out = Image.new('RGB', (720 * 2 + 24, 480 + 16 + 168), (18, 18, 22))
+    out.paste(frame(2, tilt=0.35).resize((720, 480), Image.NEAREST), (8, 8)); out.paste(frame(2, slant=1.0, tilt=0.5).resize((720, 480), Image.NEAREST), (736, 8))
+    for i, sel in enumerate((0, 5)): out.paste(frame(sel, tilt=0.35), (8 + i * 248, 496)); out.paste(frame(sel, slant=1.0, tilt=0.5), (736 + i * 248, 496))
+    out.paste(frame(2, tilt=0.35, actions=('Summary', 'Switch', 'Item', 'Cancel'), message='Do what with it?'), (8 + 496, 496))
+    out.paste(frame(2, slant=1.0, tilt=0.5, actions=('Summary', 'Switch', 'Item', 'Cancel'), message='Do what with it?'), (736 + 496, 496))
     out.save('previews/menu/equipo_diagonal_boceto.png')
 
 if __name__ == '__main__':

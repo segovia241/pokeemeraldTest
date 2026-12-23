@@ -175,20 +175,20 @@ done = set()
 box = lambda x0, y0, x1, y1: {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
 LIGHT = [5, 6, 13, 14, 21, 22, 23, 29, 30, 31, 37, 38, 39]
 SAND = [86, 87, 92, 93, 94, 95, 100, 101, 102, 103, 109, 110, 111]
-SIGN = (13, 12)
-# The path never runs straight for long: it steps one cell, widens into a square
-# around the town's sign and ends in stubs at the doors.
-sand = (box(10, -5, 11, 9) | box(9, 1, 11, 3) | box(10, 5, 12, 6) | box(4, 9, 15, 10) | box(3, 10, 8, 11) | box(14, 9, 17, 10)
-        | box(9, 9, 12, 12) | box(11, 9, 15, 14) | box(11, 14, 13, 18) | box(12, 15, 14, 17) | box(6, 17, 12, 18) | box(7, 17, 8, 18))
-sand -= {SIGN}
-light = box(-1, 11, 1, 14) | box(0, 13, 2, 16)
+SIGN = (16, 12)
+# The path never runs straight for long: it steps one cell at a time, opens into a
+# square around an old tree and ends in stubs at the doors.
+sand = (box(10, -5, 11, 9) | box(9, 1, 11, 3) | box(10, 5, 12, 6) | box(4, 9, 16, 10) | box(2, 10, 6, 11) | box(9, 9, 15, 11) | box(10, 10, 11, 16)
+        | box(11, 9, 15, 15) | box(10, 14, 14, 16) | box(9, 16, 13, 18) | box(6, 17, 11, 18) | box(13, 15, 16, 16))
+sand -= box(12, 12, 13, 13)
+light = set()
 light -= {(x + a, y + b) for x, y in sand for a in (-1, 0, 1) for b in (-1, 0, 1)}
 area(light, LIGHT, 30); area(sand, SAND, 103)
 
-# The lake fills a corner, with a step in its shore; the wood closes it at the south.
-lake = box(17, 13, 19, 14) | box(15, 15, 19, 18)
+# The lake, west of the lab: its shore comes down in steps and the wood closes the rest.
+lake = box(-2, 11, -1, 11) | box(-3, 12, 0, 12) | box(-4, 13, 1, 16)
 for x, y in sorted(lake):
-    w = lambda a, b: (x + a, y + b) in lake or y + b > 18
+    w = lambda a, b: (x + a, y + b) in lake or y + b > 16
     n, e, o = w(0, -1), w(1, 0), w(-1, 0)
     i = 8 if not n and not o else 10 if not n and not e else 9 if not n else 16 if not o else 18 if not e else 32 if not w(-1, -1) else 25 if not w(1, -1) else 0
     ground[at(x, y)] = gs(17 if i or (x + 2 * y) % 3 == 0 else 238)
@@ -196,8 +196,8 @@ for x, y in sorted(lake):
     solid.add((x, y)); done.add((x, y)); water.add((x, y))
 
 # The wood: trees on a 2x2 grid; per row, where it opens. Its edge goes in and out.
-OPEN = {-1: (10,), 1: (6, 8, 10, 12), 3: range(2, 18, 2), 5: range(2, 20, 2), 7: range(0, 20, 2), 9: range(-2, 20, 2),
-        11: range(-2, 18, 2), 13: range(-2, 20, 2), 15: range(0, 20, 2), 17: range(4, 20, 2), 19: (6, 8, 10, 12)}
+OPEN = {-1: (10,), 1: (6, 8, 10, 12), 3: range(2, 18, 2), 5: range(2, 20, 2), 7: range(0, 20, 2), 9: range(0, 20, 2),
+        11: range(-4, 20, 2), 13: range(-4, 20, 2), 15: range(-4, 20, 2), 17: range(4, 20, 2), 19: range(6, 20, 2)}
 wood = {(x, y) for x in range(-OX, W - OX, 2) for y in range(-OY - 2, H - OY + 2, 2)
         if x not in OPEN.get(y, (10,) if y < 0 else ())}
 for x, y in sorted(wood, key=lambda p: p[1]):
@@ -230,30 +230,35 @@ shade(7, 5, 8); shade(18, 5, 8)
 doors = [(5, 8), (14, 8), (7, 16)]
 obj(cut(join(ikb, [[99], [107]])), 7, 7, 1, 1)                       # Brendan's letterbox
 obj(cut(join(ikb, [[856], [864]])), 12, 7, 1, 1)                     # May's
-obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign, on its bit of lawn
+obj(cut(join(ikb, [[92], [100]])), SIGN[0], SIGN[1] - 1, 1, 1)       # the town's board, by the square
 obj(cut(ikb(76)), 5, 17, 0, 0)                                       # the lab's plate
 def fence(x, y, n): obj(cut(join(ikb, [[827] + [828] * (n - 2) + [829]])), x, y, 0, 0)
-fence(0, 15, 3)
-for x, y, i in ((-1, 12, 26), (0, 12, 4), (1, 12, 4), (-1, 13, 4), (0, 13, 334), (1, 13, 4), (0, 14, 4), (1, 14, 26), (2, 14, 4),
-                (18, 9, 334), (19, 9, 4), (18, 4, 4), (8, 4, 26), (7, 3, 4), (8, 19, 4), (9, 19, 26), (16, 11, 26), (4, 1, 4), (13, 2, 334)):
-    if (cover[at(x, y)] == T).all(): put(cover, x, y, flower(i))
-for x, y in ((1, 8), (12, 3), (3, 14), (12, 19), (17, 11)): obj(cut(ikb(50)), x, y, 0, 0)
-for x, y in ((-1, 10), (18, 6)): obj(cut(ikb(57)), x, y, 0, 0)
-tree(15, 12)
+def row(ids, x, y):
+    for k, i in enumerate(ids): put(cover, x + k, y, flower(i))
+fence(7, 1, 2); fence(12, 1, 2); fence(14, 17, 3)                    # the way in, and the garden
+row((26, 4, 334), 7, 4); row((4, 26), 12, 3); row((4, 26, 4), 2, 12); row((26, 4), 2, 13); row((4, 334, 4), 17, 9)
+row((4, 26, 4, 334), 14, 18); row((334, 4, 26, 4, 26), 14, 19); row((26, 4), 8, 19)
+def rock(x, y): obj(cut(join(ikb, [R(232, 3), R(240, 3), R(248, 3)])), x, y, 0, 0)
+rock(17, 11)
+for x, y in ((0, 8), (1, 8), (8, 6), (12, 2), (18, 7), (3, 15), (12, 19), (13, 19), (17, 15), (18, 15)): obj(cut(ikb(50)), x, y, 0, 0)
+for x, y in ((0, 10), (18, 5), (7, 19), (18, 16)): obj(cut(ikb(57)), x, y, 0, 0)
+tree(12, 11)                                                         # the old tree of the square
+for k, i in enumerate((453, 454, 455)):                              # a jetty
+    ground[at(k - 1, 14)] = gs(238); cover[at(k - 1, 14)] = ikb(i); solid.discard((k - 1, 14)); water.discard((k - 1, 14))
 # tufts and clover, in small groups, where nothing else stands
-for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(-2, 20) for y in range(1, 21) if (x // 2 * 7 + y // 2 * 11) % 5 == 0 and (x + y) % 2 == 0]:
+for x, y, i in [(x, y, 2 if (x * 5 + y * 3) % 7 else 3) for x in range(-2, 20) for y in range(1, 21) if (x // 2 * 7 + y // 2 * 11) % 3 == 0 and (x * 3 + y) % 4 < 2]:
     s = at(x, y)
     if (x, y) not in done and (cover[s] == T).all() and (ground[s] == GRASS).all(): ground[s] = gs(i)
 for d in doors: solid.add(d)
 
-need = box(10, 0, 11, 9) | box(8, 2, 9, 3) | box(3, 9, 16, 10) | {(12, 13), (14, 17), (7, 17), (8, 11), (2, 10), (6, 10), (6, 9)}
+need = box(10, 0, 11, 9) | box(8, 2, 9, 3) | box(3, 9, 16, 10) | {(14, 14), (12, 16), (0, 14), (7, 17), (8, 11), (2, 10), (6, 10), (6, 9)}
 assert not need & solid, sorted(need & solid)
 seen = {(10, 10)}; todo = [(10, 10)]
 while todo:
     x, y = todo.pop()
     for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
         if inside(*n) and n not in seen and n not in solid: seen.add(n); todo.append(n)
-assert all((x, y + 1) in seen for x, y in doors) and (10, 0) in seen
+assert all((x, y + 1) in seen for x, y in doors) and {(10, 0), (-1, 14), (14, 14), (7, 17)} <= seen
 escaped = [p for p in seen if p[0] in (-OX, W - OX - 1) or p[1] == H - OY - 1]; assert not escaped, escaped
 
 beh = {d: 0x69 for d in doors}

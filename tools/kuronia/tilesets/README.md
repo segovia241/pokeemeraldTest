@@ -16,12 +16,13 @@ Un solo par de tilesets en formato Esmeralda (512/512 tiles, 6+7 paletas), con l
 y `remaster_littleroot` (secundario: casas, laboratorio). Bocetos: `previews/mapa/{villa_raiz_remasterizada,tileset_fusion}.png`.
 La hierba base de los dos paquetes es idéntica píxel a píxel. El mapa mide 36x32: el pueblo original de 20x20 con 8 celdas de bosque a los lados, 5 arriba y 7 abajo.
 **Falta** (tras el visto bueno): escribir los ficheros del juego, el borde y `map.json`. Posiciones en coordenadas del
-pueblo (sumar 8,5): puertas (5,8) (14,8) (7,16); carteles (7,8) (12,8), pueblo (13,12), laboratorio (5,17); chico (14,17).
+pueblo (sumar 8,5): puertas (5,8) (14,8) (7,16); carteles (7,8) (12,8), pueblo (16,12), laboratorio (5,17); señor gordo (14,14); chico (12,16).
 Revisar `scripts.inc` de Villa Raíz (salida del laboratorio) porque la puerta vuelve a su sitio original.
 
 ### Cómo mapear (visto en los mapas que publicó Hoenn Adventures)
 
-Solo se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, página 3); no se copió ni arte ni trazado.
+Se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, página 3) y los mapas de la ROM que aportó el
+usuario, solo para aprender. Ni su arte ni sus mapas están en este repo, y Villa Raíz tiene un trazado propio.
 
 1. Compacto: los edificios casi se tocan con el bosque; nada de campos vacíos ni pasillos largos.
 2. El camino cambia de ancho, se escalona una celda cada pocas y acaba en muñones ante las puertas.
@@ -29,7 +30,10 @@ Solo se miraron las imágenes del hilo de su autor (whackahack.com, hilo 31310, 
 4. El borde del bosque entra y sale; árboles sueltos pegados a casas y orillas.
 5. El agua es irregular, en una esquina, y el bosque la cierra.
 6. Sombra a la derecha de los edificios.
-7. Flores, rocas y arbustos en grupos de 2 o 3, junto a algo; nunca repartidos por igual.
+7. Las orillas bajan en escalera; el camino puede acompañarlas.
+8. Hileras de setos o arbustos hacen de valla; la entrada del pueblo tiene algo a cada lado.
+9. Un detalle pequeño (mata, piedra, flor) cada pocas celdas; en las rutas, claros de tierra sueltos y escalones de roca.
+10. Flores, rocas y arbustos en grupos de 2 o 3, junto a algo; nunca repartidos por igual.
 
 Pendiente en el primario: el borde del mar (GS 104-106) tiene algún color aproximado.
 

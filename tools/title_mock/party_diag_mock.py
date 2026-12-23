@@ -167,6 +167,18 @@ def centroid(poly):
         x0, y0 = poly[i]; x1, y1 = poly[(i + 1) % len(poly)]; f = x0 * y1 - x1 * y0; area += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
     return cx / (3 * area), cy / (3 * area)
 
+def dither(layer, poly, color):
+    """A checker of `color` over a polygon: a half step between two tones."""
+    mask = Image.new('L', layer.size, 0); ImageDraw.Draw(mask).polygon(poly, fill=255); a = np.asarray(mask).copy()
+    yy, xx = np.indices(a.shape); a[(xx + yy) % 2 == 1] = 0; layer.paste(color + (255,), (0, 0), Image.fromarray(a))
+
+def outlined(pic, color=(255, 255, 255)):
+    """The picture with a line of `color` all around it."""
+    a = np.asarray(pic); on = np.pad(a[..., 3] > 0, 1); near = np.zeros_like(on)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1): near |= np.roll(np.roll(on, dy, 0), dx, 1)
+    out = np.zeros(on.shape + (4,), np.uint8); out[near] = color + (255,); im = Image.fromarray(out); im.alpha_composite(pic, (1, 1)); return im
+
 ICON_PAL = dict(zekrom=2, kyurem=0, gardevoir=1, mudkip=0, charizard=0, snorlax=3)
 TOP = 28        # the strip at the head, for the six icons and nothing else
 
@@ -193,8 +205,9 @@ def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
         # three tones across the region: lighter along its upper cut, deeper along its lower one
         span = bounds[i + 1] - bounds[i]
         d.polygon(clip(rect, 1, k, bounds[i] + C + span * (0.16 if on else 0.22), True), fill=mix(base, (255, 255, 255), 0.14 if on else 0.07))
-        d.polygon(clip(rect, 1, k, bounds[i] + C + span * 0.62, False), fill=mix(base, dark, 0.26))
-        d.polygon(clip(rect, 1, k, bounds[i] + C + span * 0.86, False), fill=mix(base, dark, 0.46))
+        band = lambda q0, q1: clip(clip(rect, 1, k, bounds[i] + C + span * q0, False), 1, k, bounds[i] + C + span * q1, True)
+        d.polygon(band(0.60, 2), fill=mix(base, dark, 0.26)); d.polygon(band(0.86, 2), fill=mix(base, dark, 0.46))
+        dither(layer, band(0.52, 0.60), mix(base, dark, 0.26)); dither(layer, band(0.80, 0.86), mix(base, dark, 0.46)); d = ImageDraw.Draw(layer)
         if on:      # fine lines along it, as a plate's sheen
             for q in (0.24, 0.28):
                 t = bounds[i] + C + span * q; d.line([(t - k * TOP, TOP), (t - k * HC, HC)], fill=mix(base, (255, 255, 255), 0.26))
@@ -202,10 +215,11 @@ def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
         if on:
             # along the band: the picture toward the lower left, its data toward the upper right
             sx = int(min(max(gx - ux * 36, 36), W - 36)); sy = int(min(max(gy - uy * 36, TOP + 34), HC - 36))
-            px = int(min(max(gx + ux * 50 - 44, 4), W - 92)); py = int(min(max(gy + uy * 50 - 24, TOP + 4), HC - 52))
-            if abs(px + 44 - sx) < 76 and abs(py + 24 - sy) < 50: px = sx + 38 if sx < W / 2 else sx - 126      # never over the picture
-            px = min(max(px, 4), W - 92)
-            d.ellipse((sx - 36, sy + 18, sx + 36, sy + 34), fill=mix(base, dark, 0.6)); over.append((pic, (sx - 32, sy - 32), (px, py), team[i]))
+            px = int(min(max(gx + ux * 54 - 48, 4), W - 100)); py = int(min(max(gy + uy * 54 - 27, TOP + 4), HC - 58))
+            if abs(px + 48 - sx) < 80 and abs(py + 27 - sy) < 54: px = sx + 38 if sx < W / 2 else sx - 134      # never over the picture
+            px = min(max(px, 4), W - 100)
+            d.ellipse((sx - 38, sy + 17, sx + 38, sy + 35), fill=mix(base, dark, 0.45)); d.ellipse((sx - 30, sy + 20, sx + 30, sy + 33), fill=mix(base, dark, 0.7))
+            over.append((outlined(pic, mix(TYPE[types[0]], (255, 255, 255), 0.8) if hp else (255, 200, 205)), (sx - 33, sy - 33), (px, py), team[i]))
         else:
             a = np.asarray(pic).astype(float); a[..., :3] = (a[..., :3].mean(axis=2, keepdims=True) * 0.55) if fainted else a[..., :3] * 0.62
             layer.alpha_composite(Image.fromarray(a.astype(np.uint8)), (int(gx) - 32, int(gy) - 32))
@@ -214,19 +228,31 @@ def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
     for i in range(1, n):       # the cuts: a dark gap with a thin line, bright on both sides of the chosen one
         t = bounds[i] + C; seg = [(t - k * TOP, TOP), (t - k * HC, HC)]; bright = i in (chosen, chosen + 1)
         d.line(seg, fill=(4, 6, 10), width=5 if bright else 3); d.line(seg, fill=(232, 255, 255) if bright else (40, 58, 86))
+        if bright:
+            off = 3 if i == chosen else -3; tc = mix(TYPE[team[chosen][5][0]], (255, 255, 255), 0.45) if team[chosen][2] else (255, 150, 160)
+            d.line([(seg[0][0] + off * 2, seg[0][1]), (seg[1][0] + off * 2, seg[1][1])], fill=tc)
     for pic, at, (px, py), mon in over:
         name, lv, hp, mx, folder, types, gender, state = mon; accent = mix(TYPE[types[0]], (255, 255, 255), 0.55) if hp else (255, 170, 180)
         im.alpha_composite(pic, at)
         # its data on a plate with cut corners, edged in its type's color: name, gender, level, state, Kuronia's HP
-        w, h = 88, 46; shape = p.octagon(px, py, w, h, 5); d = ImageDraw.Draw(im)
+        w, h = 96, 53; shape = p.octagon(px, py, w, h, 5); d = ImageDraw.Draw(im)
         d.polygon(p.octagon(px + 1, py + 2, w, h, 5), fill=(2, 4, 8)); d.polygon(shape, fill=(10, 14, 24)); d.polygon(p.octagon(px, py, w, 16, 5)[:4] + [(px + w - 1, py + 15), (px, py + 15)], fill=mix((10, 14, 24), TYPE[types[0]], 0.45))
         d.line(shape + [shape[0]], fill=accent); d.line((px + 1, py + 16, px + w - 2, py + 16), fill=accent)
+        inner = p.octagon(px + 2, py + 2, w - 4, h - 4, 4); d.line(inner + [inner[0]], fill=mix((10, 14, 24), TYPE[types[0]], 0.35))
         m.text(im, px + 7, py + 1, name, 'normal', (255, 255, 255), (0, 16, 32))
-        if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (px + w - 14, py + 4))
-        m.text(im, px + 6, py + 16, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
-        if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (px + w - 38, py + 20))
-        lab = p.hp_label('HP'); im.alpha_composite(lab, (px + 5, py + 29)); p.gauge(im, px + 6 + lab.width, py + 30, hp, mx)
-        num = p.digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (px + w - 6 - num.width, py + 36))
+        if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (px + w - 15, py + 4))
+        # level and state at the left, the icons of its types at the right
+        m.text(im, px + 6, py + 17, 'Lv.%d' % lv, 'small', (250, 214, 90), (0, 16, 32))
+        if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (px + 36, py + 21))
+        kinds = list(dict.fromkeys(types))
+        for j, kind in enumerate(kinds): im.alpha_composite(Image.open(K + 'type_icons/%s.png' % kind).convert('RGBA'), (px + w - 6 - (len(kinds) - j) * 17, py + 18))
+        lab = p.hp_label('HP'); im.alpha_composite(lab, (px + 6, py + 35)); d = ImageDraw.Draw(im)
+        bx = px + 7 + lab.width; bw = w - 16 - lab.width
+        d.rectangle((bx, py + 36, bx + bw + 1, py + 40), fill=(16, 16, 16)); d.rectangle((bx + 1, py + 37, bx + bw, py + 39), fill=(156, 148, 156)); d.line((bx + 1, py + 38, bx + bw, py + 38), fill=(246, 246, 246))
+        if hp:
+            lo, hi = ((0, 139, 41), (0, 255, 74)) if hp * 2 > mx else ((172, 131, 0), (255, 213, 0)) if hp * 5 > mx else ((148, 16, 32), (255, 49, 65))
+            fw = max(1, bw * hp // mx); d.rectangle((bx + 1, py + 37, bx + fw, py + 39), fill=lo); d.line((bx + 1, py + 38, bx + fw, py + 38), fill=hi)
+        num = p.digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (px + w - 7 - num.width, py + 42))
     # the head: the six icons, each on a small leaning plate of its type's color; the chosen one's lit, with a mark
     d = ImageDraw.Draw(im); d.rectangle((0, 0, 240, TOP - 1), fill=(8, 10, 18))
     for i in range(n):
@@ -240,7 +266,8 @@ def corners(chosen=2, team=TEAM, message='Choose a Pokémon.', weight=3.2):
     d.line((0, TOP - 1, 240, TOP - 1), fill=(60, 150, 230))
     if chosen is not None: cx = 22 + chosen * 39; d.polygon([(cx - 4, TOP - 2), (cx + 4, TOP - 2), (cx, TOP + 3)], fill=(232, 255, 255))
     d.rectangle((0, HC, 240, 160), fill=(8, 10, 18)); d.line((0, HC, 240, HC), fill=(60, 150, 230))
-    m.text(im, 8, 144, message, 'small', (236, 240, 248)); p.plate(im, 178, 145, 58, 14, 'normal', cut=4); m.text(im, 190, 144, 'Cancel', 'small', (255, 255, 255), (0, 16, 32))
+    d.polygon([(0, HC + 1), (12, HC + 1), (4, 160), (0, 160)], fill=(60, 150, 230)); d.polygon([(15, HC + 1), (18, HC + 1), (10, 160), (7, 160)], fill=(30, 80, 130))
+    m.text(im, 24, 144, message, 'small', (236, 240, 248)); p.plate(im, 178, 145, 58, 14, 'normal', cut=4); m.text(im, 190, 144, 'Cancel', 'small', (255, 255, 255), (0, 16, 32))
     return Image.fromarray((np.asarray(im.convert('RGB')) >> 3 << 3).astype(np.uint8))
 
 def main():

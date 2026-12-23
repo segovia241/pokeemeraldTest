@@ -81,8 +81,16 @@ Kuronia_EventScript_TestGiverNames::
 
 Kuronia_EventScript_TestGiverOwnName::
 	msgbox Kuronia_Text_TestGiverOwnName, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverGender
 	callnative KuroniaTest_NamePlayer
+	waitstate
+	release
+	end
+
+Kuronia_EventScript_TestGiverGender::
+	msgbox Kuronia_Text_TestGiverGender, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	callnative KuroniaTest_ChooseGender
 	waitstate
 	release
 	end
@@ -96,3 +104,6 @@ Kuronia_Text_TestGiverNickname::
 
 Kuronia_Text_TestGiverOwnName::
 	.string "Then, change your own name?$"
+
+Kuronia_Text_TestGiverGender::
+	.string "And choose again between boy and girl?$"

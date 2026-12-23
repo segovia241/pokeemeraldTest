@@ -380,3 +380,19 @@ Borrar
 
 [Kuronia_Text_TestGiverOwnName]
 Entonces, ¿cambias tu propio nombre?
+
+# --- Elección de chico o chica (src/kuronia_gender.c): los textos de Tessera
+[gKGenderText_Prompt]
+¿Eres un chico o una chica?
+
+[gKGenderText_ConfirmBoy]
+Entonces, eres un chico, ¿verdad?
+
+[gKGenderText_ConfirmGirl]
+Entonces, eres una chica, ¿verdad?
+
+[gKGenderText_Yes]
+Sí
+
+[Kuronia_Text_TestGiverGender]
+¿Y eliges otra vez entre chico y chica?

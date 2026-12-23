@@ -1,5 +1,6 @@
 #include "global.h"
 #include "naming_screen.h"
+#include "kuronia_gender.h"
 #include "kuronia_light.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
@@ -4124,4 +4125,10 @@ void KuroniaTest_NamePlayer(struct ScriptContext *ctx)
 {
     memcpy(sKuroniaTestTrainerId, gSaveBlock2Ptr->playerTrainerId, TRAINER_ID_LENGTH);
     DoNamingScreen(NAMING_SCREEN_PLAYER, gSaveBlock2Ptr->playerName, gSaveBlock2Ptr->playerGender, 0, 0, KuroniaTest_NamePlayerDone);
+}
+
+// For testing the choice of boy or girl, which the game asks only at the start.
+void KuroniaTest_ChooseGender(struct ScriptContext *ctx)
+{
+    KGender_Open(CB2_ReturnToFieldContinueScriptPlayMapMusic);
 }

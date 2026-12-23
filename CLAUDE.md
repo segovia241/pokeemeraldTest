@@ -76,7 +76,8 @@ Recetas (los tiempos fallan a veces: si una secuencia se desvía, alargar las es
 - Arranque hasta el mapa: `K,w5,K,w4,A,w16,S,w3,B,w2`
 - Ir al científico de pruebas de Villa Raíz y hablarle: `R,R,R,U,U,U,w3,D,D,D,w3,D,D,R,R,R,w1,A,w4,A,w3`
   (entra y sale de la casa para que el mapa recargue sus objetos).
-- El científico pregunta, en orden: ¿equipo? → ¿cajas del PC? → ¿mote al primer Pokémon? → ¿cambiar tu nombre?
+- El científico pregunta, en orden: ¿equipo? → ¿cajas del PC? → ¿mote al primer Pokémon? → ¿cambiar tu nombre? →
+  ¿elegir otra vez chico o chica?
   «No» es `D,A,w5`; «Sí» es `A`. El primer «No» necesita `D,A` tras el texto; los siguientes igual.
 - Menú de pausa: carrusel; Opciones está una a la izquierda de Pokémon, la mochila una a la derecha.
 - Partida nueva: `K,w5,K,w3,D,A,w12` → combate de prueba (`KURONIA_BATTLE_TEST` en `include/config/general.h`,
@@ -99,10 +100,16 @@ xvfb-run -a ../Godot_v4.7-stable_linux.x86_64 --headless --path . --import
 xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.7-stable_linux.x86_64 --path . --rendering-driver opengl3 \
     --audio-driver Dummy --resolution 640x360 --script res://shot_gender.gd      # deja /tmp/godot/out_*.png
 ```
-`shot_gender.gd` abre una pantalla, recorre sus estados y captura cada uno; `poses.gd` imprime las posiciones exactas
-de una animación. Sirven de plantilla. El proyecto trata los avisos como errores: tipar todo (`for i: int in 600`).
+`shot_gender.gd` abre una pantalla, recorre sus estados y captura cada uno; `gender_timeline.gd` imprime cada cuadro de
+sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores: tipar todo (`for i: int in 600`).
 
 ## Técnicas que ya están en uso (no reinventar)
+
+- **Charla del profesor**: `KURONIA_BATTLE_TEST` se la salta. Para probarla, comentar esa línea en
+  `include/config/general.h`, compilar, y restaurarla (`git checkout include/config/general.h`) antes de commitear.
+- **Animaciones de Tessera tal cual**: `tools/kuronia/godot/gender_timeline.gd` imprime cada cuadro de una animación y el
+  guion de arte lo vuelve una tabla de C (`src/data/kuronia_gender_timeline.h`). Mejor que imitarlas a ojo.
+- **Figuras grandes con muchos colores**: en piezas de 64×64, cada una con su paleta (`gender_screen.py`).
 
 - **Ventana a pantalla completa** de 30×20 en BG0 dibujada entera por código (opciones, resumen, nombre): se
   blitea arte con `BlitBitmapRectToWindow` y texto con `AddTextPrinterParameterized3`, y `CopyWindowToVram`.
@@ -128,9 +135,10 @@ de una animación. Sirven de plantilla. El proyecto trata los avisos como errore
 | Resumen (INFO / STATS / MOVS.) | hecho | `kuronia_summary.c` |
 | Opciones | hecho | `kuronia_options.c` |
 | Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
+| Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
-| Tienda, ficha de entrenador, Pokédex, elección de género, mapa, cartel de zona | sin tocar | — |
+| Tienda, ficha de entrenador, Pokédex, mapa, cartel de zona | sin tocar | — |
 
 ### Cajas del PC (en pausa)
 
@@ -158,6 +166,9 @@ clima). **Sin revisar:** cómo se ven los cuadros en pantallas no rehechas (tien
 paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ## Cosas pendientes anotadas (no pedidas aún)
+
+- Charla del profesor: sus textos siguen en inglés, y el personaje junto al profesor es el de Esmeralda (Bruno/Aura), no
+  el de BW2. El Sí/No de esa charla lleva doble marco.
 
 - Menú de equipo sin probar: revivir, curas de estado, Caramelo Raro, piedras, cartas, dobles, huevos, equipos de
   1/3/4/5, Confirmar (Frente).

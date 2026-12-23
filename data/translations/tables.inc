@@ -172,6 +172,11 @@ KTr_es_Start:
 	.4byte gKNamingText_Delete, KTr_es_164
 	.4byte Kuronia_Text_TestGiverNickname, KTr_es_165
 	.4byte Kuronia_Text_TestGiverOwnName, KTr_es_166
+	.4byte gKGenderText_Prompt, KTr_es_167
+	.4byte gKGenderText_ConfirmBoy, KTr_es_168
+	.4byte gKGenderText_ConfirmGirl, KTr_es_169
+	.4byte gKGenderText_Yes, KTr_es_170
+	.4byte Kuronia_Text_TestGiverGender, KTr_es_171
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -513,4 +518,14 @@ KTr_es_165: @ Kuronia_Text_TestGiverNickname
 	.string "¿Le pones un mote a tu primer POKéMON?$"
 KTr_es_166: @ Kuronia_Text_TestGiverOwnName
 	.string "Entonces, ¿cambias tu propio nombre?$"
+KTr_es_167: @ gKGenderText_Prompt
+	.string "¿Eres un chico o una chica?$"
+KTr_es_168: @ gKGenderText_ConfirmBoy
+	.string "Entonces, eres un chico, ¿verdad?$"
+KTr_es_169: @ gKGenderText_ConfirmGirl
+	.string "Entonces, eres una chica, ¿verdad?$"
+KTr_es_170: @ gKGenderText_Yes
+	.string "Sí$"
+KTr_es_171: @ Kuronia_Text_TestGiverGender
+	.string "¿Y eliges otra vez entre chico y chica?$"
 

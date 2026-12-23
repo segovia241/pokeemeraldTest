@@ -22,6 +22,43 @@ LOOK = dict(normal=((0, 40, 64), (0, 24, 44), (72, 216, 240), (0, 16, 32)), chos
             fainted=((120, 16, 20), (92, 24, 20), (248, 104, 152), (60, 8, 12)), marked=((8, 190, 160), (8, 128, 104), (232, 255, 248), (4, 100, 84)),
             fainted_chosen=((176, 32, 40), (136, 36, 32), (255, 200, 216), (224, 72, 96)))
 W, H, CUT = 116, 38, 5
+K = 'tools/kuronia/tessera/'      # Tessera Kuronia's own HP pieces, the ones the battle screen uses
+
+def white_parts(im):
+    """The white letters of a piece, with a dark edge all around them."""
+    a = np.asarray(im.convert('RGBA')); on = (a[..., 3] > 0) & (a[..., :3].sum(axis=2) > 600)
+    out = np.zeros(a.shape, np.uint8); pad = np.pad(on, 1)
+    near = np.zeros_like(on)
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2): near |= pad[dy:dy + on.shape[0], dx:dx + on.shape[1]]
+    out[near] = (16, 16, 16, 255); out[on] = (246, 246, 246, 255); return Image.fromarray(out)
+
+# Kuronia's slanted letters (hpbox_foe.png has "HP"); the S is drawn after them, for the Spanish "PS".
+LETTERS = dict(H=['..##.##', '..#..#.', '.#####.', '.#..#..', '##.##..'], P=['..####.', '..#..##', '.####..', '.##....', '##.....'],
+               S=['..####.', '.##....', '..###..', '....##.', '####...'])
+
+def hp_label(text):
+    out = Image.new('RGBA', (len(text) * 7 + 2, 7), (0, 0, 0, 0))
+    for i, ch in enumerate(text):
+        for y, row in enumerate(LETTERS[ch]):
+            for x, c in enumerate(row):
+                if c == '#': out.putpixel((1 + i * 7 + x, 1 + y), (246, 246, 246, 255))
+    return white_parts(out)
+
+def digits(text):
+    src = Image.open(K + 'hp_digits.png').convert('RGBA'); out = Image.new('RGBA', (len(text) * 7 + 2, 8), (0, 0, 0, 0)); x = 0
+    for ch in text:
+        i = 10 if ch == '/' else int(ch); g = src.crop((i * 8, 0, i * 8 + 8, 8)); a = np.asarray(g); cols = np.nonzero((a[..., 3] > 0).any(0))[0]
+        g = g.crop((cols.min(), 0, cols.max() + 1, 8)); out.alpha_composite(g, (x, 0)); x += g.width - 1
+    return out.crop((0, 0, x + 1, 8))
+
+def gauge(im, x, y, hp, mx):
+    """Kuronia's gauge (50x5) with its fill: green, yellow under half, red under a fifth."""
+    im.alpha_composite(Image.open(K + 'hp_gauge.png').convert('RGBA'), (x, y))
+    if hp:
+        fill = Image.open(K + 'hp_fill_%s.png' % ('green' if hp * 2 > mx else 'yellow' if hp * 5 > mx else 'red')).convert('RGBA'); cols = [fill.getpixel((0, 3 + r)) for r in range(3)]
+        d = ImageDraw.Draw(im); f = max(1, 48 * hp // mx)
+        for r in range(3): d.line((x + 1, y + 1 + r, x + f, y + 1 + r), fill=cols[r])
 
 def octagon(x, y, w, h, c): return [(x + c, y), (x + w - 1 - c, y), (x + w - 1, y + c), (x + w - 1, y + h - 1 - c), (x + w - 1 - c, y + h - 1), (x + c, y + h - 1), (x, y + h - 1 - c), (x, y + c)]
 
@@ -57,23 +94,18 @@ def card(im, i, mon, chosen, marked=False):
     im.alpha_composite(m.mon_icon(icon, pal), (x + 3, y - 3)); d = ImageDraw.Draw(im)
     if item: d.rectangle((x + 26, y + 18, x + 31, y + 25), fill=(120, 200, 96), outline=(16, 40, 24)); d.line((x + 28, y + 20, x + 29, y + 20), fill=(232, 255, 232))
     m.text(im, x + 39, y + 1, name, 'normal', (255, 255, 255), sh)
-    if gender: m.text(im, x + W - 13, y + 1, '♂' if gender == 'M' else '♀', 'normal', (96, 176, 255) if gender == 'M' else (255, 120, 136), sh)
-    # the HP bar: its green label and its track, as Black 2's piece
-    bx, bw = x + 57, 50
-    d.rounded_rectangle((x + 42, y + 17, bx + bw + 2, y + 24), 2, fill=(16, 24, 32))
-    m.text(im, x + 44, y + 12, 'HP', 'small', (64, 232, 96))
-    d.rectangle((bx, y + 19, bx + bw, y + 22), fill=(64, 72, 80))
-    if hp:
-        col, top = ((24, 200, 32), (112, 248, 120)) if hp * 2 > mx else ((224, 176, 16), (248, 224, 96)) if hp * 5 > mx else ((224, 56, 56), (248, 128, 120))
-        f = max(1, bw * hp // mx); d.rectangle((bx, y + 19, bx + f, y + 22), fill=col); d.line((bx, y + 19, bx + f, y + 19), fill=top)
-    # under the icon: the level, or the state in its place when it has one
-    if state:
-        bgc, fg = STATE[state]; d.rounded_rectangle((x + 5, y + 27, x + 5 + m.width(state) + 5, y + 34), 2, fill=bgc); m.text(im, x + 8, y + 23, state, 'small', fg)
-    else:
-        m.text(im, x + 6, y + 23, 'Lv.%d' % lv, 'small', (255, 255, 255), sh)
-    t = '%d/%d' % (hp, mx); m.text(im, x + W - 7 - m.width(t), y + 23, t, 'small', (255, 255, 255), sh)
+    if gender: im.alpha_composite(Image.open(K + 'gender_%s.png' % ('male' if gender == 'M' else 'female')).convert('RGBA'), (x + W - 14, y + 4))
+    # Kuronia's HP: its slanted label, its gauge, its digits; the state as its own tag, in the level's place
+    lab = hp_label(HP_TEXT); im.alpha_composite(lab, (x + 40, y + 17)); gauge(im, x + 40 + lab.width + 1, y + 18, hp, mx)
+    if state: im.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (x + 5, y + 26))
+    else: m.text(im, x + 6, y + 23, 'Lv.%d' % lv, 'small', (255, 255, 255), sh)
+    num = digits('%d/%d' % (hp, mx)); im.alpha_composite(num, (x + W - 7 - num.width, y + 26))
 
-def frame(chosen=0, team=TEAM, actions=None, action=0, message='Choose a Pokémon.', marked=None, cancel=False):
+HP_TEXT = 'HP'
+
+def frame(chosen=0, team=TEAM, actions=None, action=0, message='Choose a Pokémon.', marked=None, cancel=False, spanish=False):
+    global HP_TEXT
+    HP_TEXT = 'PS' if spanish else 'HP'
     im = b.backdrop(); d = ImageDraw.Draw(im)
     for i in range(6):
         card(im, i, team[i] if i < len(team) else None, i == chosen and not cancel, marked == i)
@@ -81,7 +113,7 @@ def frame(chosen=0, team=TEAM, actions=None, action=0, message='Choose a Pokémo
     # the foot: the message in its box, and Cancel as a plate of its own (the cursor can go to it)
     d.rounded_rectangle((3, 135, 172, 157), 4, fill=(8, 14, 26), outline=(72, 216, 240)); m.text(im, 10, 138, message, 'normal', (255, 255, 255), (0, 16, 32))
     plate(im, 176, 136, 61, 21, 'chosen' if cancel else 'normal', cut=4)
-    m.text(im, 184, 138, 'Cancel', 'small', (255, 255, 255), (0, 16, 32)); d = ImageDraw.Draw(im)
+    m.text(im, 184, 138, 'Salir' if spanish else 'Cancel', 'small', (255, 255, 255), (0, 16, 32)); d = ImageDraw.Draw(im)
     d.line((224, 142, 230, 150), fill=(240, 64, 48), width=2); d.line((230, 142, 224, 150), fill=(240, 64, 48), width=2)
     if actions:     # a column of plates at the right, the chosen one bright
         n = len(actions); top = 131 - n * 19
@@ -95,7 +127,7 @@ def main():
     out = Image.new('RGB', (720 + 8 + 240 + 16, 512), (18, 18, 22)); out.paste(frame(2).resize((720, 480), Image.NEAREST), (8, 8))
     out.paste(frame(2, actions=('Summary', 'Switch', 'Item', 'Cancel'), message='Do what with it?'), (736, 8))
     out.paste(frame(3, team=TEAM[:4], marked=0, message='Move to where?'), (736, 176))
-    out.paste(frame(5), (736, 344))
+    out.paste(frame(5, message='Elige un Pokémon.', spanish=True), (736, 344))
     out.save('previews/menu/equipo_boceto.png')
 
 if __name__ == '__main__':

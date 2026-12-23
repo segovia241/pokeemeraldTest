@@ -388,8 +388,73 @@ def v5(state):
         w = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + w, 158), 3, fill=(255, 255, 255) if lit else (112, 122, 148)); m.text(im, x + 3, 146, key, 'small', (60, 70, 96) if lit else (255, 255, 255)); m.text(im, x + w + 3, 146, what, 'small', (232, 236, 244)); x += w + m.width(what) + 8
     return finish(im)
 
+# --- a sixth: three ways of it in a darker key (the fifth read as too pale) ------------------------------------------
+
+def toned(wall, keep, tint, gain=1.0):
+    art = Image.open(W + 'wallpaper_%02d.png' % wall).convert('RGBA').crop((0, 11, 168, 153)); a = np.asarray(art).astype(float)
+    a[..., :3] = np.clip((a[..., :3] * keep + np.array(tint) * (1 - keep)) * gain, 0, 255); return Image.fromarray(a.astype(np.uint8))
+
+THEMES = {
+    # slate: everything a blue-grey a step under the middle; the wallpaper keeps half its color, dimmed
+    'slate': dict(back=(52, 60, 82), grid=(58, 67, 91), cut=(46, 53, 74), line=(96, 110, 148), frame=(28, 33, 48), wall=(0.55, (60, 70, 96), 0.78),
+                  panel=(38, 44, 62), edge=(104, 118, 156), well=(52, 60, 84), well2=(46, 53, 75), ground=(34, 40, 57), ink=(236, 240, 248), soft=(160, 172, 200), rule=(70, 80, 108),
+                  plate=(236, 240, 248), plate_ink=(38, 44, 62), foot=(26, 31, 45), key=(84, 96, 130), cell=(48, 56, 78), cell_on=(74, 92, 140)),
+    # after Black 2: charcoal with its dots, the box framed in near-black with its wallpaper in full color, the cards pale
+    'bw2': dict(back=(72, 72, 76), grid=(64, 64, 68), cut=(72, 72, 76), line=(72, 72, 76), frame=(36, 36, 40), wall=(1.0, (0, 0, 0), 0.88),
+                panel=(228, 230, 234), edge=(36, 36, 40), well=(206, 209, 215), well2=(196, 200, 207), ground=(176, 181, 190), ink=(52, 54, 60), soft=(112, 116, 126), rule=(196, 200, 207),
+                plate=(36, 36, 40), plate_ink=(240, 240, 244), foot=(24, 24, 28), key=(84, 84, 90), cell=(210, 213, 219), cell_on=(150, 190, 236)),
+    # night: this hack's own navy with its slanted cut; the wallpaper in two tones of that navy, the icons alone in color
+    'night': dict(back=(24, 30, 52), grid=(29, 36, 61), cut=(32, 42, 74), line=(86, 122, 210), frame=(14, 18, 33), wall=(0.22, (44, 58, 104), 0.9),
+                  panel=(20, 25, 44), edge=(86, 122, 210), well=(34, 44, 78), well2=(28, 36, 65), ground=(18, 23, 41), ink=(238, 242, 252), soft=(140, 158, 208), rule=(48, 60, 100),
+                  plate=(86, 122, 210), plate_ink=(255, 255, 255), foot=(12, 15, 28), key=(56, 72, 124), cell=(30, 38, 68), cell_on=(60, 86, 160)),
+}
+
+def v6(theme, state, flip=False):
+    t = THEMES[theme]; im = Image.new('RGBA', (240, 160), t['back'] + (255,)); d = ImageDraw.Draw(im)
+    if theme == 'bw2':
+        for y in range(0, 146, 2):
+            for x in range(y % 4 // 2, 240, 2): im.putpixel((x, y), t['grid'] + (255,))
+    else:
+        for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=t['grid'])
+        for y in range(0, 160, 6): d.line((0, y, 240, y), fill=t['grid'])
+        d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=t['cut']); d.line((168, 0, 104, 160), fill=t['line'], width=2)
+    mode = ((192, 0, 0), (0, 88, 208))[state]; bx, by = (3, 2) if flip else (69, 2); sx = 175 if flip else 3; sy = 3; w = 62
+    # the side panel: the Pokemon under the cursor, or the party's tray
+    d = ImageDraw.Draw(im); d.rounded_rectangle((sx, sy, sx + w, sy + 139), 5 if theme != 'bw2' else 2, fill=t['panel'], outline=t['edge'])
+    if state == 0:
+        m.text(im, sx + 5, sy + 1, 'Eevee', 'small', t['ink']); im.alpha_composite(Image.open(K + 'gender_female.png').convert('RGBA'), (sx + w - 11, sy + 4)); d = ImageDraw.Draw(im)
+        d.rectangle((sx + 1, sy + 16, sx + w - 1, sy + 82), fill=t['well']); d.polygon([(sx + 40, sy + 16), (sx + w - 1, sy + 16), (sx + w - 1, sy + 82), (sx + 8, sy + 82)], fill=t['well2']); d.ellipse((sx + 8, sy + 70, sx + 54, sy + 81), fill=t['ground'])
+        im.alpha_composite(dg.front('eevee'), (sx - 1, sy + 17)); m.text(im, sx + 5, sy + 83, 'Lv.20', 'small', t['ink']); im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (sx + 5, sy + 96))
+        d = ImageDraw.Draw(im); d.line((sx + 5, sy + 114, sx + w - 5, sy + 114), fill=t['rule']); m.text(im, sx + 5, sy + 113, 'Leftovers', 'small', t['ink']); m.text(im, sx + 5, sy + 124, 'Naughty', 'small', t['soft'])
+    else:
+        m.text(im, sx + w // 2 - m.width('Party') // 2, sy + 1, 'Party', 'small', t['ink']); d = ImageDraw.Draw(im); d.line((sx + 5, sy + 15, sx + w - 5, sy + 15), fill=t['rule'])
+        for i, mon in enumerate(PARTY):
+            col, row = i % 2, i // 2; px = sx + 3 + col * 29; py = sy + 20 + row * 30 + col * 10; on = i == 1; d = ImageDraw.Draw(im)
+            d.rounded_rectangle((px, py, px + 27, py + 25), 4, fill=t['cell_on'] if on else t['cell'], outline=t['edge'] if on else t['rule']); im.alpha_composite(icon(*mon), (px - 2, py - 6))
+        d = ImageDraw.Draw(im); yy = sy + 118; d.line((sx + 5, yy - 2, sx + w - 5, yy - 2), fill=t['rule']); m.text(im, sx + 5, yy - 3, NAMES[1], 'small', t['ink']); m.text(im, sx + 5, yy + 8, 'Lv.%d' % LEVELS[1], 'small', t['soft'])
+    # the box
+    wall, name, cursor, held = ((0, 'BOX 1', 8, None), (12, 'FAVORITES', None, 2))[state]
+    d = ImageDraw.Draw(im); d.rounded_rectangle((bx - 2, by - 1, bx + 169, by + 143), 3, fill=t['frame']); im.alpha_composite(toned(wall, *t['wall']), (bx, by + 1)); d = ImageDraw.Draw(im)
+    tw = m.width(name); d.rounded_rectangle((bx + 84 - tw // 2 - 6, by + 5, bx + 84 + tw // 2 + 6, by + 18), 3, fill=t['plate'], outline=t['frame']); m.text(im, bx + 84 - tw // 2, by + 4, name, 'small', t['plate_ink'])
+    d = ImageDraw.Draw(im)
+    for ax, sgn in ((bx + 12, -1), (bx + 156, 1)): d.polygon([(ax + 5 * sgn, by + 12), (ax - 3 * sgn, by + 6), (ax - 3 * sgn, by + 18)], fill=(250, 252, 255), outline=t['frame'])
+    gy = by + 22
+    for i, mon in enumerate(BOX):
+        cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
+        if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
+    if cursor is not None:
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 10, cy - 11))
+    else:
+        px, py = sx + 3 + 29, sy + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 10, py - 21))
+    # the foot
+    d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=t['foot']); d.line((0, 146, 240, 146), fill=t['edge'] if theme != 'bw2' else (110, 110, 116)); x = 6
+    im.alpha_composite(arrow(mode), (x - 2, 144)); x += 16
+    for key, what, lit in (('SEL', ('Menu', 'Move')[state], False), ('START', 'Party', state == 1), ('L R', 'Box', False), ('B', 'Close', False)):
+        kw = m.width(key) + 6; d = ImageDraw.Draw(im); d.rounded_rectangle((x, 149, x + kw, 158), 3, fill=(255, 255, 255) if lit else t['key']); m.text(im, x + 3, 146, key, 'small', t['foot'] if lit else (255, 255, 255)); m.text(im, x + kw + 3, 146, what, 'small', (228, 232, 242)); x += kw + m.width(what) + 8
+    return finish(im)
+
 if __name__ == '__main__':
-    sheet = Image.new('RGB', (2 * 484 + 4, 324 + 4), (30, 30, 30))
-    for i in range(2): sheet.paste(v5(i).resize((480, 320), Image.NEAREST), (4 + i * 484, 4))
-    sheet.save('previews/menu/cajas_boceto.png')
-    both = Image.new('RGBA', (32, 16), (0, 0, 0, 0)); both.paste(arrow((192, 0, 0)), (0, 0)); both.paste(arrow((0, 88, 208)), (16, 0)); both.save('previews/menu/cajas_cursor_16x16.png')
+    rows = (('slate', False), ('bw2', False), ('night', True)); sheet = Image.new('RGB', (2 * 484 + 4, len(rows) * 324 + 4), (20, 20, 20))
+    for r, (theme, flip) in enumerate(rows):
+        for i in range(2): sheet.paste(v6(theme, i, flip).resize((480, 320), Image.NEAREST), (4 + i * 484, 4 + r * 324))
+    sheet.save('previews/menu/cajas_alternativas.png')

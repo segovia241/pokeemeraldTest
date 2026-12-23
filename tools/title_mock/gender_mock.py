@@ -15,31 +15,39 @@ def band_text(im, lines):
     d = ImageDraw.Draw(im); d.rectangle((0, 116, 239, 159), fill=(40, 44, 56)); d.line((0, 116, 239, 116), fill=(200, 206, 216)); d.line((0, 118, 239, 118), fill=(90, 98, 116))
     for i, t in enumerate(lines): m.text(im, 12, 120 + i * 16, t, 'small', (255, 255, 255))
 
-# Tessera's own measures (its stage is 320x180; here 240x160, so the centers are brought in by 3/4 and the art kept
-# at its size): each figure is 128x256 with its top at the screen's top, so only head to waist shows; a band is
-# 355x100 around y 64. Open: both, side by side (centers 96 and 224 there). With one in front: that one alone in
-# the middle (160), its band off to its side (224 for the boy, 96 for the girl), the other gone.
+# Tessera's own poses, read from the scene running in Godot (its stage is 320x180): for each pose, the figure's center,
+# its scale and whether it is lit; and where its band's tip is, the band's height and whether it is lit. Here an x is
+# 3/4 of theirs (240 of 320) and nothing else changes: the figures and the bands keep their size and their tops. The
+# question is one line on the bar at the foot (30 high, see-through), as theirs.
+POSES = {   # figure x, scale, lit, band x, squash, lit
+    'boy':  {'open': (96, 1, True, 56, 1, True), 'front': (112, 1, True, 88, 1, True), 'back': (80, 0.75, False, 32, 1, False), 'chosen': (160, 1, True, 224, 0.85, True)},
+    'girl': {'open': (224, 1, True, 264, 1, True), 'front': (208, 1, True, 232, 1, True), 'back': (240, 0.75, False, 288, 1, False), 'chosen': (160, 1, True, 96, 0.85, True)}}
+BAR, LINE, BUTTON = (8, 24, 41), (117, 142, 152), (27, 41, 58)
 
-def figure(im, who, cx, dim=False):
-    f = art(who + ('_dim' if dim else ''), (128, 256)); im.alpha_composite(f, (cx - 64, 0))
+def band(im, who, pose):
+    _, _, _, x, squash, lit = POSES[who][pose]; h = int(100 * squash); f = art('band_%s%s_b2' % (who, '' if lit else '_dim'), (355, h))
+    x0 = round((x + 98) * 0.75) - 355 if who == 'boy' else round((x - 98) * 0.75)          # by its tip
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); layer.paste(f, (x0, 64 - h // 2)); im.alpha_composite(layer)
 
-def plate(im, who, cx, dim=False, squash=1.0):
-    h = int(100 * squash); f = art('band_%s%s_b2' % (who, '_dim' if dim else ''), (355, h)); x = cx - 177; src = f.crop((max(0, -x), 0, min(355, 240 - x), h)); im.alpha_composite(src, (max(0, x), 64 - h // 2))
+def figure(im, who, pose):
+    x, k, lit = POSES[who][pose][:3]; f = art(who + ('' if lit else '_dim'), (int(128 * k), int(256 * k)))
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); layer.paste(f, (round(x * 0.75) - f.width // 2, 0)); im.alpha_composite(layer)
 
-def screen(state):
+def screen(boy, girl, text, ask=False):
     im = art('background_b2', (320, 180)).crop((40, 0, 280, 160))
-    if state == 0:      # just opened: both
-        plate(im, 'boy', 42); plate(im, 'girl', 198); figure(im, 'boy', 60); figure(im, 'girl', 180); band_text(im, ('Are you a boy?', 'Or are you a girl?'))
-    elif state == 1:    # the boy in front
-        plate(im, 'boy', 168, squash=0.85); figure(im, 'boy', 120); band_text(im, ('Are you a boy?', 'Or are you a girl?'))
-    elif state == 2:    # the girl in front
-        plate(im, 'girl', 72, squash=0.85); figure(im, 'girl', 120); band_text(im, ('Are you a boy?', 'Or are you a girl?'))
-    else:               # chosen: the question, yes or no
-        plate(im, 'boy', 168, squash=0.85); figure(im, 'boy', 120); band_text(im, ("So you are a boy are you?",)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((178, 70, 232, 112), 4, fill=(40, 44, 56), outline=(200, 206, 216)); m.text(im, 196, 73, 'YES', 'small', (255, 255, 255)); m.text(im, 196, 90, 'NO', 'small', (255, 255, 255)); d = ImageDraw.Draw(im); d.polygon([(186, 78), (186, 86), (191, 82)], fill=(255, 255, 255))
+    pair = [(w, p) for w, p in (('boy', boy), ('girl', girl)) if p]; pair.sort(key=lambda q: q[1] != 'back')
+    for w, p in pair: band(im, w, p)
+    for w, p in pair: figure(im, w, p)
+    im.alpha_composite(Image.new('RGBA', (240, 30), BAR + (255 if ask else 204,)), (0, 130)); m.text(im, 8, 137, text, 'small', (246, 246, 246))
+    if ask:
+        for i, t in enumerate(('YES', 'NO')):
+            d = ImageDraw.Draw(im); y = 80 + i * 24; d.rectangle((176, y, 231, y + 21), fill=BUTTON, outline=(246, 246, 246) if i == 0 else LINE); m.text(im, 204 - m.width(t) // 2, y + 4, t, 'small', (246, 246, 246))
     return finish(im)
 
 if __name__ == '__main__':
-    sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
-    for i in range(4): sheet.paste(screen(i).resize((480, 320), Image.NEAREST), (4 + i % 2 * 484, 4 + i // 2 * 324))
+    ask = 'Are you a boy or a girl?'
+    mine = [screen('front', 'back', ask), screen('back', 'front', ask), screen('chosen', None, 'So you are a boy right?', True)]
+    theirs = [Image.open('previews/menu/genero_tessera_%s.png' % n).convert('RGB') for n in ('chico', 'chica', 'confirmar')]
+    sheet = Image.new('RGB', (3 * 644 + 4, 364 + 324 + 4), (20, 20, 20))
+    for i in range(3): sheet.paste(theirs[i], (4 + i * 644, 4)); sheet.paste(mine[i].convert('RGB').resize((480, 320), Image.NEAREST), (84 + i * 644, 368))
     sheet.save('previews/menu/genero_boceto.png')

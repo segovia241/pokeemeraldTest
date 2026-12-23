@@ -85,6 +85,23 @@ Recetas (los tiempos fallan a veces: si una secuencia se desvía, alargar las es
 `littleroot.sav` es una partida en Villa Raíz con equipo de seis; está en `.gitignore` por extensión y se añadió
 con `git add -f`.
 
+## Ejecutar Tessera y capturar sus pantallas
+
+Se puede, y **hay que hacerlo antes de bocetar** una pantalla que exista en Tessera: leer solo las escenas llevó a dos
+bocetos equivocados de la elección de género. Siempre sobre una copia, nunca en el clon del repositorio:
+
+```
+mkdir -p /tmp/godot && cd /tmp/godot
+curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip && unzip -oq g.zip
+cp -r /home/claude/segovia241/tessera proj && rm -rf proj/.git
+cp <repo>/tools/kuronia/godot/*.gd proj/ && cd proj
+xvfb-run -a ../Godot_v4.7-stable_linux.x86_64 --headless --path . --import
+xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.7-stable_linux.x86_64 --path . --rendering-driver opengl3 \
+    --audio-driver Dummy --resolution 640x360 --script res://shot_gender.gd      # deja /tmp/godot/out_*.png
+```
+`shot_gender.gd` abre una pantalla, recorre sus estados y captura cada uno; `poses.gd` imprime las posiciones exactas
+de una animación. Sirven de plantilla. El proyecto trata los avisos como errores: tipar todo (`for i: int in 600`).
+
 ## Técnicas que ya están en uso (no reinventar)
 
 - **Ventana a pantalla completa** de 30×20 en BG0 dibujada entera por código (opciones, resumen, nombre): se

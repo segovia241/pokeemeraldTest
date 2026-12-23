@@ -67,3 +67,15 @@ probó un trazado de curvas y no gustó: se conservan los bordes nítidos por ca
 - Bloques de árboles corridos una casilla solo entre grupos, nunca dentro de uno.
 - Flores: `VAR` da seis variantes (par, sola, espejos) con los mismos tiles animados.
 - Pokémon solo en casillas transitables y con sentido (los de agua en el lago). Tiles: 430 primarios, 215 secundarios.
+
+### Reglas de mapeo (PokéCommunity y Whack a Hack)
+
+Fuentes: pokecommunity.com/threads/170454 y /306292, /goto/post?id=3526769, daily.pokecommunity.com/2016/12/04/make-maps-stand;
+whackahack.com/foro/threads/tutorial-de-mapping.47749 y pokemon-kanto-redemption…69092.
+1. Simetría solo de forma leve al aire libre; edificios desalineados; nada de árboles en bloques cuadrados.
+2. Mezclar tamaños de árbol: los grandes dan la forma, los pequeños deforman el borde. Un solo estilo (filas o disperso) por mapa.
+3. Cortar la vista recta de la salida al borde. Caminos útiles, de 2 a 4 casillas y ancho parecido, unidos a los edificios.
+4. Cerca del 60 % de la pantalla con algo que no sea suelo, y ninguna esquina de la pantalla vacía: `map_rules.py`
+   lo mide desde cada casilla transitable (`remaster_asym.py` guarda antes `/tmp/kt/o3.pkl`).
+5. Algo detrás de cada casa. Charcos de formas distintas. Flores y rocas con moderación, junto a elementos naturales.
+6. Un rasgo propio por mapa; desniveles para dar profundidad.

@@ -280,8 +280,8 @@ SIGN = (14, 9)
 # The layout is that of Littleroot Town in Pokemon Hoenn Adventures (map by Master Brock and
 # Jack Johnson), at the user's request, drawn with our own tiles. Rows of cells: (y, first x, last x).
 rows = lambda r: {(x, y) for y, a, b in r for x in range(a, b + 1)}
-sand = rows([(y, 10, 11) for y in (1, 2, 3, 4)] + [(5, 10, 12), (6, 10, 12), (7, 11, 12), (8, 11, 12), (9, 9, 12), (10, 5, 14), (11, 5, 17), (12, 10, 23),
-             (13, 14, 23), (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 21), (19, 19, 22), (20, 19, 22), (21, 19, 21), (22, 18, 21), (23, 6, 20), (24, 9, 19),
+sand = rows([(y, 10, 11) for y in (1, 2, 3, 4)] + [(5, 10, 12), (6, 10, 12), (7, 11, 12), (8, 11, 12), (9, 9, 12), (10, 5, 14), (11, 5, 16), (12, 12, 23),
+             (13, 15, 23), (14, 15, 18), (15, 15, 18), (16, 17, 20), (17, 17, 20), (18, 19, 21), (19, 19, 22), (20, 19, 22), (21, 19, 21), (22, 18, 21), (23, 6, 20), (24, 9, 19),
              (19, 5, 7), (20, 5, 7), (21, 5, 7), (22, 5, 10)])
 MAY = (21, 5)
 light = set()
@@ -350,7 +350,7 @@ def slim(x, y):
     put(cover, x, y, cut(ikb(35), set(np.unique(GRASS)))); solid.add((x, y))
     put(over, x, y - 1, cut(ikb(27))); put(over, x, y - 2, cut(ikb(19)))
 SLIM = [(3, 8), (9, 8), (13, 5), (13, 8), (15, 9), (20, 9), (18, 10), (4, 12), (8, 12), (3, 13), (4, 13), (5, 13), (7, 13), (8, 13), (9, 13),
-        (22, 17), (23, 20), (11, 26), (12, 26), (14, 26), (15, 26), (16, 26), (19, 26), (20, 25), (3, 20), (6, 26)]
+        (22, 17), (23, 20), (17, 25), (14, 13), (9, 12), (11, 26), (12, 26), (14, 26), (15, 26), (16, 26), (19, 26), (20, 25), (3, 20), (6, 26)]
 for x, y in sorted(SLIM, key=lambda p: p[1]):
     assert (x, y) not in wood and (x, y) not in sand and (x, y) not in lake, (x, y)
     slim(x, y)
@@ -359,16 +359,16 @@ obj(cut(join(ikb, [[856], [864]]), BG), 20, 10 , 1, 1)                     # May
 obj(cut(join(ikb, [[67], [75]])), SIGN[0], SIGN[1] - 1, 1, 1)        # the town's sign
 obj(cut(ikb(76)), 4, 19, 0, 0)                                       # the lab's plate
 put(cover, 2, 9, cut(ikb(828))); solid.add((2, 9))
-BEDS = dict(o=[(6, 9, 0), (13, 14, 3), (20, 14, 1), (2, 16, 0), (24, 12, 0), (3, 23, 2), (13, 4, 2), (4, 22, 0), (16, 22, 1)], b=[(7, 9, 3), (1, 10, 0), (15, 15, 3), (3, 21, 3), (22, 18, 0), (23, 11, 3), (14, 14, 1), (10, 25, 4), (21, 17, 4)],
-            r=[(8, 9, 1), (2, 10, 3), (12, 3, 0), (13, 13, 2), (3, 22, 3), (9, 4, 4), (21, 16, 3), (20, 11, 1), (17, 22, 5), (24, 19, 3)], w=[(12, 4, 0), (14, 15, 2), (2, 17, 4), (9, 14, 1), (8, 3, 5), (16, 14, 2), (10, 21, 3), (17, 25, 0), (19, 14, 5)])
+BEDS = dict(o=[(6, 9, 0), (13, 14, 3), (11, 12, 1), (20, 14, 1), (13, 25, 3), (2, 16, 0), (24, 12, 0), (3, 23, 2), (13, 4, 2), (4, 22, 0), (16, 22, 1)], b=[(7, 9, 3), (1, 10, 0), (15, 15, 3), (3, 21, 3), (22, 18, 0), (23, 11, 3), (14, 14, 1), (10, 25, 4), (19, 11, 0)],
+            r=[(8, 9, 1), (2, 10, 3), (12, 3, 0), (13, 13, 0), (3, 22, 3), (9, 4, 4), (21, 16, 3), (20, 11, 1), (17, 22, 5), (24, 19, 3)], w=[(12, 4, 0), (14, 15, 2), (2, 17, 4), (9, 14, 1), (8, 3, 5), (16, 14, 2), (10, 21, 3), (17, 25, 0), (19, 14, 5)])
 for k, l in BEDS.items():
     for x, y, v in l:
         t = at(x, y)
         if (x, y) in solid or (x, y) in done or (cover[t] != T).any() or (over[t] != T).any(): print('no bed at', x, y); continue
         put(cover, x, y, VAR[k][v])
 for x, y in ((5, 9), (22, 11)): ground[at(x, y)] = gs(34); done.add((x, y))
-for x, y in ((14, 6), (2, 13), (13, 9), (24, 14), (17, 9), (9, 25), (22, 23)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
-for x, y in ((2, 12), (17, 21), (21, 25)): put(cover, x, y, cut(ikb(50))) if (cover[at(x, y)] == T).all() else None; solid.add((x, y))
+for x, y in ((14, 6), (2, 13), (13, 9), (24, 14), (17, 9), (16, 9), (9, 25), (22, 23)): put(cover, x, y, cut(ikb(57)) if (cover[at(x, y)] == T).all() else cover[at(x, y)]); solid.add((x, y))
+for x, y in ((2, 12), (17, 21), (21, 25), (10, 12), (17, 10), (21, 17)): put(cover, x, y, cut(ikb(50))) if (cover[at(x, y)] == T).all() else None; solid.add((x, y))
 
 # A bench of our own: slatted back, seat, two legs.
 K = {'o': '#283038', 'd': '#384048', 'm': '#686860', 'l': '#909088', 'h': '#c0c0b8', 'w': '#e0e0c8', 'b': '#1070a8', 's': '#18a0e8'}
@@ -420,7 +420,7 @@ print('town cells from the primary', int((grid < 512).sum()), '/', grid.size)
 assert len(ts.tiles[0]) <= 512 and len(ts.tiles[1]) <= 512 and max(map(len, ts.meta.values())) <= 512
 
 print('animated:', {k: (v['first'], len(v['frames'][0])) for k, v in ts.groups.items()}, 'cells left still', getattr(ts, 'still', 0))
-import pickle; pickle.dump(dict(solid=solid,seen=seen,lake=lake,over=over),open('/tmp/kt/o3.pkl','wb')); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+import pickle; pickle.dump(dict(solid=solid,seen=seen,lake=lake,over=over,cover=cover,ground=ground,sand=sand,grass=GRASS),open('/tmp/kt/o3.pkl','wb')); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
 im = np.block([[[ts.draw(grid[y, x])] for x in range(W)] for y in range(H)]) if 0 else np.concatenate([np.concatenate([ts.draw(m) for m in r], 1) for r in grid], 0)
 Image.fromarray(im).save(f'{out}/town.png')
 keep = list(ts.tiles[0]); SQ = {'flower': (0, 0, 1, 1, 0, 0, 2, 2), 'grass': (0, 0, 1, 1, 0, 0, 2, 2), 'water': (0, 0, 1, 2, 3, 3, 2, 1), 'shore': (0,) * 8, 'lily': (0, 0, 1, 1, 0, 0, 1, 1)}

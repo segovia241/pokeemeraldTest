@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sketch of another party menu: the six as slanted strips across the whole screen, each with the Pokémon's front
 picture; the chosen one's strip opens wide and shows its picture whole with its name, level and HP, the others
-stay narrow with their picture cut by the strip, their level and a small HP bar. The slant is the backdrop's own.
+stay narrow with nothing but their picture, cut by the strip. The slant is the backdrop's own.
 Run from the project's root. A sketch only."""
 import importlib.util
 import numpy as np
@@ -72,13 +72,7 @@ def frame(chosen=2, actions=None, action=0, message='Choose a Pokémon.', marked
                 if state: layer.alpha_composite(Image.open(K + 'status/%s.png' % state.lower()).convert('RGBA'), (cx(106, 1) - 40, 104))
                 lab = p.hp_label('HP'); layer.alpha_composite(lab, (cx(118, 0) + 8, 115)); p.gauge(layer, cx(118, 0) + 8 + lab.width + 1, 116, hp, mx)
                 num = p.digits('%d/%d' % (hp, mx)); layer.alpha_composite(num, (cx(128, 0) + 8 + lab.width + 51 - num.width, 126))
-            else:       # the least: level, a small HP bar, the state as a dot of its color
-                d.polygon([(cx(112, 0), 112), (cx(112, 1), 112), (cx(HC, 1), HC), (cx(HC, 0), HC)], fill=mix(base, (0, 0, 0), 0.55))
-                t = '%d' % lv; m.text(layer, cx(120) - m.width(t) // 2, 111, t, 'small', (250, 214, 90), (0, 16, 32))
-                bx = cx(131) - 11; d.rectangle((bx - 1, 129, bx + 23, 133), fill=(16, 16, 16)); d.rectangle((bx, 130, bx + 22, 132), fill=(150, 146, 152))
-                if hp:
-                    col = (0, 220, 70) if hp * 2 > mx else (240, 200, 0) if hp * 5 > mx else (240, 50, 60); d.rectangle((bx, 130, bx + max(1, 22 * hp // mx), 132), fill=col)
-                if state: d.rectangle((cx(104) - 3, 102, cx(104) + 3, 108), fill={'PAR': (232, 200, 40), 'FNT': (200, 40, 56)}[state], outline=(16, 16, 16))
+            # one that is not the chosen shows nothing but its picture (and its strip in red if it has fainted)
         im.paste(layer, (0, 0), mask); d = ImageDraw.Draw(im)
         edge = (200, 255, 255) if on else (120, 230, 190) if marked == i else (40, 70, 100)
         d.line([poly[0], poly[3]], fill=(6, 8, 14), width=3); d.line([poly[0], poly[3]], fill=edge)

@@ -1,0 +1,107 @@
+# Pasos para cada mapa nuevo
+
+Qué hacer, en orden, cada vez que Joaquin pida un mapa («seguimos con Pueblo Escaso», «haz la Ruta 102»…).
+Este documento es el **proceso**. Los criterios de composición están en `GUIA_MAPEO.md` y las piezas en
+`tools/kuronia/tilesets/README.md`: se leen los dos antes de dibujar.
+
+**Dos paradas obligatorias:** no se toca la ROM sin que apruebe el boceto, y no se hace push sin que lo pida.
+
+| Fase | Termina cuando |
+|---|---|
+| 1. Estudiar | Está escrita la ficha del mapa |
+| 2. Planear | Hay una idea, un punto de interés y un plano |
+| 3. Boceto | Pasa las medidas y se envía la imagen → **esperar aprobación** |
+| 4. Pasar a la ROM | Compila y todos los eventos están movidos |
+| 5. Probar | Escenas, puertas y salidas jugadas en el emulador |
+| 6. Entregar | Commit local, capturas y ROM enviadas → **push solo si lo pide** |
+
+## 1. Estudiar
+
+- [ ] Leer `data/maps/<Mapa>/map.json` y `scripts.inc`, y su entrada en `data/layouts/layouts.json`.
+- [ ] Rellenar la **ficha**:
+  - Tamaño y tilesets actuales.
+  - Puertas y a qué interior llevan.
+  - Salidas y mapas vecinos, y si cada unión es conexión o entrada (warp).
+  - Personajes, carteles, objetos y bayas.
+  - Disparadores de la historia, con su variable.
+  - Movimientos fijos del guion: cuántos pasos y hacia dónde. Esas casillas tienen que quedar libres.
+- [ ] Dibujar el mapa original y el de Hoenn Adventures (`tools/kuronia/tilesets/map_metrics.py` sabe leerlo).
+  Adventures es **solo para estudiar ideas**: ni su arte ni su ROM entran en el repositorio.
+- [ ] Mirar cómo acaban los mapas vecinos ya rehechos: ancho y posición del camino, tipo de bosque.
+- [ ] Si es un sitio con algo particular (mar, cueva, ceniza), buscar qué piezas hay en Ikarus y GS Chronicles.
+
+## 2. Planear
+
+- [ ] Responder en una línea cada una: qué lugar es, por qué existe, cuál es su **único** punto de interés.
+- [ ] Decidir qué lo diferencia de los mapas ya hechos (relieve, agua, edificios, tipo de borde).
+- [ ] Elegir modelos de edificio que no repitan los de los pueblos vecinos.
+- [ ] Reservar primero las casillas de las escenas; después terreno, edificios, camino, bosque, adornos y vida, en ese orden.
+- [ ] Que la salida y la entrada de dos mapas vecinos coincidan en columnas y anchura.
+
+## 3. Boceto
+
+- [ ] Escribir el plano en `tools/kuronia/tilesets/<mapa>.py`. Plantillas: `remaster.py` para pueblos y `route101.py`
+  con `mkroute.py` para rutas.
+- [ ] El tileset **primario** `remaster_general` no cambia: lo comparten todos los mapas, y el guion lo comprueba. Lo
+  propio del mapa va en un secundario (512 tiles, paletas 6 a 12).
+- [ ] Pasar las medidas:
+  - `map_rules.py`: ninguna casilla por debajo del 60 % de relleno y pocas esquinas vacías.
+  - `map_metrics.py`: simetría por debajo de 40; en pueblos, 60 piezas o más por pantalla.
+  - `route_metrics.py` en rutas: cantidad y forma de la hierba alta.
+  - Alcance a pie: todas las puertas, carteles y salidas; en rutas, qué se puede evitar y qué no.
+- [ ] Repasar la lista de `GUIA_MAPEO.md` §12 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
+- [ ] Dibujar personajes y Pokémon en su sitio, solo sobre casillas transitables. Sprites solo de Tessera o NoomEngine.
+- [ ] Guardar `previews/mapa/<mapa>_boceto.png` (y `.gif` si hay agua o flores en movimiento).
+- [ ] Enviar la imagen, decir en pocas líneas la idea y los fallos conocidos, y **preguntar si lo aprueba**.
+
+Si no convence, varias alternativas numeradas en una hoja y que elija.
+
+## 4. Pasar a la ROM (solo con el boceto aprobado)
+
+- [ ] Escribir mapa, borde y secundario con `--write`. Si el secundario es nuevo, declararlo en
+  `src/data/tilesets/{graphics,metatiles,headers}.h` e `include/tilesets.h`.
+- [ ] `layouts.json`: ancho, alto y tilesets.
+- [ ] Mover en `map.json`: personajes, puertas, carteles, disparadores y conexiones.
+- [ ] Mover en `scripts.inc`: `setobjectxyperm`, posiciones y recorridos. El guion mueve a la gente **sin mirar choques**.
+- [ ] Buscar el mapa en todo el repositorio: entradas desde los mapas vecinos e interiores, `src/data/heal_locations.json`
+  (punto de curación y vuelo), otros guiones que coloquen al jugador ahí.
+- [ ] Puertas animadas: casilla con comportamiento de puerta, dibujos en `graphics/door_anims/` y entrada en
+  `src/field_door.c`. Sin eso, la puerta no se abre a la vista.
+- [ ] Uniones: dos mapas con el mismo primario pueden ir por conexión, sin corte. Con un vecino sin rehacer, entrada (warp)
+  con comportamiento de flecha (0x64 norte, 0x65 sur) hasta que le toque.
+- [ ] Cada hueco nuevo junto a una salida puede dejar saltarse un disparador: comprobar que cierran todo el ancho.
+- [ ] Encuentros salvajes: siguen en `src/data/wild_encounters.json`; comprobar que la hierba o el agua tienen el
+  comportamiento correcto.
+- [ ] `make -j3` sin errores.
+
+## 5. Probar en el emulador
+
+Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la historia, sin jugar el principio.
+
+- [ ] Entrar y salir por **todas** las puertas y todas las uniones, en los dos sentidos.
+- [ ] Cada escena de la historia desde cada casilla que la puede activar, con chico y con chica.
+- [ ] Hablar con cada personaje y leer cada cartel.
+- [ ] Rincones: ningún sitio donde quedarse atrapado ni atajo que se salte una escena.
+- [ ] Capas: pasar por detrás de árboles, tejados y carteles.
+- [ ] Hierba alta, repisas y agua: encuentros, salto, reflejos.
+- [ ] Mirarlo de día y de noche, y abrir el menú de pausa.
+- [ ] Comparar la captura con el boceto: deben verse iguales.
+
+## 6. Entregar
+
+- [ ] Guardar `previews/mapa/<mapa>_en_rom.png`.
+- [ ] Anotar lo aprendido en `GUIA_MAPEO.md` (§13, qué cumple y qué falta) y las piezas nuevas en el README de tilesets, con
+  sus créditos.
+- [ ] Commit local, mensaje en inglés.
+- [ ] Enviar ROM y capturas. Decir el hash, qué se probó, **qué no**, y si las partidas guardadas allí pueden cargar en una
+  casilla rara.
+- [ ] Preguntar una sola cosa: si se sube o con qué mapa se sigue.
+
+## Registro
+
+| Mapa | Estado | Falta |
+|---|---|---|
+| Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
+| Ruta 101 | En la ROM | Más hierba; unión sin corte con Pueblo Escaso |
+| Pueblo Escaso | En boceto | — |
+| Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |

@@ -72,10 +72,13 @@ free = lambda x, y: (cover[at(x, y)] == T).all() and (x, y) not in solid and (x,
 def prop(i, x, y, S=ikb):
     if not free(x, y) or (x, y) in sand: print('no prop at', x, y); return
     put(cover, x, y, cut(S(i))); solid.add((x, y)); done.add((x, y))
+SLIM_LOG = []; BUSH_LOG = []
+_slim = slim
+def slim(x, y): SLIM_LOG.append((x, y)); _slim(x, y)
 rnd = np.random.default_rng(6)
 for x, y in sorted(gaps, key=lambda p: p[1]):
     if rnd.random() < .72: slim(x, y)
-    else: put(cover, x, y, cut(ikb(50))); solid.add((x, y))
+    else: put(cover, x, y, cut(ikb(50))); solid.add((x, y)); BUSH_LOG.append((x, y))
 for x, y in sorted(SLIMS, key=lambda p: p[1]):
     if not free(x, y) or (x, y) not in open_ or (x, y) in sand: print('no thin tree at', x, y); continue
     slim(x, y); done.add((x, y))

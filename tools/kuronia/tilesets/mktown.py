@@ -15,5 +15,5 @@ p=open(plan).read()
 for k,v in dict(TREES=trees,SHADE=shade,SLIM=slim,BENCH=bench,CROWN=crown).items(): p=p.replace('#'+k+'#\n',v)
 out=head+p+tail
 out=out.replace('range(6) if part == 0 else range(10)','range(6) if part == 0 else range(13)').replace('/tmp/kt/o3.pkl',pk).replace("{**{d: 0x69 for d in doors}, (10, 0): NORTH_WARP, (11, 0): NORTH_WARP}","dict(BEH)")
-out=out.replace("import pickle; pickle.dump(dict(grid=grid","import pickle; pickle.dump(dict(wood=wood,open_=open_,doors=doors,grid=grid")
+out=out.replace("import pickle; pickle.dump(dict(grid=grid","import pickle; pickle.dump(dict(corners_=corners,slims_=SLIM_LOG,bushes_=BUSH_LOG,benchraw=bench,wood=wood,open_=open_,doors=doors,grid=grid")
 open(dst,'w').write(out)

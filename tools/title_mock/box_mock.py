@@ -802,7 +802,74 @@ def alt_overview():
             px, py = x + 6 + q % 6 * 6, y + 16 + q // 6 * 5; d.rectangle((px, py, px + 3, py + 2), fill=(255, 255, 255) if rnd.random() < fill else tuple(int(v * 0.6) for v in c2))
     im.alpha_composite(arrow((200, 0, 0)), (3 + 47 + 32, 18 - 6)); return finish(im)
 
+# --- four more ---------------------------------------------------------------------------------------------------------
+
+def alt_iso():
+    """A field seen from a corner: the 6x5 places as diamonds (32x16), the Pokemon standing on them; the four corners
+    the diamond leaves free hold the picture, the data and the box."""
+    im = Image.new('RGBA', (240, 160), NAVY + (255,)); c1, c2 = THEME[0]; a, b = KTYPE['normal']; d = ImageDraw.Draw(im)
+    d.polygon([(0, 15), (92, 15), (0, 84)], fill=a); d.polygon([(60, 15), (92, 15), (0, 84), (0, 60)], fill=b)
+    pos = lambda c, r: (124 + (c - r) * 16, 44 + (c + r) * 8)
+    for r in range(5):
+        for c in range(6):
+            x, y = pos(c, r); on = r * 6 + c == 8; d.polygon([(x, y - 8), (x + 16, y), (x, y + 8), (x - 16, y)], fill=tuple(min(255, v + 44) for v in c1) if on else (c1 if (r + c) % 2 == 0 else c2), outline=(255, 255, 255) if on else None)
+    d.polygon([(pos(0, 4)[0] - 16, pos(0, 4)[1]), (pos(5, 4)[0], pos(5, 4)[1] + 8), (pos(5, 4)[0], pos(5, 4)[1] + 14), (pos(0, 4)[0] - 16, pos(0, 4)[1] + 6)], fill=tuple(int(v * 0.55) for v in c2))
+    d.polygon([(pos(5, 4)[0], pos(5, 4)[1] + 8), (pos(5, 0)[0] + 16, pos(5, 0)[1]), (pos(5, 0)[0] + 16, pos(5, 0)[1] + 6), (pos(5, 4)[0], pos(5, 4)[1] + 14)], fill=tuple(int(v * 0.4) for v in c2))
+    im.alpha_composite(dg.front('eevee').resize((48, 48), Image.NEAREST), (2, 16))
+    for i, mon in sorted(enumerate(BOX), key=lambda q: q[0] // 6 + q[0] % 6):
+        if mon: x, y = pos(i % 6, i // 6); seat(im, mon, x - 14, y - 21, 28, 24)
+    x, y = pos(2, 1); im.alpha_composite(arrow((200, 0, 0)), (x + 2, y - 34))
+    m.text(im, 4, 124, 'Eevee', 'small', (255, 255, 255)); m.text(im, 4, 135, 'Lv.20', 'small', (248, 208, 72)); im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (44, 137))
+    m.text(im, 236 - m.width('Leftovers'), 124, 'Leftovers', 'small', (226, 232, 248)); m.text(im, 236 - m.width('Naughty'), 135, 'Naughty', 'small', SOFTC); m.text(im, 236 - m.width('Run Away'), 146, 'Run Away', 'small', SOFTC)
+    tabbar(im, 'BOX 1', c1); return finish(im)
+
+def alt_strip():
+    """As the pause menu's carousel: the pointed Pokemon large in the middle, its neighbors in a strip, and the box as a
+    small map of thirty dots that says where in it one is."""
+    im = Image.new('RGBA', (240, 160), NAVY + (255,)); c1, c2 = THEME[0]; a, b = KTYPE['normal']; d = ImageDraw.Draw(im); mons = [q for q in BOX if q]
+    d.polygon([(70, 15), (170, 15), (150, 95), (50, 95)], fill=a); d.polygon([(130, 15), (170, 15), (150, 95), (110, 95)], fill=b); im.alpha_composite(dg.front('eevee'), (78, 22))
+    m.text(im, 6, 16, 'Eevee', 'small', (255, 255, 255)); m.text(im, 6, 27, 'Lv.20', 'small', (248, 208, 72)); im.alpha_composite(Image.open(K + 'type_icons/normal.png').convert('RGBA'), (6, 42))
+    for j, t in enumerate(('Leftovers', 'Naughty', 'Run Away', 'OT Kuro')): m.text(im, 234 - m.width(t), 16 + j * 11, t, 'small', (226, 232, 248) if j == 0 else SOFTC)
+    d = ImageDraw.Draw(im); d.rectangle((0, 96, 239, 127), fill=c2)
+    for k in range(-4, 5):
+        x = 104 + k * 30; on = k == 0; d = ImageDraw.Draw(im)
+        if on: d.rounded_rectangle((x - 2, 94, x + 33, 129), 5, fill=tuple(min(255, v + 44) for v in c1), outline=(255, 255, 255))
+        else: d.rounded_rectangle((x, 98, x + 29, 125), 4, fill=c1)
+        seat(im, mons[(8 + k) % len(mons)], x + 1, 98, 28, 26)
+    im.alpha_composite(arrow((200, 0, 0)), (104 + 20, 84))
+    for q in range(30):
+        x, y = 96 + q % 6 * 8, 132 + q // 6 * 5; d.rectangle((x, y, x + 5, y + 3), fill=(255, 255, 255) if q == 8 else (tuple(min(255, v + 60) for v in c1) if BOX[q] else (44, 54, 88)))
+    m.text(im, 6, 136, '9/30', 'small', SOFTC); tabbar(im, 'BOX 1', c1); return finish(im)
+
+def alt_two():
+    """Two boxes side by side (5x6 each, 24x24 places): moving between boxes without changing box. The pointed one's
+    data in a plate that follows the cursor."""
+    im = Image.new('RGBA', (240, 160), NAVY + (255,)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 15), fill=DEEP)
+    for side, (wall, name) in enumerate(((0, 'BOX 1'), (12, 'FAVORITES'))):
+        c1, c2 = THEME[wall]; x0 = side * 120; d = ImageDraw.Draw(im); d.polygon([(x0 + 22, 0), (x0 + 104, 0), (x0 + 98, 15), (x0 + 16, 15)], fill=c1); m.text(im, x0 + 60 - m.width(name) // 2, 0, name, 'small', (255, 255, 255)); d = ImageDraw.Draw(im)
+        for ax, sg in ((x0 + 7, -1), (x0 + 113, 1)): d.polygon([(ax + 3 * sg, 8), (ax - 2 * sg, 4), (ax - 2 * sg, 12)], fill=(255, 255, 255))
+        for i in range(30):
+            x, y = x0 + i % 5 * 24, 16 + i // 5 * 24; on = side == 0 and i == 7; d.rectangle((x, y, x + 23, y + 23), fill=tuple(min(255, v + 44) for v in c1) if on else (c1 if (i % 5 + i // 5) % 2 == 0 else c2), outline=(255, 255, 255) if on else None)
+        for i, mon in enumerate(BOX if side == 0 else BOX[12:] + BOX[:12]):
+            if mon and (side == 0 or i % 3 == 0): seat(im, mon, x0 + i % 5 * 24, 16 + i // 5 * 24)
+    d = ImageDraw.Draw(im); d.line((119, 0, 119, 159), fill=(255, 255, 255)); im.alpha_composite(arrow((200, 0, 0)), (2 * 24 + 14, 16 + 24 - 10))
+    d.rounded_rectangle((24, 66, 116, 92), 4, fill=(12, 15, 28), outline=(255, 255, 255)); m.text(im, 29, 65, 'Eevee', 'small', (255, 255, 255)); m.text(im, 112 - m.width('Lv.20'), 65, 'Lv.20', 'small', (248, 208, 72)); m.text(im, 29, 77, 'Leftovers', 'small', SOFTC)
+    return finish(im)
+
+def alt_brick():
+    """The 6x5 box with every other row half a place over, as bricks: the rows read apart, and a wide icon has the gap
+    of the row above to grow into."""
+    im = Image.new('RGBA', (240, 160), NAVY + (255,)); c1, c2 = THEME[0]; a, b = KTYPE['normal']; d = ImageDraw.Draw(im)
+    d.rectangle((0, 15, 51, 159), fill=a); d.polygon([(30, 15), (51, 15), (51, 159), (10, 159)], fill=b); im.alpha_composite(dg.front('eevee').crop((6, 0, 58, 64)), (0, 20))
+    d = ImageDraw.Draw(im); d.rectangle((0, 100, 51, 159), fill=DEEP)
+    for j, (t, col) in enumerate((('Eevee', (255, 255, 255)), ('Lv.20', (248, 208, 72)), ('Leftov.', (226, 232, 248)), ('Naughty', SOFTC), ('Run Aw.', SOFTC))): m.text(im, 3, 99 + j * 11, t, 'small', col)
+    for i in range(30):
+        r, c = i // 6, i % 6; x, y = 56 + c * 28 + (r % 2) * 14, 18 + r * 28; on = i == 8; d = ImageDraw.Draw(im)
+        d.rounded_rectangle((x, y, x + 26, y + 26), 6, fill=tuple(min(255, v + 44) for v in c1) if on else (c1 if r % 2 == 0 else c2), outline=(255, 255, 255) if on else None)
+        if BOX[i]: seat(im, BOX[i], x, y, 27, 26)
+    im.alpha_composite(arrow((200, 0, 0)), (56 + 2 * 28 + 14 + 16, 18 + 28 - 9)); tabbar(im, 'BOX 1', c1); return finish(im)
+
 if __name__ == '__main__':
-    alts = (alt_slant, alt_list, alt_cards, alt_overview); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
+    alts = (alt_iso, alt_strip, alt_two, alt_brick); sheet = Image.new('RGB', (2 * 484 + 4, 2 * 324 + 4), (20, 20, 20))
     for i, f in enumerate(alts): sheet.paste(f().resize((480, 320), Image.NEAREST), (4 + i % 2 * 484, 4 + i // 2 * 324))
-    sheet.save('previews/menu/cajas_almacenamiento_alternativas.png')
+    sheet.save('previews/menu/cajas_almacenamiento_alternativas_2.png')

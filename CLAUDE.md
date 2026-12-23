@@ -68,6 +68,11 @@ cp <repo>/tools/kuronia/emu/littleroot.sav exp.sav      # siempre partir de la p
 xvfb-run -a -s "-screen 0 720x480x24" python3 <repo>/tools/kuronia/emu/run.py '<teclas>' 10
 python3 <repo>/tools/kuronia/emu/big.py 0 1 2 /tmp/hoja.png   # une las capturas m4/uNN.png
 ```
+
+`tp.py ENTRADA.sav SALIDA.sav grupo mapa x y`: hace que "Continuar" empiece en ese punto del mapa (usa el
+"continue warp" del propio juego), para no repetir el recorrido en cada prueba. Villa Raíz = `0 9`, coordenadas de mapa
+(= pueblo + (8,5)). Los guardados con el camión visible lo siguen teniendo hasta entrar y salir de una casa.
+
 Teclas, separadas por comas: `U D L R` cruceta, `A`, `B`, `S` Start, `K` Return, `E` Select, `wN` esperar N s,
 `!` captura (`m4/u00.png`, `u01`…). El segundo argumento son los segundos de espera al arrancar.
 

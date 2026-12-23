@@ -179,6 +179,18 @@ En la ROM desde el 23 de diciembre de 2026. Cumple: hierba obligatoria a la ida 
 58 % de su rectángulo, camino que se tuerce, charca de un solo lado escalonado.
 Falta: hierba en el 24 % del suelo (Adventures, 38 %), no hay tronco caído y el cruce central baja al 57 % de relleno.
 
+## 14. Interiores
+Criterio propio, sacado de aplicar esta guía a las casas y el laboratorio de Villa Raíz (sin fuente externa todavía).
+1. **Primero el núcleo**: las casillas que pisan las escenas (puerta, escalera, tele, mesa) no se tocan. Se crece alrededor.
+2. **Zonas con motivo**: cocina, comedor, sala, lectura. Cada mueble pertenece a una y mira a algo de ella.
+3. **Planta irregular**: paredes a distinta altura y algún hueco o rincón; nada de una sola caja rectangular.
+4. **Dos casas, dos planos**: mismo estilo, pero no una en espejo de la otra.
+5. Paso de 2 casillas en el recorrido principal; 1 solo entre muebles de una misma zona.
+6. Muebles altos contra una pared; en medio, solo mesas, alfombras y cosas bajas. Excepción: la tele, por las escenas.
+7. Ventana sobre fregadero, cama o sofá, no sobre pared vacía.
+8. **Misma intensidad en todos** (Lab): paredes luminosidad 72 y color 17, pisos 61 y 20, sala completa entre 58 y 66 [J].
+- El script `tools/kuronia/tilesets/littleroot_interiors_v6.py` comprueba que ninguna casilla de escena quede bloqueada ni
+  aislada.
 ## Lo que ya se probó y no gustó
 
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].

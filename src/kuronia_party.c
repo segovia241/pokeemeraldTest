@@ -9,6 +9,7 @@
 #include "menu.h"
 #include "palette.h"
 #include "pokemon.h"
+#include "pokemon_animation.h"
 #include "sprite.h"
 #include "text.h"
 #include "window.h"
@@ -52,6 +53,8 @@ static const u16 sBlankPal[16] = {0};
 #define FIELD_ROWS      15
 #define FIELD_MAP_ROW   4       // the field's first row in the map; the background is moved 4 pixels up, so it begins at KGEO_TOP
 #define LINE_W          480
+
+enum { ANIM_NONE, ANIM_WAIT, ANIM_START, ANIM_PLAY };    // the chosen one's own animation
 
 #define STEPS           8       // frames a region takes to widen
 
@@ -109,6 +112,10 @@ static EWRAM_DATA struct
     bool8 orderStale;
     bool8 stale;            // something to draw anew though nothing moves
     bool8 chosenStale;      // the chosen one's outline and type icons are to be made
+    u8 animState;           // the chosen one's own animation (ANIM_*)
+    u8 animSlot;
+    u8 animCmd;
+    u8 animTimer;
     u8 pending;             // a new chosen one waits: 2 its sprites are to be hidden first, 1 it is to begin
     bool8 plateWanted;
     bool8 plateOn;
@@ -464,7 +471,8 @@ static void PlaceSprites(void)
         sprite->invisible = FALSE;
         if (sK.order[region] == sK.chosen)
         {
-            sprite->oam.tileNum = mon->picTile;
+            if (sK.animState != ANIM_PLAY)
+                sprite->oam.tileNum = mon->picTile;
             sprite->subpriority = 1;
         }
         else
@@ -499,7 +507,7 @@ static void PlaceSprites(void)
 
             sprite->x = x + sAround[i][0];
             sprite->y = y + sAround[i][1];
-            sprite->invisible = sK.chosenStale || sK.pending;     // not before its tiles are made
+            sprite->invisible = sK.chosenStale || sK.pending || sK.animState >= ANIM_START;     // not before its tiles are made, nor while it moves
         }
         if (region == 0)
             tMin = -64;
@@ -587,6 +595,116 @@ static void PlaceTypeIcons(void)
         sprite->x = sK.now.plateX + sprite->data[0];
         sprite->y = sK.now.plateY + 18 + 8;
         sprite->invisible = !(sprite->data[1] && sK.plateOn && sK.chosen != KPARTY_NONE);
+    }
+}
+
+// --- the chosen one's animation -----------------------------------------------------------------------------------
+// Once its region has widened, the chosen Pokemon does what it does when it enters a battle: its second frame
+// (unpacked then into its cut picture's tiles, which the chosen one does not use) and its movement.
+
+static void StopAnim(void)
+{
+    if (sK.animState >= ANIM_START && sK.mons[sK.animSlot].present && sK.mons[sK.animSlot].spriteId != SPRITE_NONE)
+    {
+        struct KMon *mon = &sK.mons[sK.animSlot];
+        struct Sprite *sprite = &gSprites[mon->spriteId];
+
+        if (sprite->oam.affineMode != ST_OAM_AFFINE_OFF)
+        {
+            FreeOamMatrix(sprite->oam.matrixNum);
+            sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+            sprite->oam.matrixNum = 0;
+            CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, ST_OAM_AFFINE_OFF);
+        }
+        sprite->hFlip = FALSE;
+        sprite->x2 = sprite->y2 = 0;
+        sprite->callback = SpriteCallbackDummy;
+        sprite->oam.tileNum = (sK.animSlot == sK.chosen) ? mon->picTile : mon->cutTile;
+        mon->cutMin = mon->cutMax = -1;     // its cut picture is to be made again
+        sK.stale = TRUE;
+    }
+    sK.animState = ANIM_NONE;
+}
+
+static void RunAnim(void)
+{
+    struct KMon *mon;
+    struct Sprite *sprite;
+
+    if (sK.animState == ANIM_NONE)
+        return;
+    if (sK.chosen == KPARTY_NONE || sK.chosen != sK.animSlot || !sK.mons[sK.chosen].present || sK.mons[sK.chosen].spriteId == SPRITE_NONE)
+    {
+        StopAnim();
+        return;
+    }
+    mon = &sK.mons[sK.chosen];
+    sprite = &gSprites[mon->spriteId];
+    switch (sK.animState)
+    {
+    case ANIM_WAIT:
+        if (sK.pending == 0 && sK.step >= sK.steps && !sK.orderStale)
+        {
+            void *buffer;
+
+            if (mon->isEgg || mon->look == KPARTY_LOOK_FAINTED)
+            {
+                sK.animState = ANIM_NONE;
+                break;
+            }
+            sK.animCmd = 0xFF;      // no second frame
+            if (HasTwoFramesAnimation(mon->species) && (buffer = Alloc(MON_PIC_SIZE * MAX_MON_PIC_FRAMES)) != NULL)
+            {
+                LoadSpecialPokePicIsEgg(buffer, mon->species, mon->personality, TRUE, FALSE);
+                CpuCopy32((u8 *)buffer + MON_PIC_SIZE, ObjTiles(mon->cutTile), MON_PIC_SIZE);
+                Free(buffer);
+                sK.animCmd = 0;
+            }
+            sK.animTimer = 0;
+            sK.animState = ANIM_START;
+        }
+        break;
+    case ANIM_START:
+        {
+            u32 i;
+
+            for (i = 0; i < ARRAY_COUNT(sprite->data); i++)
+                sprite->data[i] = 0;
+            sprite->data[1] = TRUE;     // not mirrored
+            for (i = 0; i < 4; i++)
+                gSprites[sK.outlineIds[i]].invisible = TRUE;    // the outline is the first frame's
+            StartMonSummaryAnimation(sprite, gSpeciesInfo[mon->species].frontAnimId);
+            sK.animState = ANIM_PLAY;
+        }
+        __attribute__((fallthrough));
+    case ANIM_PLAY:
+        if (sK.animCmd != 0xFF)
+        {
+            // The frames, by the species' own list
+            if (sK.animTimer != 0)
+            {
+                sK.animTimer--;
+            }
+            else
+            {
+                const union AnimCmd *cmd = &gSpeciesInfo[mon->species].frontAnimFrames[1][sK.animCmd];
+
+                if (cmd->type < 0)
+                {
+                    sK.animCmd = 0xFF;
+                    sprite->oam.tileNum = mon->picTile;
+                }
+                else
+                {
+                    sprite->oam.tileNum = cmd->frame.imageValue ? mon->cutTile : mon->picTile;
+                    sK.animTimer = cmd->frame.duration ? cmd->frame.duration - 1 : 0;
+                    sK.animCmd++;
+                }
+            }
+        }
+        if (sK.animCmd == 0xFF && sprite->callback == SpriteCallbackDummy)
+            StopAnim();     // both done
+        break;
     }
 }
 
@@ -690,6 +808,11 @@ void KParty_Update(void)
         sK.pending = 0;
         sK.chosenStale = TRUE;
         SetTarget(FALSE);
+        if (sK.chosen != KPARTY_NONE)
+        {
+            sK.animState = ANIM_WAIT;
+            sK.animSlot = sK.chosen;
+        }
     }
     if (sK.step < sK.steps)
     {
@@ -726,6 +849,8 @@ void KParty_Update(void)
     {
         Redraw();
     }
+
+    RunAnim();
 
     plateOn = sK.plateWanted && sK.chosen != KPARTY_NONE;
     if (plateOn != sK.plateOn)
@@ -854,6 +979,8 @@ void KParty_ClearMon(u8 slot)
 
     if (!mon->present)
         return;
+    if (sK.animSlot == slot)
+        StopAnim();
     if (mon->spriteId != SPRITE_NONE)
     {
         DestroySprite(&gSprites[mon->spriteId]);
@@ -956,6 +1083,7 @@ void KParty_Choose(u8 slot, bool32 atOnce)
         slot = KPARTY_NONE;
     if (slot == sK.chosen && !atOnce)
         return;
+    StopAnim();
     sK.chosen = slot;
     if (atOnce)
     {

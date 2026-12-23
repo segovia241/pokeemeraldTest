@@ -4059,3 +4059,27 @@ void KuroniaTest_WildMoves(struct ScriptContext *ctx)
     for (i = 1; i < MAX_MON_MOVES; i++)
         SetMonMoveSlot(&gParties[B_TRAINER_OPPONENT_A][0], MOVE_NONE, i);
 }
+
+// For testing the party menu (data/scripts/kuronia_test.inc): the team is replaced by six in several states.
+void KuroniaTest_GiveTeam(struct ScriptContext *ctx)
+{
+    static const u16 sSpecies[PARTY_SIZE] = {SPECIES_ZEKROM, SPECIES_GARDEVOIR, SPECIES_MUDKIP, SPECIES_EEVEE, SPECIES_CHARIZARD, SPECIES_SNORLAX};
+    static const u8 sLevels[PARTY_SIZE] = {70, 45, 15, 20, 100, 33};
+    static const u16 sItems[PARTY_SIZE] = {ITEM_NONE, ITEM_LEFTOVERS, ITEM_NONE, ITEM_NONE, ITEM_ORAN_BERRY, ITEM_NONE};
+    static const u32 sStatus[PARTY_SIZE] = {0, STATUS1_PARALYSIS, 0, STATUS1_BURN, STATUS1_POISON, 0};
+    static const u8 sHpParts[PARTY_SIZE] = {8, 2, 3, 6, 4, 0};      // eighths of the full HP
+    u32 i;
+
+    ZeroPlayerPartyMons();
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u32 status = sStatus[i], hp;
+
+        ScriptGiveMon(sSpecies[i], sLevels[i], sItems[i]);
+        hp = GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP) * sHpParts[i] / 8;
+        SetMonData(&gPlayerParty[i], MON_DATA_HP, &hp);
+        SetMonData(&gPlayerParty[i], MON_DATA_STATUS, &status);
+    }
+    CalculatePlayerPartyCount();
+    FlagSet(FLAG_SYS_POKEMON_GET);
+}

@@ -83,6 +83,8 @@ KTr_es_Start:
 	.4byte gText_TossHowManyVar1s, KTr_es_75
 	.4byte gText_ConfirmTossItems, KTr_es_76
 	.4byte gText_ThrewAwayVar2Var1s, KTr_es_77
+	.4byte Kuronia_Text_TestGiverAsk, KTr_es_78
+	.4byte Kuronia_Text_TestGiverDone, KTr_es_79
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -246,4 +248,8 @@ KTr_es_76: @ gText_ConfirmTossItems
 	.string "¿Seguro que quieres\ntirar {STR_VAR_2}\n{STR_VAR_1}?$"
 KTr_es_77: @ gText_ThrewAwayVar2Var1s
 	.string "Has tirado {STR_VAR_2}\n{STR_VAR_1}.$"
+KTr_es_78: @ Kuronia_Text_TestGiverAsk
+	.string "Puedo darte un equipo y objetos para\nhacer pruebas. Tu equipo se reemplazará.\p¿Los quieres?$"
+KTr_es_79: @ Kuronia_Text_TestGiverDone
+	.string "Listo: seis POKéMON en varios estados\ny la mochila llena de objetos.$"
 

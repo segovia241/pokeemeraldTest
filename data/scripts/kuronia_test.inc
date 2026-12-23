@@ -8,3 +8,53 @@ Kuronia_EventScript_TestBattle::
 	dowildbattle
 	release
 	end
+
+@ For testing the party menu and the bag: a man in Littleroot Town who replaces the team with one in several
+@ states (paralyzed, burned, poisoned, low on HP, fainted, one that a stone evolves) and fills the bag.
+Kuronia_EventScript_TestGiver::
+	lock
+	faceplayer
+	msgbox Kuronia_Text_TestGiverAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	callnative KuroniaTest_GiveTeam
+	additem ITEM_POTION, 10
+	additem ITEM_SUPER_POTION, 5
+	additem ITEM_HYPER_POTION, 5
+	additem ITEM_MAX_POTION, 3
+	additem ITEM_FULL_RESTORE, 3
+	additem ITEM_REVIVE, 5
+	additem ITEM_MAX_REVIVE, 2
+	additem ITEM_SACRED_ASH, 1
+	additem ITEM_ANTIDOTE, 3
+	additem ITEM_PARALYZE_HEAL, 3
+	additem ITEM_BURN_HEAL, 3
+	additem ITEM_FULL_HEAL, 3
+	additem ITEM_ETHER, 3
+	additem ITEM_PP_UP, 3
+	additem ITEM_HP_UP, 3
+	additem ITEM_RARE_CANDY, 10
+	additem ITEM_FIRE_STONE, 1
+	additem ITEM_WATER_STONE, 1
+	additem ITEM_THUNDER_STONE, 1
+	additem ITEM_LEFTOVERS, 1
+	additem ITEM_ORANGE_MAIL, 1
+	additem ITEM_ORAN_BERRY, 5
+	additem ITEM_SITRUS_BERRY, 5
+	additem ITEM_POKE_BALL, 10
+	additem ITEM_TM01, 1
+	additem ITEM_TM13, 1
+	playfanfare MUS_OBTAIN_ITEM
+	waitfanfare
+	msgbox Kuronia_Text_TestGiverDone, MSGBOX_DEFAULT
+Kuronia_EventScript_TestGiverEnd::
+	release
+	end
+
+Kuronia_Text_TestGiverAsk::
+	.string "I can give you a team and items to\n"
+	.string "test with. Your team will be replaced.\p"
+	.string "Do you want them?$"
+
+Kuronia_Text_TestGiverDone::
+	.string "There you go: six POKéMON in several\n"
+	.string "states, and a bag full of items.$"

@@ -179,3 +179,9 @@ Has elegido\n{STR_VAR_1}.
 ¿Seguro que quieres\ntirar {STR_VAR_2}\n{STR_VAR_1}?
 [gText_ThrewAwayVar2Var1s]
 Has tirado {STR_VAR_2}\n{STR_VAR_1}.
+
+# --- Pruebas (data/scripts/kuronia_test.inc)
+[Kuronia_Text_TestGiverAsk]
+Puedo darte un equipo y objetos para\nhacer pruebas. Tu equipo se reemplazará.\p¿Los quieres?
+[Kuronia_Text_TestGiverDone]
+Listo: seis POKéMON en varios estados\ny la mochila llena de objetos.

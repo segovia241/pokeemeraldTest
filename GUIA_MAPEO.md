@@ -161,6 +161,7 @@ hierba, y al final tocones, flores y matas en las esquinas vacías. Las flores, 
 - [ ] ¿Cada camino llega a algún sitio?
 - [ ] ¿Cada objeto tiene un porqué donde está?
 - [ ] ¿Alguna pieza cortada: copa, pie, orilla, esquina del camino?
+- [ ] ¿El contorno del pueblo (muro, bosque, plaza) se lee como un rectángulo? Ningún tramo recto de más de 8 sin salida.
 - [ ] ¿Algún personaje sobre una casilla bloqueada?
 - [ ] `map_rules.py`: ninguna casilla por debajo del 60 %, pocas esquinas vacías.
 - [ ] `map_metrics.py`: simetría por debajo de 40, 60 piezas o más por pantalla en pueblos.
@@ -204,6 +205,9 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
   la medida de relleno lo apruebe. El bosque llega hasta la espalda y los lados del edificio, y el camino hasta lo que rodea [J].
 - **Agrandar un pueblo sin motivo**: la primera versión medía 28 x 28 y el original 20 x 20. Partir del tamaño original y crecer solo si
   algo no cabe [J].
+- **Muro de roca en rectángulo** (Pueblo Escaso, «está cuadrado»): rectas de 18 casillas y bosque en cuadrícula hasta el borde. El
+  muro entra y sale siguiendo lo que rodea, con quiebres de 1 casilla cada 3 a 8; el bosque se escalona con él, por grupos, y el
+  muro se pega a la espalda de los edificios en vez de dejar una franja de césped [J].
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].
 - **Pokémon en techos y árboles, o atravesando obstáculos** [J].
 - **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].

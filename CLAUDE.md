@@ -139,7 +139,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
 | Tienda, ficha de entrenador, Pokédex, mapa, cartel de zona | sin tocar | — |
-| Tilesets Ikarus / GS Chronicles | solo boceto de Villa Raíz | `tools/kuronia/tilesets/README.md` |
+| Tilesets Ikarus + GS Chronicles fusionados | boceto de Villa Raíz, falta pasar a ROM | `tools/kuronia/tilesets/README.md` |
 
 ### Cajas del PC (en pausa)
 

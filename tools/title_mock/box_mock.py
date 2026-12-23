@@ -336,30 +336,26 @@ def calm_backdrop():
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(216, 224, 237))
     d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(214, 222, 237)); d.line((168, 0, 104, 160), fill=(170, 190, 224), width=2); return im
 
-ARROW = ("........WWWW..",
-         ".......WCCCW..",
-         "......WCCCCW..",
-         ".....WCCCCW...",
-         "WWWWWCCCCW....",
-         "WCCCCCCCW.....",
-         "WCCCCCCW......",
-         "WCCCCCW.......",
-         "WCCCCCW.......",
-         "WCCCCCCW......",
-         "WCWWWWWW......",
-         "WW............")
+ARROW = (".........CC",
+         "........CCC",
+         "....CC.CCC.",
+         "....CCCCC..",
+         "...CCCCC...",
+         "...CCCCCC..",
+         "..CCCCCCC..",
+         "..CCCCC....",
+         ".CCCC......",
+         ".CC........",
+         "C..........")
 
 def arrow(color):
-    """The cursor after Black 2's: a small arrow that comes down from the right onto the place's upper corner, in the
-    mode's color, edged in white."""
-    im = Image.new('RGBA', (15, 13), (0, 0, 0, 0)); dark = tuple(int(v * 0.6) for v in color)
-    for y, row in enumerate(ARROW):
-        for x, ch in enumerate(row):
-            if ch != '.': im.putpixel((x + 1, y + 1), (40, 48, 72, 110))
-    for y, row in enumerate(ARROW):
-        for x, ch in enumerate(row):
-            if ch == 'W': im.putpixel((x, y), (255, 255, 255, 255))
-            elif ch == 'C': im.putpixel((x, y), (dark if x + y > 13 else color) + (255,))
+    """The cursor after Black 2's: a flat arrow with a long sharp head that comes down from the right and puts its point
+    on the place's upper corner, in the mode's color, edged in white."""
+    im = Image.new('RGBA', (13, 13), (0, 0, 0, 0)); on = {(x + 1, y + 1) for y, row in enumerate(ARROW) for x, ch in enumerate(row) if ch == 'C'}
+    for (x, y) in on:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1): im.putpixel((x + dx, y + dy), (255, 255, 255, 255))
+    for q in on: im.putpixel(q, color + (255,))
     return im
 
 def v5(state):
@@ -367,7 +363,7 @@ def v5(state):
     for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=(224, 229, 237))
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=(224, 229, 237))
     d.polygon([(168, 0), (240, 0), (240, 160), (104, 160)], fill=(224, 229, 238)); d.line((168, 0, 104, 160), fill=(190, 200, 220), width=2)
-    mode = ((216, 64, 64), (64, 120, 224))[state]; bx, by = 69, 2
+    mode = ((192, 0, 0), (0, 88, 208))[state]; bx, by = 69, 2
     # the left panel: the Pokemon under the cursor, or the party's tray
     if state == 0: calm_info(im, 3, 3, 'eevee', 'Eevee', 'Lv.20', ('normal',))
     else: calm_tray(im, 3, 3, cursor=1)
@@ -382,9 +378,9 @@ def v5(state):
         cx = bx + (i % 6) * 28; cy = gy + (i // 6) * 24
         if mon and i != held: im.alpha_composite(icon(*mon), (cx - 2, cy - 4))
     if cursor is not None:
-        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 12, cy - 6))
+        cx = bx + (cursor % 6) * 28; cy = gy + (cursor // 6) * 24; im.alpha_composite(arrow(mode), (cx + 10, cy - 8))
     else:
-        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 12, py - 16))
+        px, py = 3 + 3 + 29, 3 + 20 + 10; im.alpha_composite(icon('gardevoir', 1), (px - 2, py - 14)); im.alpha_composite(arrow(mode), (px + 10, py - 18))
     # the foot: one bar, grey as the rest; the cursor's color is the arrow's own
     d = ImageDraw.Draw(im); d.rectangle((0, 146, 240, 160), fill=(70, 80, 104)); d.line((0, 146, 240, 146), fill=(170, 180, 204)); x = 6
     im.alpha_composite(arrow(mode), (x - 2, 147)); x += 16

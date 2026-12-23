@@ -82,6 +82,7 @@ struct KMon
     u8 spriteId;
     u8 weight;              // 0 to 16: how much of the chosen one it is, now
     u8 weightFrom;
+    u8 drop;                // how far its feet are from where the shadow lies: the chosen one stands that much lower
     bool8 colorsStale;
     u16 picTile;            // in the sprites' tiles: the picture whole, and cut
     u16 cutTile;
@@ -461,7 +462,7 @@ static void PlaceSprites(void)
     {
         struct KMon *mon = &sK.mons[sK.order[region]];
         struct Sprite *sprite;
-        s32 x = sK.now.x[region], y = sK.now.y[region];
+        s32 x = sK.now.x[region], y = sK.now.y[region] + mon->drop * mon->weight / 16;
 
         if (mon->spriteId == SPRITE_NONE)
             continue;
@@ -498,7 +499,7 @@ static void PlaceSprites(void)
     {
         static const s8 sAround[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
         struct Sprite *shadow = &gSprites[sK.shadowId];
-        s32 x = sK.now.x[region], y = sK.now.y[region];
+        s32 x = sK.now.x[region], y = sK.now.y[region], drop = sK.mons[sK.chosen].drop * sK.mons[sK.chosen].weight / 16;
         s32 tMin = sK.now.cuts[region] + 8, tMax = sK.now.cuts[region + 1] - 6;
 
         for (i = 0; i < 4; i++)
@@ -506,7 +507,7 @@ static void PlaceSprites(void)
             struct Sprite *sprite = &gSprites[sK.outlineIds[i]];
 
             sprite->x = x + sAround[i][0];
-            sprite->y = y + sAround[i][1];
+            sprite->y = y + drop + sAround[i][1];
             sprite->invisible = sK.chosenStale || sK.pending || sK.animState >= ANIM_START;     // not before its tiles are made, nor while it moves
         }
         if (region == 0)
@@ -1031,6 +1032,20 @@ void KParty_SetMon(u8 slot, enum Species species, u32 personality, bool32 isShin
         struct SpritePalette palette = { .data = mon->palette, .tag = TAG_PIC + slot };
 
         LoadSpecialPokePicIsEgg(buffer, species, personality, TRUE, isEgg);
+        {
+            // Its lowest row with something in it: small ones are drawn in the middle of the picture, and would float over the shadow
+            const u32 *words = buffer;
+            s32 row, tile;
+
+            for (row = 63; row > 0; row--)
+            {
+                for (tile = 0; tile < 8 && words[((row >> 3) * 8 + tile) * 8 + (row & 7)] == 0; tile++)
+                    ;
+                if (tile < 8)
+                    break;
+            }
+            mon->drop = (row < 59) ? 59 - row : 0;
+        }
         mon->picTile = LoadSpriteSheet(&sheet);
         sheet.tag = TAG_PIC + PARTY_SIZE + slot;
         mon->cutTile = LoadSpriteSheet(&sheet);

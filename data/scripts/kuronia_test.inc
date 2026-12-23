@@ -53,7 +53,7 @@ Kuronia_EventScript_TestGiverEnd::
 @ Answering no to the team: he offers the PC's boxes instead, the first two with some POKéMON in them.
 Kuronia_EventScript_TestGiverBoxes::
 	msgbox Kuronia_Text_TestGiverBoxes, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverNames
 	callnative KuroniaTest_FillBoxes
 	special ShowPokemonStorageSystemPC
 	waitstate
@@ -69,6 +69,30 @@ Kuronia_Text_TestGiverDone::
 	.string "There you go: six POKéMON in several\n"
 	.string "states, and a bag full of items.$"
 
+@ No to the boxes too: the text entry, for the first POKéMON's nickname or for the player's own name.
+Kuronia_EventScript_TestGiverNames::
+	msgbox Kuronia_Text_TestGiverNickname, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverOwnName
+	setvar VAR_0x8004, 0
+	special ChangePokemonNickname
+	waitstate
+	release
+	end
+
+Kuronia_EventScript_TestGiverOwnName::
+	msgbox Kuronia_Text_TestGiverOwnName, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	callnative KuroniaTest_NamePlayer
+	waitstate
+	release
+	end
+
 Kuronia_Text_TestGiverBoxes::
 	.string "Then, do you want to open the PC's\n"
 	.string "boxes? I'll put some POKéMON in them.$"
+
+Kuronia_Text_TestGiverNickname::
+	.string "Give your first POKéMON a nickname?$"
+
+Kuronia_Text_TestGiverOwnName::
+	.string "Then, change your own name?$"

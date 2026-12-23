@@ -1,4 +1,5 @@
 #include "global.h"
+#include "naming_screen.h"
 #include "kuronia_light.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
@@ -4107,4 +4108,20 @@ void KuroniaTest_FillBoxes(struct ScriptContext *ctx)
         SetBoxMonAt(i < 12 ? 0 : 1, sPlaces[i], &mon.box);
     }
     FlagSet(FLAG_SYS_POKEMON_GET);
+}
+
+// For testing the text entry with the player's own name. The game asks it once, at the start, and then makes the
+// trainer's id; here the id is kept, or every Pokemon caught so far would become someone else's.
+static EWRAM_DATA u8 sKuroniaTestTrainerId[TRAINER_ID_LENGTH] = {0};
+
+static void KuroniaTest_NamePlayerDone(void)
+{
+    memcpy(gSaveBlock2Ptr->playerTrainerId, sKuroniaTestTrainerId, TRAINER_ID_LENGTH);
+    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
+}
+
+void KuroniaTest_NamePlayer(struct ScriptContext *ctx)
+{
+    memcpy(sKuroniaTestTrainerId, gSaveBlock2Ptr->playerTrainerId, TRAINER_ID_LENGTH);
+    DoNamingScreen(NAMING_SCREEN_PLAYER, gSaveBlock2Ptr->playerName, gSaveBlock2Ptr->playerGender, 0, 0, KuroniaTest_NamePlayerDone);
 }

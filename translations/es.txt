@@ -368,3 +368,9 @@ Escribe el código:
 
 [gKNamingText_Delete]
 Borrar
+
+[Kuronia_Text_TestGiverNickname]
+¿Le pones un mote a tu primer POKéMON?
+
+[Kuronia_Text_TestGiverOwnName]
+Entonces, ¿cambias tu propio nombre?

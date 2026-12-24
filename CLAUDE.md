@@ -161,7 +161,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
-| Pueblo Escaso | en la ROM, tilesets propios; interiores sin tocar | `tools/kuronia/tilesets/oldale_{rom,tiles,write}.py` |
+| Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
 
 ### Cajas del PC (en pausa)
 

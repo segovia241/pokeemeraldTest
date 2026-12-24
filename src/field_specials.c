@@ -1032,14 +1032,15 @@ static bool32 IsBuildingPCTileFrlg(u32 tileId)
     return FALSE;
 }
 
-static bool32 IsKuroniaHouse(void)
+static bool32 HasKuroniaPC(void)
 {
     return gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHouseBlue
-        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink;
+        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink
+        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaPokemonCenter;
 }
 
-// These houses' computer is two metatiles tall: its screen is in the upper one.
-static void SetKuroniaHousePCMetatiles(s32 x, s32 y, bool32 isOn)
+// These rooms' computer is two metatiles tall: its screen is in the upper one.
+static void SetKuroniaPCMetatiles(s32 x, s32 y, bool32 isOn)
 {
     MapGridSetMetatileIdAt(x, y - 1, (isOn ? METATILE_KuroniaHouse_PC_OnTop : METATILE_KuroniaHouse_PC_OffTop) | MAPGRID_IMPASSABLE);
     MapGridSetMetatileIdAt(x, y, (isOn ? METATILE_KuroniaHouse_PC_On : METATILE_KuroniaHouse_PC_Off) | MAPGRID_IMPASSABLE);
@@ -1050,7 +1051,7 @@ static bool32 IsPlayerHousePCTile(u32 tileId)
     if (IS_FRLG)
         return FALSE;
 
-    if (IsKuroniaHouse())
+    if (HasKuroniaPC())
         return tileId == METATILE_KuroniaHouse_PC_Off || tileId == METATILE_KuroniaHouse_PC_On;
 
     return gMapHeader.mapLayout->secondaryTileset == &gTileset_BrendansMaysHouse
@@ -1157,9 +1158,9 @@ static void PCTurnOnEffect_SetMetatile(s16 isScreenOn, s8 dx, s8 dy)
 {
     u16 metatileId = 0;
 
-    if (IsKuroniaHouse())
+    if (HasKuroniaPC())
     {
-        SetKuroniaHousePCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, !isScreenOn);
+        SetKuroniaPCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, !isScreenOn);
         return;
     }
 
@@ -1225,9 +1226,9 @@ static void PCTurnOffEffect(void)
         break;
     }
 
-    if (IsKuroniaHouse())
+    if (HasKuroniaPC())
     {
-        SetKuroniaHousePCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, FALSE);
+        SetKuroniaPCMetatiles(gSaveBlock1Ptr->pos.x + dx + MAP_OFFSET, gSaveBlock1Ptr->pos.y + dy + MAP_OFFSET, FALSE);
         DrawWholeMapView();
         return;
     }

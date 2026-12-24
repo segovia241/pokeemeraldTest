@@ -36,11 +36,28 @@ def camel(name):
     return ''.join(p.capitalize() for p in name.split('_'))
 
 
+def bow(front):
+    """the nurse's tenth frame (ANIM_NURSE_BOW): the head lowered over the body, eyes closed. Without it healing never ends"""
+    f = front.copy()
+    head = front[:19].copy()
+    skin = head[17, 15].copy()
+    for x0, x1 in ((12, 14), (18, 20)):            # each eye becomes a line
+        dark = min((tuple(head[y, x]) for y in range(13, 17) for x in range(x0, x1)), key=lambda c: sum(map(int, c[:3])))
+        head[13:17, x0:x1] = skin
+        head[16, x0:x1] = dark
+    f[:19] = 0
+    m = head[..., 3] > 127
+    f[2:21][m] = head[m]
+    return f
+
+
 def convert(name):
     a = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGBA'))
     rows = a.shape[0] // 32
     sets = [0, 4] if rows >= 8 else [0]            # walking, and running for the player's sheets
     frames = [a[(base + r) * 32:(base + r + 1) * 32, c * 32:(c + 1) * 32] for base in sets for r, c in FRAME_ORDER]
+    if name == 'nurse':
+        frames.append(bow(frames[0]))
     colors = []
     for f in frames:
         for px in f.reshape(-1, 4):
@@ -82,7 +99,7 @@ def main():
                       '    .paletteSlot = PALSLOT_NPC_SPECIAL,', '    .shadowSize = SHADOW_SIZE_M,', '    .inanimate = FALSE,',
                       '    .tracks = TRACKS_FOOT,', '    .compressionMode = OBJECT_EVENT_COMPRESSION_NONE,',
                       '    .oam = &gObjectEventBaseOam_32x32,', '    .subspriteTables = sOamTables_32x32,',
-                      '    .anims = sAnimTable_Standard,', '    .images = sPicTable_Kuronia%s,' % c, '};']
+                      '    .anims = %s,' % ('sAnimTable_Nurse' if name == 'nurse' else 'sAnimTable_Standard'), '    .images = sPicTable_Kuronia%s,' % c, '};']
         lines.append('')
         table.append('    {sKuroniaPal_%s, OBJ_EVENT_PAL_TAG_KURONIA_%s}, \\' % (c, name.upper()))
     # the player's sheets as people too (the rival is the other one of the two)

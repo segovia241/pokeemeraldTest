@@ -88,6 +88,8 @@ en 25 s. Villa Raíz se probó al principio a mano y costó casi una hora; no re
 
 Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la historia, sin jugar el principio.
 
+- [ ] Interiores: tileset y diseño propios por cuarto (`tools/kuronia/tilesets/oldale_interiors_rom.py`). La enfermera va en (7,2) y el jugador en (7,4): las
+      bolas de la cura salen en un punto fijo de la pantalla. Las tiendas dejan libre la paleta 12. Curar y comprar hasta el final en cada uno.
 - [ ] Entrar y salir por **todas** las puertas y todas las uniones, en los dos sentidos.
 - [ ] Cada escena de la historia desde cada casilla que la puede activar, con chico y con chica.
 - [ ] Hablar con cada personaje y leer cada cartel.
@@ -113,7 +115,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 |---|---|---|
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
 | Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
-| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores (boceto hecho); unión con las Rutas 102 y 103, que aún va con fundido |
+| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Segundo piso del Centro; unión con las Rutas 102 y 103, que aún va con fundido |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,

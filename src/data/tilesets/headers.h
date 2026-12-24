@@ -943,6 +943,94 @@ const struct Tileset gTileset_KuroniaLabSecondary =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_KuroniaOldaleRed =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaOldaleRed,
+    .palettes = gTilesetPalettes_KuroniaOldaleRed,
+    .metatiles = gMetatiles_KuroniaOldaleRed,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleRed,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaOldaleRedSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaOldaleRedSecondary,
+    .palettes = gTilesetPalettes_KuroniaOldaleRedSecondary,
+    .metatiles = gMetatiles_KuroniaOldaleRedSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleRedSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaOldaleBlue =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaOldaleBlue,
+    .palettes = gTilesetPalettes_KuroniaOldaleBlue,
+    .metatiles = gMetatiles_KuroniaOldaleBlue,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleBlue,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaOldaleBlueSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaOldaleBlueSecondary,
+    .palettes = gTilesetPalettes_KuroniaOldaleBlueSecondary,
+    .metatiles = gMetatiles_KuroniaOldaleBlueSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleBlueSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaPokemonCenter =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaPokemonCenter,
+    .palettes = gTilesetPalettes_KuroniaPokemonCenter,
+    .metatiles = gMetatiles_KuroniaPokemonCenter,
+    .metatileAttributes = gMetatileAttributes_KuroniaPokemonCenter,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaPokemonCenterSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaPokemonCenterSecondary,
+    .palettes = gTilesetPalettes_KuroniaPokemonCenterSecondary,
+    .metatiles = gMetatiles_KuroniaPokemonCenterSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaPokemonCenterSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaMart =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaMart,
+    .palettes = gTilesetPalettes_KuroniaMart,
+    .metatiles = gMetatiles_KuroniaMart,
+    .metatileAttributes = gMetatileAttributes_KuroniaMart,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaMartSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaMartSecondary,
+    .palettes = gTilesetPalettes_KuroniaMartSecondary,
+    .metatiles = gMetatiles_KuroniaMartSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaMartSecondary,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_KuroniaOldale =
 {
     .isCompressed = TRUE,

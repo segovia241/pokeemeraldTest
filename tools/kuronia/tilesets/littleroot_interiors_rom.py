@@ -49,6 +49,7 @@ def empaca(sets,n=13,cap=15,tries=60):
             P[min(c)[2]]|=s
         if ok: return P
 class Edificio:
+    npal=13                                             # a shop leaves the last one to its menu
     def __init__(z): z.cel=[]                       # (U 16x16 v555, O 16x16 v555 or T, behaviour)
     def cell(z,u,t,x,y): 
         U=v555(u[y*16:y*16+16,x*16:x*16+16]); q=t[y*16:y*16+16,x*16:x*16+16]; return U,np.where(q[...,3]>0,v555(q[...,:3]),T)
@@ -76,12 +77,12 @@ class Edificio:
             return sel
         for intento in range(70):
             C0=[W[int(rng.integers(len(W)))]]
-            while len(C0)<13:                                          # k-means++ over the tiles
+            while len(C0)<z.npal:                                          # k-means++ over the tiles
                 pals=[np.where(c>0)[0] for c in C0]; cost=np.min([(W*D[:,p].min(1)).sum(1) for p in pals],0)*n; C0.append(W[int(rng.choice(len(W),p=cost/cost.sum()))])
             pals=[list(np.where(c>0)[0])[:15] for c in C0]
             for _ in range(25):
-                A=np.array([(W*D[:,p].min(1)).sum(1) if len(p) else np.full(len(W),1e12) for p in pals]); a=A.argmin(0); tot=(A.min(0)*n).sum(); nu=[paleta(W2[a==k].sum(0)) for k in range(13)]
-                for k in range(13):
+                A=np.array([(W*D[:,p].min(1)).sum(1) if len(p) else np.full(len(W),1e12) for p in pals]); a=A.argmin(0); tot=(A.min(0)*n).sum(); nu=[paleta(W2[a==k].sum(0)) for k in range(z.npal)]
+                for k in range(z.npal):
                     if not nu[k]: nu[k]=list(np.where(W[int((A.min(0)*n).argmax())]>0)[0])[:15]
                 if nu==pals: break
                 pals=nu
@@ -103,7 +104,7 @@ class Edificio:
             if not (q!=T).any(): return (0,0) if dos else 0
             w=np.bincount([ix[c] for c in q[q!=T].tolist()],minlength=N); co=(w*Dp).sum(1); pi=int(co.argmin()); pj=None
             if dos and co[pi]>w.sum()*.8:
-                c2=[(( w*np.minimum(Dp[x],Dp[y])).sum(),x,y) for x in range(13) for y in range(13) if x!=y]; m=min(c2)
+                c2=[(( w*np.minimum(Dp[x],Dp[y])).sum(),x,y) for x in range(z.npal) for y in range(z.npal) if x!=y]; m=min(c2)
                 if m[0]<co[pi]*.7: pi,pj=m[1],m[2]
             A=np.zeros((8,8),np.uint8); B=np.zeros((8,8),np.uint8)
             for yy in range(8):
@@ -128,7 +129,7 @@ class Edificio:
             for i,t in enumerate(tl): a[i//16*8:i//16*8+8,i%16*8:i%16*8+8]=t
             im=Image.fromarray(a,'P'); im.putpalette(sum(([i*17]*3 for i in range(16)),[])); im.save(g+'/tiles.png',bits=4)
             for i in range(16):
-                c=[0]+(z.P[i] if i in pals else []); c+=[0]*(16-len(c)); open(f'{g}/palettes/{i:02d}.pal','w',newline='').write('\r\n'.join(['JASC-PAL','0100','16']+[' '.join(map(str,rgb(np.array(q)))) for q in c])+'\r\n')
+                c=[0]+(z.P[i] if i in pals and i<len(z.P) else []); c+=[0]*(16-len(c)); open(f'{g}/palettes/{i:02d}.pal','w',newline='').write('\r\n'.join(['JASC-PAL','0100','16']+[' '.join(map(str,rgb(np.array(q)))) for q in c])+'\r\n')
             me=z.meta[part*512:part*512+512] or [((0,)*8,0)]
             open(g+'/metatiles.bin','wb').write(b''.join(struct.pack('<8H',*m) for m,_ in me)); open(g+'/metatile_attributes.bin','wb').write(b''.join(struct.pack('<H',a) for _,a in me))
 def casa(f1,f2,o1,o2,nombre,esp):

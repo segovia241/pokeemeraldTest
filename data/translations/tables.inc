@@ -367,6 +367,37 @@ KTr_es_Start:
 	.4byte gKText_RivalDaughter, KTr_es_359
 	.4byte gKText_RivalSon, KTr_es_360
 	.4byte gText_NoticesGoldCard, KTr_es_361
+	.4byte Text_BootUpPC, KTr_es_362
+	.4byte gText_WhichPCShouldBeAccessed, KTr_es_363
+	.4byte gText_AccessedSomeonesPC, KTr_es_364
+	.4byte gText_StorageSystemOpened, KTr_es_365
+	.4byte gText_AccessedPlayersPC, KTr_es_366
+	.4byte gText_AccessedLanettesPC, KTr_es_367
+	.4byte gText_SomeonesPC, KTr_es_368
+	.4byte gText_LanettesPC, KTr_es_369
+	.4byte gText_PlayersPC, KTr_es_370
+	.4byte gText_HallOfFame, KTr_es_371
+	.4byte gText_LogOff, KTr_es_372
+	.4byte Text_PictureBookShelf, KTr_es_373
+	.4byte Text_BookShelf, KTr_es_374
+	.4byte Text_PokemonCenterBookShelf, KTr_es_375
+	.4byte Text_EmptyTrashCan, KTr_es_376
+	.4byte Text_ShopShelf, KTr_es_377
+	.4byte gText_ShopBuy, KTr_es_378
+	.4byte gText_ShopSell, KTr_es_379
+	.4byte gText_ShopQuit, KTr_es_380
+	.4byte gText_InBagVar1, KTr_es_381
+	.4byte gText_QuitShopping, KTr_es_382
+	.4byte gText_Var1CertainlyHowMany, KTr_es_383
+	.4byte gText_Var1CertainlyHowMany2, KTr_es_384
+	.4byte gText_Var1AndYouWantedVar2, KTr_es_385
+	.4byte gText_HereYouGoThankYou, KTr_es_386
+	.4byte gText_YouDontHaveMoney, KTr_es_387
+	.4byte gText_NoMoreRoomForThis, KTr_es_388
+	.4byte gText_AnythingElseICanHelp, KTr_es_389
+	.4byte gText_CanIHelpWithAnythingElse, KTr_es_390
+	.4byte gText_ThrowInPremierBall, KTr_es_391
+	.4byte gText_ThrowInPremierBalls, KTr_es_392
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -1098,4 +1129,66 @@ KTr_es_360: @ gKText_RivalSon
 	.string "Mi hijo$"
 KTr_es_361: @ gText_NoticesGoldCard
 	.string "E-esa tarjeta… ¡¿No será la TARJETA\nORO?!\p¡Oh, qué brillo tan bonito! ¡Las cuatro\nestrellas parecen relucir!\pHe visto a varios ENTRENADORES con la\nTARJETA PLATA, pero, {PLAYER}, eres el\lprimer caso que veo con la TARJETA ORO.\p{PLAYER}, ¡será un honor cuidar de tus\nPOKéMON!$"
+KTr_es_362: @ Text_BootUpPC
+	.string "{PLAYER} encendió el PC.$"
+KTr_es_363: @ gText_WhichPCShouldBeAccessed
+	.string "¿A qué PC quieres acceder?$"
+KTr_es_364: @ gText_AccessedSomeonesPC
+	.string "Accediste al PC DE ALGUIEN.$"
+KTr_es_365: @ gText_StorageSystemOpened
+	.string "Se abrió el Sistema de Almacenamiento\nde POKéMON.$"
+KTr_es_366: @ gText_AccessedPlayersPC
+	.string "Accediste al PC de {PLAYER}.$"
+KTr_es_367: @ gText_AccessedLanettesPC
+	.string "Accediste al PC DE AREDIA.$"
+KTr_es_368: @ gText_SomeonesPC
+	.string "PC DE ALGUIEN$"
+KTr_es_369: @ gText_LanettesPC
+	.string "PC DE AREDIA$"
+KTr_es_370: @ gText_PlayersPC
+	.string "PC DE {PLAYER}$"
+KTr_es_371: @ gText_HallOfFame
+	.string "HALL DE LA FAMA$"
+KTr_es_372: @ gText_LogOff
+	.string "DESCONECTAR$"
+KTr_es_373: @ Text_PictureBookShelf
+	.string "Hay una colección de cuentos\nilustrados de POKéMON.$"
+KTr_es_374: @ Text_BookShelf
+	.string "Está lleno de libros de todo tipo.$"
+KTr_es_375: @ Text_PokemonCenterBookShelf
+	.string "¡Son revistas POKéMON!\nAMIGO POKéMON…\pMANUAL POKéMON…\nPOKéMON ADORABLES…$"
+KTr_es_376: @ Text_EmptyTrashCan
+	.string "Está vacío.$"
+KTr_es_377: @ Text_ShopShelf
+	.string "Los estantes están llenos de artículos\nPOKéMON de todo tipo.$"
+KTr_es_378: @ gText_ShopBuy
+	.string "COMPRAR$"
+KTr_es_379: @ gText_ShopSell
+	.string "VENDER$"
+KTr_es_380: @ gText_ShopQuit
+	.string "SALIR$"
+KTr_es_381: @ gText_InBagVar1
+	.string "TIENES: {STR_VAR_1}$"
+KTr_es_382: @ gText_QuitShopping
+	.string "Salir de la tienda.$"
+KTr_es_383: @ gText_Var1CertainlyHowMany
+	.string "¿{STR_VAR_1}? Claro.\n¿Cuántas unidades quieres?$"
+KTr_es_384: @ gText_Var1CertainlyHowMany2
+	.string "¿{STR_VAR_1}? Claro.\n¿Cuántas unidades quieres?$"
+KTr_es_385: @ gText_Var1AndYouWantedVar2
+	.string "¿{STR_VAR_1}? ¿Y quieres {STR_VAR_2}?\nSerán ¥{STR_VAR_3}.$"
+KTr_es_386: @ gText_HereYouGoThankYou
+	.string "¡Aquí tienes!\n¡Muchas gracias!$"
+KTr_es_387: @ gText_YouDontHaveMoney
+	.string "No tienes suficiente dinero.{PAUSE_UNTIL_PRESS}$"
+KTr_es_388: @ gText_NoMoreRoomForThis
+	.string "No te queda sitio para\neste objeto.{PAUSE_UNTIL_PRESS}$"
+KTr_es_389: @ gText_AnythingElseICanHelp
+	.string "¿Puedo ayudarte en algo más?$"
+KTr_es_390: @ gText_CanIHelpWithAnythingElse
+	.string "¿Puedo ayudarte en algo más?$"
+KTr_es_391: @ gText_ThrowInPremierBall
+	.string "Te regalo también una PREMIER BALL.{PAUSE_UNTIL_PRESS}$"
+KTr_es_392: @ gText_ThrowInPremierBalls
+	.string "Te regalo también {STR_VAR_1} PREMIER\nBALLS.{PAUSE_UNTIL_PRESS}$"
 

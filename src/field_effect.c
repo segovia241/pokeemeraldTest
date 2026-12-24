@@ -1916,6 +1916,19 @@ static void WarpAtEndOfEscalator(void)
 
 static void FieldCallback_EscalatorWarpIn(void)
 {
+    s16 x, y;
+    u32 behavior;
+
+    // The remade Pokémon Center has a staircase where the others have the escalator
+    PlayerGetDestCoords(&x, &y);
+    behavior = MapGridGetMetatileBehaviorAt(x, y);
+    if (behavior != MB_UP_ESCALATOR && behavior != MB_DOWN_ESCALATOR)
+    {
+        gFieldCallback = NULL;
+        FieldCB_DefaultWarpExit();
+        return;
+    }
+
     Overworld_PlaySpecialMapMusic();
     WarpFadeInScreen();
     LockPlayerFieldControls();

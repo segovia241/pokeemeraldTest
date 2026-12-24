@@ -9334,6 +9334,50 @@
       "border_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/border.bin",
       "blockdata_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/map.bin",
       "layout_version": "frlg"
+    },
+    {
+      "id": "LAYOUT_OLDALE_TOWN_HOUSE1",
+      "name": "OldaleTown_House1_Layout",
+      "width": 12,
+      "height": 9,
+      "primary_tileset": "gTileset_KuroniaOldaleRed",
+      "secondary_tileset": "gTileset_KuroniaOldaleRedSecondary",
+      "border_filepath": "data/layouts/OldaleTown_House1/border.bin",
+      "blockdata_filepath": "data/layouts/OldaleTown_House1/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_OLDALE_TOWN_HOUSE2",
+      "name": "OldaleTown_House2_Layout",
+      "width": 11,
+      "height": 9,
+      "primary_tileset": "gTileset_KuroniaOldaleBlue",
+      "secondary_tileset": "gTileset_KuroniaOldaleBlueSecondary",
+      "border_filepath": "data/layouts/OldaleTown_House2/border.bin",
+      "blockdata_filepath": "data/layouts/OldaleTown_House2/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_KURONIA_POKEMON_CENTER_1F",
+      "name": "KuroniaPokemonCenter_1F_Layout",
+      "width": 14,
+      "height": 9,
+      "primary_tileset": "gTileset_KuroniaPokemonCenter",
+      "secondary_tileset": "gTileset_KuroniaPokemonCenterSecondary",
+      "border_filepath": "data/layouts/KuroniaPokemonCenter_1F/border.bin",
+      "blockdata_filepath": "data/layouts/KuroniaPokemonCenter_1F/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_KURONIA_MART",
+      "name": "KuroniaMart_Layout",
+      "width": 12,
+      "height": 8,
+      "primary_tileset": "gTileset_KuroniaMart",
+      "secondary_tileset": "gTileset_KuroniaMartSecondary",
+      "border_filepath": "data/layouts/KuroniaMart/border.bin",
+      "blockdata_filepath": "data/layouts/KuroniaMart/map.bin",
+      "layout_version": "emerald"
     }
   ]
 }

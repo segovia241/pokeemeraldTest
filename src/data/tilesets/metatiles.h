@@ -240,6 +240,30 @@ const u16 gMetatileAttributes_KuroniaLab[] = INCBIN_U16("data/tilesets/primary/k
 const u16 gMetatiles_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaLabSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_lab/metatile_attributes.bin");
 
+const u16 gMetatiles_KuroniaOldaleRed[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_red/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleRed[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_red/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleRedSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_red/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleRedSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_red/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleBlue[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_blue/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleBlue[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_blue/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleBlueSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_blue/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleBlueSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_blue/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaPokemonCenter[] = INCBIN_U16("data/tilesets/primary/kuronia_pokemon_center/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaPokemonCenter[] = INCBIN_U16("data/tilesets/primary/kuronia_pokemon_center/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaPokemonCenterSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_pokemon_center/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaPokemonCenterSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_pokemon_center/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaMart[] = INCBIN_U16("data/tilesets/primary/kuronia_mart/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaMart[] = INCBIN_U16("data/tilesets/primary/kuronia_mart/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaMartSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_mart/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaMartSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_mart/metatile_attributes.bin");
+
 const u16 gMetatiles_KuroniaOldale[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaOldale[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale/metatile_attributes.bin");
 

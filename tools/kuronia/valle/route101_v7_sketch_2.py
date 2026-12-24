@@ -110,12 +110,16 @@ elif VS==6: SALTO=[(14,15,20)]; pieza=lambda k:Image.new('RGBA',(16,16))      # 
 elif ALTO: SALTO=[]; pieza=banco
 elif VS in(13,14,15,16): SALTO={16:[(14,13,17),(13,18,22)],13:[(14,15,18),(13,19,22)],14:[(14,15,22)],15:[(13,15,17),(14,18,22)]}[VS]; pieza=banco      # two thin trees in the middle, where the bank breaks
 elif VS==17:                                            # the place of number 4, with the rock of the wall and its ends rounded
-    def punta(b):
-        a=np.array(b)
-        for i,(t,p) in enumerate(((9,3),(7,2),(6,1),(5,0))):
-            t=max(t,int(np.where((a[:,i,3]>200)&(a[:,i,0]>a[:,i,1]))[0][0])); a[:t,i]=0; a[t-2:t,i]=(88,128,70,255); a[16-p:,i]=0
-        return Image.fromarray(a)
-    SALTO=[(14,15,18),(15,20,22)]; pieza=lambda k:punta(banco(1)) if k==0 else punta(banco(1).transpose(0)).transpose(0) if k==2 else banco(1)
+    def nace(b):                                       # it swells out of the ground at the edge of the tall grass
+        a=np.array(b); o_=np.zeros_like(a)
+        for i,h_ in enumerate((4,5,7,8,9,10,11,12,13,14,15,16,16,16,16,16)):
+            cu=np.where(a[:,i,3]>0)[0]; n_=len(cu); h_=min(h_,n_)
+            for j_ in range(h_): o_[int(cu[-1])-j_,i]=a[cu[-1]-int(j_*(n_-1)/max(h_-1,1)),i]
+            if h_<n_: t_=int(cu[-1])-h_+1; o_[t_:t_+(2 if h_>6 else 1),i]=(88,128,70,255)
+        return Image.fromarray(o_)
+    def tras(b,izq):                                   # and goes on behind the trees
+        a=np.array(b); a[:,(slice(9,16) if izq else slice(0,7))]=0; return Image.fromarray(a)
+    SALTO=[(14,15,19),(15,19,22)]; pieza=lambda k:banco(1)
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 def codo(b):
@@ -150,6 +154,9 @@ for y,a,b in SALTO:
     for x in range(a,b+1):
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
         m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,4,5,7,17) and b==22 else 2),x,y); REP.add((x,y))
+        if VS==17:
+            q=nace(banco(1)) if x==15 else tras(banco(1),True) if (x,y)==(19,14) else tras(banco(1),False) if (x,y)==(19,15) else None
+            if q is not None: m.p(T(72,88),x,y); m.p(q,x,y)
         if VS==16 and x==13:                                # it rises out of the ground, little by little
             q=np.array(banco(1)); o_=np.zeros_like(q); al=[2,3,3,4,5,5,6,7,8,9,10,11,12,13,13,14]
             for i in range(16):

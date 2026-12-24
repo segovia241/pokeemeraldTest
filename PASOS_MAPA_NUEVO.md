@@ -114,7 +114,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Mapa | Estado | Falta |
 |---|---|---|
 | Villa Raíz | En la ROM, rehecha (32×29, boceto 9), 982 tiles; captura `mundo_dos_tonos_en_rom.png` | — |
-| Ruta 101 | En la ROM, rehecha (35×28, `ruta101_v7`), 724 tiles, dos alturas y charca | — |
+| Ruta 101 | En la ROM, rehecha (35×28, `ruta101_v7`), piedra C2 (también en Villa Raíz), salto en dos tramos con dos pinos (`ruta101_salto_en_rom.png`) | — |
 | Pueblo Escaso | En la ROM; salida sur nueva y tilesets en cuatro partes (`tools/kuronia/valle/world/LEEME.md`) | Segundo piso del Centro |
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |

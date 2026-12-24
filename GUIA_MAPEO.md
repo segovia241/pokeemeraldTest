@@ -286,3 +286,18 @@ Joaquin: «el de Adventures se sigue viendo mejor». No faltaban objetos: fallab
 - Sombra a la derecha de cada edificio: sin ella parecen pegados encima.
 - Césped de puntos y briznas, sin degradados suaves: no casan con piezas de píxel marcado.
 
+
+## 15. El mapa de referencia de Joaquin (24 dic 2026)
+
+«Este mapa es demasiado bueno, estúdialo». Río otoñal con puente de piedra; la imagen no está en el repositorio. Por qué funciona:
+
+1. **Un hito y un eje.** El puente y el río ocupan el centro; todo lo demás los rodea.
+2. **Pocos colores.** El 79 % de la imagen está en tonos rojos y naranjas y el agua es su contrario. Contraste de luz 0,11 (el nuestro, 0,17).
+3. **Mucha agua:** 16 % de la imagen, a varias alturas, con cascadas entre medio y salientes que la parten.
+4. **Acantilados en escalones** de 1 fila cada 2 o 3 columnas. Ningún tramo recto largo.
+5. **Bosque de varios tonos** en manchas, con las filas desplazadas una casilla, y otra especie junto a la roca.
+6. **El camino se insinúa:** manchas de tierra separadas, no una cinta continua.
+7. **Cuenta algo:** ruinas, faroles, una reja en el agua.
+8. **La hierba alta llena el hueco** entre dos paredes en vez de flotar en un claro.
+
+Aplicado en `ruta102_v3.png`: 1, 3, 4, 5 y 8. Pendiente: 2 (contraste), 6 y 7.

@@ -179,14 +179,18 @@ T['escaso interior curar'] = (curar,);
 for x in (1, 2): T[f'escaso interior escalera {x}'] = (escalera, x)
 for i, (m, c) in enumerate(((H1, ((5, 8), (6, 8))), (H2, ((3, 8), (4, 8))), (C1, ((6, 8), (7, 8))), (T1, ((3, 7), (4, 7))))):
     for x, y in c: T[f'escaso interior salir {m[11:]} {x}'] = (salir, m, x, y, i)
+def pausa():
+    """the pause menu, open for sure"""
+    G.run(60); G.run(4, K['START']); G.run(90)
+    if not G.e.emu_r32(G.S['sPause']): raise Fallo('el menu de pausa no se abre')
 def cajas(m, x, y):
     """SELECT on the pause menu opens the boxes; B goes back to the menu and to the map"""
-    pon(m, x, y, fs={DEX: 1}); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), False, 'sigue en el mapa'); G.run(4, K['B']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'de vuelta en el menu')
+    pon(m, x, y, fs={DEX: 1}); pausa(); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), False, 'sigue en el mapa'); G.run(4, K['B']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'de vuelta en el menu')
     G.run(4, K['B']); G.run(60); es((G.libre(), G.donde()[1]), (True, (x, y)), 'de vuelta en el mapa'); es(any(G.paso(d) and G.donde()[1] != (x, y) for d in 'UDLR'), True, 'camina')
 for n, q in (('pueblo', ('OldaleTown', 18, 23)), ('ruta', ('Route101', 18, 4)), ('centro', ('OldaleTown_PokemonCenter_1F', 7, 6)), ('casa', ('LittlerootTown_BrendansHouse_1F', 8, 6))): T['cajas desde ' + n] = (cajas, *q)
 def cajas_no(m, x, y, dex=1):
     """there SELECT does nothing: the menu stays"""
-    pon(m, x, y, fs={DEX: dex}); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'el menu sigue'); G.foto().save(f'/tmp/ref/cajas_no_{m}_{dex}.png')
+    pon(m, x, y, fs={DEX: dex}); pausa(); G.run(4, K['SEL']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'el menu sigue'); G.foto().save(f'/tmp/ref/cajas_no_{m}_{dex}.png')
     G.run(4, K['B']); G.run(60); es(G.libre(), True, 'control')
 for n, q in (('gimnasio', ('RustboroCity_Gym', 5, 18)), ('alto mando', ('EverGrandeCity_Hall1', 5, 8)), ('pueblo sin pokedex', ('OldaleTown', 18, 23, 0))): T['cajas cerradas en ' + n] = (cajas_no, *q)
 for n, q in (('cueva', ('GraniteCave_1F', 38, 11)), ('vestibulo de la liga', ('EverGrandeCity_PokemonLeague_1F', 9, 9))): T['cajas desde ' + n] = (cajas, *q)
@@ -194,11 +198,13 @@ def cajas_desafio(m, x, y):
     """shut while a Battle Frontier challenge is under way (frontier.challengeStatus, 0xCA8 of the second save block), open again after it"""
     pon(m, x, y, fs={DEX: 1}); d = G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 0xCA8
     for v, dentro in ((1, True), (2, True), (0, False)):
-        G.e.emu_w8(d, v); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), dentro, f'con el desafio en {v}')
+        G.e.emu_w8(d, v); pausa(); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), dentro, f'con el desafio en {v}')
         if dentro: G.run(4, K['B']); G.run(60); es(G.libre(), True, 'control')
 T['cajas cerradas en un desafio'] = (cajas_desafio, 'OldaleTown', 18, 23)
 def cajas_colina():
-    pon('TrainerHill_1F', 9, 9, vs={0xD6: 1}, fs={DEX: 1}); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'el menu sigue')
+    """shut inside Trainer Hill only while its challenge is on"""
+    for v in (0, 1):
+        pon('TrainerHill_1F', 9, 9, vs={0xD6: v}, fs={DEX: 1}); pausa(); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), bool(v), f'con el desafio en {v}')
 T['cajas cerradas en la Colina Entrenador'] = (cajas_colina,)
 def corre(n):
     global G

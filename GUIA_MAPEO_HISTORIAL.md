@@ -552,3 +552,12 @@ Las de Luna Maddalena (boceto 7) quedan guardadas para otro pueblo.
 
 Tiles (`count_tiles.py`, límite 1.024 con los dos tilesets): 1.291 tal cual; 1.140 si los dos tonos de árbol comparten dibujo y solo cambia la paleta; 1.123 con un
 modelo de pino de cada tipo; 1.033 con uno solo. Falta restar la casa roja, que es la azul con otra paleta, y sumar los cuadros de animación del agua.
+
+## 25. Ruta 101 en el estilo nuevo (24 dic 2026, por aprobar)
+
+`ruta101_v7_boceto.png` y `ruta101_villa_raiz_unidas.png`; guion `route101_v7_sketch_1.py`. Mismo tamaño (35 × 28), salidas y activadores que en la ROM.
+Una ladera en dos alturas: claro de Abedul abajo, muro con escalera, hierba que obliga al subir y salto para bajar; dos rincones con hierba y una charca al pie del muro.
+
+- **Mapas unidos:** el muro, el camino y el bosque se dibujan mirando los dos. Los pinos de las primeras filas del pueblo se exportan a la ruta, para que ninguna copa
+  salga cortada en la costura.
+- `revisar(..., ruta=True)`: en una ruta corta basta una charca (4 % de agua) y una mancha de camino llega a 40 casillas.

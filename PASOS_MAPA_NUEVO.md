@@ -115,12 +115,18 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 |---|---|---|
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
 | Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
-| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Segundo piso del Centro; unión con las Rutas 102 y 103, que aún va con fundido |
-| Ruta 103 | Boceto enviado (`ruta103_boceto.png`, 67 casillas de ancho útil en vez de 80) | Aprobación; luego ROM, unión sin corte con Pueblo Escaso, cueva del postjuego |
+| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`); unido sin fundido con las Rutas 101 y 103 | Segundo piso del Centro; unión con la Ruta 102, que aún va con fundido |
+| Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 887 tiles, 597 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102, Ciudad Petalia | Pendientes | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
+
+- **Ruta 103** (23 dic 2026). Lo que las pruebas no vieron y sí las capturas:
+  - En un borde con fundido, el mapa sigue 7 casillas más allá del paso: si no, se ve el borde (mar o árboles) cortando el camino. En la 103 se
+    alargó el dibujo; en la 110 el paso se movió 7 casillas hacia dentro.
+  - El agua se anima tile a tile, solo los de azul liso con ondas. Hacerlo por casillas dejaba dientes donde se juntan el agua clara y la honda.
+  - El agua va a la altura 1 y la tierra a la 3. Comprobarlo con el Surf de `probar.py`, que cruza de orilla a orilla.
 
 ## Tiles permitidos
 
@@ -137,7 +143,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
 | El mismo tileset | repisa baja (recoloreada como la orilla del lago), tronco claro y tocón | aprobados: «la 2 y aplica a rom» |
-| El mismo tileset | acantilado marrón de dos filas, mar azul con zona profunda, tierra de bayas | **esperan aprobación** (boceto de la Ruta 103) |
+| El mismo tileset | acantilado marrón de dos filas, mar azul con zona profunda, tierra de bayas, rocas de mar en gris azulado | aprobados con el boceto de la Ruta 103 |
 | El mismo tileset | rocas de mar rosadas; meseta grande de roca como mirador del rival | **rechazadas**: «eso queda mal» y «las rocas en el río no combinan bien». Las rocas se recolorean: ver `ruta103_rocas_boceto.png` |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |

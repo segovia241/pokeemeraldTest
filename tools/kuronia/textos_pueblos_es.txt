@@ -223,3 +223,61 @@ LB ScottAboardSSTidalCall|… … … … … … ¡Bip!|SCOTT: ¡Hola, hola, {P
 = gText_CanIHelpWithAnythingElse|¿Puedo ayudarte en algo más?
 = gText_ThrowInPremierBall|Te regalo también una PREMIER BALL.{PAUSE_UNTIL_PRESS}
 = gText_ThrowInPremierBalls|Te regalo también {STR_VAR_1} PREMIER BALLS.{PAUSE_UNTIL_PRESS}
+R3 MayRoute103Pokemon|AURA: A ver… Los POKéMON que viven en la RUTA 103 son…
+R3 MayLetsBattle|¡Ah, hola, {PLAYER}!|… Ya veo, mi padre te regaló un POKéMON.|Ya que estamos aquí, ¡hagamos un combate rápido!|Así sabrás lo que se siente al ser ENTRENADOR.
+R3 MayDefeated|¡Vaya! ¡Es genial! ¡{PLAYER}, se te da muy bien!
+R3 MayTimeToHeadBack|AURA: Creo que ya sé por qué mi padre se fija tanto en ti.|Acaban de darte ese POKéMON y ya te tiene cariño.|Seguro que puedes hacerte amigo de cualquier POKéMON.|Bueno, es hora de volver al LABORATORIO.
+R3 BrendanRoute103Pokemon|BRUNO: Vale, así que en la RUTA 103 viven este y ese otro…
+R3 BrendanLetsBattle|¡Eh, si es {PLAYER}!|… Ah, claro, papá te dio un POKéMON.|Ya que estamos aquí, ¿qué tal un combate rápido?|¡Te enseñaré lo que es ser ENTRENADOR!
+R3 BrendanDefeated|Vaya, {PLAYER}, no se te da nada mal.
+R3 BrendanTimeToHeadBack|BRUNO: Creo que ya lo entiendo. Ya sé por qué mi padre se fija tanto en ti.|Mira, tu POKéMON ya te tiene cariño, y eso que te lo acaban de dar.|{PLAYER}, me da que podrías hacerte amigo de cualquier POKéMON.|Deberíamos volver al LABORATORIO.
+R3 ShouldHaveBroughtPotion|Mi POKéMON está agotadísimo… Tendría que haber traído una POCIÓN…
+R3 ShortcutToOldale|Si cruzas el mar desde aquí, llegas antes a PUEBLO ESCASO.|Je, je, je, qué práctico, ¿verdad?
+R3 RouteSign|RUTA 103^{DOWN_ARROW} PUEBLO ESCASO
+R3 Taillow|Taillow: ¡Taii, taillow!
+R3 Zigzagoon|Zigzagoon: ¡Zigzaag!
+R3 Wingull|Wingull: ¡Uiin-gull!
+R3 Poochyena|Poochyena: Grrr… ¡Puch!
+R3 Tentacool|Tentacool: Tenta… cul.
+R3 DaisyIntro|¿Te atrajo nuestro aroma, que calma el alma?
+R3 DaisyDefeated|Nuestro aroma no te despistó…
+R3 DaisyPostBattle|La aromaterapia usa las fragancias para sanar la mente.
+R3 AmyIntro|EVA: Yo soy EVA y esta es mi hermana pequeña, LIS. ¡Combatimos juntas!
+R3 AmyDefeated|EVA: Oh, oh… Perdimos.
+R3 AmyPostBattle|EVA: Hay que pensar en muchas cosas cuando combates contra dos ENTRENADORES.
+R3 AmyNotEnoughPokemon|EVA: Oh, oh… Solo llevas un POKéMON. Así no puedes combatir con nosotras.
+R3 LivIntro|LIS: Combatimos las dos en equipo.
+R3 LivDefeated|LIS: Oh, hermana, perdimos…
+R3 LivPostBattle|LIS: Mi hermana mayor y yo nos entendemos de maravilla…|Pero aun así perdimos…
+R3 AmyLivRegister|LIS: En realidad somos mucho mejores… ¡Es verdad! ¡Ya lo verás la próxima vez!
+R3 LivNotEnoughPokemon|LIS: ¡Para combatir con nosotras hay que llevar dos POKéMON! ¡Si no, no es justo!
+R3 AmyRematchIntro|=R3 AmyIntro
+R3 AmyRematchDefeated|EVA: ¡Jo! Otra vez no pudimos ganar…
+R3 AmyRematchPostBattle|=R3 AmyPostBattle
+R3 AmyRematchNotEnoughPokemon|=R3 AmyNotEnoughPokemon
+R3 LivRematchIntro|=R3 LivIntro
+R3 LivRematchDefeated|LIS: Jooo, hermana, perdimos otra vez…
+R3 LivRematchPostBattle|LIS: Mi hermana mayor y yo nos entendemos de maravilla…|¿Y por qué volvimos a perder?
+R3 LivRematchNotEnoughPokemon|=R3 LivNotEnoughPokemon
+R3 AndrewIntro|¡Agh! ¡Se me enredó todo el sedal! ¡Me estoy poniendo de mal humor! ¡Se acabó! ¡A combatir!
+R3 AndrewDefeated|¡Agh! ¡Perdí! ¡Ahora estoy todavía más enfadado!
+R3 AndrewPostBattle|Agh, sigo que echo humo… Grrrrr…
+R3 MiguelIntro|¡Mi POKéMON es una monada! ¡Ven, que te lo enseño!
+R3 MiguelDefeated|¡Ay, madre! ¡Mi POKéMON querido!
+R3 MiguelPostBattle|¡Mi POKéMON es adorable hasta cuando se debilita!
+R3 MiguelRegister|¡Haré que vuelvas a ver a mi adorable POKéMON!
+R3 MiguelRematchIntro|¡Hola! ¡Mi adorable POKéMON está todavía más mono!
+R3 MiguelRematchDefeated|¡Oh! ¡Mi POKéMON querido!
+R3 MiguelRematchPostBattle|Cuanto más tiempo paso con mi POKéMON, más adorable me parece.
+R3 PeteIntro|Una distancia así… ¡se cruza a nado!
+R3 PeteDefeated|¡Oh, qué bien lo hiciste!
+R3 PetePostBattle|Ah, ahora te entiendo.|Si yo tuviera un POKéMON tan fiable, ¡también haría SURF con él!
+R3 IsabelleIntro|¡Mira por dónde vas! ¡Que chocamos!
+R3 IsabelleDefeated|Ay…
+R3 IsabellePostBattle|No nado muy bien y estaba practicando… Perdona, casi choco contigo.
+R3 RhettIntro|¡Hala! ¿Cómo te metiste en un sitio tan pequeño?
+R3 RhettDefeated|¡Hala! ¡Qué manera de combatir!
+R3 RhettPostBattle|¿A ti también te gustan los sitios estrechos?
+R3 MarcosIntro|¿Te atrajo el lamento de mi guitarra?
+R3 MarcosDefeated|Mi concierto en solitario, arruinado…
+R3 MarcosPostBattle|Tocaba la guitarra donde no hay casi nadie, pero se juntaron muchos fans.|Je, quizá debería hacerme profesional.

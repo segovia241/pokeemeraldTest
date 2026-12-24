@@ -1357,4 +1357,183 @@ Te regalo también una PREMIER BALL.{PAUSE_UNTIL_PRESS}
 [gText_ThrowInPremierBalls]
 Te regalo también {STR_VAR_1} PREMIER\n
 BALLS.{PAUSE_UNTIL_PRESS}
+[Route103_Text_MayRoute103Pokemon]
+AURA: A ver… Los POKéMON que viven en la\n
+RUTA 103 son…
+[Route103_Text_MayLetsBattle]
+¡Ah, hola, {PLAYER}!\p
+… Ya veo, mi padre te regaló un POKéMON.\p
+Ya que estamos aquí, ¡hagamos un\n
+combate rápido!\p
+Así sabrás lo que se siente al ser\n
+ENTRENADOR.
+[Route103_Text_MayDefeated]
+¡Vaya! ¡Es genial! ¡{PLAYER}, se te da muy\n
+bien!
+[Route103_Text_MayTimeToHeadBack]
+AURA: Creo que ya sé por qué mi padre se\n
+fija tanto en ti.\p
+Acaban de darte ese POKéMON y ya te\n
+tiene cariño.\p
+Seguro que puedes hacerte amigo de\n
+cualquier POKéMON.\p
+Bueno, es hora de volver al\n
+LABORATORIO.
+[Route103_Text_BrendanRoute103Pokemon]
+BRUNO: Vale, así que en la RUTA 103\n
+viven este y ese otro…
+[Route103_Text_BrendanLetsBattle]
+¡Eh, si es {PLAYER}!\p
+… Ah, claro, papá te dio un POKéMON.\p
+Ya que estamos aquí, ¿qué tal un\n
+combate rápido?\p
+¡Te enseñaré lo que es ser ENTRENADOR!
+[Route103_Text_BrendanDefeated]
+Vaya, {PLAYER}, no se te da nada mal.
+[Route103_Text_BrendanTimeToHeadBack]
+BRUNO: Creo que ya lo entiendo. Ya sé\n
+por qué mi padre se fija tanto en ti.\p
+Mira, tu POKéMON ya te tiene cariño, y\n
+eso que te lo acaban de dar.\p
+{PLAYER}, me da que podrías hacerte\n
+amigo de cualquier POKéMON.\p
+Deberíamos volver al LABORATORIO.
+[Route103_Text_ShouldHaveBroughtPotion]
+Mi POKéMON está agotadísimo… Tendría\n
+que haber traído una POCIÓN…
+[Route103_Text_ShortcutToOldale]
+Si cruzas el mar desde aquí, llegas\n
+antes a PUEBLO ESCASO.\p
+Je, je, je, qué práctico, ¿verdad?
+[Route103_Text_RouteSign]
+RUTA 103\n
+{DOWN_ARROW} PUEBLO ESCASO
+[Route103_Text_Taillow]
+Taillow: ¡Taii, taillow!
+[Route103_Text_Zigzagoon]
+Zigzagoon: ¡Zigzaag!
+[Route103_Text_Wingull]
+Wingull: ¡Uiin-gull!
+[Route103_Text_Poochyena]
+Poochyena: Grrr… ¡Puch!
+[Route103_Text_Tentacool]
+Tentacool: Tenta… cul.
+[Route103_Text_DaisyIntro]
+¿Te atrajo nuestro aroma, que calma el\n
+alma?
+[Route103_Text_DaisyDefeated]
+Nuestro aroma no te despistó…
+[Route103_Text_DaisyPostBattle]
+La aromaterapia usa las fragancias\n
+para sanar la mente.
+[Route103_Text_AmyIntro]
+EVA: Yo soy EVA y esta es mi hermana\n
+pequeña, LIS. ¡Combatimos juntas!
+[Route103_Text_AmyDefeated]
+EVA: Oh, oh… Perdimos.
+[Route103_Text_AmyPostBattle]
+EVA: Hay que pensar en muchas cosas\n
+cuando combates contra dos\l
+ENTRENADORES.
+[Route103_Text_AmyNotEnoughPokemon]
+EVA: Oh, oh… Solo llevas un POKéMON. Así\n
+no puedes combatir con nosotras.
+[Route103_Text_LivIntro]
+LIS: Combatimos las dos en equipo.
+[Route103_Text_LivDefeated]
+LIS: Oh, hermana, perdimos…
+[Route103_Text_LivPostBattle]
+LIS: Mi hermana mayor y yo nos\n
+entendemos de maravilla…\p
+Pero aun así perdimos…
+[Route103_Text_AmyLivRegister]
+LIS: En realidad somos mucho mejores…\n
+¡Es verdad! ¡Ya lo verás la próxima vez!
+[Route103_Text_LivNotEnoughPokemon]
+LIS: ¡Para combatir con nosotras hay\n
+que llevar dos POKéMON! ¡Si no, no es\l
+justo!
+[Route103_Text_AmyRematchIntro]
+EVA: Yo soy EVA y esta es mi hermana\n
+pequeña, LIS. ¡Combatimos juntas!
+[Route103_Text_AmyRematchDefeated]
+EVA: ¡Jo! Otra vez no pudimos ganar…
+[Route103_Text_AmyRematchPostBattle]
+EVA: Hay que pensar en muchas cosas\n
+cuando combates contra dos\l
+ENTRENADORES.
+[Route103_Text_AmyRematchNotEnoughPokemon]
+EVA: Oh, oh… Solo llevas un POKéMON. Así\n
+no puedes combatir con nosotras.
+[Route103_Text_LivRematchIntro]
+LIS: Combatimos las dos en equipo.
+[Route103_Text_LivRematchDefeated]
+LIS: Jooo, hermana, perdimos otra vez…
+[Route103_Text_LivRematchPostBattle]
+LIS: Mi hermana mayor y yo nos\n
+entendemos de maravilla…\p
+¿Y por qué volvimos a perder?
+[Route103_Text_LivRematchNotEnoughPokemon]
+LIS: ¡Para combatir con nosotras hay\n
+que llevar dos POKéMON! ¡Si no, no es\l
+justo!
+[Route103_Text_AndrewIntro]
+¡Agh! ¡Se me enredó todo el sedal! ¡Me\n
+estoy poniendo de mal humor! ¡Se acabó!\l
+¡A combatir!
+[Route103_Text_AndrewDefeated]
+¡Agh! ¡Perdí! ¡Ahora estoy todavía más\n
+enfadado!
+[Route103_Text_AndrewPostBattle]
+Agh, sigo que echo humo… Grrrrr…
+[Route103_Text_MiguelIntro]
+¡Mi POKéMON es una monada! ¡Ven, que te\n
+lo enseño!
+[Route103_Text_MiguelDefeated]
+¡Ay, madre! ¡Mi POKéMON querido!
+[Route103_Text_MiguelPostBattle]
+¡Mi POKéMON es adorable hasta cuando\n
+se debilita!
+[Route103_Text_MiguelRegister]
+¡Haré que vuelvas a ver a mi adorable\n
+POKéMON!
+[Route103_Text_MiguelRematchIntro]
+¡Hola! ¡Mi adorable POKéMON está\n
+todavía más mono!
+[Route103_Text_MiguelRematchDefeated]
+¡Oh! ¡Mi POKéMON querido!
+[Route103_Text_MiguelRematchPostBattle]
+Cuanto más tiempo paso con mi POKéMON,\n
+más adorable me parece.
+[Route103_Text_PeteIntro]
+Una distancia así… ¡se cruza a nado!
+[Route103_Text_PeteDefeated]
+¡Oh, qué bien lo hiciste!
+[Route103_Text_PetePostBattle]
+Ah, ahora te entiendo.\p
+Si yo tuviera un POKéMON tan fiable,\n
+¡también haría SURF con él!
+[Route103_Text_IsabelleIntro]
+¡Mira por dónde vas! ¡Que chocamos!
+[Route103_Text_IsabelleDefeated]
+Ay…
+[Route103_Text_IsabellePostBattle]
+No nado muy bien y estaba practicando…\n
+Perdona, casi choco contigo.
+[Route103_Text_RhettIntro]
+¡Hala! ¿Cómo te metiste en un sitio tan\n
+pequeño?
+[Route103_Text_RhettDefeated]
+¡Hala! ¡Qué manera de combatir!
+[Route103_Text_RhettPostBattle]
+¿A ti también te gustan los sitios\n
+estrechos?
+[Route103_Text_MarcosIntro]
+¿Te atrajo el lamento de mi guitarra?
+[Route103_Text_MarcosDefeated]
+Mi concierto en solitario, arruinado…
+[Route103_Text_MarcosPostBattle]
+Tocaba la guitarra donde no hay casi\n
+nadie, pero se juntaron muchos fans.\p
+Je, quizá debería hacerme profesional.
 # === fin de textos.py ===

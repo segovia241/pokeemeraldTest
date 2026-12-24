@@ -372,6 +372,10 @@
 #define METATILE_Mart_CounterMid_Bottom  0x2C0
 #define METATILE_Mart_CounterMid_Top     0x2BF
 
+// gTileset_KuroniaRoute103
+#define METATILE_KuroniaRoute103_Cave_Top    0x253
+#define METATILE_KuroniaRoute103_Cave_Bottom 0x254
+
 // gTileset_Mauville
 #define METATILE_Mauville_DeepSand_BottomMid  0x259
 #define METATILE_Mauville_DeepSand_Center     0x251

@@ -1,6 +1,6 @@
 """probar.py [words] : plays every scene of the remade maps in seconds, without a window. With words, only the scenes whose name holds one.
 Photos of what fails go to /tmp/ref/fallo_*.png; --fotos keeps one of every scene."""
-import os, sys, time, traceback
+import itertools, os, sys, time, traceback
 from multiprocessing import Pool
 from juego import *
 from eventos import Mapa, D as DIR
@@ -35,7 +35,7 @@ def costura(m0, xy, d, m1):
     """after crossing, tiles and palettes are what the map loads by itself"""
     leer = lambda: (bytes(G.e.emu_r8(0x06000000 + i) for i in range(0x8000)), [G.e.emu_r16(0x05000000 + 2 * i) for i in range(13 * 16)])
     pon(m0, *xy); cruza(d, m1); G.run(200); p = G.donde()[1]; a = leer(); pon(m1, *p); G.run(200); b = leer()
-    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale'}[m1]; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
+    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale', 'Route103': 'route103'}[m1]; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
     t = {i // 32 for i in range(0x8000) if a[0][i] != b[0][i]} & usa; q = [i for i in range(208) if i % 16 and max(abs((a[1][i] >> k & 31) - (b[1][i] >> k & 31)) for k in (0, 5, 10)) > 2]
     if len(t) > 45 or q: raise Fallo(f'{len(t)} tiles distintos {sorted(t)[:8]}, colores {q[:8]}')
 def vista(m0, xy, d, m1):
@@ -206,6 +206,124 @@ def cajas_colina():
     for v in (0, 1):
         pon('TrainerHill_1F', 9, 9, vs={0xD6: v}, fs={DEX: 1}); pausa(); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), bool(v), f'con el desafio en {v}')
 T['cajas cerradas en la Colina Entrenador'] = (cajas_colina,)
+R3 = Mapa('Route103'); HR, HB, LIGA = 0x2D3, 0x382, 0x864; O3 = R3.E['objetos']; REP = {(x, 17) for x in range(21, 26)}
+for n, q in (('escaso a 103', ('OldaleTown', O1.E['union norte'][0], 'U', 'Route103')), ('103 a escaso', ('Route103', R3.E['union sur'][1], 'D', 'OldaleTown'))): T['union ' + n] = (costura, *q); T['vista ' + n] = (vista, *q)
+def combate(cada=None, tope=70000, entero=True):
+    """A until the battle and its talk are over"""
+    n = 0; hubo = False
+    for i in range(tope):
+        G.run(1, K['A'] if i % 14 < 2 and not (hubo and G.en_mapa() and G.libre()) else 0); cada and cada(); hubo |= not G.en_mapa()
+        if hubo and not entero: return
+        n = n + 1 if hubo and G.libre() else 0
+        if n > 30: return
+    raise Fallo('el combate no termina' if hubo else 'no hay combate')
+def rival(d, chica):
+    """the rival's scene from each side: battle, jump down the ledge and away"""
+    x, y = O3['rival']; a, b = VEC[d]; pon('Route103', x - a, y - b, chica, vs={0x4023: 0, 0x4084: 3}, fs={HR: 0, 0x4000: 0}); es(G.objeto(2)[0], (x, y), 'el rival'); G.run(4, K[d]); G.run(20); G.run(3, K['A']); malas = set(); paso = []
+    def mira():
+        m = G.objeto(2)
+        if m and G.en_mapa():
+            if m[0] not in paso: paso.append(m[0])
+            if m[0] not in R3.libre | REP or m[0] == G.donde()[1]: malas.add(m[0])
+            if len(paso) == 5: G.foto().save(f'/tmp/ref/rival_{d}{chica}.png')
+    combate(mira); es(malas, set(), 'pisa'); es((G.objeto(2), G.var(0x4084), G.var(0x40C7)), (None, 4, 1), 'estado'); es(any(p[1] == 18 for p in paso), True, 'salta la repisa')
+for d in 'LRDU':
+    if (O3['rival'][0] - VEC[d][0], O3['rival'][1] - VEC[d][1]) in R3.libre:
+        for c in (0, 1): T[f'ruta 103 rival {d} {"chica" if c else "chico"}'] = (rival, d, c)
+def cerca(k, m=R3, agua=False):
+    x, y = m.E['objetos'][k]; return next(((x - a, y - b), d) for d, (a, b) in VEC.items() if (x - a, y - b) in m.libre)
+def gente(k, fs={}, vs={}):
+    (x, y), d = cerca(k); pon('Route103', x, y, vs=vs, fs=fs); G.run(30); n = list(O3).index(k) + 1; m = G.objeto(n)[0]; dd = next((q for q, (a, b) in VEC.items() if (x + a, y + b) == m), None)
+    if dd is None: return ir_y_hablar(n)
+    G.run(4, K[dd]); G.run(20); G.run(3, K['A']); G.run(10)
+    if G.libre(): raise Fallo('no contesta')
+    G.habla()
+def ir_y_hablar(n):
+    for _ in range(40):
+        m = G.objeto(n)[0]; p = G.donde()[1]; d = next((q for q, (a, b) in VEC.items() if (p[0] + a, p[1] + b) == m), None)
+        if d: G.run(4, K[d]); G.run(12); G.run(3, K['A']); G.run(10)
+        if not G.libre(): return G.habla()
+        w = R3.camino(p, {(m[0] - a, m[1] - b) for a, b in VEC.values()} & R3.libre, {m})
+        if w: G.paso(LADO[w[0]])
+        else: G.run(20)
+    raise Fallo('no lo alcanza')
+for k in ('hombre del atajo', 'chico', 'Taillow', 'Zigzagoon', 'Wingull', 'Poochyena'): T['ruta 103 habla ' + k] = (gente, k)
+def pasea(k, fs, vs):
+    x, y = O3[k]; pon('Route103', x, y + 1, vs=vs, fs=fs); ir_y_hablar(list(O3).index(k) + 1)
+T['ruta 103 habla Abedul'] = (pasea, 'Abedul', {HB: 0}, {0x4049: 4, 0x4085: 2}); T['ruta 103 habla chico'] = (pasea, 'chico', {}, {})
+def entrenador(k, x, y, ruta):
+    """walks into the sight of a trainer: the battle starts and ends"""
+    pon('Route103', x, y)
+    for d in ruta:
+        if not G.libre(): break
+        G.paso(d)
+    for _ in range(900):
+        if not G.libre(): break
+        G.run()
+    else: raise Fallo('no lo ve')
+    combate(entero=k not in ('Daisy', 'Andrew'))                             # theirs can faint the first of the party, and nobody chooses another here
+for k, dx, dy, ruta in (('Daisy', 1, -1, 'L'), ('Amy', -1, -1, 'R'), ('Miguel', 1, -3, 'L'), ('Rhett', -3, 1, 'U'), ('Marcos', 1, 2, 'L'), ('Andrew', 0, -1, '')): T['ruta 103 combate ' + k] = (entrenador, k, O3[k][0] + dx, O3[k][1] + dy, ruta)
+def objeto_103(k, f):
+    (x, y), d = cerca(k); pon('Route103', x, y, fs={f: 0}); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10); G.habla(); es(G.objeto(list(O3).index(k) + 1), None, 'recogido')
+T['ruta 103 objeto Especial X'] = (objeto_103, 'Especial X', 0x45A); T['ruta 103 objeto Mas PP'] = (objeto_103, 'Mas PP', 0x471)
+def bayas(k):
+    (x, y), d = cerca(k); pon('Route103', x, y); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
+    if G.libre(): raise Fallo('no contesta')
+    G.habla()
+for k in ('baya 1', 'baya 2', 'baya 3'): T['ruta 103 ' + k] = (bayas, k)
+for k, (x, y) in R3.E['letreros'].items(): T['ruta 103 letrero ' + k] = (habla_con, 'Route103', x, y + 1, 'U')
+def repisa_103():
+    x, y = R3.E['repisa']; pon('Route103', x, y - 1, vs={REPEL: 250}); G.paso('D'); G.run(60); es(G.donde()[1], (x, y + 1), 'salta a'); G.paso('U'); G.run(20); es(G.donde()[1], (x, y + 1), 'no se sube')
+T['ruta 103 repisa'] = (repisa_103,)
+def ruta_110(i):
+    x, y = R3.E['puertas'][f'ruta 110 {i}']; pon('Route103', x - 1, y, vs={REPEL: 250}); G.paso('R'); cambia_mapa('R', 'Route110'); G.foto().save(f'/tmp/ref/r110_{i}.png'); a = G.donde()[1]; es(a, (7, 67 + i), 'llega a'); G.paso('R'); es(G.donde()[1], (8, a[1]), 'camina'); G.paso('L'); cambia_mapa('L', 'Route103'); es(G.donde()[1], (x, y), 'vuelve a')
+for i in (1, 2, 3, 4): T[f'ruta 103 a ruta 110 {i}'] = (ruta_110, i)
+def desde_67(): pon('Route110', 7, 67, vs={REPEL: 250}); cambia_mapa('L', 'Route103'); es(G.donde()[1], tuple(R3.E['puertas']['ruta 110 1']), 'llega a')
+T['ruta 110 fila 67'] = (desde_67,)
+def ensena(mov):
+    """the first of the party knows this move"""
+    a = G.S['gParties']; r32 = lambda o: G.e.emu_r32(a + o); k = r32(0) ^ r32(4); q = list(itertools.permutations(range(4)))[r32(0) % 24].index(1) * 12 + 32
+    v = [r32(32 + 4 * i) ^ k for i in range(12)]; i = (q - 32) // 4; v[i] = v[i] & ~0x7FF | mov; c = sum((w & 0xFFFF) + (w >> 16) for w in v) & 0xFFFF
+    for n, w in enumerate(v):
+        for b in range(4): G.e.emu_w8(a + 32 + 4 * n + b, (w ^ k) >> 8 * b & 255)
+    for b in range(2): G.e.emu_w8(a + 28 + b, c >> 8 * b & 255)
+def surf():
+    """from the west shore to the east one"""
+    pon('Route103', 26, 15, vs={REPEL: 250}, fs={0x86B: 1}); ensena(57); m = Mapa('Route103'); G.run(4, K['R']); G.run(20)
+    while G.paso('R') and G.donde()[1] not in m.agua and (G.donde()[1][0] + 1, G.donde()[1][1]) in m.libre: pass
+    G.run(3, K['A']); G.run(10)
+    if G.libre(): raise Fallo('no ofrece surf')
+    for i in range(900):
+        G.run(1, K['A'] if i % 16 < 2 else 0)
+        if G.donde()[1] in m.agua and G.libre(): break
+    else: raise Fallo('no se sube')
+    G.run(30); G.foto().save('/tmp/ref/surf.png'); tierra = m.libre; m.libre = m.agua
+    este = max(m.agua, key=lambda p: (p[1] == 17, p[0]))
+    for _ in range(400):
+        p = G.donde()[1]
+        if p == este: break
+        g = {o[0] for o in (G.objeto(i) for i in range(1, 26)) if o}; lejos = {(x + a, y + b) for x, y in g for a in range(-6, 7) for b in (0,)} | {(x + b, y + a) for x, y in g for a in range(-6, 7) for b in (0,)}
+        w = m.camino(p, {este}, (lejos & m.agua) - {este, p}) or m.camino(p, {este}, g); G.paso(LADO[w[0]])
+        if not G.libre(): combate()
+    m.libre = tierra
+    for _ in range(3): G.paso('R')
+    G.run(60); es(G.donde()[1] in tierra, True, f'desembarca {G.donde()}')
+T['ruta 103 surf'] = (surf,)
+def corte():
+    x, y = O3['arbol de corte']; (a, b), d = cerca('arbol de corte'); pon('Route103', a, b, fs={0x867: 1, 0x12: 0, 0x500 + 36: 1}); ensena(15); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
+    if G.libre(): raise Fallo('no contesta')
+    for i in range(1200):
+        G.run(1, K['A'] if i % 16 < 2 and G.objeto(14) else 0)
+        if not G.objeto(14) and G.libre(): break
+    else: raise Fallo('no lo corta')
+    G.paso(d); es(G.donde()[1], (x, y), 'pasa'); q = O3['Mas PP']; ir(next((q[0] + i, q[1] + j) for i, j in VEC.values() if (q[0] + i, q[1] + j) in R3.libre), R3)
+T['ruta 103 corte'] = (corte,)
+def cueva(liga):
+    """the cave of the cliff, shut before the League and open after it"""
+    x, y = R3.E['puertas']['cueva']; pon('Route103', x, y + 1, vs={REPEL: 250}, fs={LIGA: liga}); G.run(60); G.foto().save(f'/tmp/ref/cueva_{liga}.png')
+    if not liga: G.paso('U'); G.run(30); return es((G.donde()), (mapa('Route103'), (x, y + 1)), 'sigue fuera')
+    cambia_mapa('U', 'AlteringCave'); cambia_mapa('D', 'Route103'); es(G.donde()[1], (x, y + 1), 'sale a')
+for l in (0, 1): T[f'ruta 103 cueva {"abierta" if l else "cerrada"}'] = (cueva, l)
 def corre(n):
     global G
     t = time.time(); m = ''

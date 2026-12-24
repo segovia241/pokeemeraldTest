@@ -399,6 +399,64 @@ KTr_es_Start:
 	.4byte gText_CanIHelpWithAnythingElse, KTr_es_391
 	.4byte gText_ThrowInPremierBall, KTr_es_392
 	.4byte gText_ThrowInPremierBalls, KTr_es_393
+	.4byte Route103_Text_MayRoute103Pokemon, KTr_es_394
+	.4byte Route103_Text_MayLetsBattle, KTr_es_395
+	.4byte Route103_Text_MayDefeated, KTr_es_396
+	.4byte Route103_Text_MayTimeToHeadBack, KTr_es_397
+	.4byte Route103_Text_BrendanRoute103Pokemon, KTr_es_398
+	.4byte Route103_Text_BrendanLetsBattle, KTr_es_399
+	.4byte Route103_Text_BrendanDefeated, KTr_es_400
+	.4byte Route103_Text_BrendanTimeToHeadBack, KTr_es_401
+	.4byte Route103_Text_ShouldHaveBroughtPotion, KTr_es_402
+	.4byte Route103_Text_ShortcutToOldale, KTr_es_403
+	.4byte Route103_Text_RouteSign, KTr_es_404
+	.4byte Route103_Text_Taillow, KTr_es_405
+	.4byte Route103_Text_Zigzagoon, KTr_es_406
+	.4byte Route103_Text_Wingull, KTr_es_407
+	.4byte Route103_Text_Poochyena, KTr_es_408
+	.4byte Route103_Text_Tentacool, KTr_es_409
+	.4byte Route103_Text_DaisyIntro, KTr_es_410
+	.4byte Route103_Text_DaisyDefeated, KTr_es_411
+	.4byte Route103_Text_DaisyPostBattle, KTr_es_412
+	.4byte Route103_Text_AmyIntro, KTr_es_413
+	.4byte Route103_Text_AmyDefeated, KTr_es_414
+	.4byte Route103_Text_AmyPostBattle, KTr_es_415
+	.4byte Route103_Text_AmyNotEnoughPokemon, KTr_es_416
+	.4byte Route103_Text_LivIntro, KTr_es_417
+	.4byte Route103_Text_LivDefeated, KTr_es_418
+	.4byte Route103_Text_LivPostBattle, KTr_es_419
+	.4byte Route103_Text_AmyLivRegister, KTr_es_420
+	.4byte Route103_Text_LivNotEnoughPokemon, KTr_es_421
+	.4byte Route103_Text_AmyRematchIntro, KTr_es_422
+	.4byte Route103_Text_AmyRematchDefeated, KTr_es_423
+	.4byte Route103_Text_AmyRematchPostBattle, KTr_es_424
+	.4byte Route103_Text_AmyRematchNotEnoughPokemon, KTr_es_425
+	.4byte Route103_Text_LivRematchIntro, KTr_es_426
+	.4byte Route103_Text_LivRematchDefeated, KTr_es_427
+	.4byte Route103_Text_LivRematchPostBattle, KTr_es_428
+	.4byte Route103_Text_LivRematchNotEnoughPokemon, KTr_es_429
+	.4byte Route103_Text_AndrewIntro, KTr_es_430
+	.4byte Route103_Text_AndrewDefeated, KTr_es_431
+	.4byte Route103_Text_AndrewPostBattle, KTr_es_432
+	.4byte Route103_Text_MiguelIntro, KTr_es_433
+	.4byte Route103_Text_MiguelDefeated, KTr_es_434
+	.4byte Route103_Text_MiguelPostBattle, KTr_es_435
+	.4byte Route103_Text_MiguelRegister, KTr_es_436
+	.4byte Route103_Text_MiguelRematchIntro, KTr_es_437
+	.4byte Route103_Text_MiguelRematchDefeated, KTr_es_438
+	.4byte Route103_Text_MiguelRematchPostBattle, KTr_es_439
+	.4byte Route103_Text_PeteIntro, KTr_es_440
+	.4byte Route103_Text_PeteDefeated, KTr_es_441
+	.4byte Route103_Text_PetePostBattle, KTr_es_442
+	.4byte Route103_Text_IsabelleIntro, KTr_es_443
+	.4byte Route103_Text_IsabelleDefeated, KTr_es_444
+	.4byte Route103_Text_IsabellePostBattle, KTr_es_445
+	.4byte Route103_Text_RhettIntro, KTr_es_446
+	.4byte Route103_Text_RhettDefeated, KTr_es_447
+	.4byte Route103_Text_RhettPostBattle, KTr_es_448
+	.4byte Route103_Text_MarcosIntro, KTr_es_449
+	.4byte Route103_Text_MarcosDefeated, KTr_es_450
+	.4byte Route103_Text_MarcosPostBattle, KTr_es_451
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -1194,4 +1252,120 @@ KTr_es_392: @ gText_ThrowInPremierBall
 	.string "Te regalo también una PREMIER BALL.{PAUSE_UNTIL_PRESS}$"
 KTr_es_393: @ gText_ThrowInPremierBalls
 	.string "Te regalo también {STR_VAR_1} PREMIER\nBALLS.{PAUSE_UNTIL_PRESS}$"
+KTr_es_394: @ Route103_Text_MayRoute103Pokemon
+	.string "AURA: A ver… Los POKéMON que viven en la\nRUTA 103 son…$"
+KTr_es_395: @ Route103_Text_MayLetsBattle
+	.string "¡Ah, hola, {PLAYER}!\p… Ya veo, mi padre te regaló un POKéMON.\pYa que estamos aquí, ¡hagamos un\ncombate rápido!\pAsí sabrás lo que se siente al ser\nENTRENADOR.$"
+KTr_es_396: @ Route103_Text_MayDefeated
+	.string "¡Vaya! ¡Es genial! ¡{PLAYER}, se te da muy\nbien!$"
+KTr_es_397: @ Route103_Text_MayTimeToHeadBack
+	.string "AURA: Creo que ya sé por qué mi padre se\nfija tanto en ti.\pAcaban de darte ese POKéMON y ya te\ntiene cariño.\pSeguro que puedes hacerte amigo de\ncualquier POKéMON.\pBueno, es hora de volver al\nLABORATORIO.$"
+KTr_es_398: @ Route103_Text_BrendanRoute103Pokemon
+	.string "BRUNO: Vale, así que en la RUTA 103\nviven este y ese otro…$"
+KTr_es_399: @ Route103_Text_BrendanLetsBattle
+	.string "¡Eh, si es {PLAYER}!\p… Ah, claro, papá te dio un POKéMON.\pYa que estamos aquí, ¿qué tal un\ncombate rápido?\p¡Te enseñaré lo que es ser ENTRENADOR!$"
+KTr_es_400: @ Route103_Text_BrendanDefeated
+	.string "Vaya, {PLAYER}, no se te da nada mal.$"
+KTr_es_401: @ Route103_Text_BrendanTimeToHeadBack
+	.string "BRUNO: Creo que ya lo entiendo. Ya sé\npor qué mi padre se fija tanto en ti.\pMira, tu POKéMON ya te tiene cariño, y\neso que te lo acaban de dar.\p{PLAYER}, me da que podrías hacerte\namigo de cualquier POKéMON.\pDeberíamos volver al LABORATORIO.$"
+KTr_es_402: @ Route103_Text_ShouldHaveBroughtPotion
+	.string "Mi POKéMON está agotadísimo… Tendría\nque haber traído una POCIÓN…$"
+KTr_es_403: @ Route103_Text_ShortcutToOldale
+	.string "Si cruzas el mar desde aquí, llegas\nantes a PUEBLO ESCASO.\pJe, je, je, qué práctico, ¿verdad?$"
+KTr_es_404: @ Route103_Text_RouteSign
+	.string "RUTA 103\n{DOWN_ARROW} PUEBLO ESCASO$"
+KTr_es_405: @ Route103_Text_Taillow
+	.string "Taillow: ¡Taii, taillow!$"
+KTr_es_406: @ Route103_Text_Zigzagoon
+	.string "Zigzagoon: ¡Zigzaag!$"
+KTr_es_407: @ Route103_Text_Wingull
+	.string "Wingull: ¡Uiin-gull!$"
+KTr_es_408: @ Route103_Text_Poochyena
+	.string "Poochyena: Grrr… ¡Puch!$"
+KTr_es_409: @ Route103_Text_Tentacool
+	.string "Tentacool: Tenta… cul.$"
+KTr_es_410: @ Route103_Text_DaisyIntro
+	.string "¿Te atrajo nuestro aroma, que calma el\nalma?$"
+KTr_es_411: @ Route103_Text_DaisyDefeated
+	.string "Nuestro aroma no te despistó…$"
+KTr_es_412: @ Route103_Text_DaisyPostBattle
+	.string "La aromaterapia usa las fragancias\npara sanar la mente.$"
+KTr_es_413: @ Route103_Text_AmyIntro
+	.string "EVA: Yo soy EVA y esta es mi hermana\npequeña, LIS. ¡Combatimos juntas!$"
+KTr_es_414: @ Route103_Text_AmyDefeated
+	.string "EVA: Oh, oh… Perdimos.$"
+KTr_es_415: @ Route103_Text_AmyPostBattle
+	.string "EVA: Hay que pensar en muchas cosas\ncuando combates contra dos\lENTRENADORES.$"
+KTr_es_416: @ Route103_Text_AmyNotEnoughPokemon
+	.string "EVA: Oh, oh… Solo llevas un POKéMON. Así\nno puedes combatir con nosotras.$"
+KTr_es_417: @ Route103_Text_LivIntro
+	.string "LIS: Combatimos las dos en equipo.$"
+KTr_es_418: @ Route103_Text_LivDefeated
+	.string "LIS: Oh, hermana, perdimos…$"
+KTr_es_419: @ Route103_Text_LivPostBattle
+	.string "LIS: Mi hermana mayor y yo nos\nentendemos de maravilla…\pPero aun así perdimos…$"
+KTr_es_420: @ Route103_Text_AmyLivRegister
+	.string "LIS: En realidad somos mucho mejores…\n¡Es verdad! ¡Ya lo verás la próxima vez!$"
+KTr_es_421: @ Route103_Text_LivNotEnoughPokemon
+	.string "LIS: ¡Para combatir con nosotras hay\nque llevar dos POKéMON! ¡Si no, no es\ljusto!$"
+KTr_es_422: @ Route103_Text_AmyRematchIntro
+	.string "EVA: Yo soy EVA y esta es mi hermana\npequeña, LIS. ¡Combatimos juntas!$"
+KTr_es_423: @ Route103_Text_AmyRematchDefeated
+	.string "EVA: ¡Jo! Otra vez no pudimos ganar…$"
+KTr_es_424: @ Route103_Text_AmyRematchPostBattle
+	.string "EVA: Hay que pensar en muchas cosas\ncuando combates contra dos\lENTRENADORES.$"
+KTr_es_425: @ Route103_Text_AmyRematchNotEnoughPokemon
+	.string "EVA: Oh, oh… Solo llevas un POKéMON. Así\nno puedes combatir con nosotras.$"
+KTr_es_426: @ Route103_Text_LivRematchIntro
+	.string "LIS: Combatimos las dos en equipo.$"
+KTr_es_427: @ Route103_Text_LivRematchDefeated
+	.string "LIS: Jooo, hermana, perdimos otra vez…$"
+KTr_es_428: @ Route103_Text_LivRematchPostBattle
+	.string "LIS: Mi hermana mayor y yo nos\nentendemos de maravilla…\p¿Y por qué volvimos a perder?$"
+KTr_es_429: @ Route103_Text_LivRematchNotEnoughPokemon
+	.string "LIS: ¡Para combatir con nosotras hay\nque llevar dos POKéMON! ¡Si no, no es\ljusto!$"
+KTr_es_430: @ Route103_Text_AndrewIntro
+	.string "¡Agh! ¡Se me enredó todo el sedal! ¡Me\nestoy poniendo de mal humor! ¡Se acabó!\l¡A combatir!$"
+KTr_es_431: @ Route103_Text_AndrewDefeated
+	.string "¡Agh! ¡Perdí! ¡Ahora estoy todavía más\nenfadado!$"
+KTr_es_432: @ Route103_Text_AndrewPostBattle
+	.string "Agh, sigo que echo humo… Grrrrr…$"
+KTr_es_433: @ Route103_Text_MiguelIntro
+	.string "¡Mi POKéMON es una monada! ¡Ven, que te\nlo enseño!$"
+KTr_es_434: @ Route103_Text_MiguelDefeated
+	.string "¡Ay, madre! ¡Mi POKéMON querido!$"
+KTr_es_435: @ Route103_Text_MiguelPostBattle
+	.string "¡Mi POKéMON es adorable hasta cuando\nse debilita!$"
+KTr_es_436: @ Route103_Text_MiguelRegister
+	.string "¡Haré que vuelvas a ver a mi adorable\nPOKéMON!$"
+KTr_es_437: @ Route103_Text_MiguelRematchIntro
+	.string "¡Hola! ¡Mi adorable POKéMON está\ntodavía más mono!$"
+KTr_es_438: @ Route103_Text_MiguelRematchDefeated
+	.string "¡Oh! ¡Mi POKéMON querido!$"
+KTr_es_439: @ Route103_Text_MiguelRematchPostBattle
+	.string "Cuanto más tiempo paso con mi POKéMON,\nmás adorable me parece.$"
+KTr_es_440: @ Route103_Text_PeteIntro
+	.string "Una distancia así… ¡se cruza a nado!$"
+KTr_es_441: @ Route103_Text_PeteDefeated
+	.string "¡Oh, qué bien lo hiciste!$"
+KTr_es_442: @ Route103_Text_PetePostBattle
+	.string "Ah, ahora te entiendo.\pSi yo tuviera un POKéMON tan fiable,\n¡también haría SURF con él!$"
+KTr_es_443: @ Route103_Text_IsabelleIntro
+	.string "¡Mira por dónde vas! ¡Que chocamos!$"
+KTr_es_444: @ Route103_Text_IsabelleDefeated
+	.string "Ay…$"
+KTr_es_445: @ Route103_Text_IsabellePostBattle
+	.string "No nado muy bien y estaba practicando…\nPerdona, casi choco contigo.$"
+KTr_es_446: @ Route103_Text_RhettIntro
+	.string "¡Hala! ¿Cómo te metiste en un sitio tan\npequeño?$"
+KTr_es_447: @ Route103_Text_RhettDefeated
+	.string "¡Hala! ¡Qué manera de combatir!$"
+KTr_es_448: @ Route103_Text_RhettPostBattle
+	.string "¿A ti también te gustan los sitios\nestrechos?$"
+KTr_es_449: @ Route103_Text_MarcosIntro
+	.string "¿Te atrajo el lamento de mi guitarra?$"
+KTr_es_450: @ Route103_Text_MarcosDefeated
+	.string "Mi concierto en solitario, arruinado…$"
+KTr_es_451: @ Route103_Text_MarcosPostBattle
+	.string "Tocaba la guitarra donde no hay casi\nnadie, pero se juntaron muchos fans.\pJe, quizá debería hacerme profesional.$"
 

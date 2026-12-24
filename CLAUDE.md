@@ -162,6 +162,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
 | Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
+| Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |
 
 ### Cajas del PC (en pausa)
 
@@ -214,4 +215,5 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 Villa Raíz, Ruta 101 y Pueblo Escaso van por conexión. Los tres se escriben juntos con `tools/kuronia/tilesets/mundo_write.py`
 (reemplaza a `littleroot_write.py`, `route101_write.py` y `oldale2_write.py`): no regenerar uno solo, porque comparten
-las primeras paletas, tiles y metatiles. Las Rutas 102 y 103 siguen siendo de Emerald y entran con fundido.
+las primeras paletas, tiles y metatiles. La Ruta 103 se añadió después con
+`ruta103_write.py`, que vuelve a escribir Pueblo Escaso (su norte cambió). Las Rutas 102 y 110 siguen siendo de Emerald y entran con fundido.

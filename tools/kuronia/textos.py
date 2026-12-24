@@ -4,12 +4,12 @@
 In textos_pueblos_es.txt: PREFIX NAME|page|page. ^ breaks a line, = is no prefix, =PREFIX NAME repeats another text."""
 import os, re, sys
 R = os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../..') + '/'
-PRE = dict(LT='LittlerootTown_Text_', R1='Route101_Text_', OT='OldaleTown_Text_', OT_='OldaleTown_', P1='PlayersHouse_1F_Text_', P2='PlayersHouse_2F_Text_', H1='RivalsHouse_1F_Text_', H2='RivalsHouse_2F_Text_', LB='LittlerootTown_ProfessorBirchsLab_Text_'); PRE['='] = ''
-MAPS = ['LittlerootTown', 'LittlerootTown_BrendansHouse_1F', 'LittlerootTown_BrendansHouse_2F', 'LittlerootTown_MaysHouse_1F', 'LittlerootTown_MaysHouse_2F', 'LittlerootTown_ProfessorBirchsLab', 'InsideOfTruck', 'Route101', 'OldaleTown', 'OldaleTown_House1', 'OldaleTown_House2', 'OldaleTown_PokemonCenter_1F', 'OldaleTown_Mart']
+PRE = dict(LT='LittlerootTown_Text_', R1='Route101_Text_', R3='Route103_Text_', OT='OldaleTown_Text_', OT_='OldaleTown_', P1='PlayersHouse_1F_Text_', P2='PlayersHouse_2F_Text_', H1='RivalsHouse_1F_Text_', H2='RivalsHouse_2F_Text_', LB='LittlerootTown_ProfessorBirchsLab_Text_'); PRE['='] = ''
+MAPS = ['LittlerootTown', 'LittlerootTown_BrendansHouse_1F', 'LittlerootTown_BrendansHouse_2F', 'LittlerootTown_MaysHouse_1F', 'LittlerootTown_MaysHouse_2F', 'LittlerootTown_ProfessorBirchsLab', 'InsideOfTruck', 'Route101', 'OldaleTown', 'OldaleTown_House1', 'OldaleTown_House2', 'OldaleTown_PokemonCenter_1F', 'OldaleTown_Mart', 'Route103']
 A, Z = '# === textos.py: primeros pueblos ===', '# === fin de textos.py ==='
 CM = {m[1]: int(m[2], 16) for m in re.finditer(r"^'(.|\\')'\s*= ([0-9A-F]{2})\s*(?:@.*)?$", open(R + 'charmap.txt', encoding='utf-8').read(), re.M)}
 s = open(R + 'src/fonts.c').read(); i = s.index('gFontNormalLatinGlyphWidths[] ='); W = [int(n) for n in re.findall(r'\d+', re.sub(r'//.*', '', s[s.index('{', i):s.index('};', i)]))]
-VAR = dict(PLAYER=42, RIVAL=36, STR_VAR_1=48, STR_VAR_2=54, STR_VAR_3=54, REGION=36, UP_ARROW=8, LEFT_ARROW=8, KUN=0)
+VAR = dict(PLAYER=42, RIVAL=36, STR_VAR_1=48, STR_VAR_2=54, STR_VAR_3=54, REGION=36, UP_ARROW=8, DOWN_ARROW=8, LEFT_ARROW=8, KUN=0)
 def ancho(t):
     n = 0
     for m in re.finditer(r'\{(\w+)\}|(.)', t): n += VAR.get(m[1], 0) if m[1] else W[CM[m[2]]]

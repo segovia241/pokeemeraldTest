@@ -13,8 +13,8 @@ Route103_OnLoad:
 	end
 
 Route103_EventScript_OpenAlteringCave::
-	setmetatile 45, 5, METATILE_General_CaveEntrance_Top, TRUE
-	setmetatile 45, 6, METATILE_General_CaveEntrance_Bottom, FALSE
+	setmetatile 42, 10, METATILE_KuroniaRoute103_Cave_Top, TRUE
+	setmetatile 42, 11, METATILE_KuroniaRoute103_Cave_Bottom, FALSE
 	return
 
 Route103_EventScript_Rival::
@@ -151,13 +151,13 @@ Route103_EventScript_RivalEnd::
 Route103_Movement_RivalExitFacingNorth1:
 	walk_left
 	walk_down
+	walk_down
+	walk_down
 	step_end
 
 Route103_Movement_RivalExitFacingNorth2:
 	jump_2_down
 	delay_16
-	walk_down
-	walk_down
 	walk_down
 	walk_down
 	step_end
@@ -172,12 +172,13 @@ Route103_Movement_WatchRivalExitFacingNorth:
 
 Route103_Movement_RivalExit1:
 	walk_down
+	walk_down
+	walk_down
 	step_end
 
 Route103_Movement_RivalExit2:
 	jump_2_down
 	delay_16
-	walk_down
 	walk_down
 	walk_down
 	step_end
@@ -186,6 +187,56 @@ Route103_Movement_WatchRivalExitFacingEastOrWest:
 	delay_16
 	walk_in_place_faster_down
 	step_end
+
+Route103_EventScript_Taillow::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TAILLOW, CRY_MODE_NORMAL
+	msgbox Route103_Text_Taillow, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route103_EventScript_Zigzagoon::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ZIGZAGOON, CRY_MODE_NORMAL
+	msgbox Route103_Text_Zigzagoon, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route103_EventScript_Wingull::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_WINGULL, CRY_MODE_NORMAL
+	msgbox Route103_Text_Wingull, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route103_EventScript_Poochyena::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_POOCHYENA, CRY_MODE_NORMAL
+	msgbox Route103_Text_Poochyena, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route103_EventScript_Tentacool::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TENTACOOL, CRY_MODE_NORMAL
+	msgbox Route103_Text_Tentacool, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
 
 Route103_EventScript_Boy::
 	msgbox Route103_Text_ShouldHaveBroughtPotion, MSGBOX_NPC
@@ -337,6 +388,21 @@ Route103_Text_BrendanTimeToHeadBack:
 	.string "{PLAYER}, I get the feeling that you\n"
 	.string "could befriend any POKéMON with ease.\p"
 	.string "We should head back to the LAB.$"
+
+Route103_Text_Taillow:
+	.string "Taillow: Taii, taillow!$"
+
+Route103_Text_Zigzagoon:
+	.string "Zigzagoon: Zigzaag!$"
+
+Route103_Text_Wingull:
+	.string "Wingull: Wiin-gull!$"
+
+Route103_Text_Poochyena:
+	.string "Poochyena: Grrr… Pooch!$"
+
+Route103_Text_Tentacool:
+	.string "Tentacool: Tenta… cool.$"
 
 Route103_Text_ShouldHaveBroughtPotion:
 	.string "My POKéMON is staggeringly tired…\n"

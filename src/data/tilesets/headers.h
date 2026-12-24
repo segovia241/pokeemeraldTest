@@ -1816,3 +1816,25 @@ const struct Tileset gTileset_HallOfFame =
 };
 
 #endif // IS_FRLG
+
+const struct Tileset gTileset_KuroniaRoute103 =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaRoute103,
+    .palettes = gTilesetPalettes_KuroniaRoute103,
+    .metatiles = gMetatiles_KuroniaRoute103,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute103,
+    .callback = InitTilesetAnim_KuroniaRoute103,
+};
+
+const struct Tileset gTileset_KuroniaRoute103Secondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaRoute103Secondary,
+    .palettes = gTilesetPalettes_KuroniaRoute103Secondary,
+    .metatiles = gMetatiles_KuroniaRoute103Secondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute103Secondary,
+    .callback = NULL,
+};

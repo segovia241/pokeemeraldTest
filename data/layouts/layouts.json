@@ -202,10 +202,10 @@
     {
       "id": "LAYOUT_ROUTE103",
       "name": "Route103_Layout",
-      "width": 80,
-      "height": 22,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Petalburg",
+      "width": 82,
+      "height": 28,
+      "primary_tileset": "gTileset_KuroniaRoute103",
+      "secondary_tileset": "gTileset_KuroniaRoute103Secondary",
       "border_filepath": "data/layouts/Route103/border.bin",
       "blockdata_filepath": "data/layouts/Route103/map.bin",
       "layout_version": "emerald"

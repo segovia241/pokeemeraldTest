@@ -18,6 +18,11 @@
       "map": "MAP_ROUTE101",
       "offset": 0,
       "direction": "down"
+    },
+    {
+      "map": "MAP_ROUTE103",
+      "offset": 6,
+      "direction": "up"
     }
   ],
   "object_events": [
@@ -144,20 +149,6 @@
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN_MART",
       "dest_warp_id": "0"
-    },
-    {
-      "x": 21,
-      "y": 6,
-      "elevation": 0,
-      "dest_map": "MAP_ROUTE103",
-      "dest_warp_id": "2"
-    },
-    {
-      "x": 22,
-      "y": 6,
-      "elevation": 0,
-      "dest_map": "MAP_ROUTE103",
-      "dest_warp_id": "3"
     },
     {
       "x": 7,

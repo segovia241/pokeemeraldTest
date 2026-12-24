@@ -1,0 +1,46 @@
+{
+ "objetos": {
+  "hombre del atajo": [48, 16],
+  "rival": [24, 13],
+  "Daisy": [64, 17],
+  "Liv": [61, 18],
+  "Amy": [60, 18],
+  "Andrew": [45, 16],
+  "baya 1": [53, 12],
+  "baya 2": [54, 12],
+  "baya 3": [55, 12],
+  "chico": [19, 22],
+  "Abedul": [20, 13],
+  "Miguel": [52, 19],
+  "Especial X": [33, 8],
+  "arbol de corte": [64, 14],
+  "Rhett": [67, 12],
+  "Marcos": [62, 15],
+  "Isabelle": [34, 15],
+  "Pete": [40, 20],
+  "Mas PP": [66, 10],
+  "Taillow": [17, 18],
+  "Zigzagoon": [21, 19],
+  "Wingull": [26, 16],
+  "Poochyena": [11, 18],
+  "Tentacool": [38, 17]
+ },
+ "puertas": {
+  "cueva": [42, 11],
+  "ruta 110 1": [74, 14],
+  "ruta 110 2": [74, 15],
+  "ruta 110 3": [74, 16],
+  "ruta 110 4": [74, 17]
+ },
+ "disparadores": {},
+ "letreros": {
+  "oeste": [14, 22],
+  "este": [47, 16]
+ },
+ "guion": [],
+ "repisa": [23, 17],
+ "union sur": [
+  [15, 27],
+  [16, 27]
+ ]
+}

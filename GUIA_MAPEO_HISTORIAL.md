@@ -544,3 +544,11 @@ Fuera el anillo; estanque en diagonal pegado al laboratorio; cuña de bosque ent
 
 Noom descargó seis hojas de Pablus94 y Luna Maddalena. `villa_raiz_v3_boceto_7.png`, guion `littleroot_v3_sketch_7.py`: las tres construcciones de la hoja de Luna, de la
 misma madera, sobre los caminos del boceto 6. Los tejados se bajan de saturación para que no griten más que el resto, y el verde pasa a rojo para no perderse en el bosque.
+
+### Boceto 8, el elegido
+
+Noom marcó las casas del boceto 6: «usa esas». `villa_raiz_v3_boceto_8.png`, guion `littleroot_v3_sketch_8.py`: boceto 6 más buzones azul y rojo y cartel del pueblo.
+Las de Luna Maddalena (boceto 7) quedan guardadas para otro pueblo.
+
+Tiles (`count_tiles.py`, límite 1.024 con los dos tilesets): 1.291 tal cual; 1.140 si los dos tonos de árbol comparten dibujo y solo cambia la paleta; 1.123 con un
+modelo de pino de cada tipo; 1.033 con uno solo. Falta restar la casa roja, que es la azul con otra paleta, y sumar los cuadros de animación del agua.

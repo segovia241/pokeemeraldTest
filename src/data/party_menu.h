@@ -96,7 +96,7 @@ static const u8 sFontColorTable[][3] =
     {TEXT_COLOR_TRANSPARENT, 11, 7}, // Kuronia: the level, in the gauge's yellow
     {TEXT_COLOR_TRANSPARENT, TEXT_DYNAMIC_COLOR_2,  TEXT_DYNAMIC_COLOR_3},  // Gender symbol
     {TEXT_COLOR_WHITE,       TEXT_COLOR_DARK_GRAY,  TEXT_COLOR_LIGHT_GRAY}, // Selection actions
-    {TEXT_COLOR_WHITE,       TEXT_COLOR_BLUE,       TEXT_COLOR_LIGHT_BLUE}, // Field moves
+    {TEXT_COLOR_WHITE,       TEXT_COLOR_LIGHT_BLUE, TEXT_COLOR_LIGHT_GRAY}, // Field moves
     {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHITE,      TEXT_COLOR_DARK_GRAY},  // Unused
     {TEXT_COLOR_WHITE,       TEXT_COLOR_RED,        TEXT_COLOR_LIGHT_RED},  // Move relearner
 };
@@ -176,7 +176,7 @@ static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 18,
-    .width = 19,
+    .width = 22,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x24F,
@@ -187,7 +187,7 @@ static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 18,
-    .width = 16,
+    .width = 22,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x279,
@@ -198,7 +198,7 @@ static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 18,
-    .width = 19,
+    .width = 22,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x299,
@@ -209,7 +209,7 @@ static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 18,
-    .width = 18,
+    .width = 22,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x299,
@@ -220,7 +220,7 @@ static const struct WindowTemplate sWhichMoveMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 18,
-    .width = 16,
+    .width = 22,
     .height = 2,
     .paletteNum = 15,
     .baseBlock = 0x299,
@@ -231,7 +231,7 @@ static const struct WindowTemplate sAlreadyHoldingOneMsgWindowTemplate =
     .bg = 2,
     .tilemapLeft = 1,
     .tilemapTop = 15,
-    .width = 20,
+    .width = 18,
     .height = 4,
     .paletteNum = 15,
     .baseBlock = 0x299,
@@ -248,66 +248,11 @@ static const struct WindowTemplate sOrderWhichApplianceMsgWindowTemplate =
     .baseBlock = 0x299,
 };
 
-static const struct WindowTemplate sItemGiveTakeWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 23,
-    .tilemapTop = 11,
-    .width = 6,
-    .height = 8,
-    .paletteNum = 14,
-    .baseBlock = 0x39D,
-};
-
-static const struct WindowTemplate sMailReadTakeWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 21,
-    .tilemapTop = 13,
-    .width = 8,
-    .height = 6,
-    .paletteNum = 14,
-    .baseBlock = 0x39D,
-};
-
-static const struct WindowTemplate sMoveSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 19,
-    .tilemapTop = 11,
-    .width = 10,
-    .height = 8,
-    .paletteNum = 14,
-    .baseBlock = 0x2E9,
-};
-
-static const struct WindowTemplate sCatalogSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 17,
-    .tilemapTop = 5,
-    .width = 12,
-    .height = 14,
-    .paletteNum = 14,
-    .baseBlock = 0x2E9,
-};
-
-static const struct WindowTemplate sZygardeCubeSelectWindowTemplate =
-{
-    .bg = 2,
-    .tilemapLeft = 18,
-    .tilemapTop = 13,
-    .width = 11,
-    .height = 6,
-    .paletteNum = 14,
-    .baseBlock = 0x2E9,
-};
-
 static const struct WindowTemplate sPartyMenuYesNoWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 21,
-    .tilemapTop = 9,
+    .tilemapLeft = 24,
+    .tilemapTop = 10,
     .width = 5,
     .height = 4,
     .paletteNum = 14,
@@ -351,6 +296,8 @@ static const struct WindowTemplate sUnusedWindowTemplate2 =
 // The versions with no HP bar are used by eggs, and in certain displays like registering at a battle facility.
 // There is no empty version of the main slot because it shouldn't ever be empty.
 
+const u8 gKPartyText_NoPokemon[] = _("You have no POKéMON.");
+
 static const u8 *const sActionStringTable[] =
 {
     [PARTY_MSG_CHOOSE_MON]             = gText_ChoosePokemon,
@@ -382,7 +329,7 @@ static const u8 *const sActionStringTable[] =
     [PARTY_MSG_ALREADY_HOLDING_ONE]    = gText_AlreadyHoldingOne,
     [PARTY_MSG_WHICH_APPLIANCE]        = gText_WhichAppliance,
     [PARTY_MSG_CHOOSE_SECOND_FUSION]   = gText_NextFusionMon,
-    [PARTY_MSG_NO_POKEMON]             = COMPOUND_STRING("You have no POKéMON."),
+    [PARTY_MSG_NO_POKEMON]             = gKPartyText_NoPokemon,
     [PARTY_MSG_CHOOSE_MON_FOR_BOX]     = gText_SendWhichMonToPC,
     [PARTY_MSG_MOVE_ITEM_WHERE]        = gText_MoveItemWhere,
 };
@@ -413,7 +360,33 @@ static const u16 sUnusedData[] =
     0x0121, 0x013b, 0x000f, 0x0013, 0x0039, 0x0046, 0x0094, 0x00f9, 0x007f, 0x0123,
 };
 
-static const u8 sText_Trade4[] = _("TRADE");
+// Global so that the translations' tables can name them (translations/*.txt).
+const u8 gKPartyText_Summary[] = _("Summary");
+const u8 gKPartyText_Switch[] = _("Switch");
+const u8 gKPartyText_Item[] = _("Item");
+const u8 gKPartyText_TakeItem[] = _("Take");
+const u8 gKPartyText_MoveItem[] = _("Move");
+const u8 gKPartyText_Mail[] = _("Mail");
+const u8 gKPartyText_TakeMail[] = _("Take");
+const u8 gKPartyText_Read[] = _("Read");
+const u8 gKPartyText_Shift[] = _("Shift");
+const u8 gKPartyText_SendOut[] = _("Send out");
+const u8 gKPartyText_Enter[] = _("Enter");
+const u8 gKPartyText_NoEntry[] = _("No entry");
+const u8 gKPartyText_Store[] = _("Store");
+const u8 gKPartyText_Bulb[] = _("Light bulb");
+const u8 gKPartyText_Oven[] = _("Microwave oven");
+const u8 gKPartyText_Washing[] = _("Washing machine");
+const u8 gKPartyText_Fridge[] = _("Refrigerator");
+const u8 gKPartyText_Fan[] = _("Electric fan");
+const u8 gKPartyText_Mower[] = _("Lawn mower");
+const u8 gKPartyText_ChangeForm[] = _("Change form");
+const u8 gKPartyText_ChangeAbility[] = _("Change Ability");
+const u8 gKPartyText_Cancel[] = _("Cancel");
+const u8 gKPartyText_Give[] = _("Give");
+const u8 gKPartyText_Register[] = _("Register");
+const u8 gKPartyText_Trade[] = _("Trade");
+const u8 gKPartyText_Toss[] = _("Toss");
 
 struct
 {
@@ -421,34 +394,34 @@ struct
     TaskFunc func;
 } static const sCursorOptions[MENU_FIELD_MOVES] =
 {
-    [MENU_SUMMARY]         = {COMPOUND_STRING("SUMMARY"),         CursorCb_Summary},
-    [MENU_SWITCH]          = {COMPOUND_STRING("SWITCH"),          CursorCb_Switch},
-    [MENU_CANCEL1]         = {gText_Cancel2,                      CursorCb_Cancel1},
-    [MENU_ITEM]            = {COMPOUND_STRING("ITEM"),            CursorCb_Item},
-    [MENU_GIVE]            = {gMenuText_Give,                     CursorCb_Give},
-    [MENU_TAKE_ITEM]       = {COMPOUND_STRING("TAKE"),            CursorCb_TakeItem},
-    [MENU_MOVE_ITEM]       = {COMPOUND_STRING("MOVE"),            CursorCb_MoveItem},
-    [MENU_MAIL]            = {COMPOUND_STRING("MAIL"),            CursorCb_Mail},
-    [MENU_TAKE_MAIL]       = {COMPOUND_STRING("TAKE"),            CursorCb_TakeMail},
-    [MENU_READ]            = {COMPOUND_STRING("READ"),            CursorCb_Read},
-    [MENU_CANCEL2]         = {gText_Cancel2,                      CursorCb_Cancel2},
-    [MENU_SHIFT]           = {COMPOUND_STRING("SHIFT"),           CursorCb_SendMon},
-    [MENU_SEND_OUT]        = {COMPOUND_STRING("SEND OUT"),        CursorCb_SendMon},
-    [MENU_ENTER]           = {COMPOUND_STRING("ENTER"),           CursorCb_Enter},
-    [MENU_NO_ENTRY]        = {COMPOUND_STRING("NO ENTRY"),        CursorCb_NoEntry},
-    [MENU_STORE]           = {COMPOUND_STRING("STORE"),           CursorCb_Store},
-    [MENU_REGISTER]        = {gText_Register,                     CursorCb_Register},
-    [MENU_TRADE1]          = {sText_Trade4,                       CursorCb_Trade1},
-    [MENU_TRADE2]          = {sText_Trade4,                       CursorCb_Trade2},
-    [MENU_TOSS]            = {gMenuText_Toss,                     CursorCb_Toss},
-    [MENU_CATALOG_BULB]    = {COMPOUND_STRING("Light bulb"),      CursorCb_CatalogBulb},
-    [MENU_CATALOG_OVEN]    = {COMPOUND_STRING("Microwave oven"),  CursorCb_CatalogOven},
-    [MENU_CATALOG_WASHING] = {COMPOUND_STRING("Washing machine"), CursorCb_CatalogWashing},
-    [MENU_CATALOG_FRIDGE]  = {COMPOUND_STRING("Refrigerator"),    CursorCb_CatalogFridge},
-    [MENU_CATALOG_FAN]     = {COMPOUND_STRING("Electric fan"),    CursorCb_CatalogFan},
-    [MENU_CATALOG_MOWER]   = {COMPOUND_STRING("Lawn mower"),      CursorCb_CatalogMower},
-    [MENU_CHANGE_FORM]     = {COMPOUND_STRING("Change form"),     CursorCb_ChangeForm},
-    [MENU_CHANGE_ABILITY]  = {COMPOUND_STRING("Change Ability"),  CursorCb_ChangeAbility},
+    [MENU_SUMMARY]         = {gKPartyText_Summary,         CursorCb_Summary},
+    [MENU_SWITCH]          = {gKPartyText_Switch,          CursorCb_Switch},
+    [MENU_CANCEL1]         = {gKPartyText_Cancel,                      CursorCb_Cancel1},
+    [MENU_ITEM]            = {gKPartyText_Item,            CursorCb_Item},
+    [MENU_GIVE]            = {gKPartyText_Give,                     CursorCb_Give},
+    [MENU_TAKE_ITEM]       = {gKPartyText_TakeItem,            CursorCb_TakeItem},
+    [MENU_MOVE_ITEM]       = {gKPartyText_MoveItem,            CursorCb_MoveItem},
+    [MENU_MAIL]            = {gKPartyText_Mail,            CursorCb_Mail},
+    [MENU_TAKE_MAIL]       = {gKPartyText_TakeMail,            CursorCb_TakeMail},
+    [MENU_READ]            = {gKPartyText_Read,            CursorCb_Read},
+    [MENU_CANCEL2]         = {gKPartyText_Cancel,                      CursorCb_Cancel2},
+    [MENU_SHIFT]           = {gKPartyText_Shift,           CursorCb_SendMon},
+    [MENU_SEND_OUT]        = {gKPartyText_SendOut,        CursorCb_SendMon},
+    [MENU_ENTER]           = {gKPartyText_Enter,           CursorCb_Enter},
+    [MENU_NO_ENTRY]        = {gKPartyText_NoEntry,        CursorCb_NoEntry},
+    [MENU_STORE]           = {gKPartyText_Store,           CursorCb_Store},
+    [MENU_REGISTER]        = {gKPartyText_Register,                     CursorCb_Register},
+    [MENU_TRADE1]          = {gKPartyText_Trade,                       CursorCb_Trade1},
+    [MENU_TRADE2]          = {gKPartyText_Trade,                       CursorCb_Trade2},
+    [MENU_TOSS]            = {gKPartyText_Toss,                     CursorCb_Toss},
+    [MENU_CATALOG_BULB]    = {gKPartyText_Bulb,      CursorCb_CatalogBulb},
+    [MENU_CATALOG_OVEN]    = {gKPartyText_Oven,  CursorCb_CatalogOven},
+    [MENU_CATALOG_WASHING] = {gKPartyText_Washing, CursorCb_CatalogWashing},
+    [MENU_CATALOG_FRIDGE]  = {gKPartyText_Fridge,    CursorCb_CatalogFridge},
+    [MENU_CATALOG_FAN]     = {gKPartyText_Fan,    CursorCb_CatalogFan},
+    [MENU_CATALOG_MOWER]   = {gKPartyText_Mower,      CursorCb_CatalogMower},
+    [MENU_CHANGE_FORM]     = {gKPartyText_ChangeForm,     CursorCb_ChangeForm},
+    [MENU_CHANGE_ABILITY]  = {gKPartyText_ChangeAbility,  CursorCb_ChangeAbility},
 };
 
 static const u8 sPartyMenuAction_SummarySwitchCancel[] = {MENU_SUMMARY, MENU_SWITCH, MENU_CANCEL1};

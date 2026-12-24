@@ -11,6 +11,8 @@
 #include "pokemon.h"
 #include "pokemon_animation.h"
 #include "sprite.h"
+#include "string_util.h"
+#include "strings.h"
 #include "text.h"
 #include "window.h"
 #include "constants/party_menu.h"
@@ -38,8 +40,9 @@ static const u16 sStripPal[] = INCBIN_U16("graphics/kuronia/party/strip.gbapal")
 static const u8 sStripGfx[] = INCBIN_U8("graphics/kuronia/party/strip.4bpp");
 static const u16 sFootPal[] = INCBIN_U16("graphics/kuronia/party/foot.gbapal");
 static const u8 sButtonsGfx[] = INCBIN_U8("graphics/kuronia/party/buttons.4bpp");
-static const u16 sTypeIconsPal[] = INCBIN_U16("graphics/kuronia/party/type_icons.gbapal");
-static const u32 sTypeIconsGfx[] = INCBIN_U32("graphics/kuronia/party/type_icons.4bpp");
+static const u16 sTypeChipsPal[] = INCBIN_U16("graphics/kuronia/summary/type_chips.gbapal");
+static const u32 sTypeChipsGfx[] = INCBIN_U32("graphics/kuronia/summary/type_chips.4bpp");
+#define NUM_TYPE_CHIPS  21      // a language's, in type_chips.png
 static const u32 sMarksGfx[] = INCBIN_U32("graphics/kuronia/party/marks.4bpp");
 static const u8 sFrameGfx[] = INCBIN_U8("graphics/kuronia/bag/frame_std.4bpp");
 static const u16 sFramePal[] = INCBIN_U16("graphics/kuronia/bag/ui.gbapal");
@@ -575,10 +578,12 @@ static void MakeChosenSprites(void)
     {
         u32 type = mon->types[i];
 
-        if (type >= ARRAY_COUNT(sTypeColors))
+        if (type >= NUM_TYPE_CHIPS)
             type = TYPE_NORMAL;
-        CpuCopy32(&sTypeIconsGfx[type * 32], ObjTiles(sK.typesTile + i * 4), 4 * TILE_SIZE_4BPP);
-        gSprites[sK.typeIds[i]].data[0] = 8 * KPARTY_PLATE_W - 6 - (count - i) * 17 + 8;     // where it is on the plate
+        if (gKuroniaLanguage != KLANG_SPANISH)
+            type += NUM_TYPE_CHIPS;
+        CpuCopy32(&sTypeChipsGfx[type * 64], ObjTiles(sK.typesTile + i * 8), 8 * TILE_SIZE_4BPP);
+        gSprites[sK.typeIds[i]].data[0] = 6 + i * 34 + 16;      // where it is on the plate
         gSprites[sK.typeIds[i]].data[1] = TRUE;
     }
     for (; i < 2; i++)
@@ -876,7 +881,7 @@ void KParty_VBlank(void)
 static const struct OamData sOamPic = { .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64), .priority = 2 };
 static const struct OamData sOamShadow = { .shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .priority = 2, .objMode = ST_OAM_OBJ_BLEND };
 static const struct OamData sOamMark = { .shape = SPRITE_SHAPE(8x8), .size = SPRITE_SIZE(8x8), .priority = 1 };
-static const struct OamData sOamType = { .shape = SPRITE_SHAPE(16x16), .size = SPRITE_SIZE(16x16), .priority = 1 };
+static const struct OamData sOamType = { .shape = SPRITE_SHAPE(32x16), .size = SPRITE_SIZE(32x16), .priority = 1 };
 
 #define TEMPLATE(tiles, colors, oamData) { .tileTag = tiles, .paletteTag = colors, .oam = &oamData, .anims = gDummySpriteAnimTable, \
                                            .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy }
@@ -946,18 +951,18 @@ void KParty_Init(u16 *fieldTilemap)
     palette.data = sBlankPal;
     palette.tag = TAG_MARKS;
     sK.uiPalette = LoadSpritePalette(&palette);
-    palette.data = sTypeIconsPal;
+    palette.data = sTypeChipsPal;
     palette.tag = TAG_TYPES;
     LoadSpritePalette(&palette);
     sheet.data = sMarksGfx;
     sheet.size = sizeof(sMarksGfx);
     sheet.tag = TAG_MARKS;
     sK.marksTile = LoadSpriteSheet(&sheet);
-    sheet.data = sTypeIconsGfx;         // only to have the tiles: they are written over
+    sheet.data = sTypeChipsGfx;         // only to have the tiles: they are written over
     sheet.size = PIC_TILES * TILE_SIZE_4BPP;
     sheet.tag = TAG_OUTLINE;
     sK.outlineTile = LoadSpriteSheet(&sheet);
-    sheet.size = 8 * TILE_SIZE_4BPP;
+    sheet.size = 16 * TILE_SIZE_4BPP;
     sheet.tag = TAG_TYPES;
     sK.typesTile = LoadSpriteSheet(&sheet);
 
@@ -969,7 +974,7 @@ void KParty_Init(u16 *fieldTilemap)
     for (i = 0; i < 2; i++)
     {
         sK.typeIds[i] = MakeSprite(&sTypeTemplate, 0);
-        gSprites[sK.typeIds[i]].oam.tileNum = sK.typesTile + i * 4;
+        gSprites[sK.typeIds[i]].oam.tileNum = sK.typesTile + i * 8;
     }
     sK.shadowMin = sK.shadowMax = -1;
 }
@@ -1102,6 +1107,27 @@ void KParty_Choose(u8 slot, bool32 atOnce)
     }
 }
 
+// The menu's own layer, the strip and the bar keep their light. The shadow under the chosen picture stays as it is: a
+// see-through sprite blends whatever the effect.
+void KParty_Dim(bool32 on)
+{
+    if (on)
+    {
+        SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
+        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(KGEO_TOP, KGEO_FOOT));
+        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR);
+        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ);
+        SetGpuReg(REG_OFFSET_BLDY, 8);
+        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1);
+        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    }
+    else
+    {
+        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG1);
+    }
+}
+
 void KParty_ShowPlate(bool32 show)
 {
     sK.plateWanted = show;
@@ -1216,15 +1242,46 @@ void KParty_DrawHpNumbers(u8 windowId, u16 hp, u16 maxHp)
     }
 }
 
+// The name, a star if it is shiny, and the level against the plate's right end: as the summary's.
+void KParty_DrawHead(u8 windowId, const u8 *name, bool32 isShiny, u8 level)
+{
+    static const u8 sStar[7] = {0x08, 0x08, 0x7F, 0x3E, 0x1C, 0x36, 0x22};
+    static const u8 sNameColors[] = {TEXT_COLOR_TRANSPARENT, C_WHITE, C_DARK}, sLevelColors[] = {TEXT_COLOR_TRANSPARENT, C_YELLOW, C_DARK};
+    s32 right = 90, room, font, i, column;
+
+    KParty_BlitPlate(windowId, 0, 0, KPARTY_PLATE_W, 2);
+    if (level != 0)
+    {
+        u8 text[8], *end = StringCopy(text, gKuroniaLanguage == KLANG_SPANISH ? COMPOUND_STRING("Nv") : gText_LevelSymbol);
+
+        ConvertIntToDecimalStringN(end, level, STR_CONV_MODE_LEFT_ALIGN, 3);
+        right -= GetStringWidth(FONT_SMALL, text, 0);
+        AddTextPrinterParameterized3(windowId, FONT_SMALL, right, 1, sLevelColors, TEXT_SKIP_DRAW, text);
+        right -= 3;
+    }
+    room = right - 6 - (isShiny ? 9 : 0);
+    font = GetFontIdToFit(name, FONT_NORMAL, 0, room);
+    AddTextPrinterParameterized3(windowId, font, 6, 1, sNameColors, TEXT_SKIP_DRAW, name);
+    if (isShiny)
+    {
+        s32 x = 6 + min(room, GetStringWidth(font, name, 0)) + 2;
+
+        for (i = 0; i < 7; i++)
+            for (column = 0; column < 7; column++)
+                if (sStar[i] >> column & 1)
+                    KuroniaFillRect(windowId, C_YELLOW, x + column, 5 + i, 1, 1);
+    }
+}
+
 void KParty_DrawGender(u8 windowId, u8 gender)
 {
     if (gender == MON_MALE)
-        Bit(windowId, 0, 16, 81, 4, 8, 10);
+        Bit(windowId, 0, 16, 82, 20, 8, 10);
     else if (gender == MON_FEMALE)
-        Bit(windowId, 8, 16, 81, 4, 8, 10);
+        Bit(windowId, 8, 16, 82, 20, 8, 10);
 }
 
-// The state's tag beside the level, with its two colors in the window's palette.
+// The state's tag under the gauge, with its two colors in the window's palette.
 void KParty_DrawState(u8 windowId, u8 ailment)
 {
     static const s8 sTags[] =
@@ -1234,11 +1291,11 @@ void KParty_DrawState(u8 windowId, u8 ailment)
     };
     s32 tag = (ailment < ARRAY_COUNT(sTags)) ? sTags[ailment] : -1;
 
-    KParty_BlitPlate(windowId, 4, 2, 4, 2);
+    KParty_BlitPlate(windowId, 0, 5, 5, 2);
     if (tag >= 0)
     {
         LoadPalette(sStateColors[tag], BG_PLTT_ID(GetWindowAttribute(windowId, WINDOW_PALETTE_NUM)) + C_STATE1, sizeof(sStateColors[tag]));
-        Bit(windowId, tag * 32, 32, 36, 21, 28, 8);
+        Bit(windowId, tag * 32, 32, 6, 42, 28, 8);
     }
 }
 

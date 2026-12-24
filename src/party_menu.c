@@ -271,9 +271,6 @@ static void DisplayPartyPokemonDescriptionText(u8, struct PartyMenuBox *, u8);
 static bool8 IsMonAllowedInMinigame(u8);
 static void DisplayPartyPokemonDataToTeachMove(u8, enum Move);
 static enum CanMoveBeLearned CanTeachMove(struct Pokemon *, enum Move);
-static void DisplayPartyPokemonBarDetail(u8, const u8 *, u8, const u8 *);
-static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width);
-static void DisplayPartyPokemonLevel(u8, struct PartyMenuBox *);
 static void DisplayPartyPokemonGender(u8, enum Species, u8 *, struct PartyMenuBox *);
 static void DisplayPartyPokemonHP(u16 hp, u16 maxHp, struct PartyMenuBox *menuBox);
 static void DisplayPartyPokemonMaxHP(u16, struct PartyMenuBox *);
@@ -1157,8 +1154,7 @@ static void DisplayPartyPokemonDataForMultiBattle(u8 slot)
         StringCopy(gStringVar1, partnerMon->nickname);
         StringGet_Nickname(gStringVar1);
         ConvertInternationalPlayerName(gStringVar1);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, gStringVar1, 0, menuBox->infoRects->dimensions, 70);
-        DisplayPartyPokemonLevel(partnerMon->level, menuBox);
+        KParty_DrawHead(menuBox->windowId, gStringVar1, FALSE, partnerMon->level);
         DisplayPartyPokemonGender(partnerMon->gender, partnerMon->species, partnerMon->nickname, menuBox);
         DisplayPartyPokemonHP(partnerMon->hp, partnerMon->maxhp, menuBox);
         DisplayPartyPokemonMaxHP(partnerMon->maxhp, menuBox);
@@ -2280,26 +2276,17 @@ static void LoadPartyBoxPalette(struct PartyMenuBox *menuBox, u8 palFlags)
         KParty_PlateLook(menuBox->windowId, menuBox - sPartyMenuBoxes);
 }
 
-static void DisplayPartyPokemonBarDetail(u8 windowId, const u8 *str, u8 color, const u8 *align)
-{
-    AddTextPrinterParameterized3(windowId, FONT_SMALL, align[0], align[1], sFontColorTable[color], 0, str);
-}
-
-static void DisplayPartyPokemonBarDetailToFit(u8 windowId, const u8 *str, u8 color, const u8 *align, u32 width)
-{
-    AddTextPrinterParameterized3(windowId, GetFontIdToFit(str, FONT_NORMAL, 0, width), align[0], align[1], sFontColorTable[color], 0, str);    // Kuronia: the name in the larger letters
-}
-
 static void DisplayPartyPokemonNickname(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
 {
     u8 nickname[POKEMON_NAME_LENGTH + 1];
 
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        if (c == 1)
-            menuBox->infoRects->blitFunc(menuBox->windowId, menuBox->infoRects->dimensions[0] >> 3, menuBox->infoRects->dimensions[1] >> 3, menuBox->infoRects->dimensions[2] >> 3, menuBox->infoRects->dimensions[3] >> 3, FALSE);
+        // Kuronia: the name and the level are one piece, the plate's head
+        bool32 isEgg = GetMonData(mon, MON_DATA_IS_EGG);
+
         GetMonNickname(mon, nickname);
-        DisplayPartyPokemonBarDetailToFit(menuBox->windowId, nickname, 0, menuBox->infoRects->dimensions, 70);
+        KParty_DrawHead(menuBox->windowId, nickname, !isEgg && GetMonData(mon, MON_DATA_IS_SHINY), isEgg ? 0 : GetMonData(mon, MON_DATA_LEVEL));
     }
 }
 
@@ -2307,20 +2294,10 @@ static void DisplayPartyPokemonLevelCheck(struct Pokemon *mon, struct PartyMenuB
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        // Kuronia: the level always; the state's tag stands beside it
+        // Kuronia: it stands in the head with the name
         if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 0, 2, 4, 2, FALSE);
-        if (c != 2)
-            DisplayPartyPokemonLevel(GetMonData(mon, MON_DATA_LEVEL), menuBox);
+            DisplayPartyPokemonNickname(mon, menuBox, c);
     }
-}
-
-static void DisplayPartyPokemonLevel(u8 level, struct PartyMenuBox *menuBox)
-{
-    ConvertIntToDecimalStringN(gStringVar2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
-    StringCopy(gStringVar1, gText_LevelSymbol);
-    StringAppend(gStringVar1, gStringVar2);
-    DisplayPartyPokemonBarDetail(menuBox->windowId, gStringVar1, 1, &menuBox->infoRects->dimensions[4]);
 }
 
 static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *mon, struct PartyMenuBox *menuBox, u8 c)
@@ -2328,7 +2305,7 @@ static void DisplayPartyPokemonGenderNidoranCheck(struct Pokemon *mon, struct Pa
     u8 nickname[POKEMON_NAME_LENGTH + 1];
 
     if (c == 1)
-        menuBox->infoRects->blitFunc(menuBox->windowId, 10, 0, 2, 2, FALSE);
+        menuBox->infoRects->blitFunc(menuBox->windowId, 10, 2, 2, 2, FALSE);
     GetMonNickname(mon, nickname);
     DisplayPartyPokemonGender(GetMonGender(mon), GetMonData(mon, MON_DATA_SPECIES), nickname, menuBox);
 }
@@ -2347,7 +2324,7 @@ static void DisplayPartyPokemonHPCheck(struct Pokemon *mon, struct PartyMenuBox 
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 3, 5, 9, 2, FALSE);
+            menuBox->infoRects->blitFunc(menuBox->windowId, 5, 5, 7, 2, FALSE);
         if (c != 2)
             DisplayPartyPokemonHP(GetMonData(mon, MON_DATA_HP), GetMonData(mon, MON_DATA_MAX_HP), menuBox);
     }
@@ -2364,7 +2341,7 @@ static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuB
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
         if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 3, 5, 9, 2, FALSE);
+            menuBox->infoRects->blitFunc(menuBox->windowId, 5, 5, 7, 2, FALSE);
         if (c != 2)
             DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
     }
@@ -2403,6 +2380,8 @@ static void PartyMenuRemoveWindow(u8 *ptr)
 {
     if (*ptr != WINDOW_NONE)
     {
+        if (ptr == &sPartyMenuInternal->windowId[0])
+            KParty_Dim(FALSE);
         ClearStdWindowAndFrameToTransparent(*ptr, FALSE);
         RemoveWindow(*ptr);
         *ptr = WINDOW_NONE;
@@ -2461,6 +2440,8 @@ void DisplayPartyMenuStdMessage(u32 stringId)
             if (gPartiesCount[B_TRAINER_PLAYER] == 0)
                 stringId = PARTY_MSG_NO_POKEMON;
         }
+        if (stringId == PARTY_MSG_DO_WHAT_WITH_MON)
+            GetMonNickname(GetPartyMonFromPartyMenuId(gPartyMenu.slotId), gStringVar1);
         StringExpandPlaceholders(gStringVar4, sActionStringTable[stringId]);
         if (GetWindowAttribute(*windowPtr, WINDOW_HEIGHT) == 2)
         {
@@ -2499,62 +2480,51 @@ static bool8 ShouldUseChooseMonText(void)
     return FALSE;
 }
 
-static u8 DisplaySelectionWindow(u8 windowType)
+// Kuronia: Black 2 and White 2's menu (tessera_pokebw2's party_menu.tscn): one button for each choice, down to the bar and against
+// the screen's right side, over a dimmed screen. Up to five are 20 pixels tall; more share what there is under the strip.
+static u8 ShowPartyButtons(const u8 *const *texts, const u8 *colorIds, u32 count, bool32 muteAPress)
 {
     struct WindowTemplate window;
-    u8 cursorDimension;
-    u8 letterSpacing;
-    u8 i;
+    u32 height = (count <= 5) ? 20 : 112 / count, tilesDown = (count * height + 7) / 8, tilesAcross = 9, i;
+    u32 top = tilesDown * 8 - count * height;
+    u8 windowId;
 
-    switch (windowType)
+    for (i = 0; i < count; i++)
+        tilesAcross = max(tilesAcross, (GetStringWidth(height >= 16 ? FONT_NORMAL : FONT_SMALL, texts[i], 0) + 16 + 7) / 8);
+    tilesAcross = min(tilesAcross, 14);
+    SetWindowTemplateFields(&window, 2, 30 - tilesAcross, 18 - tilesDown, tilesAcross, tilesDown, 14, 0x2E9);
+    sPartyMenuInternal->windowId[0] = windowId = AddWindow(&window);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    PutWindowTilemap(windowId);
+    for (i = 0; i < count; i++)
     {
-    case SELECTWINDOW_ACTIONS:
-        SetWindowTemplateFields(&window, 2, 19, 19 - (sPartyMenuInternal->numActions * 2), 10, sPartyMenuInternal->numActions * 2, 14, 0x2E9);
-        break;
-    case SELECTWINDOW_ITEM:
-        window = sItemGiveTakeWindowTemplate;
-        break;
-    case SELECTWINDOW_MAIL:
-        window = sMailReadTakeWindowTemplate;
-        break;
-    case SELECTWINDOW_CATALOG:
-        window = sCatalogSelectWindowTemplate;
-        break;
-    case SELECTWINDOW_ZYGARDECUBE:
-        window = sZygardeCubeSelectWindowTemplate;
-        break;
-    default: // SELECTWINDOW_MOVES
-        window = sMoveSelectWindowTemplate;
-        break;
-    }
+        u32 font = GetFontIdToFit(texts[i], height >= 16 ? FONT_NORMAL : FONT_SMALL, 0, tilesAcross * 8 - 14);
 
-    sPartyMenuInternal->windowId[0] = AddWindow(&window);
-    DrawStdFrameWithCustomTileAndPalette(sPartyMenuInternal->windowId[0], FALSE, 0x4F, 13);
-    if (windowType == SELECTWINDOW_MOVES)
-        return sPartyMenuInternal->windowId[0];
-    cursorDimension = GetMenuCursorDimensionByFont(FONT_NORMAL, 0);
-    letterSpacing = GetFontAttribute(FONT_NORMAL, FONTATTR_LETTER_SPACING);
+        AddTextPrinterParameterized4(windowId, font, 8, top + i * height + ((s32)height - 16) / 2, 0, 0, sFontColorTable[colorIds != NULL ? colorIds[i] : 3], TEXT_SKIP_DRAW, texts[i]);
+    }
+    if (muteAPress)
+        InitMenuMuted(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    else
+        InitMenuNormal(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    KParty_Dim(TRUE);
+    ScheduleBgCopyTilemapToVram(2);
+    return windowId;
+}
+
+static u8 DisplaySelectionWindow(u8 windowType)
+{
+    const u8 *texts[ARRAY_COUNT(sPartyMenuInternal->actions)];
+    u8 colorIds[ARRAY_COUNT(sPartyMenuInternal->actions)];
+    u32 i;
 
     for (i = 0; i < sPartyMenuInternal->numActions; i++)
     {
-        const u8 *text;
-        u8 fontColorsId = 3;
+        bool32 isMove = sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES;
 
-        if (sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES)
-            fontColorsId = 4;
-
-        if (sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES)
-            text = GetMoveName(FieldMove_GetMoveId(sPartyMenuInternal->actions[i] - MENU_FIELD_MOVES));
-        else
-            text = sCursorOptions[sPartyMenuInternal->actions[i]].text;
-
-        AddTextPrinterParameterized4(sPartyMenuInternal->windowId[0], FONT_NORMAL, cursorDimension, (i * 16) + 1, letterSpacing, 0, sFontColorTable[fontColorsId], 0, text);
+        colorIds[i] = isMove ? 4 : 3;
+        texts[i] = isMove ? GetMoveName(FieldMove_GetMoveId(sPartyMenuInternal->actions[i] - MENU_FIELD_MOVES)) : sCursorOptions[sPartyMenuInternal->actions[i]].text;
     }
-
-    InitMenuInUpperLeftCorner(sPartyMenuInternal->windowId[0], sPartyMenuInternal->numActions, 0, TRUE);
-    ScheduleBgCopyTilemapToVram(2);
-
-    return sPartyMenuInternal->windowId[0];
+    return ShowPartyButtons(texts, colorIds, sPartyMenuInternal->numActions, TRUE);
 }
 
 static void PrintMessage(const u8 *text)
@@ -4796,21 +4766,17 @@ static void ItemEffectToStatString(enum ItemEffectType effectType, u8 *dest)
 
 static void ShowMoveSelectWindow(u8 slot)
 {
-    u8 i;
-    u8 moveCount = 0;
-    u8 windowId = DisplaySelectionWindow(SELECTWINDOW_MOVES);
-    enum Move move;
+    const u8 *names[MAX_MON_MOVES];
+    u32 i, moveCount = 0;
 
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
-        move = GetMonData(&gParties[B_TRAINER_PLAYER][slot], MON_DATA_MOVE1 + i);
-        u8 fontId = GetFontIdToFit(GetMoveName(move), FONT_NORMAL, 0, 72);
-        AddTextPrinterParameterized(windowId, fontId, GetMoveName(move), 8, (i * 16) + 1, TEXT_SKIP_DRAW, NULL);
+        enum Move move = GetMonData(&gParties[B_TRAINER_PLAYER][slot], MON_DATA_MOVE1 + i);
+
         if (move != MOVE_NONE)
-            moveCount++;
+            names[moveCount++] = GetMoveName(move);
     }
-    InitMenuInUpperLeftCornerNormal(windowId, moveCount, 0);
-    ScheduleBgCopyTilemapToVram(2);
+    ShowPartyButtons(names, NULL, moveCount, FALSE);
 }
 
 static void Task_HandleWhichMoveInput(u8 taskId)

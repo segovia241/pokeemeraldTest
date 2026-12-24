@@ -55,6 +55,7 @@ void KParty_SwapMons(u8 slot1, u8 slot2);
 void KParty_SetLook(u8 slot, u8 look);
 void KParty_Choose(u8 slot, bool32 atOnce);     // KPARTY_NONE for none
 void KParty_ShowPlate(bool32 show);
+void KParty_Dim(bool32 on);              // all between the strip and the bar but the boxes, darker by half: a menu is open
 void KParty_Update(void);               // every frame
 void KParty_VBlank(void);
 void KParty_GetIconPos(u8 slot, u8 *x, u8 *y);
@@ -64,6 +65,7 @@ void KParty_PlateLook(u8 windowId, u8 slot);    // the colors by the Pokemon's t
 void KParty_BlitPlate(u8 windowId, u8 x, u8 y, u8 width, u8 height);    // in tiles; 0x0 means all of it
 void KParty_DrawHp(u8 windowId, u16 hp, u16 maxHp);     // label, gauge and its fill
 void KParty_DrawHpNumbers(u8 windowId, u16 hp, u16 maxHp);
+void KParty_DrawHead(u8 windowId, const u8 *name, bool32 isShiny, u8 level);    // level 0 for none (an egg)
 void KParty_DrawGender(u8 windowId, u8 gender);
 void KParty_DrawState(u8 windowId, u8 ailment);
 

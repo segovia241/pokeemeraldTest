@@ -451,6 +451,158 @@ KTr_es_Start:
 	.4byte gKKeyText_Choose, KTr_es_443
 	.4byte gKKeyText_Swap, KTr_es_444
 	.4byte gKKeyText_Forget, KTr_es_445
+	.4byte gKPartyText_Summary, KTr_es_446
+	.4byte gKPartyText_Switch, KTr_es_447
+	.4byte gKPartyText_Item, KTr_es_448
+	.4byte gKPartyText_TakeItem, KTr_es_449
+	.4byte gKPartyText_MoveItem, KTr_es_450
+	.4byte gKPartyText_Mail, KTr_es_451
+	.4byte gKPartyText_TakeMail, KTr_es_452
+	.4byte gKPartyText_Read, KTr_es_453
+	.4byte gKPartyText_Shift, KTr_es_454
+	.4byte gKPartyText_SendOut, KTr_es_455
+	.4byte gKPartyText_Enter, KTr_es_456
+	.4byte gKPartyText_NoEntry, KTr_es_457
+	.4byte gKPartyText_Store, KTr_es_458
+	.4byte gKPartyText_Bulb, KTr_es_459
+	.4byte gKPartyText_Oven, KTr_es_460
+	.4byte gKPartyText_Washing, KTr_es_461
+	.4byte gKPartyText_Fridge, KTr_es_462
+	.4byte gKPartyText_Fan, KTr_es_463
+	.4byte gKPartyText_Mower, KTr_es_464
+	.4byte gKPartyText_ChangeForm, KTr_es_465
+	.4byte gKPartyText_ChangeAbility, KTr_es_466
+	.4byte gKPartyText_Cancel, KTr_es_467
+	.4byte gKPartyText_Give, KTr_es_468
+	.4byte gKPartyText_Register, KTr_es_469
+	.4byte gKPartyText_Trade, KTr_es_470
+	.4byte gKPartyText_Toss, KTr_es_471
+	.4byte gKPartyText_NoPokemon, KTr_es_472
+	.4byte gMenuText_Confirm, KTr_es_473
+	.4byte gText_HP3, KTr_es_474
+	.4byte gText_HP4, KTr_es_475
+	.4byte gText_Attack3, KTr_es_476
+	.4byte gText_Defense3, KTr_es_477
+	.4byte gText_SpAtk3, KTr_es_478
+	.4byte gText_SpAtk4, KTr_es_479
+	.4byte gText_SpDef3, KTr_es_480
+	.4byte gText_SpDef4, KTr_es_481
+	.4byte gText_Speed2, KTr_es_482
+	.4byte gText_WontHaveEffect, KTr_es_483
+	.4byte gText_NextFusionMon, KTr_es_484
+	.4byte gText_PkmnCantSwitchOut, KTr_es_485
+	.4byte gText_PkmnAlreadyInBattle, KTr_es_486
+	.4byte gText_PkmnAlreadySelected, KTr_es_487
+	.4byte gText_PkmnHasNoEnergy, KTr_es_488
+	.4byte gText_CantSwitchWithAlly, KTr_es_489
+	.4byte gText_EggCantBattle, KTr_es_490
+	.4byte gText_NoMoreThanVar1Pkmn, KTr_es_491
+	.4byte gText_SendMailToPC, KTr_es_492
+	.4byte gText_MailSentToPC, KTr_es_493
+	.4byte gText_PCMailboxFull, KTr_es_494
+	.4byte gText_MailMessageWillBeLost, KTr_es_495
+	.4byte gText_RemoveMailBeforeItem, KTr_es_496
+	.4byte gText_PkmnWasGivenItem, KTr_es_497
+	.4byte gText_PkmnAlreadyHoldingItemSwitch, KTr_es_498
+	.4byte gText_PkmnNotHolding, KTr_es_499
+	.4byte gText_ReceivedItemFromPkmn, KTr_es_500
+	.4byte gText_MailTakenFromPkmn, KTr_es_501
+	.4byte gText_SwitchedPkmnItem, KTr_es_502
+	.4byte gText_PkmnHoldingItemCantHoldMail, KTr_es_503
+	.4byte gText_MailTransferredFromMailbox, KTr_es_504
+	.4byte gText_BagFullCouldNotRemoveItem, KTr_es_505
+	.4byte gText_PkmnLearnedMove3, KTr_es_506
+	.4byte gText_PkmnCantLearnMove, KTr_es_507
+	.4byte gText_PkmnNeedsToReplaceMove, KTr_es_508
+	.4byte gText_StopLearningMove2, KTr_es_509
+	.4byte gText_MoveNotLearned, KTr_es_510
+	.4byte gText_WhichMoveToForget, KTr_es_511
+	.4byte gText_12PoofForgotMove, KTr_es_512
+	.4byte gText_PkmnAlreadyKnows, KTr_es_513
+	.4byte gText_PkmnHPRestoredByVar2, KTr_es_514
+	.4byte gText_PkmnCuredOfPoison, KTr_es_515
+	.4byte gText_PkmnCuredOfParalysis, KTr_es_516
+	.4byte gText_PkmnWokeUp2, KTr_es_517
+	.4byte gText_PkmnBurnHealed, KTr_es_518
+	.4byte gText_PkmnFrostbiteHealed, KTr_es_519
+	.4byte gText_PkmnThawedOut, KTr_es_520
+	.4byte gText_PPWasRestored, KTr_es_521
+	.4byte gText_PkmnBecameHealthy, KTr_es_522
+	.4byte gText_MovesPPIncreased, KTr_es_523
+	.4byte gText_PkmnElevatedToLvVar2, KTr_es_524
+	.4byte gText_PkmnGainedExp, KTr_es_525
+	.4byte gText_PkmnGainedExpAndElevatedToLvVar3, KTr_es_526
+	.4byte gText_PkmnBaseVar2StatIncreased, KTr_es_527
+	.4byte gText_PkmnFriendlyBaseVar2Fell, KTr_es_528
+	.4byte gText_PkmnAdoresBaseVar2Fell, KTr_es_529
+	.4byte gText_PkmnFriendlyBaseVar2CantFall, KTr_es_530
+	.4byte gText_PkmnSnappedOutOfConfusion, KTr_es_531
+	.4byte gText_PkmnGotOverInfatuation, KTr_es_532
+	.4byte gText_PkmnTransformed, KTr_es_533
+	.4byte gText_ThrowAwayItem, KTr_es_534
+	.4byte gText_ItemThrownAway, KTr_es_535
+	.4byte gText_ChoosePokemon, KTr_es_536
+	.4byte gText_ChoosePokemon2, KTr_es_537
+	.4byte gText_MoveToWhere, KTr_es_538
+	.4byte gText_TeachWhichPokemon, KTr_es_539
+	.4byte gText_UseOnWhichPokemon, KTr_es_540
+	.4byte gText_GiveToWhichPokemon, KTr_es_541
+	.4byte gText_DoWhatWithPokemon, KTr_es_542
+	.4byte gText_NothingToCut, KTr_es_543
+	.4byte gText_CantSurfHere, KTr_es_544
+	.4byte gText_AlreadySurfing, KTr_es_545
+	.4byte gText_CantUseHere, KTr_es_546
+	.4byte gText_RestoreWhichMove, KTr_es_547
+	.4byte gText_BoostPP, KTr_es_548
+	.4byte gText_DoWhatWithItem, KTr_es_549
+	.4byte gText_DoWhatWithMail, KTr_es_550
+	.4byte gText_NoPokemonForBattle, KTr_es_551
+	.4byte gText_NotEnoughHp, KTr_es_552
+	.4byte gText_PokemonAreNeeded, KTr_es_553
+	.4byte gText_PokemonCantBeSame, KTr_es_554
+	.4byte gText_NoIdenticalHoldItems, KTr_es_555
+	.4byte gText_CurrentIsTooFast, KTr_es_556
+	.4byte gText_ChoosePokemonCancel, KTr_es_557
+	.4byte gText_ChoosePokemonConfirm, KTr_es_558
+	.4byte gText_SendWhichMonToPC, KTr_es_559
+	.4byte gText_MoveItemWhere, KTr_es_560
+	.4byte gText_XsYAnd, KTr_es_561
+	.4byte gText_XsYWereSwapped, KTr_es_562
+	.4byte gText_EnjoyCycling, KTr_es_563
+	.4byte gText_InUseAlready_PM, KTr_es_564
+	.4byte gText_AlreadyHoldingOne, KTr_es_565
+	.4byte gText_WhichAppliance, KTr_es_566
+	.4byte gText_NoUse, KTr_es_567
+	.4byte gText_Able, KTr_es_568
+	.4byte gText_Able2, KTr_es_569
+	.4byte gText_NotAble, KTr_es_570
+	.4byte gText_Able3, KTr_es_571
+	.4byte gText_NotAble2, KTr_es_572
+	.4byte gText_Learned, KTr_es_573
+	.4byte gText_Have, KTr_es_574
+	.4byte gText_DontHave, KTr_es_575
+	.4byte gText_First_PM, KTr_es_576
+	.4byte gText_Second_PM, KTr_es_577
+	.4byte gText_Third_PM, KTr_es_578
+	.4byte gText_Fourth, KTr_es_579
+	.4byte gText_Fifth, KTr_es_580
+	.4byte gText_PkmnCantParticipate, KTr_es_581
+	.4byte gText_CancelParticipation, KTr_es_582
+	.4byte gText_CancelBattle, KTr_es_583
+	.4byte gText_ReturnToWaitingRoom, KTr_es_584
+	.4byte gText_CancelChallenge, KTr_es_585
+	.4byte gText_EscapeFromHere, KTr_es_586
+	.4byte gText_ReturnToHealingSpot, KTr_es_587
+	.4byte gText_OnlyPkmnForBattle, KTr_es_588
+	.4byte gText_PkmnCantBeTradedNow, KTr_es_589
+	.4byte gText_PkmnCantBeTraded, KTr_es_590
+	.4byte gText_EggCantBeTradedNow, KTr_es_591
+	.4byte gText_OtherTrainersPkmnCantBeTraded, KTr_es_592
+	.4byte gText_OtherTrainerCantAcceptPkmn, KTr_es_593
+	.4byte gText_CantTradeWithTrainer, KTr_es_594
+	.4byte gText_NotPkmnOtherTrainerWants, KTr_es_595
+	.4byte gText_ThatIsntAnEgg, KTr_es_596
+	.4byte gText_YourPartysFull, KTr_es_597
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -509,11 +661,11 @@ KTr_es_23: @ gText_SavingBadges
 KTr_es_24: @ gText_SavingTime
 	.string "TIEMPO$"
 KTr_es_25: @ gText_YesNo
-	.string "SÍ\nNO$"
+	.string "Sí\nNo$"
 KTr_es_26: @ gText_Yes
-	.string "SÍ$"
+	.string "Sí$"
 KTr_es_27: @ gText_No
-	.string "NO$"
+	.string "No$"
 KTr_es_28: @ LittlerootTown_Text_CanUsePCToStoreItems
 	.string "Con un PC puedes guardar objetos\ny POKéMON.\p¡El poder de la ciencia es asombroso!$"
 KTr_es_29: @ LittlerootTown_Text_IfYouGoInGrassPokemonWillJumpOut
@@ -1350,4 +1502,308 @@ KTr_es_444: @ gKKeyText_Swap
 	.string "Cambiar$"
 KTr_es_445: @ gKKeyText_Forget
 	.string "Olvidar$"
+KTr_es_446: @ gKPartyText_Summary
+	.string "Resumen$"
+KTr_es_447: @ gKPartyText_Switch
+	.string "Mover$"
+KTr_es_448: @ gKPartyText_Item
+	.string "Objeto$"
+KTr_es_449: @ gKPartyText_TakeItem
+	.string "Quitar$"
+KTr_es_450: @ gKPartyText_MoveItem
+	.string "Mover$"
+KTr_es_451: @ gKPartyText_Mail
+	.string "Carta$"
+KTr_es_452: @ gKPartyText_TakeMail
+	.string "Quitar$"
+KTr_es_453: @ gKPartyText_Read
+	.string "Leer$"
+KTr_es_454: @ gKPartyText_Shift
+	.string "Cambiar$"
+KTr_es_455: @ gKPartyText_SendOut
+	.string "Sacar$"
+KTr_es_456: @ gKPartyText_Enter
+	.string "Participar$"
+KTr_es_457: @ gKPartyText_NoEntry
+	.string "No participar$"
+KTr_es_458: @ gKPartyText_Store
+	.string "Dejar$"
+KTr_es_459: @ gKPartyText_Bulb
+	.string "Bombilla$"
+KTr_es_460: @ gKPartyText_Oven
+	.string "Microondas$"
+KTr_es_461: @ gKPartyText_Washing
+	.string "Lavadora$"
+KTr_es_462: @ gKPartyText_Fridge
+	.string "Frigorífico$"
+KTr_es_463: @ gKPartyText_Fan
+	.string "Ventilador$"
+KTr_es_464: @ gKPartyText_Mower
+	.string "Cortacésped$"
+KTr_es_465: @ gKPartyText_ChangeForm
+	.string "Cambiar forma$"
+KTr_es_466: @ gKPartyText_ChangeAbility
+	.string "Cambiar habilidad$"
+KTr_es_467: @ gKPartyText_Cancel
+	.string "Cancelar$"
+KTr_es_468: @ gKPartyText_Give
+	.string "Dar$"
+KTr_es_469: @ gKPartyText_Register
+	.string "Registrar$"
+KTr_es_470: @ gKPartyText_Trade
+	.string "Cambiar$"
+KTr_es_471: @ gKPartyText_Toss
+	.string "Tirar$"
+KTr_es_472: @ gKPartyText_NoPokemon
+	.string "No tienes ningún Pokémon.$"
+KTr_es_473: @ gMenuText_Confirm
+	.string "Confirmar$"
+KTr_es_474: @ gText_HP3
+	.string "PS$"
+KTr_es_475: @ gText_HP4
+	.string "PS$"
+KTr_es_476: @ gText_Attack3
+	.string "Ataque$"
+KTr_es_477: @ gText_Defense3
+	.string "Defensa$"
+KTr_es_478: @ gText_SpAtk3
+	.string "At. Esp.$"
+KTr_es_479: @ gText_SpAtk4
+	.string "At. Esp.$"
+KTr_es_480: @ gText_SpDef3
+	.string "Def. Esp.$"
+KTr_es_481: @ gText_SpDef4
+	.string "Def. Esp.$"
+KTr_es_482: @ gText_Speed2
+	.string "Velocidad$"
+KTr_es_483: @ gText_WontHaveEffect
+	.string "No tendría ningún efecto.{PAUSE_UNTIL_PRESS}$"
+KTr_es_484: @ gText_NextFusionMon
+	.string "¿Con quién lo fusionas?$"
+KTr_es_485: @ gText_PkmnCantSwitchOut
+	.string "¡{STR_VAR_1} no puede\nretirarse!{PAUSE_UNTIL_PRESS}$"
+KTr_es_486: @ gText_PkmnAlreadyInBattle
+	.string "¡{STR_VAR_1} ya está\nluchando!{PAUSE_UNTIL_PRESS}$"
+KTr_es_487: @ gText_PkmnAlreadySelected
+	.string "{STR_VAR_1} ya está\nelegido.{PAUSE_UNTIL_PRESS}$"
+KTr_es_488: @ gText_PkmnHasNoEnergy
+	.string "¡A {STR_VAR_1} no le quedan\nfuerzas para luchar!{PAUSE_UNTIL_PRESS}$"
+KTr_es_489: @ gText_CantSwitchWithAlly
+	.string "¡No puedes cambiar el Pokémon\nde {STR_VAR_1} por uno tuyo!{PAUSE_UNTIL_PRESS}$"
+KTr_es_490: @ gText_EggCantBattle
+	.string "¡Un Huevo no puede luchar!{PAUSE_UNTIL_PRESS}$"
+KTr_es_491: @ gText_NoMoreThanVar1Pkmn
+	.string "No pueden participar más de\n{STR_VAR_1} Pokémon.{PAUSE_UNTIL_PRESS}$"
+KTr_es_492: @ gText_SendMailToPC
+	.string "¿Envías la carta a tu PC?$"
+KTr_es_493: @ gText_MailSentToPC
+	.string "La carta se envió a tu PC.{PAUSE_UNTIL_PRESS}$"
+KTr_es_494: @ gText_PCMailboxFull
+	.string "El buzón de tu PC está lleno.{PAUSE_UNTIL_PRESS}$"
+KTr_es_495: @ gText_MailMessageWillBeLost
+	.string "Si quitas la carta, se perderá\nel mensaje. ¿Seguro?$"
+KTr_es_496: @ gText_RemoveMailBeforeItem
+	.string "Quita la carta antes de darle\nun objeto.{PAUSE_UNTIL_PRESS}$"
+KTr_es_497: @ gText_PkmnWasGivenItem
+	.string "{STR_VAR_1} ahora lleva:\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_498: @ gText_PkmnAlreadyHoldingItemSwitch
+	.string "{STR_VAR_1} ya lleva un objeto:\n{STR_VAR_2}.\p¿Quieres cambiar un objeto\npor el otro?$"
+KTr_es_499: @ gText_PkmnNotHolding
+	.string "{STR_VAR_1} no lleva\nnada.{PAUSE_UNTIL_PRESS}$"
+KTr_es_500: @ gText_ReceivedItemFromPkmn
+	.string "{STR_VAR_1} te devuelve:\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_501: @ gText_MailTakenFromPkmn
+	.string "Le quitaste la carta\nal Pokémon.{PAUSE_UNTIL_PRESS}$"
+KTr_es_502: @ gText_SwitchedPkmnItem
+	.string "Le quitaste {STR_VAR_2}\ny le diste {STR_VAR_1}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_503: @ gText_PkmnHoldingItemCantHoldMail
+	.string "Este Pokémon ya lleva un objeto.\nNo puede llevar una carta.{PAUSE_UNTIL_PRESS}$"
+KTr_es_504: @ gText_MailTransferredFromMailbox
+	.string "La carta se sacó del buzón.{PAUSE_UNTIL_PRESS}$"
+KTr_es_505: @ gText_BagFullCouldNotRemoveItem
+	.string "La Mochila está llena. No se pudo\nquitar el objeto.{PAUSE_UNTIL_PRESS}$"
+KTr_es_506: @ gText_PkmnLearnedMove3
+	.string "¡{STR_VAR_1} aprendió\n{STR_VAR_2}!$"
+KTr_es_507: @ gText_PkmnCantLearnMove
+	.string "{STR_VAR_1} y {STR_VAR_2}\nno son compatibles.\pNo puede aprender\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_508: @ gText_PkmnNeedsToReplaceMove
+	.string "{STR_VAR_1} quiere aprender\n{STR_VAR_2}.\pPero {STR_VAR_1} ya conoce\ncuatro movimientos.\p¿Olvida uno para aprender\n{STR_VAR_2}?$"
+KTr_es_509: @ gText_StopLearningMove2
+	.string "¿Dejas de enseñarle\n{STR_VAR_2}?$"
+KTr_es_510: @ gText_MoveNotLearned
+	.string "{STR_VAR_1} no aprendió\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_511: @ gText_WhichMoveToForget
+	.string "¿Qué movimiento debe olvidar?{PAUSE_UNTIL_PRESS}$"
+KTr_es_512: @ gText_12PoofForgotMove
+	.string "1, {PAUSE 15}2 y{PAUSE 15}… {PAUSE 15}… {PAUSE 15}… {PAUSE 15}{PLAY_SE SE_BALL_BOUNCE_1}¡puf!\p{STR_VAR_1} olvidó\n{STR_VAR_2}.\pY…{PAUSE_UNTIL_PRESS}$"
+KTr_es_513: @ gText_PkmnAlreadyKnows
+	.string "{STR_VAR_1} ya conoce\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_514: @ gText_PkmnHPRestoredByVar2
+	.string "{STR_VAR_1} recuperó\n{STR_VAR_2} PS.{PAUSE_UNTIL_PRESS}$"
+KTr_es_515: @ gText_PkmnCuredOfPoison
+	.string "{STR_VAR_1} ya no está\nenvenenado.{PAUSE_UNTIL_PRESS}$"
+KTr_es_516: @ gText_PkmnCuredOfParalysis
+	.string "{STR_VAR_1} ya no está\nparalizado.{PAUSE_UNTIL_PRESS}$"
+KTr_es_517: @ gText_PkmnWokeUp2
+	.string "{STR_VAR_1} se despertó.{PAUSE_UNTIL_PRESS}$"
+KTr_es_518: @ gText_PkmnBurnHealed
+	.string "{STR_VAR_1} se curó\nde la quemadura.{PAUSE_UNTIL_PRESS}$"
+KTr_es_519: @ gText_PkmnFrostbiteHealed
+	.string "{STR_VAR_1} se curó\nde la congelación.{PAUSE_UNTIL_PRESS}$"
+KTr_es_520: @ gText_PkmnThawedOut
+	.string "{STR_VAR_1} se descongeló.{PAUSE_UNTIL_PRESS}$"
+KTr_es_521: @ gText_PPWasRestored
+	.string "Se recuperaron los PP.{PAUSE_UNTIL_PRESS}$"
+KTr_es_522: @ gText_PkmnBecameHealthy
+	.string "{STR_VAR_1} está sano.{PAUSE_UNTIL_PRESS}$"
+KTr_es_523: @ gText_MovesPPIncreased
+	.string "Subieron los PP de\n{STR_VAR_1}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_524: @ gText_PkmnElevatedToLvVar2
+	.string "¡{STR_VAR_1} subió al\nnivel {STR_VAR_2}!$"
+KTr_es_525: @ gText_PkmnGainedExp
+	.string "¡{STR_VAR_1} ganó\n{STR_VAR_2} puntos de Exp.!{PAUSE_UNTIL_PRESS}$"
+KTr_es_526: @ gText_PkmnGainedExpAndElevatedToLvVar3
+	.string "¡{STR_VAR_1} ganó {STR_VAR_2} de Exp.\ny subió al nivel {STR_VAR_3}!$"
+KTr_es_527: @ gText_PkmnBaseVar2StatIncreased
+	.string "{STR_VAR_1} mejoró de base:\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_528: @ gText_PkmnFriendlyBaseVar2Fell
+	.string "{STR_VAR_1} es más amistoso.\n¡Bajó de base: {STR_VAR_2}!{PAUSE_UNTIL_PRESS}$"
+KTr_es_529: @ gText_PkmnAdoresBaseVar2Fell
+	.string "¡{STR_VAR_1} te adora!\n¡Bajó de base: {STR_VAR_2}!{PAUSE_UNTIL_PRESS}$"
+KTr_es_530: @ gText_PkmnFriendlyBaseVar2CantFall
+	.string "{STR_VAR_1} es más amistoso.\nNo puede bajar más: {STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_531: @ gText_PkmnSnappedOutOfConfusion
+	.string "{STR_VAR_1} ya no está\nconfuso.{PAUSE_UNTIL_PRESS}$"
+KTr_es_532: @ gText_PkmnGotOverInfatuation
+	.string "{STR_VAR_1} ya no está\nenamorado.{PAUSE_UNTIL_PRESS}$"
+KTr_es_533: @ gText_PkmnTransformed
+	.string "¡{STR_VAR_1} se transformó!{PAUSE_UNTIL_PRESS}$"
+KTr_es_534: @ gText_ThrowAwayItem
+	.string "¿Tiras esto?\n{STR_VAR_1}$"
+KTr_es_535: @ gText_ItemThrownAway
+	.string "Tiraste:\n{STR_VAR_1}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_536: @ gText_ChoosePokemon
+	.string "Elige un Pokémon.$"
+KTr_es_537: @ gText_ChoosePokemon2
+	.string "Elige un Pokémon.$"
+KTr_es_538: @ gText_MoveToWhere
+	.string "¿Con quién lo cambias?$"
+KTr_es_539: @ gText_TeachWhichPokemon
+	.string "¿A quién se lo enseñas?$"
+KTr_es_540: @ gText_UseOnWhichPokemon
+	.string "¿Con quién lo usas?$"
+KTr_es_541: @ gText_GiveToWhichPokemon
+	.string "¿A quién se lo das?$"
+KTr_es_542: @ gText_DoWhatWithPokemon
+	.string "¿Qué hacer con {STR_VAR_1}?$"
+KTr_es_543: @ gText_NothingToCut
+	.string "No hay nada que cortar.$"
+KTr_es_544: @ gText_CantSurfHere
+	.string "Aquí no puedes surfear.$"
+KTr_es_545: @ gText_AlreadySurfing
+	.string "Ya estás surfeando.$"
+KTr_es_546: @ gText_CantUseHere
+	.string "Aquí no puedes usarlo.$"
+KTr_es_547: @ gText_RestoreWhichMove
+	.string "¿Qué movimiento recuperas?$"
+KTr_es_548: @ gText_BoostPP
+	.string "¿De qué movimiento subes los PP?$"
+KTr_es_549: @ gText_DoWhatWithItem
+	.string "¿Qué hacer con el objeto?$"
+KTr_es_550: @ gText_DoWhatWithMail
+	.string "¿Qué hacer con la carta?$"
+KTr_es_551: @ gText_NoPokemonForBattle
+	.string "¡No hay Pokémon para luchar!$"
+KTr_es_552: @ gText_NotEnoughHp
+	.string "No tiene bastantes PS…$"
+KTr_es_553: @ gText_PokemonAreNeeded
+	.string "Hacen falta {STR_VAR_1} Pokémon.$"
+KTr_es_554: @ gText_PokemonCantBeSame
+	.string "No puede haber Pokémon iguales.$"
+KTr_es_555: @ gText_NoIdenticalHoldItems
+	.string "No puede haber objetos iguales.$"
+KTr_es_556: @ gText_CurrentIsTooFast
+	.string "¡La corriente es muy fuerte!$"
+KTr_es_557: @ gText_ChoosePokemonCancel
+	.string "Elige un Pokémon.$"
+KTr_es_558: @ gText_ChoosePokemonConfirm
+	.string "Elige y confirma.$"
+KTr_es_559: @ gText_SendWhichMonToPC
+	.string "¿Cuál envías al PC?$"
+KTr_es_560: @ gText_MoveItemWhere
+	.string "¿A quién le pasas el objeto?$"
+KTr_es_561: @ gText_XsYAnd
+	.string "{STR_VAR_2} de {STR_VAR_1} y\n$"
+KTr_es_562: @ gText_XsYWereSwapped
+	.string "¡{STR_VAR_2} de {STR_VAR_1} se cambiaron!{PAUSE_UNTIL_PRESS}$"
+KTr_es_563: @ gText_EnjoyCycling
+	.string "¡A disfrutar de la bici!$"
+KTr_es_564: @ gText_InUseAlready_PM
+	.string "Ya se está usando.$"
+KTr_es_565: @ gText_AlreadyHoldingOne
+	.string "{STR_VAR_1} ya lleva:\n{STR_VAR_2}.$"
+KTr_es_566: @ gText_WhichAppliance
+	.string "¿Qué aparato\npides?$"
+KTr_es_567: @ gText_NoUse
+	.string "No sirve.$"
+KTr_es_568: @ gText_Able
+	.string "Apto$"
+KTr_es_569: @ gText_Able2
+	.string "Apto$"
+KTr_es_570: @ gText_NotAble
+	.string "No apto$"
+KTr_es_571: @ gText_Able3
+	.string "¡Puede!$"
+KTr_es_572: @ gText_NotAble2
+	.string "No puede$"
+KTr_es_573: @ gText_Learned
+	.string "Ya lo sabe$"
+KTr_es_574: @ gText_Have
+	.string "Lo tiene$"
+KTr_es_575: @ gText_DontHave
+	.string "No lo tiene$"
+KTr_es_576: @ gText_First_PM
+	.string "Primero$"
+KTr_es_577: @ gText_Second_PM
+	.string "Segundo$"
+KTr_es_578: @ gText_Third_PM
+	.string "Tercero$"
+KTr_es_579: @ gText_Fourth
+	.string "Cuarto$"
+KTr_es_580: @ gText_Fifth
+	.string "Quinto$"
+KTr_es_581: @ gText_PkmnCantParticipate
+	.string "Ese Pokémon no puede participar.{PAUSE_UNTIL_PRESS}$"
+KTr_es_582: @ gText_CancelParticipation
+	.string "¿Cancelas la participación?$"
+KTr_es_583: @ gText_CancelBattle
+	.string "¿Cancelas el combate?$"
+KTr_es_584: @ gText_ReturnToWaitingRoom
+	.string "¿Vuelves a la sala de espera?$"
+KTr_es_585: @ gText_CancelChallenge
+	.string "¿Cancelas el desafío?$"
+KTr_es_586: @ gText_EscapeFromHere
+	.string "¿Quieres salir de aquí y volver a\n{STR_VAR_1}?$"
+KTr_es_587: @ gText_ReturnToHealingSpot
+	.string "¿Quieres volver al último sitio donde\ncuraste, en {STR_VAR_1}?$"
+KTr_es_588: @ gText_OnlyPkmnForBattle
+	.string "Es tu único Pokémon\npara luchar.$"
+KTr_es_589: @ gText_PkmnCantBeTradedNow
+	.string "Ese Pokémon no se puede\ncambiar ahora.$"
+KTr_es_590: @ gText_PkmnCantBeTraded
+	.string "Ese Pokémon no se puede cambiar.$"
+KTr_es_591: @ gText_EggCantBeTradedNow
+	.string "Un Huevo no se puede cambiar ahora.$"
+KTr_es_592: @ gText_OtherTrainersPkmnCantBeTraded
+	.string "El Pokémon del otro Entrenador\nno se puede cambiar ahora.$"
+KTr_es_593: @ gText_OtherTrainerCantAcceptPkmn
+	.string "El otro Entrenador no puede\naceptar ese Pokémon ahora.$"
+KTr_es_594: @ gText_CantTradeWithTrainer
+	.string "Ahora no puedes cambiar con\nese Entrenador.$"
+KTr_es_595: @ gText_NotPkmnOtherTrainerWants
+	.string "No es del tipo que quiere\nel otro Entrenador.$"
+KTr_es_596: @ gText_ThatIsntAnEgg
+	.string "Eso no es un Huevo.$"
+KTr_es_597: @ gText_YourPartysFull
+	.string "¡Tu equipo está completo!{PAUSE_UNTIL_PRESS}$"
 

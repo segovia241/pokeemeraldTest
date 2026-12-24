@@ -57,12 +57,12 @@ MEDALLAS
 [gText_SavingTime]
 TIEMPO
 [gText_YesNo]
-SÍ\n
-NO
+Sí\n
+No
 [gText_Yes]
-SÍ
+Sí
 [gText_No]
-NO
+No
 
 # --- Pueblo Raíz Chica (data/maps/LittlerootTown/scripts.inc)
 [LittlerootTown_Text_CanUsePCToStoreItems]
@@ -1527,3 +1527,369 @@ Elegir
 Cambiar
 [gKKeyText_Forget]
 Olvidar
+
+# --- Pantalla de equipo (src/party_menu.c)
+[gKPartyText_Summary]
+Resumen
+[gKPartyText_Switch]
+Mover
+[gKPartyText_Item]
+Objeto
+[gKPartyText_TakeItem]
+Quitar
+[gKPartyText_MoveItem]
+Mover
+[gKPartyText_Mail]
+Carta
+[gKPartyText_TakeMail]
+Quitar
+[gKPartyText_Read]
+Leer
+[gKPartyText_Shift]
+Cambiar
+[gKPartyText_SendOut]
+Sacar
+[gKPartyText_Enter]
+Participar
+[gKPartyText_NoEntry]
+No participar
+[gKPartyText_Store]
+Dejar
+[gKPartyText_Bulb]
+Bombilla
+[gKPartyText_Oven]
+Microondas
+[gKPartyText_Washing]
+Lavadora
+[gKPartyText_Fridge]
+Frigorífico
+[gKPartyText_Fan]
+Ventilador
+[gKPartyText_Mower]
+Cortacésped
+[gKPartyText_ChangeForm]
+Cambiar forma
+[gKPartyText_ChangeAbility]
+Cambiar habilidad
+[gKPartyText_Cancel]
+Cancelar
+[gKPartyText_Give]
+Dar
+[gKPartyText_Register]
+Registrar
+[gKPartyText_Trade]
+Cambiar
+[gKPartyText_Toss]
+Tirar
+[gKPartyText_NoPokemon]
+No tienes ningún Pokémon.
+[gMenuText_Confirm]
+Confirmar
+[gText_HP3]
+PS
+[gText_HP4]
+PS
+[gText_Attack3]
+Ataque
+[gText_Defense3]
+Defensa
+[gText_SpAtk3]
+At. Esp.
+[gText_SpAtk4]
+At. Esp.
+[gText_SpDef3]
+Def. Esp.
+[gText_SpDef4]
+Def. Esp.
+[gText_Speed2]
+Velocidad
+[gText_WontHaveEffect]
+No tendría ningún efecto.{PAUSE_UNTIL_PRESS}
+[gText_NextFusionMon]
+¿Con quién lo fusionas?
+[gText_PkmnCantSwitchOut]
+¡{STR_VAR_1} no puede\n
+retirarse!{PAUSE_UNTIL_PRESS}
+[gText_PkmnAlreadyInBattle]
+¡{STR_VAR_1} ya está\n
+luchando!{PAUSE_UNTIL_PRESS}
+[gText_PkmnAlreadySelected]
+{STR_VAR_1} ya está\n
+elegido.{PAUSE_UNTIL_PRESS}
+[gText_PkmnHasNoEnergy]
+¡A {STR_VAR_1} no le quedan\n
+fuerzas para luchar!{PAUSE_UNTIL_PRESS}
+[gText_CantSwitchWithAlly]
+¡No puedes cambiar el Pokémon\n
+de {STR_VAR_1} por uno tuyo!{PAUSE_UNTIL_PRESS}
+[gText_EggCantBattle]
+¡Un Huevo no puede luchar!{PAUSE_UNTIL_PRESS}
+[gText_NoMoreThanVar1Pkmn]
+No pueden participar más de\n
+{STR_VAR_1} Pokémon.{PAUSE_UNTIL_PRESS}
+[gText_SendMailToPC]
+¿Envías la carta a tu PC?
+[gText_MailSentToPC]
+La carta se envió a tu PC.{PAUSE_UNTIL_PRESS}
+[gText_PCMailboxFull]
+El buzón de tu PC está lleno.{PAUSE_UNTIL_PRESS}
+[gText_MailMessageWillBeLost]
+Si quitas la carta, se perderá\n
+el mensaje. ¿Seguro?
+[gText_RemoveMailBeforeItem]
+Quita la carta antes de darle\n
+un objeto.{PAUSE_UNTIL_PRESS}
+[gText_PkmnWasGivenItem]
+{STR_VAR_1} ahora lleva:\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnAlreadyHoldingItemSwitch]
+{STR_VAR_1} ya lleva un objeto:\n
+{STR_VAR_2}.\p
+¿Quieres cambiar un objeto\n
+por el otro?
+[gText_PkmnNotHolding]
+{STR_VAR_1} no lleva\n
+nada.{PAUSE_UNTIL_PRESS}
+[gText_ReceivedItemFromPkmn]
+{STR_VAR_1} te devuelve:\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_MailTakenFromPkmn]
+Le quitaste la carta\n
+al Pokémon.{PAUSE_UNTIL_PRESS}
+[gText_SwitchedPkmnItem]
+Le quitaste {STR_VAR_2}\n
+y le diste {STR_VAR_1}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnHoldingItemCantHoldMail]
+Este Pokémon ya lleva un objeto.\n
+No puede llevar una carta.{PAUSE_UNTIL_PRESS}
+[gText_MailTransferredFromMailbox]
+La carta se sacó del buzón.{PAUSE_UNTIL_PRESS}
+[gText_BagFullCouldNotRemoveItem]
+La Mochila está llena. No se pudo\n
+quitar el objeto.{PAUSE_UNTIL_PRESS}
+[gText_PkmnLearnedMove3]
+¡{STR_VAR_1} aprendió\n
+{STR_VAR_2}!
+[gText_PkmnCantLearnMove]
+{STR_VAR_1} y {STR_VAR_2}\n
+no son compatibles.\p
+No puede aprender\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnNeedsToReplaceMove]
+{STR_VAR_1} quiere aprender\n
+{STR_VAR_2}.\p
+Pero {STR_VAR_1} ya conoce\n
+cuatro movimientos.\p
+¿Olvida uno para aprender\n
+{STR_VAR_2}?
+[gText_StopLearningMove2]
+¿Dejas de enseñarle\n
+{STR_VAR_2}?
+[gText_MoveNotLearned]
+{STR_VAR_1} no aprendió\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_WhichMoveToForget]
+¿Qué movimiento debe olvidar?{PAUSE_UNTIL_PRESS}
+[gText_12PoofForgotMove]
+1, {PAUSE 15}2 y{PAUSE 15}… {PAUSE 15}… {PAUSE 15}… {PAUSE 15}{PLAY_SE SE_BALL_BOUNCE_1}¡puf!\p
+{STR_VAR_1} olvidó\n
+{STR_VAR_2}.\p
+Y…{PAUSE_UNTIL_PRESS}
+[gText_PkmnAlreadyKnows]
+{STR_VAR_1} ya conoce\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnHPRestoredByVar2]
+{STR_VAR_1} recuperó\n
+{STR_VAR_2} PS.{PAUSE_UNTIL_PRESS}
+[gText_PkmnCuredOfPoison]
+{STR_VAR_1} ya no está\n
+envenenado.{PAUSE_UNTIL_PRESS}
+[gText_PkmnCuredOfParalysis]
+{STR_VAR_1} ya no está\n
+paralizado.{PAUSE_UNTIL_PRESS}
+[gText_PkmnWokeUp2]
+{STR_VAR_1} se despertó.{PAUSE_UNTIL_PRESS}
+[gText_PkmnBurnHealed]
+{STR_VAR_1} se curó\n
+de la quemadura.{PAUSE_UNTIL_PRESS}
+[gText_PkmnFrostbiteHealed]
+{STR_VAR_1} se curó\n
+de la congelación.{PAUSE_UNTIL_PRESS}
+[gText_PkmnThawedOut]
+{STR_VAR_1} se descongeló.{PAUSE_UNTIL_PRESS}
+[gText_PPWasRestored]
+Se recuperaron los PP.{PAUSE_UNTIL_PRESS}
+[gText_PkmnBecameHealthy]
+{STR_VAR_1} está sano.{PAUSE_UNTIL_PRESS}
+[gText_MovesPPIncreased]
+Subieron los PP de\n
+{STR_VAR_1}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnElevatedToLvVar2]
+¡{STR_VAR_1} subió al\n
+nivel {STR_VAR_2}!
+[gText_PkmnGainedExp]
+¡{STR_VAR_1} ganó\n
+{STR_VAR_2} puntos de Exp.!{PAUSE_UNTIL_PRESS}
+[gText_PkmnGainedExpAndElevatedToLvVar3]
+¡{STR_VAR_1} ganó {STR_VAR_2} de Exp.\n
+y subió al nivel {STR_VAR_3}!
+[gText_PkmnBaseVar2StatIncreased]
+{STR_VAR_1} mejoró de base:\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnFriendlyBaseVar2Fell]
+{STR_VAR_1} es más amistoso.\n
+¡Bajó de base: {STR_VAR_2}!{PAUSE_UNTIL_PRESS}
+[gText_PkmnAdoresBaseVar2Fell]
+¡{STR_VAR_1} te adora!\n
+¡Bajó de base: {STR_VAR_2}!{PAUSE_UNTIL_PRESS}
+[gText_PkmnFriendlyBaseVar2CantFall]
+{STR_VAR_1} es más amistoso.\n
+No puede bajar más: {STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_PkmnSnappedOutOfConfusion]
+{STR_VAR_1} ya no está\n
+confuso.{PAUSE_UNTIL_PRESS}
+[gText_PkmnGotOverInfatuation]
+{STR_VAR_1} ya no está\n
+enamorado.{PAUSE_UNTIL_PRESS}
+[gText_PkmnTransformed]
+¡{STR_VAR_1} se transformó!{PAUSE_UNTIL_PRESS}
+[gText_ThrowAwayItem]
+¿Tiras esto?\n
+{STR_VAR_1}
+[gText_ItemThrownAway]
+Tiraste:\n
+{STR_VAR_1}.{PAUSE_UNTIL_PRESS}
+[gText_ChoosePokemon]
+Elige un Pokémon.
+[gText_ChoosePokemon2]
+Elige un Pokémon.
+[gText_MoveToWhere]
+¿Con quién lo cambias?
+[gText_TeachWhichPokemon]
+¿A quién se lo enseñas?
+[gText_UseOnWhichPokemon]
+¿Con quién lo usas?
+[gText_GiveToWhichPokemon]
+¿A quién se lo das?
+[gText_DoWhatWithPokemon]
+¿Qué hacer con {STR_VAR_1}?
+[gText_NothingToCut]
+No hay nada que cortar.
+[gText_CantSurfHere]
+Aquí no puedes surfear.
+[gText_AlreadySurfing]
+Ya estás surfeando.
+[gText_CantUseHere]
+Aquí no puedes usarlo.
+[gText_RestoreWhichMove]
+¿Qué movimiento recuperas?
+[gText_BoostPP]
+¿De qué movimiento subes los PP?
+[gText_DoWhatWithItem]
+¿Qué hacer con el objeto?
+[gText_DoWhatWithMail]
+¿Qué hacer con la carta?
+[gText_NoPokemonForBattle]
+¡No hay Pokémon para luchar!
+[gText_NotEnoughHp]
+No tiene bastantes PS…
+[gText_PokemonAreNeeded]
+Hacen falta {STR_VAR_1} Pokémon.
+[gText_PokemonCantBeSame]
+No puede haber Pokémon iguales.
+[gText_NoIdenticalHoldItems]
+No puede haber objetos iguales.
+[gText_CurrentIsTooFast]
+¡La corriente es muy fuerte!
+[gText_ChoosePokemonCancel]
+Elige un Pokémon.
+[gText_ChoosePokemonConfirm]
+Elige y confirma.
+[gText_SendWhichMonToPC]
+¿Cuál envías al PC?
+[gText_MoveItemWhere]
+¿A quién le pasas el objeto?
+[gText_XsYAnd]
+{STR_VAR_2} de {STR_VAR_1} y\n
+[gText_XsYWereSwapped]
+¡{STR_VAR_2} de {STR_VAR_1} se cambiaron!{PAUSE_UNTIL_PRESS}
+[gText_EnjoyCycling]
+¡A disfrutar de la bici!
+[gText_InUseAlready_PM]
+Ya se está usando.
+[gText_AlreadyHoldingOne]
+{STR_VAR_1} ya lleva:\n
+{STR_VAR_2}.
+[gText_WhichAppliance]
+¿Qué aparato\n
+pides?
+[gText_NoUse]
+No sirve.
+[gText_Able]
+Apto
+[gText_Able2]
+Apto
+[gText_NotAble]
+No apto
+[gText_Able3]
+¡Puede!
+[gText_NotAble2]
+No puede
+[gText_Learned]
+Ya lo sabe
+[gText_Have]
+Lo tiene
+[gText_DontHave]
+No lo tiene
+[gText_First_PM]
+Primero
+[gText_Second_PM]
+Segundo
+[gText_Third_PM]
+Tercero
+[gText_Fourth]
+Cuarto
+[gText_Fifth]
+Quinto
+[gText_PkmnCantParticipate]
+Ese Pokémon no puede participar.{PAUSE_UNTIL_PRESS}
+[gText_CancelParticipation]
+¿Cancelas la participación?
+[gText_CancelBattle]
+¿Cancelas el combate?
+[gText_ReturnToWaitingRoom]
+¿Vuelves a la sala de espera?
+[gText_CancelChallenge]
+¿Cancelas el desafío?
+[gText_EscapeFromHere]
+¿Quieres salir de aquí y volver a\n
+{STR_VAR_1}?
+[gText_ReturnToHealingSpot]
+¿Quieres volver al último sitio donde\n
+curaste, en {STR_VAR_1}?
+[gText_OnlyPkmnForBattle]
+Es tu único Pokémon\n
+para luchar.
+[gText_PkmnCantBeTradedNow]
+Ese Pokémon no se puede\n
+cambiar ahora.
+[gText_PkmnCantBeTraded]
+Ese Pokémon no se puede cambiar.
+[gText_EggCantBeTradedNow]
+Un Huevo no se puede cambiar ahora.
+[gText_OtherTrainersPkmnCantBeTraded]
+El Pokémon del otro Entrenador\n
+no se puede cambiar ahora.
+[gText_OtherTrainerCantAcceptPkmn]
+El otro Entrenador no puede\n
+aceptar ese Pokémon ahora.
+[gText_CantTradeWithTrainer]
+Ahora no puedes cambiar con\n
+ese Entrenador.
+[gText_NotPkmnOtherTrainerWants]
+No es del tipo que quiere\n
+el otro Entrenador.
+[gText_ThatIsntAnEgg]
+Eso no es un Huevo.
+[gText_YourPartysFull]
+¡Tu equipo está completo!{PAUSE_UNTIL_PRESS}

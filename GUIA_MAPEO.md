@@ -142,13 +142,17 @@ La estructura no cambia con la estación; cambia la piel.
 **Sakura** (cerezos sin verde): domina el rosado en dos tonos y uno mezclado sobre suelo rosa empolvado; contrasta el agua azul; el acento contado es el
 rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos en cuatro tiles: muchos bajo la copa, ninguno a 4 casillas. En el agua se juntan en la orilla.
 
+- **Una familia de colores por mapa.** Antes de pintar se eligen cinco: piedra, suelo, bosque, agua y acento, y todos se acercan entre sí. En la isla del faro:
+  crema, salvia, verde azulado, turquesa y rosa. Los colores de fábrica de la hoja, juntos y sin tocar, se ven chillones.
+
 ## 12. Costa
 
 - **Tres bandas:** acantilado, arena y mar. La arena sigue la pared y cambia de ancho entre 3 y 9 casillas; en algún tramo desaparece y la roca cae al agua.
 - **El fondo se ve:** dos escalones sumergidos, a unas 2 y 5 casillas de la costa, que copian su contorno. Es lo que da profundidad; sin ellos el mar es una mancha lisa.
 - Una bahía grande con entrante, un cabo con el hito y una cala pequeña al otro lado. El muelle nace en la arena y apunta al centro.
 - El mar ocupa 24-45 %. Árboles y hierba se cuentan sobre la tierra; la arena libre no cuenta como vacío, pero lleva una escena cada 10 casillas.
-- En verano el bosque necesita tres verdes (base, cálido y frío): con uno solo queda plano.
+- Bosque de dos tonos alternados de un mismo color. Tres verdes salpicados al azar hacen ruido (caleta del faro, rechazada).
+- **El hito manda desde el agua:** faro en una isla de dos o tres anillos, un puente a cada orilla y el muelle enfrente. Tierra firme, solo un marco.
 
 ## 13. Límites de la GBA
 
@@ -171,6 +175,8 @@ rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos e
 - [ ] Mirado al lado de la referencia y del mapa anterior: ¿es distinto?, ¿qué hace mejor el otro?
 - [ ] Lo nuevo que se aprendió, escrito aquí en su sección, y el caso en el historial.
 
+**No se entrega con nada en rojo.** Si falla el bosque o el relieve, no es un detalle: es el césped abierto otra vez. Se rehace el plano antes de enseñarlo.
+
 ## 15. Cuando un mapa no convence
 
 Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»). No se parcha: se diagnostica y se vuelve a empezar por el plano.
@@ -189,6 +195,7 @@ Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»
 
 De los jurados y votantes de Whack a Hack, PokéCommunity y Eevee Expo (enlaces en el historial §22).
 
+- Esto se suma **después** de la composición, nunca en su lugar: una alfombra tendida no salva un mapa vacío.
 - **Una situación por pantalla.** Al recortar cualquier trozo de 15 × 10 debe entenderse qué pasa ahí: alguien colgó una alfombra, la carga espera al barco.
 - **Se nota por dónde se pisa y por dónde no.** Dos aguas o dos suelos parecidos con distinto uso es la queja más repetida.
 - **Nada sin función:** un lago que no se usa, una cascada que no lleva a nada o un rincón sin premio restan. Pocos focos: uno grande y dos menores.

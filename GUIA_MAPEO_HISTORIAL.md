@@ -466,7 +466,7 @@ Sustituye al arroyo de los cerezos.
   que bajaba al agua; hierba pajiza que parecía tierra; anillos verdes bajo los árboles porque su verde es otro en cada fila de la hoja.
 - El suelo, la roca y la hierba son las piezas de la hoja recoloreadas; los pétalos sueltos son nuestros.
 
-## 22. La caleta del faro y los concursos (24 dic 2026)
+## 22. La caleta del faro y los concursos (24 dic 2026, rechazada: «aquí tuviste retroceso»)
 
 Boceto `previews/mapa/caleta_faro_boceto_1.png`, guion `tools/kuronia/valle/lighthouse_cove_sketch_1.py`. Primera costa.
 
@@ -478,3 +478,17 @@ Boceto `previews/mapa/caleta_faro_boceto_1.png`, guion `tools/kuronia/valle/ligh
 - PokéCommunity y Eevee Expo **no admiten contenido hecho con IA**: estos mapas no se pueden presentar ahí.
 - Fallos corregidos: dos playas inaccesibles (el nombre «orilla» se cortaba a 5 letras en la matriz), tendedero tapado por árboles, barril al filo de la roca.
 - Pendiente: el revisor pide roca u orilla en el 80 % de las pantallas y aquí falta un poco, por el bosque del oeste.
+
+## 23. La isla del faro (24 dic 2026)
+
+«No, aquí tuviste retroceso, fácil pierdes». Boceto `previews/mapa/isla_faro_boceto_2.png`, guion `tools/kuronia/valle/lighthouse_island_sketch_2.py`.
+
+| Qué fallaba en la caleta | Qué se hizo |
+|---|---|
+| Medio mapa era césped abierto con objetos encima | paredes en diagonal y bosque en los bordes; roca u orilla en 84 de cada 100 pantallas |
+| Nada mandaba: casa, huerto, faro y playa al mismo nivel | un solo protagonista, el faro, en lo alto de una isla con dos anillos de roca |
+| Tres verdes salpicados, arena amarilla y teja roja, todo vivo | una familia de cinco colores cercanos |
+| Mar en un rincón | el mar rodea la isla; fondo marino en dos escalones |
+
+- **Por qué pasó:** se aplicó lo de los concursos (escenas y objetos) antes que las ocho ideas de la sección 1, y se entregó con dos medidas en rojo.
+- Se parece en estructura a la isla del cerezo. La próxima composición tiene que ser otra.

@@ -156,7 +156,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Dibujadas por Claude (`tools/kuronia/valle/seaside_pieces.py`) | sombrillas, toallas, bote, boya, castillo, cubo, cangrejo, conchas, estrella, ondas, huellas, algas, piedritas | aprobadas con el mapa: «perfecto» (24 dic 2026) |
 | El mismo tileset | cabaña de tejado verde y casa rosa pequeña | **descartadas** en Villa Raíz («quita las 2 casas») |
-| «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; falta la licencia |
+| «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; públicos con créditos |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 
 Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

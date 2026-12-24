@@ -1,4 +1,4 @@
-# route103_layers.py (c_103.py) : Route 103 (approved sketch: clearing 1, wood 2) -> layers and collisions for the ROM. Seam with Oldale below: row 21 here, row -9 there.
+# c_103.py : Route 103 (approved sketch: clearing 1, wood 2) -> layers and collisions for the ROM. Seam with Oldale below: row 21 here, row -9 there.
 import sys,json,pickle,os; sys.path[:0]=['/tmp/kt']
 from ruta103 import *
 import ruta as Q, villa as V, cesped

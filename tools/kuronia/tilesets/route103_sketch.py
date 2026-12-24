@@ -38,11 +38,11 @@ else:                                                           # a wild hedge o
     LEDGE=[(x,11) for x in range(18,22)]
     sandR|=R_({7:[(15,20)],8:[(11,20)],9:[(9,16)]}); GRASS|=R_({9:[(17,18)],10:[(16,17)]})|R_({12:[(11,13)],13:[(14,17)]}); NUDO=dict(S=[(10,11),(13,11),(16,11)],B=[(11,11),(12,10),(14,11),(17,11)],R=[(9,11),(12,11),(15,11)])
 # --- the trodden ground: it goes where feet go (the way in, the wood's grass, the foot of the ledge, the landing, the berries), wide where people stop
-CAM=int(os.environ.get('CAM','1'))                              # 0 the first ribbon, 1 one worn way, 2 the same way with the lawn growing back over it in places
+CAM=int(os.environ.get('CAM','2'))                              # 0 the first ribbon, 1 one worn way, 2 the same way with the lawn growing back over it in places
 if CAM:
     sandR=R_({7:[(13,19)],8:[(9,20)],9:[(9,12),(17,21)],10:[(19,21)],12:[(8,10),(19,21)],13:[(8,11),(17,21)],14:[(9,20)],15:[(10,17)],16:[(11,14)],17:[(11,13)],18:[(12,13)],19:[(12,13)],20:[(11,13)],21:[(11,12)]})|{(x,y) for x in (11,12) for y in range(22,42)}
     sandR|=R_({8:[(49,52),(66,71)],9:[(48,54),(62,100)],10:[(46,57),(60,68),(72,100)],11:[(41,49),(55,62)],12:[(41,47),(57,60)]})
-    if CAM==2: sandR-=R_({7:[(13,14)],8:[(13,14)],14:[(15,16)],15:[(15,17)],18:[(11,13)],19:[(11,13)],10:[(53,54)],9:[(53,54)],11:[(61,62)]})|{(x,y) for x in range(61,65) for y in (8,9,10)}
+    if CAM==2: sandR-=R_({7:[(13,14)],8:[(13,14)],14:[(15,16)],15:[(15,17)],18:[(11,13)],19:[(11,13)],10:[(53,54)],9:[(53,54)],11:[(61,62)]})|{(x,y) for x in range(61,65) for y in (8,9,10)}|{(60,10),(13,20)}
     GRASS=(GRASS-R_({y:[(9,24)] for y in (12,13,16)})-R_({12:[(52,60)],13:[(52,56)]}))|R_({12:[(13,16)],13:[(13,15)],15:[(19,21)],16:[(16,20)]})|R_({12:[(50,54)],13:[(52,55)]})
     NUDO=dict(S=[(15,11),(12,12)],B=[(16,11),(15,10)],R=[(16,10)])
 # --- rock: rectangles, one over another -----------------------------------------------------------------------------------------
@@ -121,6 +121,7 @@ Q.BUR=([(20,6)] if EV=='A' else [])+[(10,7),(22,8),(14,18),(16,17),(44,8),(52,6)
 Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(48,7),(54,11),(20,13),(43,9),(61,5)],b=[(14,7),(17,6),(21,9),(12,12),(9,14),(52,7),(21,14),(28,1),(60,6)],w=[(14,10),(24,6),(50,8),(51,12),(46,9),(21,11)],r=[])
 Q.SLR=NUDO['S']+[p for p in Q.SLR if not(9<=p[0]<=24 and 9<=p[1]<=13)]; Q.BUR=NUDO['B']+Q.BUR; Q.ROR=NUDO['R']+Q.ROR; _b=set(LEDGE)|{p for l in NUDO.values() for p in l}|GRASS|sandR
 Q.FLR={k:[p for p in l if not(9<=p[0]<=24 and 9<=p[1]<=13)]+[p for p in v if p not in _b and p in OPEN] for (k,l),v in zip(Q.FLR.items(),([(20,13),(19,9)],[(21,9),(12,12)],[(14,9) if REP!=2 else (19,10),(22,13)],[]))}
+if CAM==2: Q.FLR['w'].append((62,9)); Q.FLR['b'].append((14,18))
 Q.LOG=([] if CAM else [(13,17)])+[(13,6),(54,9) if not CAM else (55,8)]; Q.STUMP=[(22,6),(42,14),(63,7)]; Q.SIGNS=[(10,16),(43,10)]
 if CAM: Q.SLR=[p for p in Q.SLR if p not in ((14,17),(13,18),(13,17),(57,8))]; Q.ROR=[p for p in Q.ROR if p not in ((13,17),(53,9))]+[(54,8)]; Q.BUR=[p for p in Q.BUR if p not in ((16,17),(14,18),(56,8))]
 BANCO=[]; BAYAS=[(49,6),(50,6),(51,6)]; CORTA=[(60,8)]; OBJ=[(29,2),(62,4)]

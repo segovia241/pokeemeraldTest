@@ -12,6 +12,6 @@ static const u16 *const sKuroniaRoute103_Water[] = {sKuroniaRoute103_Water0, sKu
 
 static const struct RemasterAnim sKuroniaRoute103Anims[] =
 {
-    {sKuroniaRoute103_Flower, ARRAY_COUNT(sKuroniaRoute103_Flower), 10, 494},
+    {sKuroniaRoute103_Flower, ARRAY_COUNT(sKuroniaRoute103_Flower), 14, 490},
     {sKuroniaRoute103_Water, ARRAY_COUNT(sKuroniaRoute103_Water), 8, 504},
 };

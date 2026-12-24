@@ -248,6 +248,7 @@ El pisoteo mata el pasto, compacta la tierra y la lluvia se lleva la capa oscura
 - Se ensanchan en cruces, carteles y orillas; el borde es irregular.
 - «Poco natural» [J, Ruta 103]: una cinta de 2 casillas de ancho fijo, tramos rectos de más de 8, esquinas en L o en T y puntas cortadas en seco.
   Va en diagonal de un destino a otro (entrada, hierba, pie de la repisa, orilla, bayas), cambia de ancho entre 2 y 5 y se corre 1 casilla cada pocas filas.
+- Elegido en la 103: el camino a trechos, con 2 o 3 casillas de césped entre manchas enteras de tierra; ninguna punta de 1 casilla.
 - El rastro de tierra rota con matas encogidas «se ve feo» [J]: se resuelve con piezas enteras, nunca con píxeles sueltos ni piezas reducidas.
 
 ## Fuentes

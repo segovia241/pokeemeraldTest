@@ -116,7 +116,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
 | Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
 | Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`); unido sin fundido con las Rutas 101 y 103 | Segundo piso del Centro; unión con la Ruta 102, que aún va con fundido |
-| Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 887 tiles, 597 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
+| Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102, Ciudad Petalia | Pendientes | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
@@ -126,6 +126,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
   - En un borde con fundido, el mapa sigue 7 casillas más allá del paso: si no, se ve el borde (mar o árboles) cortando el camino. En la 103 se
     alargó el dibujo; en la 110 el paso se movió 7 casillas hacia dentro.
   - El agua se anima tile a tile, solo los de azul liso con ondas. Hacerlo por casillas dejaba dientes donde se juntan el agua clara y la honda.
+  - Para rehacerla: `route103_all.sh`; volver los datos del juego a `4f86c943af` (antes de la 103) y pasar `ruta103_write.py`, que se usa una sola vez.
   - El agua va a la altura 1 y la tierra a la 3. Comprobarlo con el Surf de `probar.py`, que cruza de orilla a orilla.
 
 ## Tiles permitidos

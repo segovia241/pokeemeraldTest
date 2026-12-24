@@ -585,9 +585,10 @@ fuertes.
 Si tus POKéMON se hacen más fuertes,\n
 podrás llegar más lejos.
 [OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC]
-Ese PC del rincón lo puede usar\n
-cualquier ENTRENADOR POKéMON.\p
-O sea que tú también puedes usarlo.
+Los CENTROS ya no necesitan un PC.\n
+¡Ahora lo llevas contigo!\p
+Abre tu menú y pulsa SELECT para ver\n
+tus CAJAS POKéMON.
 [OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat]
 ¡Los CENTROS POKéMON son geniales!\p
 Puedes venir cuanto quieras y todo es\n

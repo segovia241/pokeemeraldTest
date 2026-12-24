@@ -846,7 +846,7 @@ KTr_es_218: @ OldaleTown_House2_Text_PokemonLevelUp
 KTr_es_219: @ OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon
 	.string "Si tus POKéMON se hacen más fuertes,\npodrás llegar más lejos.$"
 KTr_es_220: @ OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC
-	.string "Ese PC del rincón lo puede usar\ncualquier ENTRENADOR POKéMON.\pO sea que tú también puedes usarlo.$"
+	.string "Los CENTROS ya no necesitan un PC.\n¡Ahora lo llevas contigo!\pAbre tu menú y pulsa SELECT para ver\ntus CAJAS POKéMON.$"
 KTr_es_221: @ OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat
 	.string "¡Los CENTROS POKéMON son geniales!\pPuedes venir cuanto quieras y todo es\ngratis. ¡No hay de qué preocuparse!$"
 KTr_es_222: @ OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable

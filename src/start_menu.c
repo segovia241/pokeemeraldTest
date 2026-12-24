@@ -30,6 +30,7 @@
 #include "palette.h"
 #include "party_menu.h"
 #include "pokedex.h"
+#include "pokemon_storage_system.h"
 #include "pokenav.h"
 #include "safari_zone.h"
 #include "save.h"
@@ -128,6 +129,7 @@ static bool8 BattlePyramidRetireCallback(void);
 static bool8 HandleStartMenuInput(void);
 static bool8 HandleKuroniaPauseInput(void);
 static bool8 KuroniaPauseLeaveCallback(void);
+static bool8 StartMenuBoxesCallback(void);
 static bool8 KuroniaSaveCallback(void);
 static void OpenKuroniaPause(void);
 
@@ -840,6 +842,11 @@ static bool8 HandleKuroniaPauseInput(void)
         sKuroniaNext = sStartMenuItems[action].func.u8_void;
         gMenuCallback = KuroniaPauseLeaveCallback;
         return FALSE;
+    case KPAUSE_INPUT_BOXES:
+        PlaySE(SE_PC_LOGIN);
+        sKuroniaNext = StartMenuBoxesCallback;
+        gMenuCallback = KuroniaPauseLeaveCallback;
+        return FALSE;
     case KPAUSE_INPUT_CLOSE:
         HideStartMenu();
         return TRUE;
@@ -939,6 +946,22 @@ static bool8 StartMenuBagCallback(void)
         RemoveExtraStartMenuWindows();
         CleanupOverworldWindowsAndTilemaps();
         SetMainCallback2(CB2_BagMenuFromStartMenu); // Display bag menu
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+// SELECT on the pause menu: the PC's boxes, from anywhere
+static bool8 StartMenuBoxesCallback(void)
+{
+    if (!gPaletteFade.active)
+    {
+        PlayRainStoppingSoundEffect();
+        RemoveExtraStartMenuWindows();
+        CleanupOverworldWindowsAndTilemaps();
+        OpenPokemonStorageFromPauseMenu();
 
         return TRUE;
     }

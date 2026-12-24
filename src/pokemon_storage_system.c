@@ -567,6 +567,7 @@ EWRAM_DATA static struct ChooseBoxMenu *sChooseBoxMenu = NULL;
 EWRAM_DATA static struct PokemonStorageSystemData *sStorage = NULL;
 EWRAM_DATA static bool8 sInPartyMenu = 0;
 EWRAM_DATA static u8 sCurrentBoxOption = 0;
+EWRAM_DATA static bool8 sFromPauseMenu = FALSE;
 EWRAM_DATA static u8 sDepositBoxId = 0;
 EWRAM_DATA static u8 sWhichToReshow = 0;
 EWRAM_DATA static u8 sLastUsedBox = 0;
@@ -1652,6 +1653,7 @@ static void Task_PCMainMenu(u8 taskId)
         if (!gPaletteFade.active)
         {
             CleanupOverworldWindowsAndTilemaps();
+            sFromPauseMenu = FALSE;
             EnterPokeStorage(task->tInput);
             RemoveWindow(task->tWindowId);
             DestroyTask(taskId);
@@ -1703,6 +1705,12 @@ static void CreateMainMenu(u8 whichMenu, s16 *windowIdPtr)
 
 static void CB2_ExitPokeStorage(void)
 {
+    if (sFromPauseMenu)
+    {
+        sFromPauseMenu = FALSE;
+        SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
+        return;
+    }
     sPreviousBoxOption = GetCurrentBoxOption();
     gFieldCallback = FieldTask_ReturnToPcMenu;
     SetMainCallback2(CB2_ReturnToField);
@@ -2036,6 +2044,13 @@ static void EnterPokeStorage(u8 boxOption)
         sLastUsedBox = StorageGetCurrentBox();
         SetMainCallback2(CB2_PokeStorage);
     }
+}
+
+// SELECT on the pause menu (start_menu.c): straight to organizing the boxes; leaving them goes back to that menu.
+void OpenPokemonStorageFromPauseMenu(void)
+{
+    sFromPauseMenu = TRUE;
+    EnterPokeStorage(OPTION_MOVE_MONS);
 }
 
 static void CB2_ReturnToPokeStorage(void)
@@ -3674,6 +3689,12 @@ static void Task_OnCloseBoxPressed(u8 taskId)
         {
             SetPokeStorageTask(Task_CloseBoxWhileHoldingItem);
         }
+        else if (sFromPauseMenu)
+        {
+            // Opened by the shortcut: out as fast as in, without the question
+            PlaySE(SE_PC_OFF);
+            sStorage->state = 3;
+        }
         else
         {
             PlaySE(SE_SELECT);
@@ -3751,6 +3772,12 @@ static void Task_OnBPressed(u8 taskId)
         else if (IsMovingItem())
         {
             SetPokeStorageTask(Task_CloseBoxWhileHoldingItem);
+        }
+        else if (sFromPauseMenu)
+        {
+            // Opened by the shortcut: out as fast as in, without the question
+            PlaySE(SE_PC_OFF);
+            sStorage->state = 3;
         }
         else
         {

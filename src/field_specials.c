@@ -1035,8 +1035,7 @@ static bool32 IsBuildingPCTileFrlg(u32 tileId)
 static bool32 HasKuroniaPC(void)
 {
     return gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHouseBlue
-        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink
-        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaPokemonCenter;
+        || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaHousePink;
 }
 
 // These rooms' computer is two metatiles tall: its screen is in the upper one.

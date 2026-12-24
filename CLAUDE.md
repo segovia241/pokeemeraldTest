@@ -147,7 +147,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 |---|---|---|
 | Título, menú principal, idioma | hecho | `kuronia_main_menu.c`, `kuronia_lang.c` |
 | Combate (barras, estados) | hecho | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
-| Menú de pausa (carrusel) | hecho | `kuronia_pause.c` |
+| Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
 | Menú de equipo (diagonal) | hecho | `kuronia_party.c` + `party_menu.c` |
@@ -167,7 +167,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 
 En la ROM está activa la versión «grafito» (`pokemon_storage_system.c` revestido, `tools/kuronia/box_screen.py`):
 panel izquierdo, bandeja del equipo 2×3, flecha 16×16 como la de BW2, 16 fondos de Kuronia de 21×18 tiles. Probado:
-mover cursor, cambiar caja, abrir equipo, menús, coger. **Sin probar:** soltar, depositar, retirar, liberar,
+mover cursor, cambiar caja, abrir equipo, menús, coger. Mover del equipo a la caja y retirar también. **Sin probar:** liberar,
 selección múltiple, modo objetos. Fallo conocido: al volver del teclado el panel sale vacío hasta mover el cursor.
 
 Joaquin no quedó conforme: quiere **romper la estructura clásica**. Lo que dijo que le importa: ver bien la caja

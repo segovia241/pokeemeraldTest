@@ -1,5 +1,5 @@
 """Oldale's four rooms into the game, from the drawings of oldale_interiors.py: one tileset pair and one layout each. Run from the root of the repository.
-Metatiles 4 to 7 of the Center are its computer, off and lit, as in Littleroot's houses (METATILE_KuroniaHouse_PC_*). `--declara` adds the C and JSON entries (once)."""
+The Center has no computer: SELECT on the pause menu opens the boxes. `--declara` adds the C and JSON entries (once)."""
 import sys,os,json,re,struct; sys.path[:0]=['tools/kuronia/tilesets','/tmp/kt']
 sys.modules['boceto7']=__import__('littleroot_interiors_v7')
 import oldale_interiors as d, littleroot_interiors_rom as R, numpy as np
@@ -9,17 +9,12 @@ CUARTOS=dict(roja=('KuroniaOldaleRed','kuronia_oldale_red','OldaleTown_House1','
 fila=lambda y,*xs:[(x,y) for x in xs]
 MB=dict(roja={**dict.fromkeys(fila(2,8),'MB_BOOKSHELF'),(5,1):'MB_TRASH_CAN'},
  azul={**dict.fromkeys(fila(2,0,1,2)+[(10,1)],'MB_BOOKSHELF'),(6,8):'MB_TRASH_CAN'},
- centro={**dict.fromkeys(fila(3,*range(4,11)),'MB_COUNTER'),**dict.fromkeys(fila(6,0,1),'MB_POKEMON_CENTER_BOOKSHELF'),**dict.fromkeys(fila(2,1,2),'MB_NON_ANIMATED_DOOR')},
+ centro={**dict.fromkeys(fila(3,*range(4,11)),'MB_COUNTER'),**dict.fromkeys(fila(6,0,1)+fila(2,12,13),'MB_POKEMON_CENTER_BOOKSHELF'),**dict.fromkeys(fila(2,1,2),'MB_NON_ANIMATED_DOOR')},
  tienda={**dict.fromkeys(fila(3,*range(5)),'MB_COUNTER'),**dict.fromkeys(fila(1,*range(5,11))+fila(4,*range(6,10))+fila(6,*range(6,10)),'MB_SHOP_SHELF')})
 def cocina(k):
     f,_,sal=d.S_[k]; z=f(); c=z.capas(); e=R.Edificio(); fijo={}; B={**MB[k],**dict.fromkeys(sal,'MB_SOUTH_ARROW_WARP')}
     F=[(np.zeros((16,16),int),np.full((16,16),R.T),0)]; e.fijos=1
     if k=='tienda': e.npal=12
-    if k=='centro':
-        o=d.Y['pc']; d.Y['pc']=v7.encender(o); cn=f().capas(); d.Y['pc']=o; F+=F*3
-        for on in (c,cn):
-            for y in (0,1): F.append(e.cell(*on,12,y)+('MB_PC' if y else 0,))
-        e.fijos=8; fijo={(12,0):4,(12,1):5}
     e.cel=F[:]; ref={}
     for y in range(z.h):
         for x in range(z.w):

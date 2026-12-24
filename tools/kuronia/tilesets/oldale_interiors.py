@@ -47,7 +47,7 @@ def centro():
     z.cuelga(X['mapita'],3.1,.2); z.cuelga(Y['pantalla'],7,.35)
     z.pon(Y['sube'],0,2,3); z.pon(Y['cura'],5,2,2,1,dy=-3); z.pon(L_['cajon'],4,2); z.pon(L_['cajon'],10,2); z.pon(Y['cabina'],8,1,2) if 0 else None
     z.pon(larga(7),4,3,7); z.pon(X['flor'],4,3,dy=-11,choca=False); z.pon(Y['caja'],9,3,dy=-9,choca=False)
-    z.pon(Y['pc'],12,1,2); z.pon(C['planta'],3,2)
+    z.pon(L_['lib1'],12,2); z.pon(L_['lib2'],13,2); z.pon(C['planta'],3,2)
     z.alf(C['alfroja'],10,5,4,3); z.pon(Y['rojo_i'],10,7,1,2); z.pon(Y['rojo_d'],13,7,1,2); z.pon(D['mesita'],11,5,2); z.pon(X['libro'],11,5,2,dy=-9,choca=False)
     z.pon(L_['lib1'],0,6); z.pon(L_['lib2'],1,6); z.pon(C['felpudo'],6,8,2,choca=False); z.pon(C['planta'],0,8); z.pon(C['planta'],13,8); return z
 def tienda():

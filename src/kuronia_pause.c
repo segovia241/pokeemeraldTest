@@ -678,13 +678,32 @@ static bool32 BuildCard(void)
 
 static void DrawBar(void)
 {
+    static const u8 sText_Select[] = _("SELECT");
+    static const u8 sText_PC[] = _("PC");
     u32 win = sPause->barWindow;
+    s32 x, w, right = 240;
     u8 text[32];
 
     FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
     KuroniaFillRect(win, C_ACCENT, 0, 0, 240, 1);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
-    Print(win, FONT_NARROW, (240 - GetStringWidth(FONT_NARROW, text, 0)) / 2, 0, C_WHITE, 0, text);
+    // The shortcut to the boxes at the right end: a key and what it opens.
+    if (FlagGet(FLAG_SYS_POKEMON_GET))
+    {
+        w = GetStringWidth(FONT_SMALL_NARROW, sText_Select, 0) + 6;
+        right = 240 - 5 - GetStringWidth(FONT_SMALL_NARROW, sText_PC, 0) - 4 - w;
+        KuroniaFillRect(win, C_EDGE, right + 1, 2, w - 2, 12);
+        KuroniaFillRect(win, C_EDGE, right, 3, w, 10);
+        KuroniaFillRect(win, C_KEY, right + 1, 3, w - 2, 10);
+        Print(win, FONT_SMALL_NARROW, right + 3, 0, C_WHITE, 0, sText_Select);
+        Print(win, FONT_SMALL_NARROW, right + w + 4, 0, C_EXP, 0, sText_PC);
+    }
+    // The place's name in the middle, or as near to it as the shortcut lets it.
+    w = GetStringWidth(FONT_NARROW, text, 0);
+    x = (240 - w) / 2;
+    if (x + w > right - 6)
+        x = right - 6 - w;
+    Print(win, FONT_NARROW, x < 2 ? 2 : x, 0, C_WHITE, 0, text);
     PutWindowTilemap(win);
     CopyWindowToVram(win, COPYWIN_FULL);
 }
@@ -1200,6 +1219,8 @@ u32 KuroniaPause_Input(void)
         return KPAUSE_INPUT_CHOSE;
     if (JOY_NEW(B_BUTTON | START_BUTTON))
         return KPAUSE_INPUT_CLOSE;
+    if (JOY_NEW(SELECT_BUTTON) && FlagGet(FLAG_SYS_POKEMON_GET))
+        return KPAUSE_INPUT_BOXES;
     return KPAUSE_INPUT_NONE;
 }
 

@@ -159,17 +159,13 @@ def curar():
         n = n + 1 if G.libre() else 0
         if n > 60 and i > 700: return
     raise Fallo('no termina')
-def computadora():
-    pon('OldaleTown_PokemonCenter_1F', 12, 2); G.run(4, K['U']); G.run(20); G.run(3, K['A']); G.run(150)
-    if G.libre(): raise Fallo('no enciende')
-    G.foto().save('/tmp/ref/pc_on.png'); G.habla(); G.run(30); G.foto().save('/tmp/ref/pc_off.png')
 def escalera(x):
     pon('OldaleTown_PokemonCenter_1F', x, 3); cambia_mapa('U', 'OldaleTown_PokemonCenter_2F'); G.run(60); G.foto().save('/tmp/ref/piso2.png'); G.paso('R'); es(G.libre(), True, 'control arriba')
     cambia_mapa('L', 'OldaleTown_PokemonCenter_1F'); G.run(60); es(G.libre(), True, 'control abajo'); es(G.donde()[1], (1, 3), 'baja a')
 def salir(m, x, y, i):
     pon(m, x, y - 1); cambia_mapa('D', 'OldaleTown'); q = O1.j['warp_events'][i]; es(G.donde()[1], (q['x'], q['y'] + 1), 'sale a')
 C1, T1, H1, H2 = ('OldaleTown_' + k for k in ('PokemonCenter_1F', 'Mart', 'House1', 'House2'))
-for n, q in (('caballero', (C1, 3, 6, 'U')), ('chico', (C1, 11, 8, 'U')), ('chica', (C1, 3, 8, 'U')), ('estante centro', (C1, 0, 7, 'U')), ('vendedor', (T1, 1, 4, 'U')), ('chica tienda', (T1, 5, 6, 'U')), ('chico tienda', (T1, 10, 4, 'U')), ('estante tienda', (T1, 7, 2, 'U')), ('mesa tienda', (T1, 8, 7, 'U')),
+for n, q in (('caballero', (C1, 3, 6, 'U')), ('chico', (C1, 11, 8, 'U')), ('chica', (C1, 3, 8, 'U')), ('estante centro', (C1, 0, 7, 'U')), ('libreros nuevos', (C1, 12, 3, 'U')), ('vendedor', (T1, 1, 4, 'U')), ('chica tienda', (T1, 5, 6, 'U')), ('chico tienda', (T1, 10, 4, 'U')), ('estante tienda', (T1, 7, 2, 'U')), ('mesa tienda', (T1, 8, 7, 'U')),
              ('madre', (H2, 4, 5, 'U')), ('hijo', (H2, 7, 5, 'U')), ('libros azul', (H2, 1, 3, 'U')), ('basurero', (H1, 5, 2, 'U'))): T['escaso interior ' + n] = (habla_con, *q)
 def centro_viejo():
     """healing ends in the Centers that are still Emerald's too"""
@@ -179,10 +175,15 @@ def centro_viejo():
         if n > 60 and i > 700: return
     raise Fallo('no termina')
 T['curar en Ciudad Petalia'] = (centro_viejo,)
-T['escaso interior curar'] = (curar,); T['escaso interior computadora'] = (computadora,)
+T['escaso interior curar'] = (curar,);
 for x in (1, 2): T[f'escaso interior escalera {x}'] = (escalera, x)
 for i, (m, c) in enumerate(((H1, ((5, 8), (6, 8))), (H2, ((3, 8), (4, 8))), (C1, ((6, 8), (7, 8))), (T1, ((3, 7), (4, 7))))):
     for x, y in c: T[f'escaso interior salir {m[11:]} {x}'] = (salir, m, x, y, i)
+def cajas(m, x, y):
+    """SELECT on the pause menu opens the boxes; B goes back to the menu and to the map"""
+    pon(m, x, y); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), False, 'sigue en el mapa'); G.run(4, K['B']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'de vuelta en el menu')
+    G.run(4, K['B']); G.run(60); es((G.libre(), G.donde()[1]), (True, (x, y)), 'de vuelta en el mapa'); G.paso('U'); es(G.donde()[1], (x, y - 1), 'camina')
+for n, q in (('pueblo', ('OldaleTown', 18, 23)), ('ruta', ('Route101', 18, 4)), ('centro', ('OldaleTown_PokemonCenter_1F', 7, 6)), ('casa', ('LittlerootTown_BrendansHouse_1F', 8, 6))): T['cajas desde ' + n] = (cajas, *q)
 def corre(n):
     global G
     t = time.time(); m = ''

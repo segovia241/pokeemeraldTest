@@ -49,7 +49,7 @@ OT TownSign|PUEBLO ESCASO^“Donde todo empieza con poco.”
 OT_ House1_Text_LeftPokemonGoesOutFirst|Al empezar un combate sale primero el POKéMON que está a la izquierda de la lista.|Cuando tengas más POKéMON, prueba cambiar el orden de tu equipo.|Puede darte ventaja.
 OT_ House2_Text_PokemonLevelUp|Los POKéMON que combaten acaban subiendo de nivel y se hacen más fuertes.
 OT_ House2_Text_YoullGoFurtherWithStrongPokemon|Si tus POKéMON se hacen más fuertes, podrás llegar más lejos.
-OT_ PokemonCenter_1F_Text_TrainersCanUsePC|Ese PC del rincón lo puede usar cualquier ENTRENADOR POKéMON.|O sea que tú también puedes usarlo.
+OT_ PokemonCenter_1F_Text_TrainersCanUsePC|Los CENTROS ya no necesitan un PC. ¡Ahora lo llevas contigo!|Abre tu menú y pulsa SELECT para ver tus CAJAS POKéMON.
 OT_ PokemonCenter_1F_Text_PokemonCentersAreGreat|¡Los CENTROS POKéMON son geniales!|Puedes venir cuanto quieras y todo es gratis. ¡No hay de qué preocuparse!
 OT_ PokemonCenter_1F_Text_WirelessClubNotAvailable|Hace poco abrieron el CLUB INALÁMBRICO POKéMON en el piso de arriba.|Pero dicen que aún lo están ajustando.
 OT_ PokemonCenter_1F_Text_TradedInWirelessClub|Hace poco abrieron el CLUB INALÁMBRICO POKéMON en el piso de arriba.|Yo ya intercambié POKéMON allí.

@@ -70,6 +70,10 @@ Si no convence, varias alternativas numeradas en una hoja y que elija.
   (punto de curación y vuelo), otros guiones que coloquen al jugador ahí.
 - [ ] Puertas animadas: casilla con comportamiento de puerta, dibujos en `graphics/door_anims/` y entrada en
   `src/field_door.c`. Sin eso, la puerta no se abre a la vista.
+- [ ] Unión sin corte entre mapas con tilesets propios (como Villa Raíz ↔ Ruta 101 ↔ Pueblo Escaso):
+      los tres comparten las primeras 4 paletas, 147 tiles y 75 metatiles (`tools/kuronia/tilesets/mundo.py`), y las 6
+      filas a cada lado de la unión usan solo esos. Los árboles siguen de un mapa a otro. El juego cambia el primario al
+      cruzar (`LoadMapFromCameraTransition`) y redibuja la vista (`CameraUpdate`). Probar con `probar.py union vista`.
 - [ ] Uniones: dos mapas con el mismo primario pueden ir por conexión, sin corte. Con un vecino sin rehacer, entrada (warp)
   con comportamiento de flecha (0x64 norte, 0x65 sur) hasta que le toque.
 - [ ] Cada hueco nuevo junto a una salida puede dejar saltarse un disparador: comprobar que cierran todo el ancho.
@@ -108,8 +112,8 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Mapa | Estado | Falta |
 |---|---|---|
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
-| Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | Unión sin corte con los dos pueblos |
-| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores; flores animadas; uniones sin corte; césped de Villa Raíz y Ruta 101 distinto |
+| Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
+| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores (boceto hecho); unión con las Rutas 102 y 103, que aún va con fundido |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,

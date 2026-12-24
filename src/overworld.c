@@ -885,6 +885,8 @@ bool8 SetDiveWarpDive(u16 x, u16 y)
 
 void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
 {
+    const struct Tileset *lastPrimary = gMapHeader.mapLayout->primaryTileset;
+
     SetWarpDestination(mapGroup, mapNum, WARP_ID_NONE, -1, -1);
 
     // Dont transition map music between BF Outside West/East
@@ -913,6 +915,15 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     Overworld_ClearSavedMusic();
     RunOnTransitionMapScript();
     InitMap();
+    if (gMapHeader.mapLayout->primaryTileset != lastPrimary)
+    {
+        // Littleroot, Route 101 and Oldale each have a primary tileset of their own. Their first palettes, tiles and
+        // metatiles are the same, and nothing else is drawn within sight of a seam, so the change does not show.
+        CopyPrimaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
+        LoadPrimaryTilesetPaletteSkipFaded(gMapHeader.mapLayout);
+        ApplyWeatherColorMapToPals(0, GetNumPalsInPrimary(gMapHeader.mapLayout));
+        InitTilesetAnimations();
+    }
     CopySecondaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
     LoadSecondaryTilesetPalette(gMapHeader.mapLayout, TRUE); // skip copying to Faded, gamma shift will take care of it
 

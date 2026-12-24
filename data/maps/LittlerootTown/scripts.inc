@@ -78,17 +78,17 @@ LittlerootTown_EventScript_SetExitedHouseAfterLatiSSTicketEvent::
 	return
 
 LittlerootTown_EventScript_MoveMomToMaysDoor::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 13
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 12
 	return
 
 LittlerootTown_EventScript_SetTwinPos::
 	goto_if_eq VAR_LITTLEROOT_TOWN_STATE, 0, LittlerootTown_EventScript_SetTwinGuardingRoutePos
-	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 17, 6
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 17, 5
 	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_FACE_UP
 	return
 
 LittlerootTown_EventScript_SetTwinGuardingRoutePos::
-	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 19, 8
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 19, 7
 	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_FACE_DOWN
 	return
 
@@ -101,11 +101,11 @@ LittlerootTown_EventScript_SetMomStandingInFrontOfDoorPos::
 	return
 
 LittlerootTown_EventScript_SetMomInFrontOfDoorMale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 12, 12
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 12, 11
 	return
 
 LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 13
 	return
 
 LittlerootTown_OnFrame:
@@ -117,7 +117,7 @@ LittlerootTown_OnFrame:
 LittlerootTown_EventScript_StepOffTruckMale::
 	lockall
 	setvar VAR_0x8004, 12
-	setvar VAR_0x8005, 11
+	setvar VAR_0x8005, 10
 	call LittlerootTown_EventScript_GoInsideWithMom
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 11, 8
@@ -128,7 +128,7 @@ LittlerootTown_EventScript_StepOffTruckMale::
 LittlerootTown_EventScript_StepOffTruckFemale::
 	lockall
 	setvar VAR_0x8004, 26
-	setvar VAR_0x8005, 13
+	setvar VAR_0x8005, 12
 	call LittlerootTown_EventScript_GoInsideWithMom
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 10
@@ -241,13 +241,13 @@ LittlerootTown_EventScript_SetRivalBirchPosForDexUpgrade::
 	end
 
 LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeMale::
-	setobjectxy LOCALID_LITTLEROOT_RIVAL, 13, 14
-	setobjectxy LOCALID_LITTLEROOT_BIRCH, 12, 14
+	setobjectxy LOCALID_LITTLEROOT_RIVAL, 13, 13
+	setobjectxy LOCALID_LITTLEROOT_BIRCH, 12, 13
 	end
 
 LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale::
-	setobjectxy LOCALID_LITTLEROOT_RIVAL, 25, 16
-	setobjectxy LOCALID_LITTLEROOT_BIRCH, 26, 16
+	setobjectxy LOCALID_LITTLEROOT_RIVAL, 25, 15
+	setobjectxy LOCALID_LITTLEROOT_BIRCH, 26, 15
 	end
 
 LittlerootTown_EventScript_Lotad::
@@ -493,18 +493,18 @@ LittlerootTown_EventScript_PlayersHouseSignFemale::
 LittlerootTown_EventScript_GiveRunningShoesTrigger0::
 	lockall
 	setvar VAR_0x8008, 0
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 17, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 17, 13
 	addobject LOCALID_LITTLEROOT_MOM
-	setobjectxy LOCALID_LITTLEROOT_MOM, 17, 14
+	setobjectxy LOCALID_LITTLEROOT_MOM, 17, 13
 	goto LittlerootTown_EventScript_GiveRunningShoesTrigger
 	end
 
 LittlerootTown_EventScript_GiveRunningShoesTrigger1::
 	lockall
 	setvar VAR_0x8008, 1
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 18, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 18, 13
 	addobject LOCALID_LITTLEROOT_MOM
-	setobjectxy LOCALID_LITTLEROOT_MOM, 18, 14
+	setobjectxy LOCALID_LITTLEROOT_MOM, 18, 13
 	goto LittlerootTown_EventScript_GiveRunningShoesTrigger
 	end
 
@@ -553,12 +553,12 @@ LittlerootTown_EventScript_GiveRunningShoesTrigger::
 
 LittlerootTown_EventScript_SetHomeDoorCoordsMale::
 	setvar VAR_0x8009, 12
-	setvar VAR_0x800A, 11
+	setvar VAR_0x800A, 10
 	return
 
 LittlerootTown_EventScript_SetHomeDoorCoordsFemale::
 	setvar VAR_0x8009, 26
-	setvar VAR_0x800A, 13
+	setvar VAR_0x800A, 12
 	return
 
 LittlerootTown_EventScript_MomNoticePlayerMale::
@@ -574,9 +574,9 @@ LittlerootTown_EventScript_MomNoticePlayerFemale::
 
 @ May's house is too far to the right for Mom to be there when the player goes north.
 LittlerootTown_EventScript_BringMomNearFemale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 27, 16
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 27, 15
 	addobject LOCALID_LITTLEROOT_MOM
-	setobjectxy LOCALID_LITTLEROOT_MOM, 27, 16
+	setobjectxy LOCALID_LITTLEROOT_MOM, 27, 15
 	return
 
 LittlerootTown_EventScript_MomApproachPlayerMale::

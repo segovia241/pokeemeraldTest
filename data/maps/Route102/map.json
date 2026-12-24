@@ -145,14 +145,14 @@
       "y": 10,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "8"
+      "dest_warp_id": "6"
     },
     {
       "x": 49,
       "y": 11,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "9"
+      "dest_warp_id": "7"
     }
   ],
   "coord_events": [],

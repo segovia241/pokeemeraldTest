@@ -296,28 +296,28 @@
       "y": 21,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "6"
+      "dest_warp_id": "4"
     },
     {
       "x": 9,
       "y": 21,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "6"
+      "dest_warp_id": "4"
     },
     {
       "x": 10,
       "y": 21,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "7"
+      "dest_warp_id": "5"
     },
     {
       "x": 11,
       "y": 21,
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN",
-      "dest_warp_id": "7"
+      "dest_warp_id": "5"
     }
   ],
   "coord_events": [],

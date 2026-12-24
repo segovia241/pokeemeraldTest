@@ -85,7 +85,7 @@ python3 <repo>/tools/kuronia/emu/big.py 0 1 2 /tmp/hoja.png   # une las capturas
 
 `tp.py ENTRADA.sav SALIDA.sav grupo mapa x y`: hace que "Continuar" empiece en ese punto del mapa (usa el
 "continue warp" del propio juego), para no repetir el recorrido en cada prueba. Villa Raíz = `0 9`, coordenadas de mapa
-(= boceto + (8,5)). Los guardados con el camión visible lo siguen teniendo hasta entrar y salir de una casa.
+(= boceto + (8,4)). Los guardados con el camión visible lo siguen teniendo hasta entrar y salir de una casa.
 
 Teclas, separadas por comas: `U D L R` cruceta, `A`, `B`, `S` Start, `K` Return, `E` Select, `wN` esperar N s,
 `!` captura (`m4/u00.png`, `u01`…). El segundo argumento son los segundos de espera al arrancar.
@@ -209,3 +209,9 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 - Nombrar siempre el archivo de la hoja (`previews/menu/...png`) y enviarlo como archivo.
 - Decir el hash del commit y si hubo push.
 - Acabar con **una** pregunta concreta de qué sigue o qué aprueba.
+
+### Mapas unidos sin fundido
+
+Villa Raíz, Ruta 101 y Pueblo Escaso van por conexión. Los tres se escriben juntos con `tools/kuronia/tilesets/mundo_write.py`
+(reemplaza a `littleroot_write.py`, `route101_write.py` y `oldale2_write.py`): no regenerar uno solo, porque comparten
+las primeras paletas, tiles y metatiles. Las Rutas 102 y 103 siguen siendo de Emerald y entran con fundido.

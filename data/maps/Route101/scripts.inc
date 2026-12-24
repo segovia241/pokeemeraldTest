@@ -14,16 +14,15 @@ Route101_OnFrame:
 Route101_EventScript_HideMapNamePopup::
 	setflag FLAG_HIDE_MAP_NAME_POPUP
 	setvar VAR_ROUTE101_STATE, 1
-	@ The player now arrives by warp, standing on the cell whose step trigger started the rescue
-	goto Route101_EventScript_StartBirchRescue
+	end
 
 Route101_EventScript_StartBirchRescue::
 	lockall
 	playbgm MUS_HELP, TRUE
 	msgbox Route101_Text_HelpMe, MSGBOX_DEFAULT
 	closemessage
-	setobjectxy LOCALID_ROUTE101_BIRCH, 13, 21
-	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 13, 20
+	setobjectxy LOCALID_ROUTE101_BIRCH, 13, 18
+	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 13, 17
 	applymovement LOCALID_PLAYER, Route101_Movement_EnterScene
 	applymovement LOCALID_ROUTE101_BIRCH, Route101_Movement_BirchRunAway1
 	applymovement LOCALID_ROUTE101_ZIGZAGOON, Route101_Movement_ZigzagoonChase1
@@ -264,7 +263,7 @@ Route101_EventScript_BirchsBag::
 	setflag FLAG_RESCUED_BIRCH
 	fadescreen FADE_TO_BLACK
 	removeobject LOCALID_ROUTE101_ZIGZAGOON
-	setobjectxy LOCALID_PLAYER, 12, 23
+	setobjectxy LOCALID_PLAYER, 12, 20
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	special ChooseStarter

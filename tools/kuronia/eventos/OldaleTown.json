@@ -13,8 +13,6 @@
   "OLDALE_TOWN_HOUSE2 0": [12, 24],
   "OLDALE_TOWN_POKEMON_CENTER_1F 0": [25, 22],
   "OLDALE_TOWN_MART 0": [15, 13],
-  "ROUTE101 2": [18, 29],
-  "ROUTE101 3": [19, 29],
   "ROUTE103 2": [21, 6],
   "ROUTE103 3": [22, 6],
   "ROUTE102 0": [7, 18],
@@ -32,5 +30,9 @@
   "ShowPokemonCenterSign": [24, 22],
   "ShowPokemonCenterSign b": [26, 22]
  },
- "guion": []
+ "guion": [],
+ "union sur": [
+  [18, 33],
+  [19, 33]
+ ]
 }

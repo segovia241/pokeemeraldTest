@@ -1,34 +1,32 @@
 {
  "objetos": {
-  "gemela": [24, 18],
-  "gordo": [23, 22],
-  "chico": [20, 25],
-  "mama": [12, 11],
-  "camion Bruno": [9, 14],
-  "camion Aura": [23, 16],
-  "rival": [25, 16],
-  "Abedul": [26, 16],
-  "cientifico de prueba": [14, 23],
-  "Lotad 1": [18, 20],
-  "Lotad 2": [19, 17],
-  "Surskit": [18, 23],
-  "Taillow 1": [14, 15],
-  "Taillow 2": [9, 15],
-  "Skitty": [27, 17],
-  "Zigzagoon": [16, 24],
-  "Beautifly": [23, 13]
+  "gemela": [24, 17],
+  "gordo": [23, 21],
+  "chico": [20, 24],
+  "mama": [12, 10],
+  "camion Bruno": [9, 13],
+  "camion Aura": [23, 15],
+  "rival": [25, 15],
+  "Abedul": [26, 15],
+  "cientifico de prueba": [14, 22],
+  "Lotad 1": [18, 19],
+  "Lotad 2": [19, 16],
+  "Surskit": [18, 22],
+  "Taillow 1": [14, 14],
+  "Taillow 2": [9, 14],
+  "Skitty": [27, 16],
+  "Zigzagoon": [16, 23],
+  "Beautifly": [23, 12]
  },
  "puertas": {
-  "casa de Aura": [26, 13],
-  "casa de Bruno": [12, 11],
-  "laboratorio": [13, 21],
-  "norte izq": [17, 5],
-  "norte der": [18, 5]
+  "casa de Aura": [26, 12],
+  "casa de Bruno": [12, 10],
+  "laboratorio": [13, 20]
  },
  "disparadores": {
-  "gemela izq": [17, 6],
-  "gemela der": [18, 6],
-  "gemela pide ayuda": [18, 6],
+  "gemela izq": [17, 5],
+  "gemela der": [18, 5],
+  "gemela pide ayuda": [18, 5],
   "zapatillas 4": "ver zapatillas",
   "zapatillas 5": "ver zapatillas",
   "zapatillas 2": "ver zapatillas",
@@ -37,119 +35,123 @@
   "zapatillas 1": "ver zapatillas"
  },
  "letreros": {
-  "pueblo": [20, 13],
-  "laboratorio": [11, 22],
-  "buzon Bruno": [10, 13],
-  "buzon Aura": [24, 15]
+  "pueblo": [20, 12],
+  "laboratorio": [11, 21],
+  "buzon Bruno": [10, 12],
+  "buzon Aura": [24, 14]
  },
  "guion": [
   {
    "guion": "LittlerootTown_EventScript_MoveMomToMaysDoor",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [26, 13]
+   "en": [26, 12]
   },
   {
    "guion": "LittlerootTown_EventScript_SetTwinPos",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_TWIN",
-   "en": [17, 6]
+   "en": [17, 5]
   },
   {
    "guion": "LittlerootTown_EventScript_SetTwinGuardingRoutePos",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_TWIN",
-   "en": [19, 8]
+   "en": [19, 7]
   },
   {
    "guion": "LittlerootTown_EventScript_SetMomInFrontOfDoorMale",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [12, 12]
+   "en": [12, 11]
   },
   {
    "guion": "LittlerootTown_EventScript_SetMomInFrontOfDoorFemale",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [26, 14]
+   "en": [26, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeMale",
    "orden": "setobjectxy LOCALID_LITTLEROOT_RIVAL",
-   "en": [13, 14]
+   "en": [13, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeMale",
    "orden": "setobjectxy LOCALID_LITTLEROOT_BIRCH",
-   "en": [12, 14]
+   "en": [12, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale",
    "orden": "setobjectxy LOCALID_LITTLEROOT_RIVAL",
-   "en": [25, 16]
+   "en": [25, 15]
   },
   {
    "guion": "LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale",
    "orden": "setobjectxy LOCALID_LITTLEROOT_BIRCH",
-   "en": [26, 16]
+   "en": [26, 15]
   },
   {
    "guion": "LittlerootTown_EventScript_GiveRunningShoesTrigger0",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [17, 14]
+   "en": [17, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_GiveRunningShoesTrigger0",
    "orden": "setobjectxy LOCALID_LITTLEROOT_MOM",
-   "en": [17, 14]
+   "en": [17, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_GiveRunningShoesTrigger1",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [18, 14]
+   "en": [18, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_GiveRunningShoesTrigger1",
    "orden": "setobjectxy LOCALID_LITTLEROOT_MOM",
-   "en": [18, 14]
+   "en": [18, 13]
   },
   {
    "guion": "LittlerootTown_EventScript_BringMomNearFemale",
    "orden": "setobjectxyperm LOCALID_LITTLEROOT_MOM",
-   "en": [27, 16]
+   "en": [27, 15]
   },
   {
    "guion": "LittlerootTown_EventScript_BringMomNearFemale",
    "orden": "setobjectxy LOCALID_LITTLEROOT_MOM",
-   "en": [27, 16]
+   "en": [27, 15]
   }
  ],
  "zapatillas": {
   "casillas": {
-   "0": [17, 7],
-   "1": [18, 7],
-   "2": [18, 13],
-   "3": [19, 13],
-   "4": [16, 13],
-   "5": [17, 13]
+   "0": [17, 6],
+   "1": [18, 6],
+   "2": [18, 12],
+   "3": [19, 12],
+   "4": [16, 12],
+   "5": [17, 12]
   },
   "mama_norte": {
-   "0": [17, 14],
-   "1": [18, 14]
+   "0": [17, 13],
+   "1": [18, 13]
   },
-  "mama_chico": [12, 12],
-  "mama_chica": [27, 16],
-  "desde": [13, 22],
-  "hasta": [17, 6]
+  "mama_chico": [12, 11],
+  "mama_chica": [27, 15],
+  "desde": [13, 21],
+  "hasta": [17, 5]
  },
  "camion": {
   "jugador sale en": {
-   "Bruno": [10, 14],
-   "Aura": [24, 16]
+   "Bruno": [10, 13],
+   "Aura": [24, 15]
   },
   "nota": "camion = puerta + (-3, 3); esta en InsideOfTruck/scripts.inc"
  },
  "fuera del mapa": {
-  "new_game.c": [18, 15],
+  "new_game.c": [18, 14],
   "heal_locations.json": [
-   [12, 12],
-   [26, 14]
+   [12, 11],
+   [26, 13]
   ],
   "nota": "no los aplica eventos.py"
- }
+ },
+ "union norte": [
+  [17, 0],
+  [18, 0]
+ ]
 }

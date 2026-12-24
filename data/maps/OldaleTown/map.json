@@ -13,7 +13,13 @@
   "allow_running": true,
   "show_map_name": true,
   "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
-  "connections": null,
+  "connections": [
+    {
+      "map": "MAP_ROUTE101",
+      "offset": 0,
+      "direction": "down"
+    }
+  ],
   "object_events": [
     {
       "graphics_id": "OBJ_EVENT_GFX_GIRL_3",
@@ -138,20 +144,6 @@
       "elevation": 0,
       "dest_map": "MAP_OLDALE_TOWN_MART",
       "dest_warp_id": "0"
-    },
-    {
-      "x": 18,
-      "y": 29,
-      "elevation": 0,
-      "dest_map": "MAP_ROUTE101",
-      "dest_warp_id": "2"
-    },
-    {
-      "x": 19,
-      "y": 29,
-      "elevation": 0,
-      "dest_map": "MAP_ROUTE101",
-      "dest_warp_id": "3"
     },
     {
       "x": 21,

@@ -91,6 +91,75 @@ index eed665951e..ace8fb9865 100755
      SetSpritePosToOffsetMapCoords(&x, &y, 8, 8);
      spriteId = CreateSpriteAtEndUnchecked(template, x, y, 0);
      if (spriteId != MAX_SPRITES)
+diff --git a/src/kuronia_light.c b/src/kuronia_light.c
+index 6d5550e2ce..93d792aab4 100644
+--- a/src/kuronia_light.c
++++ b/src/kuronia_light.c
+@@ -5,6 +5,7 @@
+ #include "gpu_regs.h"
+ #include "main.h"
+ #include "overworld.h"
++#include "palette.h"
+ #include "sprite.h"
+ #include "constants/rtc.h"
+ #include "constants/weather.h"
+@@ -26,7 +27,7 @@
+ #define CLOUD_SPRITES       (CLOUDS * 2)
+ #define FIELD_W             448         // the clouds come round again after this many pixels
+ #define FIELD_H             288
+-#define CLOUD_DARK          4           // of 16
++#define CLOUD_DARK          4           // of 16, by day
+ 
+ static const u32 sCloudShadow_Gfx[] = INCGFX_U32("graphics/kuronia/cloud_shadow.png", ".4bpp");
+ static const struct SpriteSheet sCloudSheet = {sCloudShadow_Gfx, 64 * TILE_SIZE_4BPP, TAG_CLOUD_SHADOW};
+@@ -117,6 +118,18 @@ static bool32 MakeSprites(void)
+     return TRUE;
+ }
+ 
++// How dark the shadows are: none at night, and they come and go with the light at dawn and at dusk.
++static u32 CloudDarkness(void)
++{
++    u32 night = 0, nightColor = gTimeOfDayBlend[TIME_NIGHT].blendColor;
++
++    if (gTimeBlend.startBlend.blendColor == nightColor)
++        night += gTimeBlend.weight;
++    if (gTimeBlend.endBlend.blendColor == nightColor)
++        night += 256 - gTimeBlend.weight;
++    return (CLOUD_DARK * (256 - night) + 128) / 256;
++}
++
+ // Clouds cast shadows out of doors, by day, when the sky is clear.
+ static bool32 CloudsBelong(void)
+ {
+@@ -125,7 +138,7 @@ static bool32 CloudsBelong(void)
+     return !gKuroniaLightHidden
+         && IsMapTypeOutdoors(gMapHeader.mapType)
+         && (weather == WEATHER_NONE || weather == WEATHER_SUNNY)
+-        && gTimeOfDay != TIME_NIGHT;
++        && CloudDarkness() != 0;
+ }
+ 
+ void KuroniaLight_Update(void)
+@@ -214,6 +227,6 @@ void KuroniaLight_VBlank(void)
+     REG_WINOUT = layers | (layers << 8) | WINOUT_WINOBJ_CLR;
+     REG_BLDCNT = (GetGpuReg(REG_OFFSET_BLDCNT) & BLDCNT_TGT2_ALL)
+                | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN;
+-    REG_BLDY = CLOUD_DARK;
++    REG_BLDY = CloudDarkness();
+     sOnScreen = TRUE;
+ }
+diff --git a/tools/kuronia/eventos/emu.c b/tools/kuronia/eventos/emu.c
+index 6a0f336250..3148b7ebc6 100644
+--- a/tools/kuronia/eventos/emu.c
++++ b/tools/kuronia/eventos/emu.c
+@@ -17,6 +17,7 @@ int emu_open(const char *rom) {
+ }
+ int emu_save(const void *d, int n) { memcpy(sav, d, n); savn = n; int ok = c->loadSave(c, VFileFromMemory(sav, savn)); c->reset(c); return ok; }
+ void emu_hour(int h) { c->rtc.override = RTC_FAKE_EPOCH; c->rtc.value = (1798000000LL / 86400 * 86400 + h * 3600LL) * 1000; }
++void emu_minute(int m) { c->rtc.override = RTC_FAKE_EPOCH; c->rtc.value = (1798000000LL / 86400 * 86400 + m * 60LL) * 1000; }
+ void emu_run(int keys, int n) { c->setKeys(c, keys); while (n--) c->runFrame(c); }
+ unsigned emu_r8(unsigned a) { return c->busRead8(c, a); }
+ unsigned emu_r16(unsigned a) { return c->busRead16(c, a); }
 diff --git a/tools/kuronia/eventos/probar.py b/tools/kuronia/eventos/probar.py
 index 96c4589a81..7a5cfef1fc 100644
 --- a/tools/kuronia/eventos/probar.py

@@ -5,6 +5,7 @@
 #include "gpu_regs.h"
 #include "main.h"
 #include "overworld.h"
+#include "palette.h"
 #include "sprite.h"
 #include "constants/rtc.h"
 #include "constants/weather.h"
@@ -26,7 +27,7 @@
 #define CLOUD_SPRITES       (CLOUDS * 2)
 #define FIELD_W             448         // the clouds come round again after this many pixels
 #define FIELD_H             288
-#define CLOUD_DARK          4           // of 16
+#define CLOUD_DARK          4           // of 16, by day
 
 static const u32 sCloudShadow_Gfx[] = INCGFX_U32("graphics/kuronia/cloud_shadow.png", ".4bpp");
 static const struct SpriteSheet sCloudSheet = {sCloudShadow_Gfx, 64 * TILE_SIZE_4BPP, TAG_CLOUD_SHADOW};
@@ -117,6 +118,18 @@ static bool32 MakeSprites(void)
     return TRUE;
 }
 
+// How dark the shadows are: none at night, and they come and go with the light at dawn and at dusk.
+static u32 CloudDarkness(void)
+{
+    u32 night = 0, nightColor = gTimeOfDayBlend[TIME_NIGHT].blendColor;
+
+    if (gTimeBlend.startBlend.blendColor == nightColor)
+        night += gTimeBlend.weight;
+    if (gTimeBlend.endBlend.blendColor == nightColor)
+        night += 256 - gTimeBlend.weight;
+    return (CLOUD_DARK * (256 - night) + 128) / 256;
+}
+
 // Clouds cast shadows out of doors, by day, when the sky is clear.
 static bool32 CloudsBelong(void)
 {
@@ -125,7 +138,7 @@ static bool32 CloudsBelong(void)
     return !gKuroniaLightHidden
         && IsMapTypeOutdoors(gMapHeader.mapType)
         && (weather == WEATHER_NONE || weather == WEATHER_SUNNY)
-        && gTimeOfDay != TIME_NIGHT;
+        && CloudDarkness() != 0;
 }
 
 void KuroniaLight_Update(void)
@@ -214,6 +227,6 @@ void KuroniaLight_VBlank(void)
     REG_WINOUT = layers | (layers << 8) | WINOUT_WINOBJ_CLR;
     REG_BLDCNT = (GetGpuReg(REG_OFFSET_BLDCNT) & BLDCNT_TGT2_ALL)
                | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN;
-    REG_BLDY = CLOUD_DARK;
+    REG_BLDY = CloudDarkness();
     sOnScreen = TRUE;
 }

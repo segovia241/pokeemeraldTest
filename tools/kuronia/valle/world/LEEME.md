@@ -31,3 +31,5 @@ Salto de la Ruta 101: piedra **C2**, elegida (24 dic 2026). La terraza 7 le pare
 La rampita de la punta izquierda y el corte contra la charca le parecieron feos: «deberían terminar bien». `PUNTA=A|C|B` (`ruta101_salto_puntas.png`, `jump_ends.py`): redondas, levantadas o con una piedra; `V` es lo que hay en la ROM. Pendiente de elegir.
 Marcó además el encuentro con los pinos (la roca cortada en recto detrás del tronco): `PUNTA=D|E|F` (`ruta101_salto_puntas_2.png`): cuatro puntas redondas, levantadas, o la roca que dobla por detrás. Pendiente de elegir.
 El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`ruta101_salto_puntas_3.png`), levantadas o redondas, con el tramo de la charca de tres casillas hasta la orilla. Regla: un tramo de repisa no baja de tres casillas. **Eligió la B (`PUNTA=G`, la de por defecto): en la ROM.** Una repisa es una pieza entera, cerrada en curva a los dos lados; ni rampitas ni extremos cortados detrás de un tronco.
+
+`captures_hours.py`: los mapas a cada hora del día (`emu_minute` pone el reloj). `tint_options.py`: compila y compara tintes de mañana, atardecer y noche.

@@ -17,6 +17,7 @@ int emu_open(const char *rom) {
 }
 int emu_save(const void *d, int n) { memcpy(sav, d, n); savn = n; int ok = c->loadSave(c, VFileFromMemory(sav, savn)); c->reset(c); return ok; }
 void emu_hour(int h) { c->rtc.override = RTC_FAKE_EPOCH; c->rtc.value = (1798000000LL / 86400 * 86400 + h * 3600LL) * 1000; }
+void emu_minute(int m) { c->rtc.override = RTC_FAKE_EPOCH; c->rtc.value = (1798000000LL / 86400 * 86400 + m * 60LL) * 1000; }
 void emu_run(int keys, int n) { c->setKeys(c, keys); while (n--) c->runFrame(c); }
 unsigned emu_r8(unsigned a) { return c->busRead8(c, a); }
 unsigned emu_r16(unsigned a) { return c->busRead16(c, a); }

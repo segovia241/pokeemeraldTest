@@ -225,6 +225,8 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 - Hierba alta: 23 % del suelo → 37 % (Adventures, 38 %). Mata clara con césped visible alrededor; oscura se lee como bosque.
 - El césped nivel 3 es para pueblos. En una ruta con hierba alta compite con ella: nivel 2 y la mitad de adornos (`calm=True`).
 - Un grupo de árboles **dentro** del claro y los delgados en filas de 2 o 3, no sueltos por todas partes.
+- «Incómodo subir» [J]: la hierba obligatoria va junto al camino, ancha y corta (2 o 3 filas), no en la orilla del mapa. Ningún paso de 1 casilla. Contar pasos
+  de subida y bajada: 31 y 22 → 23 y 20.
 - Menos césped sin uso: 182 casillas → 128.
 
 ## Fuentes

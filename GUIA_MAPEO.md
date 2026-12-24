@@ -246,6 +246,8 @@ El pisoteo mata el pasto, compacta la tierra y la lluvia se lleva la capa oscura
 
 - Van por donde es más cómodo y siempre llevan a algo (salida, puerta, orilla). Un ramal que no llega a nada se quita o se lleva a un sitio.
 - Se ensanchan en cruces, carteles y orillas; el borde es irregular.
+- «Poco natural» [J, Ruta 103]: una cinta de 2 casillas de ancho fijo, tramos rectos de más de 8, esquinas en L o en T y puntas cortadas en seco.
+  Va en diagonal de un destino a otro (entrada, hierba, pie de la repisa, orilla, bayas), cambia de ancho entre 2 y 5 y se corre 1 casilla cada pocas filas.
 - El rastro de tierra rota con matas encogidas «se ve feo» [J]: se resuelve con piezas enteras, nunca con píxeles sueltos ni piezas reducidas.
 
 ## Fuentes

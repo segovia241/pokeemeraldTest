@@ -26,8 +26,7 @@ Las casas no son naturaleza: cada pueblo conserva las suyas.
 
 | Mapa | Estado |
 |---|---|
-| Villa Raíz, Ruta 101 | en la ROM con el estándar |
-| Pueblo Escaso, Ruta 102, Ruta 103 | boceto con el estándar (`previews/mapa/estandar_{escaso,ruta102,ruta103}.png`), **pendiente de aprobar**. Misma planta: puertas, letreros, personas, repisas y salidas en su sitio |
+| Villa Raíz, Rutas 101, 102 y 103, Pueblo Escaso | en la ROM con el estándar (`previews/mapa/estandar_en_rom.png`), 24 dic 2026 |
 
 Comprobar siempre con `nature_walk_test.py`: puertas, salidas y personas alcanzables, con hierba y sin ella. En el boceto de Pueblo Escaso el arco cerraba la entrada sur: bajo un arco se pasa, solo son sólidas las patas.
-Al pasarlos a la ROM: la orilla lateral y trasera de la Ruta 103 tiene que poder pisarse para entrar y salir surfeando, y la cueva y el atajo siguen con sus condiciones.
+La orilla lateral y trasera del agua se pisa (de ahí se sale y se entra surfeando); la de frente, no. El camino manda sobre la hierba alta cuando se tocan.

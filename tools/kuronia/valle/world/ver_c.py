@@ -19,5 +19,5 @@ def dibuja(k,z=None):
     return o
 if __name__=='__main__':
     for k in 'LROAB': Image.fromarray(dibuja(k)).save(f'/tmp/rz/c_{k}.png')
-    u=np.zeros((57*16,560,3),np.uint8); u[:448]=np.array(Image.open('/tmp/rz/c_R.png')); u[448:,32:544]=np.array(Image.open('/tmp/rz/c_L.png')); Image.fromarray(u).resize((1120,1824),0).save('/tmp/rz/z.png'); s=np.array(Image.open('/tmp/m/verde3.png').convert('RGB')); d=np.abs(s.astype(int)-u).max(-1); print('dif media',d.mean(),'>24:',(d>24).mean())
+    
     Image.open('/tmp/rz/c_O.png').resize((1216,1088),0).save('/tmp/rz/z2.png')

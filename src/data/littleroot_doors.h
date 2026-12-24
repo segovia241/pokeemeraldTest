@@ -2,12 +2,12 @@
 
 #define METATILE_KuroniaLittleroot_Door_HouseBlue 0x000
 static const u8 sDoorAnimTiles_LittlerootHouseBlue[] = INCGFX_U8("graphics/door_anims/littleroot_houseblue.png", ".4bpp");
-static const u8 sDoorAnimPalettes_LittlerootHouseBlue[] = {3, 9, 3, 3, 8, 3, 6, 3};
+static const u8 sDoorAnimPalettes_LittlerootHouseBlue[] = {9, 9, 7, 7, 7, 7, 4, 7};
 
 #define METATILE_KuroniaLittleroot_Door_HouseRed 0x001
 static const u8 sDoorAnimTiles_LittlerootHouseRed[] = INCGFX_U8("graphics/door_anims/littleroot_housered.png", ".4bpp");
-static const u8 sDoorAnimPalettes_LittlerootHouseRed[] = {0, 0, 0, 0, 8, 0, 8, 8};
+static const u8 sDoorAnimPalettes_LittlerootHouseRed[] = {8, 9, 8, 8, 7, 7, 9, 7};
 
 #define METATILE_KuroniaLittleroot_Door_Lab 0x002
 static const u8 sDoorAnimTiles_LittlerootLab[] = INCGFX_U8("graphics/door_anims/littleroot_lab.png", ".4bpp");
-static const u8 sDoorAnimPalettes_LittlerootLab[] = {6, 6, 6, 6, 6, 6, 8, 6};
+static const u8 sDoorAnimPalettes_LittlerootLab[] = {6, 6, 6, 6, 6, 6, 4, 6};

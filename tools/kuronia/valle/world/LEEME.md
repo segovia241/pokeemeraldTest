@@ -1,5 +1,14 @@
 # Los cinco mapas unidos, en la ROM
 
+**Desde el estándar de naturaleza (24 dic 2026) se usa `todo.sh`** (unos 2 minutos): `saca3.py` → `compila2.py` → `ver_5.py` → `escribe2.py c4bfd5ef81` → `after_write_2.patch` → `eventos.py aplicar` → `make`.
+Antes, una vez: `saca.py raiz9`, `saca.py ruta2` y `viejos.py` (de los mapas viejos solo se leen planta y comportamientos). `compila.py` y `escribe.py` son historia.
+- **Todas las paletas de naturaleza son las mismas en los ocho tilesets:** 2 = árboles; 0, 1, 3, 4, 5, 10 y 11 = campo. Quedan 6, 7, 8, 9 y 12 para los edificios de cada pueblo o para lo propio de cada ruta.
+- Agua animada en el tile 300 de R, L, A y B. Los tiles 498-511 de Pueblo Escaso siguen reservados para la animación de flores vieja, que ya no se ve.
+- La cueva de la Ruta 103 va cerrada en el mapa; los metatiles 512 y 513 son la abierta y los pone el guion tras la Liga.
+- `mundo5.py` (`five_maps.py`) une los cinco bocetos para mirar las costuras antes de compilar.
+
+## Antes del estándar
+
 Escribe a la vez Villa Raíz, la Ruta 101, Pueblo Escaso y las Rutas 102 y 103. Sustituye a `tilesets/mundo_write.py`.
 
 Los guiones trabajan en `/tmp/rz` con los bocetos de `/tmp/kt/mg` (`raiz9.py` = `littleroot_v3_sketch_9.py`, `ruta2.py` = `route101_v7_sketch_2.py`, con `VERDE=3 SALTO=17 PIEDRA=C2`).

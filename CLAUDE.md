@@ -230,7 +230,7 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ### Mapas unidos sin fundido
 
-**Desde el 24 dic 2026 los cinco mapas (Villa Raíz, Rutas 101, 102 y 103, Pueblo Escaso) se escriben juntos con `tools/kuronia/valle/world/`: leer su `LEEME.md`. Lo que sigue es historia.**
+**Desde el 24 dic 2026 los cinco mapas (Villa Raíz, Rutas 101, 102 y 103, Pueblo Escaso) se escriben juntos con `tools/kuronia/valle/world/todo.sh`: leer su `LEEME.md`. Lo que sigue es historia.**
 
 Villa Raíz, Ruta 101 y Pueblo Escaso van por conexión. Los tres se escriben juntos con `tools/kuronia/tilesets/mundo_write.py`
 (reemplaza a `littleroot_write.py`, `route101_write.py` y `oldale2_write.py`): no regenerar uno solo, porque comparten

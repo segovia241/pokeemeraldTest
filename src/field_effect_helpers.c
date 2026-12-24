@@ -444,9 +444,7 @@ u32 FldEff_TallGrass(void)
     s16 y = gFieldEffectArguments[1];
     const struct SpriteTemplate *template = gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS];
 
-    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral
-     || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute102
-     || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute103)
+    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral)
     {
         template = &gFieldEffectObjectTemplate_TallGrassBw2;
         if (IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2) == 0xFF)
@@ -455,7 +453,8 @@ u32 FldEff_TallGrass(void)
             UpdateSpritePaletteWithWeather(IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2), FALSE);
         }
     }
-    else if (gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101 || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaLittleroot)
+    else if (gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101 || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaLittleroot
+          || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute102 || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute103)
     {
         template = &gFieldEffectObjectTemplate_TallGrassLight;
         if (IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_LIGHT) == 0xFF)

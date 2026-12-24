@@ -355,7 +355,7 @@ def surf():
         if G.donde()[1] in m.agua and G.libre(): break
     else: raise Fallo('no se sube')
     G.run(30); G.foto().save('/tmp/ref/surf.png'); tierra = m.libre; m.libre = m.agua
-    este = max(m.agua, key=lambda p: (p[1] == 17, p[0]))
+    este = max(m.agua, key=lambda p: (p[1] == 18, p[0]))
     for _ in range(400):
         p = G.donde()[1]
         if p == este: break

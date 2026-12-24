@@ -70,16 +70,19 @@ def senda(M,puede,minimo=6):
         if z.sum()<minimo and not(z[0].any() or z[-1].any() or z[:,0].any() or z[:,-1].any()): M[z]=0
     return M
 class Mundo(Mapa):
-    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.):
+    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
-            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),flores=flores); s.mal=[]
+            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),sigue=sigue,flores=flores); s.mal=[]
     def hazlo(s):
         W,H=s.W,s.H; Y_,X_=np.mgrid[0:H,0:W]; WA=s.WA=~s.tierra
         for y in range(H):
             for x in range(W): s.p(T(89,51),x,y)
         if WA.any(): s.nivel(nd.binary_dilation(s.tierra,np.ones((3,3))),False,0,119,lambda x,y:88)
-        cerca=nd.binary_dilation(WA,np.ones((3,3))); tip={}
-        for k,M in enumerate([s.tierra,*s.alturas]): tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
+        cerca=nd.binary_dilation(WA,np.ones((3,3))); tip={}; s.orilla=set()
+        for k,M in enumerate([s.tierra,*s.alturas]):
+            tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
+            if k==0: s.orilla={q for q,t in tip.items() if t in('lado','canto')}      # the thin rim of the water can be stepped on: one lands there
+            else: s.orilla-={(x,y) for x,y in s.orilla if M[y,x]}
         TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); s.libre=TI=='suelo'; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
         for x,y,w in s.escaleras:                                        # steps: x,y the top left corner, w cells wide, three rows
             for i in range(w):
@@ -93,13 +96,13 @@ class Mundo(Mapa):
                     y0,x0=y*16-(py-b.height),x*16-px; z=a[max(y0,0):max(y0+16,0),max(x0,0):max(x0+16,0)]
                     if z.sum()>90: PARED.add((x,y))
         CS=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)]); ES=np.array([[(x,y) in esc for x in range(W)] for y in range(H)])
-        s.HI=dos(s.hierba&s.libre&~CS); s.P2=dos(s.camino&(s.libre|CS|ES)&~s.HI); v=s.P2&(s.libre|CS); s.P2=senda(v,(s.libre|CS)&~s.HI)
+        s.P2=senda(dos(s.camino&(s.libre|CS|ES))&(s.libre|CS),s.libre|CS); s.HI=dos(s.hierba&s.libre&~CS&~s.P2)       # the grass gives way to the path
         s.anillo(s.P2|(ES&s.camino),lambda x,y:T(74,88+(x+y)%2),56,50,59,50,True) if 0 else s.anillo(s.P2,lambda x,y:T(74,88+(x+y)%2),56,50,59,50,True); s.bloque(s.HI,32,50)
         s.REP=set()
         for y,a,b in s.saltos:
             for x in range(a,b+1): s.p(CESPED,x,y); s.REP.add((x,y))
             s.p(repisa(b-a+1),a,y)
-        for x,y in s.huerto: s.p(huerto_(),x,y); OCU.add((x,y))
+        for x,y in s.huerto: s.p(huerto_(),x,y); s.flojo.add((x,y))
         for b,px,py in s.casas:
             sh=np.array(b)[...,3]>0; q=np.zeros((b.height+8,b.width+14,4),np.uint8)
             for k in range(1,9): v=np.zeros_like(q[...,0],bool); v[k//2:k//2+b.height,k:k+b.width]=sh; q[v]=(40,60,40,80)
@@ -108,10 +111,11 @@ class Mundo(Mapa):
         AR=s.AR=set(); PIES={(x,y) for x,y in s.arboles}
         for x,y in PIES: AR.update({(x-1,y),(x,y),(x-1,y-1),(x,y-1)})
         s.p2=PIES
-        hay=lambda x,y:(x,y) in PIES or x<=0 and (x+2,y) in PIES or x>=W and (x-2,y) in PIES or y>=H-1 and ((x,y-2) in PIES or (x,y-1) in PIES)
+        hay=lambda x,y:(x,y) in PIES or x<=0 and (x+2,y) in PIES or x>=W and (x-2,y) in PIES or y>=H-1 and s.sigue and ((x,y-2) in PIES or (x,y-1) in PIES)
+        junto_=lambda x,y:any(hay(x,y+e) for e in(-1,0,1))
         for x,y in PIES:
             for l in(-1,1):
-                if hay(x+2*l,y) and hay(x,y+2) and hay(x+2*l,y+2) or hay(x+2*l,y) and (hay(x+l,y+2) or hay(x+l,y+1) and hay(x+3*l,y+1)): 
+                if junto_(x+2*l,y) and junto_(x,y+2) and junto_(x+2*l,y+2) or hay(x+2*l,y) and (hay(x+l,y+2) or hay(x+l,y+1) and hay(x+3*l,y+1)): 
                     X=x*16-(16 if l<0 else 0); s.im.paste((38,98,62,255),(X,y*16+2,X+16,y*16+16))
             s.cosa((DEBAJO if hay(x-1,y+2) and hay(x+1,y+2) else ARBOL)['p' if s.tono(x,y) else 'c'],x-2,y-2,pie=y+1)
         for x,y in s.pinos:
@@ -146,8 +150,8 @@ class Mundo(Mapa):
                 if not sirve(x,y) or not junto[y,x] or any(abs(x-a)+abs(y-b)<lej for a,b in puesto): continue
                 n+=pon(x,y,L[int(r.integers(len(L)))])
                 if n>=n_*k_: break
-        s.pinta(); return s
-    def pasa(s,x,y): return 0<=x<s.W and 0<=y<s.H and ((x,y) in s.esc or s.TI[y,x] in('suelo','esq')) and (x,y) not in s.OCU|s.AR|s.PARED
+        s.base=s.im.copy(); s.hojas=[(pie,i,np.array(b),x,y) for pie,i,b,x,y in s.sp]; s.pinta(); return s
+    def pasa(s,x,y): return 0<=x<s.W and 0<=y<s.H and ((x,y) in s.esc or s.TI[y,x] in('suelo','esq') or (x,y) in s.orilla) and (x,y) not in s.OCU|s.AR|s.PARED
 def huerto_():
     a=np.zeros((16,16,4),np.uint8); yy,xx=np.mgrid[0:16,0:16]; d=((xx-7.5)/7.6)**2+((yy-8)/6.4)**2; a[d<1]=LIP; a[d<.78]=(204,160,112,255); a[(d<.6)&((xx+yy*2)%5==0)]=(170,124,84,255); return Image.fromarray(a)
 

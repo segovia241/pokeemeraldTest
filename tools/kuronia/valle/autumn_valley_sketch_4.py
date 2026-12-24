@@ -147,3 +147,5 @@ if __name__=='__main__':
         X=12+k%2*cw+(cw-720)//2; Y=G_.height+76+k//2*536; a=min(max(x*16-112,0),im.width-240); b=min(max(y*16-72,0),im.height-160); d.text((X,Y+8),t,font=f(24),fill='#7fe3b0'); o.paste(im.crop((a,b,a+240,b+160)).resize((720,480),0),(X,Y+44))
     import os; o.save(('/home/claude/pokeemeraldTest')+'/previews/mapa/valle_otono_boceto_4.png')
     r_=Image.open('/tmp/ref/full.png').resize((880,864),Image.LANCZOS); o=Image.new('RGB',(880+864+36,928),'#14161c'); d=ImageDraw.Draw(o); d.text((14,8),'La referencia',font=f(28),fill='#ffd24a'); d.text((906,8),'El nuestro, boceto 4',font=f(28),fill='#7fe3b0'); o.paste(r_,(12,52)); o.paste(im,(904,52)); o.save('/tmp/out/valle_vs_referencia.png')
+
+    from map_rules_check import revisar; revisar(globals())

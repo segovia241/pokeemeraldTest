@@ -51,7 +51,7 @@ Este documento es el **proceso**. Los criterios de composición están en `GUIA_
   - `map_metrics.py`: simetría por debajo de 40; en pueblos, 60 piezas o más por pantalla.
   - `route_metrics.py` en rutas: cantidad y forma de la hierba alta.
   - Alcance a pie: todas las puertas, carteles y salidas; en rutas, qué se puede evitar y qué no.
-- [ ] Repasar la lista de `GUIA_MAPEO.md` §12 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
+- [ ] Repasar la lista de `GUIA_MAPEO.md` §13 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
 - [ ] Buscar **césped sin uso**: por cada claro de 2 x 3 o más, decir para qué sirve; si no hay respuesta, cerrarlo.
 - [ ] Dibujar personajes y Pokémon en su sitio, solo sobre casillas transitables. Sprites solo de Tessera o NoomEngine.
 - [ ] Guardar `previews/mapa/<mapa>_boceto.png` (y `.gif` si hay agua o flores en movimiento).
@@ -102,7 +102,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 ## 6. Entregar
 
 - [ ] Guardar `previews/mapa/<mapa>_en_rom.png`.
-- [ ] Anotar lo aprendido en `GUIA_MAPEO.md` (§13, qué cumple y qué falta) y las piezas nuevas en el README de tilesets, con
+- [ ] Anotar lo aprendido en `GUIA_MAPEO.md` (en su sección) y el caso en `GUIA_MAPEO_HISTORIAL.md` (qué cumple y qué falta) y las piezas nuevas en el README de tilesets, con
   sus créditos.
 - [ ] Commit local, mensaje en inglés.
 - [ ] Enviar ROM y capturas. Decir el hash, qué se probó, **qué no**, y si las partidas guardadas allí pueden cargar en una
@@ -142,7 +142,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | Fuente | Piezas | Estado |
 |---|---|---|
 | GS Chronicles, Ikarus | todas | permitidas |
-| Magiscarf, «Tileset ver.3» (`tools/kuronia/tilesets/magiscarf/`, CC BY-NC-SA 3.0, con crédito) | toda la hoja, para el valle de otoño | la envió Joaquin (24 dic 2026) para ese mapa; en otros, preguntar antes |
+| Magiscarf, «Tileset ver.3» (`tools/kuronia/tilesets/magiscarf/`, CC BY-NC-SA 3.0, con crédito) | toda la hoja | la envió Noom (24 dic 2026) para los mapas de estaciones; en los de Hoenn, preguntar antes |
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |

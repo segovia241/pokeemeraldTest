@@ -142,6 +142,7 @@ def escape(a,b):
     while p: o.append(p); p=pr.get(p)
     return o[::-1][::3]
 if __name__=='__main__':
+    from measure_plan import plano,informe
     v=llega((28,53)); print({k:q in v for k,q in dict(oeste=(0,30),norte=(12,0),cueva=(51,6),torre=(22,27),hielo=(27,30),fuente=(51,43),terraza1=(48,27),terraza2=(51,18)).items()})
     for y,a,b in SALTO:
         k=[x for x in range(a,b+1) if pas((x,y)) and pas((x,y+1))]
@@ -158,3 +159,5 @@ if __name__=='__main__':
     for k,(t,x,y) in enumerate(V):
         X=12+k%2*cw+(cw-720)//2; Y=G_.height+76+k//2*536; a=min(max(x*16-112,0),im.width-240); b=min(max(y*16-72,0),im.height-160); d.text((X,Y+8),t,font=f(24),fill='#7fe3b0'); o.paste(im.crop((a,b,a+240,b+160)).resize((720,480),0),(X,Y+44))
     o.save('/home/claude/pokeemeraldTest/previews/mapa/lago_helado_boceto_2.png')
+
+    from map_rules_check import revisar; revisar(globals())

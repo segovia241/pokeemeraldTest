@@ -75,7 +75,7 @@ imperativo o descriptivo corto, p. ej. `Text entry: Tessera Kuronia's, for every
 
 ## Mapas
 
-Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y actualizar su registro). Antes de tocar un mapa, leer `GUIA_MAPEO.md` (composición, medidas y lista de comprobación) y `tools/kuronia/tilesets/README.md` (piezas).
+Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y actualizar su registro). Antes de tocar un mapa, leer entera `GUIA_MAPEO.md` (el manual; casos y fuentes en `GUIA_MAPEO_HISTORIAL.md`), pasar `revisar()` al boceto y `tools/kuronia/tilesets/README.md` (piezas).
 
 ## Mover y probar eventos (usar esto primero)
 

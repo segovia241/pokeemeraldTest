@@ -214,6 +214,8 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 - **Muro de roca en rectángulo** (Pueblo Escaso, «está cuadrado»): rectas de 18 casillas y bosque en cuadrícula hasta el borde. El
   muro entra y sale siguiendo lo que rodea, con quiebres de 1 casilla cada 3 a 8; el bosque se escalona con él, por grupos, y el
   muro se pega a la espalda de los edificios en vez de dejar una franja de césped [J].
+- **Césped de un solo tono** («se ve muy plano»): necesita textura visible a tamaño real, manchas de dos tonos, matas de varios
+  tamaños y detalles sueltos (tréboles, setas, piedritas, hojas bajo los árboles dorados). `tools/kuronia/tilesets/lawn_detail.py` [J].
 - **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].
 - **Pokémon en techos y árboles, o atravesando obstáculos** [J].
 - **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].

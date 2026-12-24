@@ -126,7 +126,12 @@ c(T(87,67),23,12); c(T(85,67,2,2),7,16,2); c(T(88,67,1,2),18,24); c(T(88,67,1,2)
 for k,x,y,w in ((T(81,69,2,2),28,15,2),(T(87,69),27,15,1),(T(88,69,1,2),24,17,1),(T(108,83),26,13,1),(T(108,83),23,16,1),(T(108,83),30,16,1),(T(108,83),29,20,1),(T(108,83),28,20,1),(T(108,83),25,18,1)): c(k,x,y,w,agua=True)
 # the wood: the trees of the game's own Routes 102 and 103, on their grid of two by two, the same for both maps
 import json
-ROMT={k:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/{k}.png').convert('RGBA') for k in('grande','debajo','fino')}; TAL=set(); S['r']=ROMT['grande']; S['zz']=ROMT['fino']
+CL=os.environ.get('VERDE','')          # '' the game's greens; 1 the light ones; 2 light and cool, mixed
+abre=lambda k,t:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/{k}.png' if not CL else f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees_light/{k}_{t}.png').convert('RGBA')
+ROMT={k:abre(k,'c') for k in('grande','debajo','fino')}; ROMF={k:abre(k,'f') for k in ROMT}; DY_=0
+def fresco(x,y):                                       # drifts of the cool green, the same on both sides of the seam
+    X,Y=x//2,(y+DY_)//2; return CL=='2' and np.sin(X*1.1+Y*.7+1)+np.sin(Y*1.3-X*.6+2)+np.sin(X*2.3+Y*2.9)>.25
+TAL=set(); S['r']=ROMT['grande']; S['zz']=ROMT['fino']
 def arbol(t,x,y):
     q={(x-1,y),(x,y),(x-1,y-1),(x,y-1)}; AR.update(q); TAL.update(q); ARB.append((x,y,'r'))
     for a,d in q:                                      # a rock wall that enters the wood is lost in it
@@ -161,7 +166,7 @@ for t,x,y in (('hs',15,2),('g',22,2),('gs',11,3),('hs',28,7),('X',29,10),('gs',2
     if cabe(x,y,False): arbol(t,x,y)
 for t,x,y in (('zz',21,2),('zz',22,3),('zz',6,17),('zz',17,22),('zz',10,22),('zz',26,10),('zz',27,10),('zz',15,8),('zz',11,10)):
     if sirve(x,y) and (x,y) not in AR: c(S[t],x,y)
-for x,y,_ in ARB: m.cosa(ROMT['debajo' if (x,y+2,'r') in ARB or (y+2>=H+(2 if False else 0) and FO[H-1,min(x,W-1)]) else 'grande'],x-2,y+1-3,pie=y+1)
+for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['debajo' if (x,y+2,'r') in ARB or (y+2>=H+(2 if False else 0) and FO[H-1,min(x,W-1)]) else 'grande'],x-2,y+1-3,pie=y+1)
 FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set()
 def suelto(x,y,b):
     if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))

@@ -40,8 +40,9 @@ class Mapa:
                     elif f(-1)==1: c=(52,Y+1)
                     elif not I(x+1,y-1): c=(51,Y+3)
                     elif not I(x-1,y-1): c=(52,Y+3)
+                    if c is not None: t='esq'
                 tipo[x,y]=t
-                if c is None or t=='suelo': s.p(T(73,88+(s.r.random()<.55)),x,y)
+                if c is None or t in('suelo','esq'): s.p(T(73,88+(s.r.random()<.55)),x,y)
                 if c is not None: s.p(T(*c,agua=False),x,y)
         return tipo
     def anillo(s,M,rel,bx,by,sx,sy,tapa):
@@ -74,7 +75,7 @@ class Mapa:
         s.im=g.crop((128,128,W+128,H+128)); s.sp=[]
 def filas(d,W,H):
     M=np.zeros((H,W),bool)
-    for k,l in d.items():
+    for k,l in (d.items() if isinstance(d,dict) else d):
         a,b=(k if isinstance(k,tuple) else (k,k))
         for x0,x1 in l: M[max(a,0):b+1,max(x0,0):x1+1]=1
     return M

@@ -309,3 +309,42 @@ Aplicado en `ruta102_v3.png`: 1, 3, 4, 5 y 8. Pendiente: 2 (contraste), 6 y 7.
 - La cara mide 26 px por nivel (casi dos casillas), con luz arriba y sombra al pie. Los lados enseñan 8-10 px de roca; el borde del fondo, solo 3.
 - El contorno baja en diagonal, 1 fila cada 1 o 2 columnas, y hace **dedos, entrantes, pasillos y mesetas sueltas**. Dos o tres paredes en paralelo dan montaña.
 - **Toda orilla es roca** que se hunde: franja oscura bajo el agua y espuma. Los islotes son mesetas.
+
+## 16. La referencia leída casilla por casilla (24 dic 2026)
+
+«Mira cómo corta los caminos, cómo usa la hierba, los saltos, todo lo hace perfecto». Medido con `tools/kuronia/valle/measure_plan.py`, que vuelve a
+convertir en plano (una letra por casilla) cualquier imagen pintada con la hoja de Magiscarf.
+
+| | Referencia | Boceto 3 | Boceto 4 |
+|---|---|---|---|
+| Árboles | 37,5 % | 26,4 % | 32,2 % |
+| Agua | 17,9 % | 24,3 % | 16,4 % |
+| Hierba alta | 6,2 % | 3,5 % | 8,0 % |
+| Mancha de camino más grande (casillas llenas) | 16 | 69 | 14 |
+| Borde recto más largo del camino | 4 | 11 | 6 |
+
+**Caminos**
+- Son **charcos de arena**, no una cinta: 3-6 casillas de ancho, contorno en escalones de 1, y entre uno y otro 1-3 casillas de suelo normal. El ojo los une.
+- Un charco **termina donde empieza otra cosa**: hierba, escalera, empedrado o puerta. No la atraviesa ni la rodea.
+- Queda siempre 1 casilla de suelo entre la arena y la roca. El empedrado se deshilacha: bordes a trozos y alguna losa suelta.
+
+**Hierba**
+- Va **en el paso, de pared a pared**: el camino muere en ella y renace al otro lado. Nunca de adorno en un claro por el que no se pasa.
+- Toca la roca y el pie de la escalera sin dejar hueco. Contorno en escalones, 3-8 casillas de lado.
+- Los árboles del borde le tapan la última fila.
+
+**Saltos (repisas)**
+- Un salto mide 2-4 casillas y **tapa justo el hueco que deja la hierba**: salto + hierba = ancho del corredor.
+- Así **bajar es un atajo y subir obliga a cruzar la hierba**. Un salto que se puede rodear sin pisar hierba no sirve.
+- El charco de arena pasa por debajo del salto: es la pista de que por ahí se baja.
+- Se comprueba solo: `autumn_valley_sketch_4.py` imprime, para cada salto, si se baja sin hierba (sí), si se sube sin hierba (no) y si se sube con ella (sí).
+
+**Roca y bosque**
+- La pared avanza o retrocede 1-2 casillas cada 2-4 filas. En las alturas del borde, dos o tres paredes paralelas separadas por pasillos de 2.
+- El bosque llega hasta el borde: copas encima de la orilla y de la pared. En la fila de delante alternan árbol grande y pequeño; sueltos, en grupos de 3 a 5.
+- Adornos solo en las juntas: farol en la curva, roca al pie de la esquina, setas junto a un tronco. Nunca en medio de la arena.
+
+**Pendiente en el boceto 4:** el bosque aún es 5 puntos más ralo, y al este le faltan paredes paralelas.
+
+Errores del motor que salieron al dibujar: un escalón de orilla de 1 fila rompe la pared (mínimo 2), y ni la arena ni la hierba deben pintarse sobre las
+esquinas cóncavas de la roca (`tipo == 'esq'`).

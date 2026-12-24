@@ -965,6 +965,28 @@ const struct Tileset gTileset_KuroniaOldaleSecondary =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_KuroniaLittleroot =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaLittleroot,
+    .palettes = gTilesetPalettes_KuroniaLittleroot,
+    .metatiles = gMetatiles_KuroniaLittleroot,
+    .metatileAttributes = gMetatileAttributes_KuroniaLittleroot,
+    .callback = InitTilesetAnim_KuroniaLittleroot,
+};
+
+const struct Tileset gTileset_KuroniaLittlerootSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaLittlerootSecondary,
+    .palettes = gTilesetPalettes_KuroniaLittlerootSecondary,
+    .metatiles = gMetatiles_KuroniaLittlerootSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaLittlerootSecondary,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_RemasterWoods =
 {
     .isCompressed = TRUE,

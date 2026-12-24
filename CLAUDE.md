@@ -65,6 +65,12 @@ imperativo o descriptivo corto, p. ej. `Text entry: Tessera Kuronia's, for every
 
 Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y actualizar su registro). Antes de tocar un mapa, leer `GUIA_MAPEO.md` (composición, medidas y lista de comprobación) y `tools/kuronia/tilesets/README.md` (piezas).
 
+## Mover y probar eventos (usar esto primero)
+
+Joaquin: «no podemos seguir demorando tanto». Posiciones en `tools/kuronia/eventos/*.json` (referencia, el juego no las lee); ciclo
+`eventos.py aplicar` → `make -j3` → `probar.py <escena>`, unos 30 s. Leer su `LEEME.md`. **No** probar escenas a mano en tiempo real: añadir una
+prueba a `probar.py`. El emulador con ventana de abajo queda solo para lo que haya que mirar.
+
 ## Probar en el emulador
 
 Herramientas en `tools/kuronia/emu/` (mGBA bajo Xvfb, teclas con xdotool, capturas con ImageMagick):
@@ -79,7 +85,7 @@ python3 <repo>/tools/kuronia/emu/big.py 0 1 2 /tmp/hoja.png   # une las capturas
 
 `tp.py ENTRADA.sav SALIDA.sav grupo mapa x y`: hace que "Continuar" empiece en ese punto del mapa (usa el
 "continue warp" del propio juego), para no repetir el recorrido en cada prueba. Villa Raíz = `0 9`, coordenadas de mapa
-(= pueblo + (8,5)). Los guardados con el camión visible lo siguen teniendo hasta entrar y salir de una casa.
+(= boceto + (8,5)). Los guardados con el camión visible lo siguen teniendo hasta entrar y salir de una casa.
 
 Teclas, separadas por comas: `U D L R` cruceta, `A`, `B`, `S` Start, `K` Return, `E` Select, `wN` esperar N s,
 `!` captura (`m4/u00.png`, `u01`…). El segundo argumento son los segundos de espera al arrancar.
@@ -153,6 +159,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
 | Tienda, ficha de entrenador, Pokédex, mapa, cartel de zona | sin tocar | — |
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
+| Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Pueblo Escaso | en la ROM, tilesets propios; interiores sin tocar | `tools/kuronia/tilesets/oldale_{rom,tiles,write}.py` |
 
 ### Cajas del PC (en pausa)

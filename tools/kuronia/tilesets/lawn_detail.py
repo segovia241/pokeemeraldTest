@@ -18,11 +18,12 @@ def stamp(a,ok,x,y,lines,col):
     for j,l in enumerate(lines):
         for i,c in enumerate(l):
             if c in col and 0<=y+j<a.shape[0] and 0<=x+i<a.shape[1] and ok[y+j,x+i]: a[y+j,x+i,:3]=col[c]
-def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7):
+def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7,lean=False,stamps=True):   # lean: one ground pattern in the cells an edge crosses; stamps=False: the ground without tufts
     a=np.array(im); H,W=a.shape[:2]; h,w=H//16,W//16; q=a[...,:3].astype(int)
     lawn=(q[...,1]>q[...,0]+30)&(q[...,1]>q[...,2]+50)&(q[...,1]>165); ok=dist(np.pad(lawn,1,mode='edge'))[1:-1,1:-1]>1.4
     from scipy.ndimage import binary_closing
     lawnf=binary_closing(lawn,iterations=1)
+    full=(ok&lawnf).reshape(h,16,w,16).all((1,3))
     r=np.random.default_rng(seed); Y,X=np.mgrid[0:H,0:W]
     patch=np.zeros((H,W),bool)
     if level>=2:                                          # darker patches: a few blobs on the grid of cell corners, the edge the same for every like corner
@@ -32,10 +33,11 @@ def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7):
     a[lawnf&ok,:3]=BASE; a[lawnf&ok&patch,:3]=P_BASE
     for cy in range(h):
         for cx in range(w):
-            v=V[(cx*5+cy*3+(cx*cy)%4)%3]
+            v=V[(cx*5+cy*3+(cx*cy)%4)%3 if not lean or full[cy,cx] else 0]
             for k,(cd,cp) in (('d',(DARK,P_DARK)),('l',(LITE,P_LITE))):
                 for x,y,dx,dy in v[k]:
                     s=np.s_[cy*16+y:cy*16+y+dy,cx*16+x:cx*16+x+dx]; m=ok[s]&lawnf[s]; p=patch[s]; b=a[s]; b[m&~p,:3]=cd; b[m&p,:3]=cp
+    if not stamps: return Image.fromarray(a)
     def fits(x,y,l): hh,ww=len(l),max(map(len,l)); return y+hh<=H and x+ww<=W and ok[y:y+hh,x:x+ww].all()
     G,GO=(70,128,58),(158,214,108); busy=lambda cx,cy:(cx-org[0],cy-org[1]) in avoid
     spots=dict(a=[(2,5)],b=[(5,8),(1,2)],c=[(3,3),(6,9)],d=[(2,2),(9,8),(5,11)])
@@ -73,6 +75,7 @@ def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7):
     if level>=3:                                          # golden leaves under the golden trees
         for gx,gy in gold:
             x0,y0=(gx+org[0])*16-20,(gy+org[1])*16+6
+            if lean: r=np.random.default_rng(3)
             for _ in range(110):
                 x,y=x0+int(r.integers(0,72)),y0+int(r.integers(0,42))
                 if y+1<H and x+1<W and ok[y,x]: a[y,x:x+2,:3]=((222,180,62),(196,140,48))[int(r.integers(2))]; a[y+1,x,:3]=(160,112,44)

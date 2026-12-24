@@ -1,0 +1,36 @@
+{
+ "objetos": {
+  "Girl": [26, 24],
+  "MartEmployee": [16, 14],
+  "FootprintsMan": [20, 16],
+  "Rival": [20, 28],
+  "Zigzagoon": [15, 26],
+  "Taillow": [17, 16],
+  "Skitty": [23, 24]
+ },
+ "puertas": {
+  "OLDALE_TOWN_HOUSE1 0": [25, 13],
+  "OLDALE_TOWN_HOUSE2 0": [12, 24],
+  "OLDALE_TOWN_POKEMON_CENTER_1F 0": [25, 22],
+  "OLDALE_TOWN_MART 0": [15, 13],
+  "ROUTE101 2": [18, 29],
+  "ROUTE101 3": [19, 29],
+  "ROUTE103 2": [21, 6],
+  "ROUTE103 3": [22, 6],
+  "ROUTE102 0": [7, 18],
+  "ROUTE102 1": [7, 19]
+ },
+ "disparadores": {
+  "BlockedPath": [11, 18],
+  "RivalTrigger1": [18, 28],
+  "RivalTrigger2": [19, 28]
+ },
+ "letreros": {
+  "TownSign": [20, 12],
+  "ShowPokemartSign": [18, 13],
+  "Route102_EventScript_RouteSignPetalburg": [11, 17],
+  "ShowPokemonCenterSign": [24, 22],
+  "ShowPokemonCenterSign b": [26, 22]
+ },
+ "guion": []
+}

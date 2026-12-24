@@ -56,7 +56,21 @@ string read_text_file(string filepath) {
     return text;
 }
 
+// Files that thousands of others include keep their date when their contents are the same, so that moving
+// one event does not compile the whole game again.
+static bool sKeepIfSame = false;
+
 void write_text_file(string filepath, string text) {
+    if (sKeepIfSame) {
+        ifstream old_file(filepath, std::ifstream::binary);
+        if (old_file.is_open()) {
+            ostringstream old_text;
+            old_text << old_file.rdbuf();
+            if (old_text.str() == text)
+                return;
+        }
+    }
+
     ofstream out_file(filepath, std::ofstream::binary);
 
     if (!out_file.is_open())
@@ -958,6 +972,8 @@ int main(int argc, char *argv[]) {
 
     char *mode_arg = argv[1];
     string mode(mode_arg);
+    sKeepIfSame = mode != "map";
+
     if (mode == "map") {
         if (argc != 6)
             FATAL_ERROR("USAGE: mapjson map <game-version> <map_file> <layouts_file> <output_dir>\n");

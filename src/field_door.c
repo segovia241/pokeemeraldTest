@@ -10,6 +10,7 @@
 #include "constants/metatile_labels.h"
 #include "data/remaster_doors.h"
 #include "data/oldale_doors.h"
+#include "data/littleroot_doors.h"
 
 #define DOOR_SOUND_NORMAL  0
 #define DOOR_SOUND_SLIDING 1
@@ -385,6 +386,30 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleMart,
         .palettes = sDoorAnimPalettes_OldaleMart
+    },
+    {
+        .metatileNum = METATILE_KuroniaLittleroot_Door_HouseRed,
+        .tileset = &gTileset_KuroniaLittleroot,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_LittlerootHouseRed,
+        .palettes = sDoorAnimPalettes_LittlerootHouseRed
+    },
+    {
+        .metatileNum = METATILE_KuroniaLittleroot_Door_HouseBlue,
+        .tileset = &gTileset_KuroniaLittleroot,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_LittlerootHouseBlue,
+        .palettes = sDoorAnimPalettes_LittlerootHouseBlue
+    },
+    {
+        .metatileNum = METATILE_KuroniaLittleroot_Door_Lab,
+        .tileset = &gTileset_KuroniaLittleroot,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_LittlerootLab,
+        .palettes = sDoorAnimPalettes_LittlerootLab
     },
     {
         .metatileNum = METATILE_RemasterLittleroot_Door_House,

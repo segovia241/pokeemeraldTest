@@ -79,6 +79,9 @@ Si no convence, varias alternativas numeradas en una hoja y que elija.
 
 ## 5. Probar en el emulador
 
+Primero apuntar las posiciones en `tools/kuronia/eventos/<Mapa>.json` y añadir sus escenas a `probar.py` (ver `LEEME.md` de esa carpeta): 28 escenas
+en 25 s. Villa Raíz se probó al principio a mano y costó casi una hora; no repetirlo.
+
 Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la historia, sin jugar el principio.
 
 - [ ] Entrar y salir por **todas** las puertas y todas las uniones, en los dos sentidos.
@@ -109,6 +112,9 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores; flores animadas; uniones sin corte; césped de Villa Raíz y Ruta 101 distinto |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
 
+- **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
+  árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
+
 ## Tiles permitidos
 
 Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chronicles, Ikarus y lo que él apruebe.
@@ -120,7 +126,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |
 | El mismo tileset | casas grandes azul y roja (Villa Raíz) | aprobadas: las marcó en rojo |
-| El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | en el boceto de Villa Raíz, **sin aprobar** |
+| El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | aprobadas: «nos quedamos con el 3, aplica a la rom» |
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |

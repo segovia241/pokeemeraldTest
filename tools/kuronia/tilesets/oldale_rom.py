@@ -5,7 +5,7 @@ src=open('/tmp/kt/skins.py').read()
 def r(s,a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:80]); return s.replace(a,b)
 src=r(src,"H, W = O['grid'].shape; OX, OY = 8, 5","H, W, OX, OY = 46, 54, 17, 13")
-i=src.index("    for _, _, b, x, y in sorted(L,"); src=src[:i]+'''    U = im.copy(); F = im.copy(); OV = Image.new('RGBA', im.size)
+i=src.index("    for _, _, b, x, y in sorted(L,"); src=src[:i]+'''    OVR['bare'] = im.copy(); U = im.copy(); F = im.copy(); OV = Image.new('RGBA', im.size)
     for fy, _, b, x, y in sorted(L, key=lambda q: (q[0], q[1])):
         c = Image.new('RGBA', im.size); c.paste(b, (x, y)); F = Image.alpha_composite(F, c); cut_ = (fy + OY) * 16
         a = np.array(c); lo = a.copy(); lo[:cut_] = 0; hi = a.copy(); hi[cut_:] = 0

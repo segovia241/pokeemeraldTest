@@ -19,11 +19,11 @@
       "local_id": "LOCALID_LITTLEROOT_TWIN",
       "graphics_id": "OBJ_EVENT_GFX_TWIN",
       "x": 24,
-      "y": 17,
+      "y": 18,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
-      "movement_range_y": 2,
+      "movement_range_y": 1,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
       "script": "LittlerootTown_EventScript_Twin",
@@ -31,7 +31,7 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_FAT_MAN",
-      "x": 27,
+      "x": 23,
       "y": 22,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
@@ -44,8 +44,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_BOY_2",
-      "x": 28,
-      "y": 27,
+      "x": 20,
+      "y": 25,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 2,
@@ -58,8 +58,8 @@
     {
       "local_id": "LOCALID_LITTLEROOT_MOM",
       "graphics_id": "OBJ_EVENT_GFX_MOM",
-      "x": 13,
-      "y": 13,
+      "x": 12,
+      "y": 11,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
       "movement_range_x": 0,
@@ -71,8 +71,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_TRUCK",
-      "x": 10,
-      "y": 15,
+      "x": 9,
+      "y": 14,
       "elevation": 4,
       "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
       "movement_range_x": 0,
@@ -84,8 +84,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_TRUCK",
-      "x": 27,
-      "y": 17,
+      "x": 23,
+      "y": 16,
       "elevation": 4,
       "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
       "movement_range_x": 0,
@@ -98,8 +98,8 @@
     {
       "local_id": "LOCALID_LITTLEROOT_RIVAL",
       "graphics_id": "OBJ_EVENT_GFX_VAR_0",
-      "x": 29,
-      "y": 17,
+      "x": 25,
+      "y": 16,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
       "movement_range_x": 1,
@@ -112,8 +112,8 @@
     {
       "local_id": "LOCALID_LITTLEROOT_BIRCH",
       "graphics_id": "OBJ_EVENT_GFX_PROF_BIRCH",
-      "x": 30,
-      "y": 17,
+      "x": 26,
+      "y": 16,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
       "movement_range_x": 1,
@@ -125,8 +125,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SCIENTIST_1",
-      "x": 15,
-      "y": 25,
+      "x": 14,
+      "y": 23,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
@@ -138,8 +138,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(LOTAD)",
-      "x": 19,
-      "y": 23,
+      "x": 18,
+      "y": 20,
       "elevation": 1,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
@@ -151,8 +151,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(LOTAD)",
-      "x": 23,
-      "y": 24,
+      "x": 19,
+      "y": 17,
       "elevation": 1,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -164,11 +164,11 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(SURSKIT)",
-      "x": 21,
-      "y": 25,
+      "x": 18,
+      "y": 23,
       "elevation": 1,
       "movement_type": "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT",
-      "movement_range_x": 2,
+      "movement_range_x": 1,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
@@ -177,8 +177,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(TAILLOW)",
-      "x": 20,
-      "y": 17,
+      "x": 14,
+      "y": 15,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -190,8 +190,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(TAILLOW)",
-      "x": 22,
-      "y": 17,
+      "x": 9,
+      "y": 15,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
@@ -203,7 +203,7 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(SKITTY)",
-      "x": 32,
+      "x": 27,
       "y": 17,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
@@ -216,11 +216,11 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(ZIGZAGOON)",
-      "x": 21,
-      "y": 28,
+      "x": 16,
+      "y": 24,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT",
-      "movement_range_x": 3,
+      "movement_range_x": 2,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
@@ -229,8 +229,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(BEAUTIFLY)",
-      "x": 22,
-      "y": 19,
+      "x": 23,
+      "y": 13,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
@@ -243,35 +243,35 @@
   ],
   "warp_events": [
     {
-      "x": 30,
-      "y": 15,
+      "x": 26,
+      "y": 13,
       "elevation": 0,
       "dest_map": "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F",
       "dest_warp_id": "1"
     },
     {
-      "x": 13,
-      "y": 13,
+      "x": 12,
+      "y": 11,
       "elevation": 0,
       "dest_map": "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",
       "dest_warp_id": "1"
     },
     {
-      "x": 14,
-      "y": 23,
+      "x": 13,
+      "y": 21,
       "elevation": 0,
       "dest_map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
       "dest_warp_id": "0"
     },
     {
-      "x": 18,
+      "x": 17,
       "y": 5,
       "elevation": 0,
       "dest_map": "MAP_ROUTE101",
       "dest_warp_id": "0"
     },
     {
-      "x": 19,
+      "x": 18,
       "y": 5,
       "elevation": 0,
       "dest_map": "MAP_ROUTE101",
@@ -281,7 +281,7 @@
   "coord_events": [
     {
       "type": "trigger",
-      "x": 18,
+      "x": 17,
       "y": 6,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
@@ -290,7 +290,7 @@
     },
     {
       "type": "trigger",
-      "x": 19,
+      "x": 18,
       "y": 6,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
@@ -299,7 +299,7 @@
     },
     {
       "type": "trigger",
-      "x": 19,
+      "x": 18,
       "y": 6,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
@@ -309,7 +309,7 @@
     {
       "type": "trigger",
       "x": 16,
-      "y": 14,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
       "var_value": "3",
@@ -318,7 +318,7 @@
     {
       "type": "trigger",
       "x": 17,
-      "y": 14,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
       "var_value": "3",
@@ -327,7 +327,7 @@
     {
       "type": "trigger",
       "x": 18,
-      "y": 14,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
       "var_value": "3",
@@ -336,7 +336,7 @@
     {
       "type": "trigger",
       "x": 19,
-      "y": 14,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
       "var_value": "3",
@@ -344,7 +344,7 @@
     },
     {
       "type": "trigger",
-      "x": 18,
+      "x": 17,
       "y": 7,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
@@ -353,7 +353,7 @@
     },
     {
       "type": "trigger",
-      "x": 19,
+      "x": 18,
       "y": 7,
       "elevation": 3,
       "var": "VAR_LITTLEROOT_TOWN_STATE",
@@ -364,32 +364,32 @@
   "bg_events": [
     {
       "type": "sign",
-      "x": 22,
-      "y": 14,
+      "x": 20,
+      "y": 13,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "LittlerootTown_EventScript_TownSign"
     },
     {
       "type": "sign",
-      "x": 12,
-      "y": 24,
+      "x": 11,
+      "y": 22,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "LittlerootTown_EventScript_BirchsLabSign"
     },
     {
       "type": "sign",
-      "x": 11,
-      "y": 14,
+      "x": 10,
+      "y": 13,
       "elevation": 3,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "LittlerootTown_EventScript_BrendansHouseSign"
     },
     {
       "type": "sign",
-      "x": 28,
-      "y": 16,
+      "x": 24,
+      "y": 15,
       "elevation": 3,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "LittlerootTown_EventScript_MaysHouseSign"

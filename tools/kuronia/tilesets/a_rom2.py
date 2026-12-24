@@ -116,7 +116,9 @@ class Edificio:
         z.id=[]
         for U,O,k in C:
             at=MB[k] if isinstance(k,str) else k
-            if (O!=T).any(): m=tuple(tile(q) for q in ts(U)+ts(O))
+            if isinstance(k,int) and k>>12==1 and (O!=T).any():         # decoration below the player: over the ground, one tile for every ground
+                p=[tile(u,True) if not (o!=T).any() else (tile(u),tile(o)) for u,o in zip(ts(U),ts(O))]; m=tuple(x[0] for x in p)+tuple(x[1] for x in p)
+            elif (O!=T).any(): m=tuple(tile(q) for q in ts(U)+ts(O))
             else: p=[tile(q,True) for q in ts(U)]; m=tuple(x[0] for x in p)+tuple(x[1] for x in p); at|=1<<12
             if (m,at) not in memo or len(z.id)<z.fijos: memo.setdefault((m,at),len(z.meta)); z.id.append(len(z.meta)); z.meta.append((m,at))
             else: z.id.append(memo[m,at])

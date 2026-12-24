@@ -78,17 +78,17 @@ LittlerootTown_EventScript_SetExitedHouseAfterLatiSSTicketEvent::
 	return
 
 LittlerootTown_EventScript_MoveMomToMaysDoor::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 15
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 13
 	return
 
 LittlerootTown_EventScript_SetTwinPos::
 	goto_if_eq VAR_LITTLEROOT_TOWN_STATE, 0, LittlerootTown_EventScript_SetTwinGuardingRoutePos
-	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 18, 6
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 17, 6
 	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_FACE_UP
 	return
 
 LittlerootTown_EventScript_SetTwinGuardingRoutePos::
-	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 17, 8
+	setobjectxyperm LOCALID_LITTLEROOT_TWIN, 19, 8
 	setobjectmovementtype LOCALID_LITTLEROOT_TWIN, MOVEMENT_TYPE_FACE_DOWN
 	return
 
@@ -101,11 +101,11 @@ LittlerootTown_EventScript_SetMomStandingInFrontOfDoorPos::
 	return
 
 LittlerootTown_EventScript_SetMomInFrontOfDoorMale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 13, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 12, 12
 	return
 
 LittlerootTown_EventScript_SetMomInFrontOfDoorFemale::
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 30, 16
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 26, 14
 	return
 
 LittlerootTown_OnFrame:
@@ -116,8 +116,8 @@ LittlerootTown_OnFrame:
 
 LittlerootTown_EventScript_StepOffTruckMale::
 	lockall
-	setvar VAR_0x8004, 13
-	setvar VAR_0x8005, 13
+	setvar VAR_0x8004, 12
+	setvar VAR_0x8005, 11
 	call LittlerootTown_EventScript_GoInsideWithMom
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 11, 8
@@ -127,8 +127,8 @@ LittlerootTown_EventScript_StepOffTruckMale::
 
 LittlerootTown_EventScript_StepOffTruckFemale::
 	lockall
-	setvar VAR_0x8004, 30
-	setvar VAR_0x8005, 15
+	setvar VAR_0x8004, 26
+	setvar VAR_0x8005, 13
 	call LittlerootTown_EventScript_GoInsideWithMom
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK
 	warpsilent MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F, 2, 10
@@ -176,12 +176,14 @@ LittlerootTown_Movement_MomExitHouse:
 
 LittlerootTown_Movement_MomApproachPlayerAtTruck:
 	walk_down
+	walk_down
 	walk_in_place_faster_left
 	step_end
 
 LittlerootTown_Movement_MomApproachDoor:
 	delay_16
 	delay_8
+	walk_up
 	walk_up
 	step_end
 
@@ -194,7 +196,7 @@ LittlerootTown_Movement_PlayerApproachDoor:
 	delay_16
 	delay_8
 	walk_right
-	walk_in_place_faster_up
+	walk_up
 	step_end
 
 LittlerootTown_Movement_PlayerEnterHouse:
@@ -239,13 +241,13 @@ LittlerootTown_EventScript_SetRivalBirchPosForDexUpgrade::
 	end
 
 LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeMale::
-	setobjectxy LOCALID_LITTLEROOT_RIVAL, 14, 15
-	setobjectxy LOCALID_LITTLEROOT_BIRCH, 13, 15
+	setobjectxy LOCALID_LITTLEROOT_RIVAL, 13, 14
+	setobjectxy LOCALID_LITTLEROOT_BIRCH, 12, 14
 	end
 
 LittlerootTown_EventScript_SetRivalBirchPosForDexUpgradeFemale::
-	setobjectxy LOCALID_LITTLEROOT_RIVAL, 29, 17
-	setobjectxy LOCALID_LITTLEROOT_BIRCH, 30, 17
+	setobjectxy LOCALID_LITTLEROOT_RIVAL, 25, 16
+	setobjectxy LOCALID_LITTLEROOT_BIRCH, 26, 16
 	end
 
 LittlerootTown_EventScript_Lotad::
@@ -368,13 +370,12 @@ LittlerootTown_EventScript_DangerousWithoutPokemon::
 	return
 
 LittlerootTown_Movement_TwinApproachPlayerLeft:
-	face_right
+	face_left
 	delay_8
 	disable_jump_landing_ground_effect
-	jump_in_place_right
+	jump_in_place_left
 	delay_8
-	walk_fast_right
-	walk_fast_right
+	walk_fast_left
 	walk_fast_up
 	walk_fast_up
 	walk_fast_up
@@ -390,8 +391,7 @@ LittlerootTown_Movement_TwinReturnLeft:
 	walk_right
 	walk_down
 	walk_down
-	walk_left
-	walk_left
+	walk_right
 	walk_in_place_faster_down
 	step_end
 
@@ -412,12 +412,13 @@ LittlerootTown_EventScript_NeedPokemonTriggerRight::
 	end
 
 LittlerootTown_Movement_TwinApproachPlayerRight:
-	face_right
+	face_left
 	delay_8
 	disable_jump_landing_ground_effect
-	jump_in_place_right
+	jump_in_place_left
 	delay_8
-	walk_fast_right
+	walk_fast_left
+	walk_fast_left
 	walk_fast_up
 	walk_fast_up
 	walk_fast_up
@@ -429,7 +430,8 @@ LittlerootTown_Movement_TwinReturnRight:
 	walk_left
 	walk_down
 	walk_down
-	walk_left
+	walk_right
+	walk_right
 	walk_in_place_faster_down
 	step_end
 
@@ -491,18 +493,18 @@ LittlerootTown_EventScript_PlayersHouseSignFemale::
 LittlerootTown_EventScript_GiveRunningShoesTrigger0::
 	lockall
 	setvar VAR_0x8008, 0
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 18, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 17, 14
 	addobject LOCALID_LITTLEROOT_MOM
-	setobjectxy LOCALID_LITTLEROOT_MOM, 18, 14
+	setobjectxy LOCALID_LITTLEROOT_MOM, 17, 14
 	goto LittlerootTown_EventScript_GiveRunningShoesTrigger
 	end
 
 LittlerootTown_EventScript_GiveRunningShoesTrigger1::
 	lockall
 	setvar VAR_0x8008, 1
-	setobjectxyperm LOCALID_LITTLEROOT_MOM, 19, 14
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 18, 14
 	addobject LOCALID_LITTLEROOT_MOM
-	setobjectxy LOCALID_LITTLEROOT_MOM, 19, 14
+	setobjectxy LOCALID_LITTLEROOT_MOM, 18, 14
 	goto LittlerootTown_EventScript_GiveRunningShoesTrigger
 	end
 
@@ -550,13 +552,13 @@ LittlerootTown_EventScript_GiveRunningShoesTrigger::
 	end
 
 LittlerootTown_EventScript_SetHomeDoorCoordsMale::
-	setvar VAR_0x8009, 13
-	setvar VAR_0x800A, 13
+	setvar VAR_0x8009, 12
+	setvar VAR_0x800A, 11
 	return
 
 LittlerootTown_EventScript_SetHomeDoorCoordsFemale::
-	setvar VAR_0x8009, 30
-	setvar VAR_0x800A, 15
+	setvar VAR_0x8009, 26
+	setvar VAR_0x800A, 13
 	return
 
 LittlerootTown_EventScript_MomNoticePlayerMale::
@@ -784,6 +786,8 @@ LittlerootTown_Movement_MomApproachPlayer1:
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerMale2:
+	walk_down
+	walk_right
 	walk_right
 	walk_right
 	walk_right
@@ -791,6 +795,8 @@ LittlerootTown_Movement_MomApproachPlayerMale2:
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerMale3:
+	walk_down
+	walk_right
 	walk_right
 	walk_right
 	walk_right
@@ -799,11 +805,15 @@ LittlerootTown_Movement_MomApproachPlayerMale3:
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerMale4:
+	walk_down
+	walk_right
 	walk_right
 	walk_right
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerMale5:
+	walk_down
+	walk_right
 	walk_right
 	walk_right
 	walk_right
@@ -817,9 +827,11 @@ LittlerootTown_Movement_MomApproachPlayerFemale2:
 	walk_left
 	walk_left
 	walk_left
-	walk_left
-	walk_left
 	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_in_place_faster_up
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerFemale3:
@@ -830,8 +842,10 @@ LittlerootTown_Movement_MomApproachPlayerFemale3:
 	walk_left
 	walk_left
 	walk_left
-	walk_left
 	walk_up
+	walk_up
+	walk_left
+	walk_in_place_faster_up
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerFemale4:
@@ -842,11 +856,13 @@ LittlerootTown_Movement_MomApproachPlayerFemale4:
 	walk_left
 	walk_left
 	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
 	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_in_place_faster_up
 	step_end
 
 LittlerootTown_Movement_MomApproachPlayerFemale5:
@@ -857,13 +873,16 @@ LittlerootTown_Movement_MomApproachPlayerFemale5:
 	walk_left
 	walk_left
 	walk_left
-	walk_left
-	walk_left
-	walk_left
 	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_left
+	walk_in_place_faster_up
 	step_end
 
 LittlerootTown_Movement_MomReturnHome0:
+	walk_down
 	walk_down
 	walk_down
 	walk_down
@@ -877,6 +896,7 @@ LittlerootTown_Movement_MomReturnHome1:
 	walk_down
 	walk_down
 	walk_down
+	walk_down
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeMale2:
@@ -884,7 +904,8 @@ LittlerootTown_Movement_MomReturnHomeMale2:
 	walk_left
 	walk_left
 	walk_left
-	walk_in_place_faster_up
+	walk_left
+	walk_up
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeMale3:
@@ -893,26 +914,30 @@ LittlerootTown_Movement_MomReturnHomeMale3:
 	walk_left
 	walk_left
 	walk_left
-	walk_in_place_faster_up
+	walk_left
+	walk_up
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeMale4:
 	walk_left
 	walk_left
-	walk_in_place_faster_up
+	walk_left
+	walk_up
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeMale5:
 	walk_left
 	walk_left
 	walk_left
-	walk_in_place_faster_up
+	walk_left
+	walk_up
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeFemale2:
+	walk_right
+	walk_right
 	walk_down
-	walk_right
-	walk_right
+	walk_down
 	walk_right
 	walk_right
 	walk_right
@@ -923,8 +948,9 @@ LittlerootTown_Movement_MomReturnHomeFemale2:
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeFemale3:
-	walk_down
 	walk_right
+	walk_down
+	walk_down
 	walk_right
 	walk_right
 	walk_right
@@ -935,11 +961,12 @@ LittlerootTown_Movement_MomReturnHomeFemale3:
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeFemale4:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
 	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_right
+	walk_down
 	walk_right
 	walk_right
 	walk_right
@@ -950,10 +977,11 @@ LittlerootTown_Movement_MomReturnHomeFemale4:
 	step_end
 
 LittlerootTown_Movement_MomReturnHomeFemale5:
+	walk_right
+	walk_right
+	walk_right
 	walk_down
-	walk_right
-	walk_right
-	walk_right
+	walk_down
 	walk_right
 	walk_right
 	walk_right

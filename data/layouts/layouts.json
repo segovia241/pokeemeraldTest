@@ -103,10 +103,10 @@
     {
       "id": "LAYOUT_LITTLEROOT_TOWN",
       "name": "LittlerootTown_Layout",
-      "width": 44,
-      "height": 39,
-      "primary_tileset": "gTileset_RemasterGeneral",
-      "secondary_tileset": "gTileset_RemasterLittleroot",
+      "width": 39,
+      "height": 35,
+      "primary_tileset": "gTileset_KuroniaLittleroot",
+      "secondary_tileset": "gTileset_KuroniaLittlerootSecondary",
       "border_filepath": "data/layouts/LittlerootTown/border.bin",
       "blockdata_filepath": "data/layouts/LittlerootTown/map.bin",
       "layout_version": "emerald"

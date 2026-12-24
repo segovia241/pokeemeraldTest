@@ -69,7 +69,9 @@ for n,px,py,dx,dy in CASAS:
 PUERTA={(x,y) for *_,x,y in CASAS}
 OCU|=PARED|{(9,12),(10,10)}
 PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
-PV2=np.zeros((H,W),bool); HI=dos(F([((11,12),[(12,16)]),((13,13+(VS==0)),[(8,17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
+PV2=np.zeros((H,W),bool)
+TERR=VS in(3,5,7)                               # a terrace: bank below, and a side the grass stops at
+HI=dos(F([((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
 BAJO=F([((8,10),[(18,20)])])
 P2=dos(P&(libre&~PC|BAJO)&~HI)
 z_=P_[88*16:92*16,74*16:75*16]; z_[...,:3]=(z_[...,:3]*.28+np.array((244,222,158))*.72).astype(np.uint8)
@@ -91,14 +93,25 @@ if VS==0:
     pieza=lambda k:T(59+k,124)
 elif VS==2: SALTO=[(14,15,18),(15,20,22)]; pieza=lambda k:BR.crop((k*16,0,k*16+16,16))
 elif VS==1: SALTO=[(14,15,22)]; pieza=banco
+elif VS==3:                                             # the sheet's own low ledge, with a lip of lawn
+    SALTO=[(14,15,22)]; pieza=lambda k:T(54+k,123); lado=T(54,122)
+elif VS in(4,5):                                        # the bank of Ikarus in this stone
+    IK=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa_ikarus.png').convert('RGBA'); q_=lambda i:IK.crop((i*16,0,i*16+16,16)); me=Image.new('RGBA',(16,16)); me.paste(q_(3).crop((8,0,16,16)),(0,0)); me.paste(q_(4).crop((0,0,8,16)),(8,0))
+    SALTO=[(14,15,22)] if VS==5 else [(14,15,18),(15,20,22)]; pieza=lambda k:me if k==1 else q_(4) if k==2 else q_(1 if VS==5 else 3); lado=q_(0)
+elif VS==6: SALTO=[(14,15,20)]; pieza=lambda k:Image.new('RGBA',(16,16))      # fallen trunks, end to end
+elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 for y,a,b in SALTO:
     for x in range(a,b+1):
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
-        m.p(pieza(0 if x==a and VS!=1 else 1 if x<b or VS in(1,3) and b==22 else 2),x,y); REP.add((x,y))
-        if VS and x==22:                                   # it dies against the rim of the pond
+        m.p(pieza(0 if x==a and VS!=1 else 1 if x<b or VS in(1,3,5,7) and b==22 else 2),x,y); REP.add((x,y))
+        if VS and VS!=6 and x==22:                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
-esc=set(ESC); PINO=[(19,14),(19,15)] if VS==2 else []
+esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4) else []; LADO=[(15,12),(15,13)] if TERR else []
+if VS==5: cu=np.array(q_(1)); cu[8:]=cu[:8]; cu[:,8:]=0; lado2=Image.fromarray(cu)
+elif VS==7: lado2=lado; pu=np.array(T(39,76)); pu[:,9:]=0; lado=Image.fromarray(pu)
+elif TERR: lado2=lado
+for k_,(x,y) in enumerate(LADO): m.p(T(72,88),x,y); m.p(lado2 if k_ else lado,x,y); OCU.add((x,y))
 PU=set(); RAIL=set(); P2&=~BAJO|libre
 MAL=[]; AR=set(); ARB=[]
 def c(b,x,y,w=1,h=1,camino=False,agua=False):
@@ -166,6 +179,9 @@ for MIN in (3,):
         for x in range(0,W+2):
             if x%2==1 and y%2==0 and cabe(x,y): arbol('r',x,y)
 FIN=[]
+if VS==6:
+    for x in(15,18): m.cosa(T(82,98,3,1),x,14,pie=15); REP.update({(x+a,14) for a in range(3)})
+    m.cosa(T(85,67,2,2),21,13,pie=15); OCU.update({(21,14),(22,14)})
 for x,y in PINO: c(S['zz'],x,y); AR.add((x,y))
 for y in range(H):                                     # what is left of the wood: a thin tree here and there, at its edge
     for x in range(W):

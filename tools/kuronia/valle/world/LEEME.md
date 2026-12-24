@@ -11,7 +11,7 @@ Los guiones trabajan en `/tmp/rz` con los bocetos de `/tmp/kt/mg` (`raiz9.py` = 
 5. `escribe.py c4bfd5ef81`: vuelve los datos a ese commit y los escribe; después, `eventos.py aplicar` y `make`.
    Deshace lo que se haya cambiado luego en `data`, `src`, `include` y `graphics`: guardar antes un parche.
 
-- Los guiones leen los mapas viejos de `/tmp/base` (`git archive c4bfd5ef81`). `SALTO=0/1/2` elige el salto de la Ruta 101.
+- Los guiones leen los mapas viejos de `/tmp/base` (`git archive c4bfd5ef81`). `SALTO=0…7` elige el salto de la Ruta 101 (hojas `ruta101_salto_opciones.png` y `ruta101_salto_estilos.png`).
 - **Dos tonos con un solo juego de tiles:** la paleta 2 lleva 3 colores comunes, 6 del árbol claro y 6 del oscuro.
 - **Pueblo Escaso va en cuatro partes** (`sOldaleParts` en `overworld.c`): norte, centro, sur y salida, con los mismos números de metatile. El juego cambia de una a otra al caminar, cuando
   lo que hay en pantalla está en las dos. Si se mueve algo, respetar las filas de `T_()` en `compila.py`.

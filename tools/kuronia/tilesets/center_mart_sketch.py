@@ -27,10 +27,11 @@ def balls(z,x,y,n=2,s=8):
     for i in range(n): z.encima(C['ball'],x*16+3+i*(16+s-8),y*16-5)
 def sofa(z,x,y):
     z.alf(C['alfroja'],x,y,4,3); z.pon(Y['rojo_i'],x,y+2,1,2); z.pon(Y['rojo_d'],x+3,y+2,1,2); z.pon(D['mesita'],x+1,y,2); z.pon(X['libro'],x+1,y,2,dy=-9,choca=False)
-def v1():
+def v1(pared=None,suelo=None):
     """20 x 9: the shop on the right of the entrance, its counter in line with the nurse's"""
-    z=Sala([0]*20,[9]*20,WC,baldosa(8,12),TIN); zona(z,12,20,WM,ajedrez(-4,-12)); comun(z)
-    z.pon(larga(7),4,3,7); z.pon(X['flor'],4,3,dy=-11,choca=False); z.pon(Y['caja'],9,3,dy=-9,choca=False)
+    z=Sala([0]*20,[9]*20,pared if pared is not None else WC,suelo or baldosa(8,12),TIN)
+    if pared is None: zona(z,12,20,WM,ajedrez(-4,-12))
+    comun(z); z.pon(larga(7),4,3,7); z.pon(X['flor'],4,3,dy=-11,choca=False); z.pon(Y['caja'],9,3,dy=-9,choca=False)
     z.cuelga(Y['anuncio'],14.0,.3); z.pon(larga(5),12,3,5); z.pon(Y['caja'],12,3,dy=-9,choca=False); z.pon(Y['caja'],14,3,dy=-9,choca=False); z.pon(N['vitrina'],17,3,3)
     z.pon(Y['estanteV'],14,6,2); z.pon(Y['estanteO'],17,6,2); z.pon(EXP,14,8,2); balls(z,14,8); z.pon(Y['vende'],19,8); z.pon(C['planta'],18,8)
     z.pon(L_['lib1'],0,5); z.pon(L_['lib2'],1,5); z.pon(Y['rojo'],9,7,2); z.pon(C['planta'],11,8); return z,[('kuronia/nurse',7,2),('kuronia/clerk_m',13,2),('kuronia/clerk_f',15,2),('kuronia/gentleman',3,5),('kuronia/lass',13,4,1),('kuronia/youngster',17,8,2),('kuronia/nate',7,4,1)]

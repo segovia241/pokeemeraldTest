@@ -33,3 +33,12 @@ Marcó además el encuentro con los pinos (la roca cortada en recto detrás del 
 El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`ruta101_salto_puntas_3.png`), levantadas o redondas, con el tramo de la charca de tres casillas hasta la orilla. Regla: un tramo de repisa no baja de tres casillas. **Eligió la B (`PUNTA=G`, la de por defecto): en la ROM.** Una repisa es una pieza entera, cerrada en curva a los dos lados; ni rampitas ni extremos cortados detrás de un tronco.
 
 `captures_hours.py`: los mapas a cada hora del día (`emu_minute` pone el reloj). `tint_options.py`: compila y compara tintes de mañana, atardecer y noche.
+
+## Ciudad Petalia (24 dic 2026)
+
+- `petalburg_rom.py` extiende el plano B ocho columnas al oeste; `write_petalburg.py` (`escribe_p.py`, tras `escribe2.py`) pone declaraciones, puertas, eventos, la salida a la Ruta 104 (ensanchada a 48) y el vendedor del Centro.
+- Las paletas de naturaleza se leen de `nat.pk` (el `compilado.pk` anterior) para que no cambien de tono al sumar mapas. Petalia usa la 10 para sus edificios: una paleta por edificio y una para banco, leña y flores.
+- La casa verde se ve desde la Ruta 102: las paletas que la dibujan son también de la ruta (`DE_P`).
+- Donde tejado y árbol comparten tile, dos capas (`dos`); en Petalia dos tiles que no se distinguen se juntan (`UM1`, `UM2`).
+- En la unión, cada mapa dibuja también los primeros árboles del otro, el de la derecha encima.
+- **Todo cambio a mano en `src`, `data` o las pruebas tiene que estar en `after_write_2.patch`** (`patch_files.txt` dice de qué archivos): `todo.sh` los devuelve al commit de partida. Hacerlo con `parche.sh` nada más tocarlos.

@@ -1,0 +1,47 @@
+{
+ "objetos": {
+  "mama de Blasco": [25, 15],
+  "Blasco": [23, 10],
+  "chico del lago": [20, 26],
+  "caballero": [33, 9],
+  "papa de Blasco": [23, 10],
+  "Max Revive": [35, 6],
+  "Eter": [10, 26],
+  "chico del gimnasio": [20, 13],
+  "Scott": [21, 12]
+ },
+ "puertas": {
+  "casa 1": [18, 20],
+  "casa de Blasco": [15, 5],
+  "gimnasio": [23, 8],
+  "centro": [31, 7],
+  "casa 2": [28, 25],
+  "ruta 104 1": [7, 10],
+  "ruta 104 2": [7, 11],
+  "ruta 104 3": [7, 12],
+  "ruta 104 4": [7, 13]
+ },
+ "disparadores": {
+  "gimnasio 0": [16, 10],
+  "gimnasio 1": [16, 11],
+  "gimnasio 2": [16, 12],
+  "gimnasio 3": [16, 13],
+  "Scott 0": [12, 10],
+  "Scott 1": [12, 11],
+  "Scott 2": [12, 12],
+  "Scott 3": [12, 13]
+ },
+ "letreros": {
+  "gimnasio": [25, 10],
+  "centro": [32, 7],
+  "ciudad": [26, 18],
+  "casa de Blasco": [16, 9],
+  "Caramelo Raro": [21, 27]
+ },
+ "guion": [],
+ "union este": [
+  [37, 17],
+  [37, 18]
+ ],
+ "escalera": [31, 12]
+}

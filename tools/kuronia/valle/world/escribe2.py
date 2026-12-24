@@ -8,7 +8,7 @@ def sub(p,a,b,n=1):
     s=open(J(p)).read(); assert s.count(a)==n,(p,s.count(a),a[:90]); open(J(p),'w').write(s.replace(a,b))
 dump=lambda p,j:open(J(p),'w').write(json.dumps(j,indent=2,ensure_ascii=False)+'\n')
 D=pickle.load(open('/tmp/rz/compilado.pk','rb')); ID,COL,dim=D['ID'],D['COL'],D['dim']
-NOM=dict(M=('KuroniaOldaleNorth','kuronia_oldale_north'),N=('KuroniaOldale','kuronia_oldale'),S=('KuroniaOldaleSouth','kuronia_oldale_south'),Z=('KuroniaOldaleGate','kuronia_oldale_gate'),R=('KuroniaRoute101','kuronia_route101'),L=('KuroniaLittleroot','kuronia_littleroot'),A=('KuroniaRoute102','kuronia_route102'),B=('KuroniaRoute103','kuronia_route103'))
+NOM=dict(P=('KuroniaPetalburg','kuronia_petalburg'),M=('KuroniaOldaleNorth','kuronia_oldale_north'),N=('KuroniaOldale','kuronia_oldale'),S=('KuroniaOldaleSouth','kuronia_oldale_south'),Z=('KuroniaOldaleGate','kuronia_oldale_gate'),R=('KuroniaRoute101','kuronia_route101'),L=('KuroniaLittleroot','kuronia_littleroot'),A=('KuroniaRoute102','kuronia_route102'),B=('KuroniaRoute103','kuronia_route103'))
 rgb=lambda c:tuple(int(v) for v in v8(np.array(c)))
 for k,(N,d) in NOM.items():
     T,M=D['J'][k]; P=D['PAL'][k]
@@ -23,7 +23,7 @@ for k,(N,d) in NOM.items():
         me=[M.get(q*512+i,((0,)*8,0)) for i in range(512)]
         open(g+'/metatiles.bin','wb').write(b''.join(struct.pack('<8H',*m) for m,_ in me)); open(g+'/metatile_attributes.bin','wb').write(b''.join(struct.pack('<H',a) for _,a in me))
 # --- maps
-MAPA=dict(L='LittlerootTown',R='Route101',O='OldaleTown',A='Route102',B='Route103'); lay=json.load(open(J('data/layouts/layouts.json')))
+MAPA=dict(P='PetalburgCity',L='LittlerootTown',R='Route101',O='OldaleTown',A='Route102',B='Route103'); lay=json.load(open(J('data/layouts/layouts.json')))
 for k,n in MAPA.items():
     W,H=dim[k]; g=np.array([[ID[k,x,y]|COL[k,x,y] for x in range(W)] for y in range(H)],'<u2'); g.tofile(J(f'data/layouts/{n}/map.bin'))
     if k in 'LR' or True:                                 # beyond the map: the wood goes on, on the same grid
@@ -55,7 +55,7 @@ sub('include/tilesets.h','extern const struct Tileset gTileset_KuroniaOldaleSeco
 def png(f,ts):
     I=Image.fromarray(np.concatenate(ts,1).astype(np.uint8),'P'); I.putpalette(sum(([w*17]*3 for w in range(16)),[])); os.makedirs(os.path.dirname(J(f)),exist_ok=True); I.save(J(f),bits=4)
 AG,PZ,liso=D['AG']
-for k in 'RLAB':
+for k in 'RLABP':
     N,d=NOM[k]; P=D['PAL'][k]; fr=[]
     todo=np.concatenate([a.reshape(-1,3) for a in liso]); u,n=np.unique(todo,axis=0,return_counts=True); plano=u[n.argmax()]
     F16=np.zeros((16,16,3),int); [F16.__setitem__(np.s_[j//2*8:j//2*8+8,j%2*8:j%2*8+8],liso[j]) for j in range(4)]

@@ -1,7 +1,7 @@
 import pickle,numpy as np
 from pals import v8
 from PIL import Image
-D=pickle.load(open('/tmp/rz/compilado.pk','rb'))
+D=pickle.load(open(__import__('os').environ.get('SAL','/tmp/rz/compilado.pk'),'rb'))
 def meta(z,i):
     T,M=D['J'][z]; P=D['PAL'][z]; o=np.zeros((16,16,3),np.uint8); e,at=M.get(i,((0,)*8,0))
     for n,v in enumerate(e):

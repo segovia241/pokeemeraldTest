@@ -1926,3 +1926,25 @@ const struct Tileset gTileset_KuroniaRoute102Secondary =
     .metatileAttributes = gMetatileAttributes_KuroniaRoute102Secondary,
     .callback = NULL,
 };
+
+const struct Tileset gTileset_KuroniaPetalburg =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaPetalburg,
+    .palettes = gTilesetPalettes_KuroniaPetalburg,
+    .metatiles = gMetatiles_KuroniaPetalburg,
+    .metatileAttributes = gMetatileAttributes_KuroniaPetalburg,
+    .callback = InitTilesetAnim_KuroniaPetalburg,
+};
+
+const struct Tileset gTileset_KuroniaPetalburgSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaPetalburgSecondary,
+    .palettes = gTilesetPalettes_KuroniaPetalburgSecondary,
+    .metatiles = gMetatiles_KuroniaPetalburgSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaPetalburgSecondary,
+    .callback = NULL,
+};

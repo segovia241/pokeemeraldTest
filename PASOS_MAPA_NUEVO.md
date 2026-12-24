@@ -118,7 +118,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Pueblo Escaso | En la ROM; salida sur nueva y tilesets en cuatro partes (`tools/kuronia/valle/world/LEEME.md`) | Segundo piso del Centro |
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |
-| Ciudad Petalia | «Varía más las casas y redistribuye mejor» → tres planos A, B y C en `petalia_distribuciones.png` (`petalburg_layouts.py`), por elegir. Boceto 2 (`petalburg_sketch_2.py`, `petalia_boceto_2.png`): marcó el gimnasio de cúpula (n.º 2), el Centro rojo de Luna (40) y la casa azul (83), y pidió quitar la Tienda; su vendedor pasaría al Centro. Antes: Doce juegos de edificios en `petalia_alternativas.png` y `petalia_alternativas_2.png` (`petalburg_alternatives.py`) y catálogo de 148 edificios (los de Ikarus y GS se arman con `kanto_rebuild.py` y `kanto_buildings.py`) en `edificios_catalogo.png` (números en `buildings_numbers.json`). Boceto 1 (`petalburg_sketch_1.py`, `petalia_boceto.png`), 30×30, unida sin corte a la Ruta 102 (desfase 5 filas); puertas y escenas en su sitio | Que lo apruebe. Piezas por aprobar: gimnasio dorado (mansión de Luna Maddalena), banco, leña, barril y cerca de Magiscarf |
+| Ciudad Petalia | **En la ROM** (plano B de `petalburg_layouts.py`, `world/petalburg_rom.py` y `world/write_petalburg.py`), 38×30: 8 columnas más al oeste que el boceto; 966 tiles, 555 metatiles; `petalia_en_rom.png`. Gimnasio 2, Centro 40, casas 83, 75 y 131 del catálogo; sin Tienda, el vendedor está en el Centro | Interiores de las casas y del gimnasio, aún de Emerald; la Ruta 104 entra con fundido |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
@@ -148,6 +148,8 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |
+| Magiscarf | banco, leña, barril, cerca | aprobados con el plano B de Petalia (24 dic 2026) |
+| Hoja grande, Luna Maddalena, Ikarus | gimnasio de cúpula, Centro rojo de ladrillo, casa azul, casa naranja, casa verde con jardineras | aprobados: los marcó en rojo o vienen en el plano B |
 | El mismo tileset | casas grandes azul y roja (Villa Raíz) | aprobadas: las marcó en rojo |
 | El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | aprobadas: «nos quedamos con el 3, aplica a la rom» |
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |

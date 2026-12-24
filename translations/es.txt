@@ -193,7 +193,7 @@ Especie
 [gKSummaryText_OT]
 EO
 [gKSummaryText_Item]
-Objeto
+OBJETO
 [gKSummaryText_None]
 Ninguno
 [gKSummaryText_Exp]
@@ -201,9 +201,11 @@ Puntos Exp.
 [gKSummaryText_ToNext]
 Sig. nivel
 [gKSummaryText_Nature]
-Naturaleza {STR_VAR_1}.
+Naturaleza
 [gKSummaryText_Met]
-Hallado: Nv.{STR_VAR_1}, {STR_VAR_2}.
+Hallado
+[gKSummaryText_MetAt]
+Nv.{STR_VAR_1}, {STR_VAR_2}
 [gKSummaryText_Egg]
 Un Huevo Pokémon.
 [gKSummaryText_EggWait]

@@ -8,6 +8,9 @@
 #include "event_data.h"
 #include "gpu_regs.h"
 #include "item.h"
+#include "item_icon.h"
+#include "line_break.h"
+#include "link.h"
 #include "m4a.h"
 #include "main.h"
 #include "malloc.h"
@@ -18,6 +21,7 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
+#include "pokedex.h"
 #include "pokemon.h"
 #include "pokemon_animation.h"
 #include "pokemon_storage_system.h"
@@ -44,7 +48,8 @@
 // labels' color here.
 enum { C_NONE, C_HEAD, C_ACCENT, C_LABEL, C_STATE1, C_STATE2, C_WHITE, C_DARK, C_GREY, C_GREEN, C_GREEN2, C_YELLOW, C_YELLOW2, C_RED, C_RED2, C_BLUE };
 // The field's (tools/kuronia/summary_screen.py)
-enum { FD_DARK = 1, FD_LEFT, FD_LEFT2, FD_LIGHT, FD_BASE, FD_DEEP, FD_DEEPER, FD_SHEEN, FD_GAP, FD_BRIGHT, FD_ACCENT };
+enum { FD_DARK = 1, FD_LEFT, FD_LEFT2, FD_LIGHT, FD_BASE, FD_DEEP, FD_DEEPER, FD_SHEEN, FD_GAP, FD_BRIGHT, FD_ACCENT,
+       FD_PRINT };      // then the four of the Pokemon's region a step lighter, for the type's icon printed on it
 // The head's: then a fill and an edge for each tab (3 + 2i, 4 + 2i)
 enum { HD_WHITE = 11, HD_SOFT, HD_INK };
 // The foot's (the party menu's)
@@ -57,7 +62,7 @@ enum { VIEW_STATS, VIEW_IVS, VIEW_EVS, VIEW_COUNT };
 
 #define TOP             16
 #define PIC_X           195
-#define PIC_Y           91
+#define PIC_Y           96
 #define PIC_TILES       64
 #define TYPE_SPRITES    (MAX_MON_MOVES + 4)    // the Pokemon's two, or a move's each and the one to learn; the last is the Tera type
 #define TAG_PIC         0x7B00
@@ -65,6 +70,10 @@ enum { VIEW_STATS, VIEW_IVS, VIEW_EVS, VIEW_COUNT };
 #define TAG_MARKS       0x7B02
 #define TAG_TYPES       0x7B03
 #define TAG_CATEGORY    0x7B04
+#define TAG_ITEM        0x7B05
+#define NUM_TYPE_CHIPS  21                     // a language's, in type_chips.png
+#define PRINT_LEFT      15                     // the ground's columns that have the type's icon printed on them
+#define PRINT_TILES     256                    // their tiles, one for each cell
 
 static const u16 sCardPal[] = INCBIN_U16("graphics/kuronia/party/plate.gbapal");
 static const u8 sBitsGfx[] = INCBIN_U8("graphics/kuronia/party/bits.4bpp");
@@ -73,7 +82,8 @@ static const u16 sHeadPal[] = INCBIN_U16("graphics/kuronia/summary/head.gbapal")
 static const u8 sHeadGfx[] = INCBIN_U8("graphics/kuronia/summary/head.4bpp");
 static const u16 sFootPal[] = INCBIN_U16("graphics/kuronia/party/foot.gbapal");
 static const u8 sFootGfx[] = INCBIN_U8("graphics/kuronia/party/foot.4bpp");
-static const u16 sTypeIconsPal[] = INCBIN_U16("graphics/kuronia/party/type_icons.gbapal");
+static const u16 sTypeChipsPal[] = INCBIN_U16("graphics/kuronia/summary/type_chips.gbapal");
+static const u32 sTypeChipsGfx[] = INCBIN_U32("graphics/kuronia/summary/type_chips.4bpp");
 static const u32 sTypeIconsGfx[] = INCBIN_U32("graphics/kuronia/party/type_icons.4bpp");
 static const u32 sShadowGfx[] = INCBIN_U32("graphics/kuronia/party/marks.4bpp");
 static const u16 sCategoryPal[] = INCBIN_U16("graphics/kuronia/summary/categories.gbapal");
@@ -88,12 +98,13 @@ const u8 gKSummaryText_Profile[] = _("PROFILE");
 const u8 gKSummaryText_Number[] = _("No.");
 const u8 gKSummaryText_Species[] = _("Species");
 const u8 gKSummaryText_OT[] = _("OT");
-const u8 gKSummaryText_Item[] = _("Item");
+const u8 gKSummaryText_Item[] = _("ITEM");
 const u8 gKSummaryText_None[] = _("None");
 const u8 gKSummaryText_Exp[] = _("Exp. Points");
 const u8 gKSummaryText_ToNext[] = _("To Next Lv.");
-const u8 gKSummaryText_Nature[] = _("{STR_VAR_1} nature.");
-const u8 gKSummaryText_Met[] = _("Met at Lv.{STR_VAR_1}, {STR_VAR_2}.");
+const u8 gKSummaryText_Nature[] = _("Nature");
+const u8 gKSummaryText_Met[] = _("Met");
+const u8 gKSummaryText_MetAt[] = _("Lv.{STR_VAR_1}, {STR_VAR_2}");
 const u8 gKSummaryText_Egg[] = _("A Pokémon Egg.");
 const u8 gKSummaryText_EggWait[] = _("What will hatch from it?");
 const u8 gKSummaryText_HP[] = _("HP");
@@ -120,6 +131,8 @@ const u8 gKSummaryText_KeyMon[] = _("U/D");
 const u8 gKSummaryText_KeyA[] = _("A");
 const u8 gKSummaryText_KeyB[] = _("B");
 const u8 gKSummaryText_KeyStart[] = _("START");
+const u8 gKSummaryText_KeySelect[] = _("SELECT");
+const u8 gKSummaryText_HintDex[] = _("Dex");
 const u8 gKSummaryText_HintPage[] = _("Page");
 const u8 gKSummaryText_HintMon[] = _("Pokémon");
 const u8 gKSummaryText_HintMoves[] = _("Moves");
@@ -130,6 +143,36 @@ const u8 gKSummaryText_HintDone[] = _("Done");
 const u8 gKSummaryText_HintForget[] = _("Forget");
 const u8 gKSummaryText_HintCancel[] = _("Cancel");
 const u8 gKSummaryText_HintCantForget[] = _("It can't be forgotten!");
+
+// The natures' names in Spanish, in the order of the NATURE_ constants (the game's own have no label to translate by)
+static const u8 *const sNaturesSpanish[NUM_NATURES] =
+{
+    COMPOUND_STRING("Fuerte"),
+    COMPOUND_STRING("Huraña"),
+    COMPOUND_STRING("Audaz"),
+    COMPOUND_STRING("Firme"),
+    COMPOUND_STRING("Pícara"),
+    COMPOUND_STRING("Osada"),
+    COMPOUND_STRING("Dócil"),
+    COMPOUND_STRING("Plácida"),
+    COMPOUND_STRING("Agitada"),
+    COMPOUND_STRING("Floja"),
+    COMPOUND_STRING("Miedosa"),
+    COMPOUND_STRING("Activa"),
+    COMPOUND_STRING("Seria"),
+    COMPOUND_STRING("Alegre"),
+    COMPOUND_STRING("Ingenua"),
+    COMPOUND_STRING("Modesta"),
+    COMPOUND_STRING("Afable"),
+    COMPOUND_STRING("Mansa"),
+    COMPOUND_STRING("Tímida"),
+    COMPOUND_STRING("Alocada"),
+    COMPOUND_STRING("Serena"),
+    COMPOUND_STRING("Amable"),
+    COMPOUND_STRING("Grosera"),
+    COMPOUND_STRING("Cauta"),
+    COMPOUND_STRING("Rara"),
+};
 
 static const u8 sDark[3] = {8, 10, 18};
 static const u8 sWhite[3] = {255, 255, 255};
@@ -158,18 +201,28 @@ struct KSummary
     bool8 monStale, pageStale, footStale;
     bool8 cantForget;
     bool8 closing;
+    bool8 toDex;
     enum Species species;
     u8 types[2];
     s8 drop;
-    u8 picId, shadowId, categoryId;
+    u8 picId, shadowId, categoryId, itemId;
     u8 outlineIds[4];
     u8 typeIds[TYPE_SPRITES];
-    u16 picTile, frameTile, outlineTile, typesTile, categoryTile;
-    u8 uiPalette;
+    u16 picTile, frameTile, outlineTile, typesTile, categoryTile, itemTile;
+    u8 uiPalette, itemPalette;
     u8 animState, animCmd, animTimer;
 };
 
 static EWRAM_DATA struct KSummary *sS = NULL;
+
+// What is needed to open it again on the way back from the Pokedex
+static EWRAM_DATA struct
+{
+    MainCallback callback;
+    void *mons;
+    u8 mode, index, max;
+    bool8 isBox;
+} sBack = {0};
 
 static const struct BgTemplate sBgTemplates[] =
 {
@@ -192,7 +245,8 @@ static const struct WindowTemplate sWindows[] =
 
 static const struct OamData sOamPic = { .shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64), .priority = 2 };
 static const struct OamData sOamShadow = { .shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .priority = 2, .objMode = ST_OAM_OBJ_BLEND };
-static const struct OamData sOamType = { .shape = SPRITE_SHAPE(16x16), .size = SPRITE_SIZE(16x16), .priority = 0 };
+static const struct OamData sOamType = { .shape = SPRITE_SHAPE(32x16), .size = SPRITE_SIZE(32x16), .priority = 0 };
+static const struct OamData sOamItem = { .shape = SPRITE_SHAPE(32x32), .size = SPRITE_SIZE(32x32), .priority = 0 };
 static const struct OamData sOamCategory = { .shape = SPRITE_SHAPE(32x16), .size = SPRITE_SIZE(32x16), .priority = 0 };
 #define TEMPLATE(tiles, colors, oamData) { .tileTag = tiles, .paletteTag = colors, .oam = &oamData, .anims = gDummySpriteAnimTable, \
                                            .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy }
@@ -200,9 +254,11 @@ static const struct SpriteTemplate sPicTemplate = TEMPLATE(TAG_PIC, TAG_PIC, sOa
 static const struct SpriteTemplate sOutlineTemplate = TEMPLATE(TAG_OUTLINE, TAG_MARKS, sOamPic);
 static const struct SpriteTemplate sShadowTemplate = TEMPLATE(TAG_MARKS, TAG_MARKS, sOamShadow);
 static const struct SpriteTemplate sTypeTemplate = TEMPLATE(TAG_TYPES, TAG_TYPES, sOamType);
+static const struct SpriteTemplate sItemTemplate = TEMPLATE(TAG_ITEM, TAG_ITEM, sOamItem);
 static const struct SpriteTemplate sCategoryTemplate = TEMPLATE(TAG_CATEGORY, TAG_CATEGORY, sOamCategory);
 
 static void Task_KSummary(u8 taskId);
+static void CB2_BackFromDex(void);
 
 // --- colors and small drawing -------------------------------------------------------------------------------------
 
@@ -391,6 +447,41 @@ static bool32 HasMon(u32 index)
     return GetMonData(&((struct Pokemon *)sS->mons)[index], MON_DATA_SPECIES) != SPECIES_NONE;
 }
 
+// The type's icon, printed once and again on the Pokemon's region: a pixel of the icon takes the lighter twin of the
+// ground's color. Each cell of the region has a tile of its own (see CB2_KSummaryInit).
+static void PrintGround(void)
+{
+    const u32 *icon = &sTypeIconsGfx[(sS->types[0] < NUM_TYPE_CHIPS ? sS->types[0] : TYPE_NORMAL) * 32];
+    u32 tx, ty, row, column;
+
+    for (ty = TOP / 8; ty < 18; ty++)
+    {
+        for (tx = PRINT_LEFT; tx < 30; tx++)
+        {
+            const u32 *src = &sFieldTiles[(sFieldMap[ty * 32 + tx] & 0x3FF) * 8];
+            u32 *dest = (u32 *)(BG_CHAR_ADDR(2) + (PRINT_TILES + (ty - TOP / 8) * 30 + tx) * TILE_SIZE_4BPP);
+
+            for (row = 0; row < 8; row++)
+            {
+                u32 pixels = src[row], y = ty * 8 + row - TOP - 1, line = y / 18;
+
+                if (y % 18 < 16 && ty * 8 + row > TOP)
+                {
+                    for (column = 0; column < 8; column++)
+                    {
+                        u32 color = (pixels >> (column * 4)) & 15, x = (tx * 8 + column + (line & 1) * 12) % 24;
+
+                        if (color >= FD_LIGHT && color <= FD_DEEPER && x < 16
+                         && ((icon[(y % 18 / 8 * 2 + x / 8) * 8 + y % 18 % 8] >> (x % 8 * 4)) & 15) > 1)
+                            pixels += (FD_PRINT - FD_LIGHT) << (column * 4);
+                    }
+                }
+                dest[row] = pixels;
+            }
+        }
+    }
+}
+
 // The ground and the cards take their colors from the first type.
 static void SetTypeColors(void)
 {
@@ -412,6 +503,15 @@ static void SetTypeColors(void)
     SetColor(FD_GAP, RGB(0, 0, 1));
     SetColor(FD_BRIGHT, RGB(29, 31, 31));
     SetColor(FD_ACCENT, Mixed(type, sWhite, 115));
+    for (i = 0; i < 4; i++)
+    {
+        static const u8 sShades[4] = {0, 0, 67, 118};
+        u8 ground[3];
+
+        Mix(ground, base, i == 0 ? sWhite : sDark, i == 0 ? 36 : sShades[i]);
+        SetColor(FD_PRINT + i, Mixed(ground, sWhite, 44));
+    }
+    PrintGround();
 
     SetColor(BG_PLTT_ID(PAL_CARD) + C_HEAD, Mixed(sGround, type, 115));
     SetColor(BG_PLTT_ID(PAL_CARD) + C_ACCENT, Mixed(type, sWhite, 141));
@@ -555,14 +655,17 @@ static void RunAnim(void)
     }
 }
 
+// A type's chip, its upper left corner at (x, y); its picture begins two rows under it.
 static void SetTypeSprite(u32 which, u32 type, s32 x, s32 y)
 {
     struct Sprite *sprite = &gSprites[sS->typeIds[which]];
 
-    if (type >= ARRAY_COUNT(sTypeColors))
+    if (type >= NUM_TYPE_CHIPS)
         type = TYPE_NORMAL;
-    CpuCopy32(&sTypeIconsGfx[type * 32], ObjTiles(sS->typesTile + which * 4), 4 * TILE_SIZE_4BPP);
-    sprite->x = x + 8;
+    if (gKuroniaLanguage != KLANG_SPANISH)
+        type += NUM_TYPE_CHIPS;
+    CpuCopy32(&sTypeChipsGfx[type * 64], ObjTiles(sS->typesTile + which * 8), 8 * TILE_SIZE_4BPP);
+    sprite->x = x + 16;
     sprite->y = y + 8;
     sprite->invisible = FALSE;
 }
@@ -574,6 +677,7 @@ static void HidePageSprites(void)
     for (i = 2; i < TYPE_SPRITES; i++)
         gSprites[sS->typeIds[i]].invisible = TRUE;
     gSprites[sS->categoryId].invisible = TRUE;
+    gSprites[sS->itemId].invisible = TRUE;
 }
 
 // --- the parts that stay --------------------------------------------------------------------------------------------
@@ -614,6 +718,13 @@ static s32 Hint(s32 x, const u8 *key, const u8 *what)
     return x + width + GetStringWidth(FONT_SMALL_NARROW, what, 0) + 5;
 }
 
+// The Pokedex from the first page: not amid a battle or a link, and only where its list has the species.
+static bool32 CanOpenDex(void)
+{
+    return sS->page == PAGE_INFO && !sS->isEgg && (sS->mode == SUMMARY_MODE_NORMAL || sS->mode == SUMMARY_MODE_BOX) && !gMain.inBattle
+        && !gReceivedRemoteLinkPlayers && FlagGet(FLAG_SYS_POKEDEX_GET) && Pokedex_HasInList(sS->species);
+}
+
 static void DrawFoot(void)
 {
     s32 x = 21;
@@ -645,6 +756,8 @@ static void DrawFoot(void)
             x = Hint(x, gKSummaryText_KeyA, gKSummaryText_HintMoves);
         if (sS->page == PAGE_STATS)
             x = Hint(x, gKSummaryText_KeyStart, gKSummaryText_HintView);
+        if (CanOpenDex())
+            x = Hint(x, gKSummaryText_KeySelect, gKSummaryText_HintDex);
         x = Hint(x, gKSummaryText_KeyB, gKSummaryText_HintBack);
     }
     CopyWindowToVram(WIN_FOOT, COPYWIN_GFX);
@@ -670,28 +783,40 @@ static void DrawSide(void)
     Card(WIN_SIDE, 0, 2, 88, 46, 13);
     GetMonData(&sS->mon, MON_DATA_NICKNAME, name);
     StringGet_Nickname(name);
-    PrintFit(WIN_SIDE, 6, 1, C_WHITE, name, 66);
     if (!sS->isEgg)
     {
         u32 gender = GetMonGender(&sS->mon), count = (sS->types[1] != sS->types[0] && sS->types[1] != TYPE_NONE && sS->types[1] != TYPE_MYSTERY) ? 2 : 1;
-        s32 tag = (ailment < ARRAY_COUNT(sTags)) ? sTags[ailment] : -1;
+        s32 tag = (ailment < ARRAY_COUNT(sTags)) ? sTags[ailment] : -1, room;
+        bool32 shiny = GetMonData(&sS->mon, MON_DATA_IS_SHINY);
 
-        if (gender == MON_MALE)
-            Bit(WIN_SIDE, 0, 16, 75, 4, 8, 10);
-        else if (gender == MON_FEMALE)
-            Bit(WIN_SIDE, 8, 16, 75, 4, 8, 10);
-        text = StringCopy(gStringVar4, gText_LevelSymbol);
+        text = StringCopy(gStringVar4, gKuroniaLanguage == KLANG_SPANISH ? COMPOUND_STRING("Nv") : gText_LevelSymbol);
         ConvertIntToDecimalStringN(text, GetMonData(&sS->mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
-        Print(WIN_SIDE, 6, 15, C_YELLOW, gStringVar4);
+        PrintRight(WIN_SIDE, 83, 1, C_YELLOW, gStringVar4);
+        room = 83 - GetStringWidth(FONT_SMALL, gStringVar4, 0) - 3 - 6 - (shiny ? 9 : 0);
+        PrintFit(WIN_SIDE, 6, 1, C_WHITE, name, room);
+        if (shiny)
+        {
+            static const u8 sStar[7] = {0x08, 0x08, 0x7F, 0x3E, 0x1C, 0x36, 0x22};
+            s32 x = 6 + min(room, GetStringWidth(GetFontIdToFit(name, FONT_SMALL, 0, room), name, 0)) + 2, column;
+
+            for (i = 0; i < 7; i++)
+                for (column = 0; column < 7; column++)
+                    if (sStar[i] >> column & 1)
+                        Rect(WIN_SIDE, C_YELLOW, x + column, 5 + i, 1, 1);
+        }
+        if (gender == MON_MALE)
+            Bit(WIN_SIDE, 0, 16, 77, 18, 8, 10);
+        else if (gender == MON_FEMALE)
+            Bit(WIN_SIDE, 8, 16, 77, 18, 8, 10);
         if (tag >= 0)
         {
             LoadPalette(sStateColors[tag], BG_PLTT_ID(PAL_CARD) + C_STATE1, sizeof(sStateColors[tag]));
-            Bit(WIN_SIDE, tag * 32, 32, 31, 19, 28, 8);
+            Bit(WIN_SIDE, tag * 32, 32, 5, 39, 28, 8);
         }
         for (i = 0; i < 2; i++)
         {
             if (i < count)
-                SetTypeSprite(i, sS->types[i], 152 + 88 - 4 - (count - i) * 17, TOP + 15);
+                SetTypeSprite(i, sS->types[i], 152 + 6 + i * 34, TOP + 15);
             else
                 gSprites[sS->typeIds[i]].invisible = TRUE;
         }
@@ -703,10 +828,10 @@ static void DrawSide(void)
             u32 count2 = 0, value, div, j;
             s32 x;
 
-            Bit(WIN_SIDE, gKuroniaLanguage == KLANG_SPANISH ? 16 : 0, 0, 5, 31, 16, 7);
-            Rect(WIN_SIDE, C_DARK, 22, 32, 60, 5);
-            Rect(WIN_SIDE, C_GREY, 23, 33, 58, 3);
-            Rect(WIN_SIDE, C_WHITE, 23, 34, 58, 1);
+            Bit(WIN_SIDE, gKuroniaLanguage == KLANG_SPANISH ? 16 : 0, 0, 5, 30, 16, 7);
+            Rect(WIN_SIDE, C_DARK, 22, 31, 60, 5);
+            Rect(WIN_SIDE, C_GREY, 23, 32, 58, 3);
+            Rect(WIN_SIDE, C_WHITE, 23, 33, 58, 1);
             if (maxHp != 0 && hp != 0)
             {
                 fill = max(1, hp * 58 / maxHp);
@@ -714,8 +839,8 @@ static void DrawSide(void)
                     bright = C_RED, deep = C_RED2;
                 else if (hp * 2 <= maxHp)
                     bright = C_YELLOW, deep = C_YELLOW2;
-                Rect(WIN_SIDE, deep, 23, 33, fill, 3);
-                Rect(WIN_SIDE, bright, 23, 34, fill, 1);
+                Rect(WIN_SIDE, deep, 23, 32, fill, 3);
+                Rect(WIN_SIDE, bright, 23, 33, fill, 1);
             }
             for (j = 0; j < 2; j++)
             {
@@ -744,13 +869,14 @@ static void DrawSide(void)
     }
     else
     {
+        PrintFit(WIN_SIDE, 6, 1, C_WHITE, name, 76);
         gSprites[sS->typeIds[0]].invisible = TRUE;
         gSprites[sS->typeIds[1]].invisible = TRUE;
     }
     CopyWindowToVram(WIN_SIDE, COPYWIN_GFX);
 
     FillWindowPixelBuffer(WIN_BOTTOM, PIXEL_FILL(0));
-    Card(WIN_BOTTOM, 0, 7, 88, 14, 0);
+    Card(WIN_BOTTOM, 0, 8, 88, 13, 0);
     BlitBitmapRectToWindow(WIN_BOTTOM, sMarksGfx, 48, 0, 64, 16, 4, 9, 10, 10);
     marks = GetMonData(&sS->mon, MON_DATA_MARKINGS);
     for (i = 0; i < NUM_MON_MARKINGS; i++)
@@ -764,36 +890,89 @@ static void Row(s32 y, const u8 *label, const u8 *value, u32 color)
 {
     Print(WIN_LEFT, 10, y, C_LABEL, label);
     if (value != NULL)
-        PrintRight(WIN_LEFT, 140, y, color, value);
+    {
+        u32 room = 126 - GetStringWidth(FONT_SMALL, label, 0), font = GetFontIdToFit(value, FONT_SMALL, 0, room), width = GetStringWidth(font, value, 0);
+
+        PrintFit(WIN_LEFT, 140 - min(room, width), y, color, value, room);
+    }
+}
+
+// Its description under the ability's name, in the two lines there are.
+static void DrawAbility(s32 y)
+{
+    enum Ability ability = GetMonAbility(&sS->mon);
+
+    Card(WIN_LEFT, 4, y, 142, 40, 13);
+    Print(WIN_LEFT, 10, y - 1, C_LABEL, gKSummaryText_Ability);
+    PrintRight(WIN_LEFT, 140, y - 1, C_WHITE, gAbilitiesInfo[ability].name);
+    StringCopy(gStringVar4, gAbilitiesInfo[ability].description);
+    BreakStringAutomatic(gStringVar4, 132, 2, FONT_SMALL, HIDE_SCROLL_PROMPT);
+    Print(WIN_LEFT, 9, y + 13, C_WHITE, gStringVar4);
+}
+
+// What it holds: the item's own picture, nothing behind it.
+static void DrawItem(s32 y)
+{
+    u32 item = GetMonData(&sS->mon, MON_DATA_HELD_ITEM);
+    s32 x = item != ITEM_NONE ? 38 : 10;
+
+    Card(WIN_LEFT, 4, y, 142, 28, 0);
+    Print(WIN_LEFT, x, y, C_LABEL, gKSummaryText_Item);
+    PrintFit(WIN_LEFT, x, y + 13, item != ITEM_NONE ? C_WHITE : C_GREY, item != ITEM_NONE ? GetItemName(item) : gKSummaryText_None, 140 - x);
+    if (item != ITEM_NONE && AllocItemIconTemporaryBuffers())
+    {
+        DecompressDataWithHeaderWram(GetItemIconPic(item), gItemIconDecompressionBuffer);
+        CpuFill32(0, gItemIcon4x4Buffer, 0x200);
+        CopyItemIconPicTo4x4Buffer(gItemIconDecompressionBuffer, gItemIcon4x4Buffer);
+        CpuCopy32(gItemIcon4x4Buffer, ObjTiles(sS->itemTile), 0x200);
+        FreeItemIconTemporaryBuffers();
+        LoadPalette(GetItemIconPalette(item), OBJ_PLTT_ID(sS->itemPalette), PLTT_SIZE_4BPP);
+        gSprites[sS->itemId].x = 10 + 16;
+        gSprites[sS->itemId].y = TOP + y + 2 + 16;
+        gSprites[sS->itemId].invisible = FALSE;
+    }
 }
 
 static void DrawInfo(void)
 {
     u8 buffer[32];
     u8 *text;
-    u32 level = GetMonData(&sS->mon, MON_DATA_LEVEL), exp = GetMonData(&sS->mon, MON_DATA_EXP), item = GetMonData(&sS->mon, MON_DATA_HELD_ITEM);
-    u32 rate = gSpeciesInfo[sS->species].growthRate, toNext = 0, part = 0;
 
-    Card(WIN_LEFT, 4, 2, 142, 66, 13);
-    Print(WIN_LEFT, 10, 1, C_WHITE, gKSummaryText_Profile);
+    Card(WIN_LEFT, 4, 2, 142, 50, 13);
     if (sS->isEgg)
     {
+        Print(WIN_LEFT, 10, 1, C_WHITE, gKSummaryText_Profile);
         Row(16, gKSummaryText_Species, gText_EggNickname, C_WHITE);
-        Card(WIN_LEFT, 4, 102, 142, 25, 0);
-        Print(WIN_LEFT, 10, 101, C_WHITE, gKSummaryText_Egg);
-        Print(WIN_LEFT, 10, 113, C_WHITE, gKSummaryText_EggWait);
+        Card(WIN_LEFT, 4, 55, 142, 28, 0);
+        Print(WIN_LEFT, 10, 55, C_WHITE, gKSummaryText_Egg);
+        Print(WIN_LEFT, 10, 67, C_WHITE, gKSummaryText_EggWait);
         return;
     }
-    ConvertIntToDecimalStringN(gStringVar4, SpeciesToNationalPokedexNum(sS->species), STR_CONV_MODE_LEADING_ZEROS, 4);
-    Row(16, gKSummaryText_Number, gStringVar4, C_WHITE);
-    Row(28, gKSummaryText_Species, GetSpeciesName(sS->species), C_WHITE);
+    text = StringCopy(gStringVar4, gKSummaryText_Number);
+    *text++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(text, SpeciesToNationalPokedexNum(sS->species), STR_CONV_MODE_LEADING_ZEROS, 4);
+    Print(WIN_LEFT, 10, 1, C_LABEL, gStringVar4);
+    PrintRight(WIN_LEFT, 140, 1, C_WHITE, GetSpeciesName(sS->species));
     GetMonData(&sS->mon, MON_DATA_OT_NAME, buffer);
     buffer[PLAYER_NAME_LENGTH] = EOS;
     text = StringCopy(gStringVar4, buffer);
     *text++ = CHAR_SPACE;
     ConvertIntToDecimalStringN(text, GetMonData(&sS->mon, MON_DATA_OT_ID) & 0xFFFF, STR_CONV_MODE_LEADING_ZEROS, 5);
-    Row(40, gKSummaryText_OT, gStringVar4, C_BLUE);
-    Row(52, gKSummaryText_Item, item != ITEM_NONE ? GetItemName(item) : gKSummaryText_None, C_WHITE);
+    Row(14, gKSummaryText_OT, gStringVar4, C_BLUE);
+    Row(26, gKSummaryText_Nature, gKuroniaLanguage == KLANG_SPANISH ? sNaturesSpanish[GetNature(&sS->mon)] : gNaturesInfo[GetNature(&sS->mon)].name, C_WHITE);
+    ConvertIntToDecimalStringN(gStringVar1, GetMonData(&sS->mon, MON_DATA_MET_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+    GetMapNameGeneric(gStringVar2, GetMonData(&sS->mon, MON_DATA_MET_LOCATION));
+    StringExpandPlaceholders(gStringVar4, gKSummaryText_MetAt);
+    Row(38, gKSummaryText_Met, gStringVar4, C_WHITE);
+
+    DrawAbility(55);
+    DrawItem(98);
+}
+
+static void DrawExp(s32 y)
+{
+    u32 level = GetMonData(&sS->mon, MON_DATA_LEVEL), exp = GetMonData(&sS->mon, MON_DATA_EXP);
+    u32 rate = gSpeciesInfo[sS->species].growthRate, toNext = 0, part = 0;
 
     if (level < MAX_LEVEL)
     {
@@ -803,21 +982,12 @@ static void DrawInfo(void)
         if (to > from && exp >= from)
             part = (exp - from) * 130 / (to - from);
     }
-    Card(WIN_LEFT, 4, 70, 142, 30, 0);
-    Row(70, gKSummaryText_Exp, Number(exp), C_WHITE);
-    Row(81, gKSummaryText_ToNext, Number(toNext), C_WHITE);
-    Rect(WIN_LEFT, C_GREY, 9, 93, 132, 4);
-    Rect(WIN_LEFT, C_DARK, 10, 94, 130, 2);
-    Rect(WIN_LEFT, C_BLUE, 10, 94, part, 2);
-
-    Card(WIN_LEFT, 4, 102, 142, 25, 0);
-    StringCopy(gStringVar1, gNaturesInfo[GetNature(&sS->mon)].name);
-    StringExpandPlaceholders(gStringVar4, gKSummaryText_Nature);
-    PrintFit(WIN_LEFT, 10, 101, C_WHITE, gStringVar4, 132);
-    ConvertIntToDecimalStringN(gStringVar1, GetMonData(&sS->mon, MON_DATA_MET_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
-    GetMapNameGeneric(gStringVar2, GetMonData(&sS->mon, MON_DATA_MET_LOCATION));
-    StringExpandPlaceholders(gStringVar4, gKSummaryText_Met);
-    PrintFit(WIN_LEFT, 10, 113, C_WHITE, gStringVar4, 132);
+    Card(WIN_LEFT, 4, y, 142, 34, 0);
+    Row(y, gKSummaryText_Exp, Number(exp), C_WHITE);
+    Row(y + 12, gKSummaryText_ToNext, Number(toNext), C_WHITE);
+    Rect(WIN_LEFT, C_GREY, 9, y + 27, 132, 4);
+    Rect(WIN_LEFT, C_DARK, 10, y + 28, 130, 2);
+    Rect(WIN_LEFT, C_BLUE, 10, y + 28, part, 2);
 }
 
 // The six stats in the screen's order: as the game's numbers of them, and where each one's value is in each view
@@ -830,22 +1000,21 @@ static const u8 sStatData[VIEW_COUNT][NUM_STATS] =
 };
 
 // One page for the stats, the IVs and the EVs (START changes which): a chart of the six at the left, their numbers
-// in a column beside it (the nature's raised and lowered ones colored), the Tera type; under them the ability.
+// in a column beside it (the nature's raised and lowered ones colored), the Tera type; under them the experience.
 static void DrawStats(void)
 {
     static const u8 *const sViews[VIEW_COUNT] = {gKSummaryText_ViewStats, gKSummaryText_ViewIVs, gKSummaryText_ViewEVs};
     static const u8 *const sNames[NUM_STATS] = {gKSummaryText_HP, gKSummaryText_Attack, gKSummaryText_Defense, gKSummaryText_SpAtk, gKSummaryText_SpDef, gKSummaryText_Speed};
     // The chart's corners clockwise from the top: HP, Attack, Defense, Speed, Sp. Def, Sp. Atk
     static const u8 sCornerStats[NUM_STATS] = {0, 1, 2, 5, 4, 3};
-    static const s8 sCorners[NUM_STATS][2] = {{0, -30}, {26, -15}, {26, 15}, {0, 30}, {-26, 15}, {-26, -15}};
+    static const s8 sCorners[NUM_STATS][2] = {{0, -33}, {28, -16}, {28, 16}, {0, 33}, {-28, 16}, {-28, -16}};
     const struct NatureInfo *nature = &gNaturesInfo[GetNature(&sS->mon)];
-    enum Ability ability = GetMonAbility(&sS->mon);
     s16 points[NUM_STATS][2];
     u32 values[NUM_STATS], most = 1, i;
-    s32 cx = 42, cy = 53, x = 10;
+    s32 cx = 41, cy = 53, x = 10;
     u8 *text;
 
-    Card(WIN_LEFT, 4, 2, 142, 84, 13);
+    Card(WIN_LEFT, 4, 2, 142, 88, 13);
     for (i = 0; i < VIEW_COUNT; i++)
     {
         Print(WIN_LEFT, x, 1, i == sS->view ? C_WHITE : C_LABEL, sViews[i]);
@@ -853,8 +1022,8 @@ static void DrawStats(void)
             Rect(WIN_LEFT, C_WHITE, x, 13, GetStringWidth(FONT_SMALL, sViews[i], 0), 1);
         x += GetStringWidth(FONT_SMALL, sViews[i], 0) + 8;
     }
-    Print(WIN_LEFT, 100, 1, C_LABEL, gKSummaryText_Tera);
-    SetTypeSprite(TYPE_SPRITES - 1, GetMonData(&sS->mon, MON_DATA_TERA_TYPE), 126, TOP + 1);
+    Print(WIN_LEFT, 107 - GetStringWidth(FONT_SMALL, gKSummaryText_Tera, 0), 1, C_LABEL, gKSummaryText_Tera);
+    SetTypeSprite(TYPE_SPRITES - 1, GetMonData(&sS->mon, MON_DATA_TERA_TYPE), 110, TOP);
 
     for (i = 0; i < NUM_STATS; i++)
     {
@@ -890,7 +1059,7 @@ static void DrawStats(void)
     // The numbers
     for (i = 0; i < NUM_STATS; i++)
     {
-        s32 y = 17 + i * 11;
+        s32 y = 15 + i * 12;
         u32 color = C_LABEL, valueColor = C_WHITE;
 
         if (nature->statUp != nature->statDown && i != 0)
@@ -902,7 +1071,7 @@ static void DrawStats(void)
         }
         if (sS->view == VIEW_IVS && values[i] == MAX_PER_STAT_IVS)
             valueColor = C_YELLOW;
-        PrintFit(WIN_LEFT, 76, y, color, sNames[i], 48);
+        PrintFit(WIN_LEFT, 78, y, color, sNames[i], 44);
         if (i == 0 && sS->view == VIEW_STATS)
         {
             text = ConvertIntToDecimalStringN(gStringVar4, GetMonData(&sS->mon, MON_DATA_HP), STR_CONV_MODE_LEFT_ALIGN, 4);
@@ -915,10 +1084,7 @@ static void DrawStats(void)
             PrintRight(WIN_LEFT, 142, y, valueColor, Number(values[i]));
         }
     }
-    Card(WIN_LEFT, 4, 89, 142, 37, 13);
-    Print(WIN_LEFT, 10, 88, C_LABEL, gKSummaryText_Ability);
-    PrintRight(WIN_LEFT, 140, 88, C_WHITE, gAbilitiesInfo[ability].name);
-    PrintFit(WIN_LEFT, 8, 102, C_WHITE, gAbilitiesInfo[ability].description, 134);
+    DrawExp(93);
 }
 
 static u32 ShownMoves(void)
@@ -945,7 +1111,7 @@ static void DrawMove(u32 slot)
     Card(windowId, 4, 1, 142, 14, 14);
     if (move != MOVE_NONE)
     {
-        PrintFit(windowId, 26, 1, C_WHITE, GetMoveName(move), 72);
+        PrintFit(windowId, 43, 1, C_WHITE, GetMoveName(move), 68);
         if (slot < MAX_MON_MOVES)
         {
             pp = GetMonData(&sS->mon, MON_DATA_PP1 + slot);
@@ -959,12 +1125,11 @@ static void DrawMove(u32 slot)
         *text++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(text, maxPp, STR_CONV_MODE_LEFT_ALIGN, 3);
         PrintRight(windowId, 142, 1, C_WHITE, gStringVar4);
-        Print(windowId, 100, 1, C_LABEL, gKSummaryText_PP);
         SetTypeSprite(2 + slot, GetMoveType(move), 7, TOP + slot * 16);
     }
     else
     {
-        Print(windowId, 26, 1, C_GREY, gText_ThreeDashes);
+        Print(windowId, 43, 1, C_GREY, gText_ThreeDashes);
         gSprites[sS->typeIds[2 + slot]].invisible = TRUE;
     }
     PutWindowTilemap(windowId);
@@ -1260,6 +1425,15 @@ static void HandleInput(u8 taskId)
             sS->pageStale = TRUE;
         }
     }
+    else if (JOY_NEW(SELECT_BUTTON))
+    {
+        if (CanOpenDex())
+        {
+            PlaySE(SE_SELECT);
+            sS->toDex = TRUE;
+            Close(taskId);
+        }
+    }
     else if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -1274,8 +1448,15 @@ static void Task_KSummary(u8 taskId)
         if (!gPaletteFade.active)
         {
             MainCallback callback = sS->callback;
+            enum Species toDex = sS->toDex ? sS->species : SPECIES_NONE;
 
-            if (callback == gInitialSummaryScreenCallback)
+            sBack.callback = callback;
+            sBack.mons = sS->mons;
+            sBack.mode = sS->mode;
+            sBack.index = sS->index;
+            sBack.max = sS->max;
+            sBack.isBox = sS->isBox;
+            if (callback == gInitialSummaryScreenCallback && toDex == SPECIES_NONE)
                 gInitialSummaryScreenCallback = NULL;
             gLastViewedMonIndex = sS->index;
             ResetSpriteData();
@@ -1287,7 +1468,10 @@ static void Task_KSummary(u8 taskId)
             Free(sS->fieldMap);
             FREE_AND_SET_NULL(sS);
             DestroyTask(taskId);
-            SetMainCallback2(callback);
+            if (toDex != SPECIES_NONE)
+                Pokedex_OpenAt(toDex, CB2_BackFromDex);
+            else
+                SetMainCallback2(callback);
         }
         return;
     }
@@ -1358,6 +1542,11 @@ static void CB2_KSummaryInit(void)
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
     sS->fieldMap = Alloc(BG_SCREEN_SIZE);
     CpuCopy16(sFieldMap, sS->fieldMap, sizeof(sFieldMap));
+    for (i = TOP / 8 * 32; i < 18 * 32; i++)
+    {
+        if (i % 32 >= PRINT_LEFT && i % 32 < 30)
+            sS->fieldMap[i] = PRINT_TILES + (i / 32 - TOP / 8) * 30 + i % 32;
+    }
     SetBgTilemapBuffer(1, sS->fieldMap);
     LoadBgTiles(1, sFieldTiles, sizeof(sFieldTiles), 0);
     ScheduleBgCopyTilemapToVram(1);
@@ -1389,7 +1578,7 @@ static void CB2_KSummaryInit(void)
     LoadSpritePalette(&palette);
     palette.tag = TAG_MARKS;
     sS->uiPalette = LoadSpritePalette(&palette);
-    palette.data = sTypeIconsPal;
+    palette.data = sTypeChipsPal;
     palette.tag = TAG_TYPES;
     LoadSpritePalette(&palette);
     palette.data = sCategoryPal;
@@ -1403,7 +1592,7 @@ static void CB2_KSummaryInit(void)
     sheet.size = PIC_TILES * TILE_SIZE_4BPP;
     sheet.tag = TAG_OUTLINE;
     sS->outlineTile = LoadSpriteSheet(&sheet);
-    sheet.size = TYPE_SPRITES * 4 * TILE_SIZE_4BPP;
+    sheet.size = TYPE_SPRITES * 8 * TILE_SIZE_4BPP;
     sheet.tag = TAG_TYPES;
     sS->typesTile = LoadSpriteSheet(&sheet);
     sheet.data = sShadowGfx;
@@ -1414,6 +1603,13 @@ static void CB2_KSummaryInit(void)
     sheet.size = sizeof(sCategoryGfx);
     sheet.tag = TAG_CATEGORY;
     sS->categoryTile = LoadSpriteSheet(&sheet);
+    sheet.data = sTypeChipsGfx;
+    sheet.size = 16 * TILE_SIZE_4BPP;
+    sheet.tag = TAG_ITEM;
+    sS->itemTile = LoadSpriteSheet(&sheet);
+    palette.data = sBlankPal;
+    palette.tag = TAG_ITEM;
+    sS->itemPalette = LoadSpritePalette(&palette);
 
     sS->shadowId = MakeSprite(&sShadowTemplate, 40);
     for (i = 0; i < 4; i++)
@@ -1422,9 +1618,10 @@ static void CB2_KSummaryInit(void)
     for (i = 0; i < TYPE_SPRITES; i++)
     {
         sS->typeIds[i] = MakeSprite(&sTypeTemplate, 0);
-        gSprites[sS->typeIds[i]].oam.tileNum = sS->typesTile + i * 4;
+        gSprites[sS->typeIds[i]].oam.tileNum = sS->typesTile + i * 8;
     }
     sS->categoryId = MakeSprite(&sCategoryTemplate, 0);
+    sS->itemId = MakeSprite(&sItemTemplate, 0);
 
     DrawMon();
     if (sS->mode == SUMMARY_MODE_SELECT_MOVE)
@@ -1483,4 +1680,10 @@ void KSummary_Open(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, MainCallbac
     }
     SummaryScreen_SetAnimDelayTaskId(TASK_NONE);
     SetMainCallback2(CB2_KSummaryInit);
+}
+
+static void CB2_BackFromDex(void)
+{
+    KSummary_Open(sBack.mode, sBack.mons, sBack.index, sBack.max, sBack.callback, MOVE_NONE);
+    sS->isBox = sBack.isBox;
 }

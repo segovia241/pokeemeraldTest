@@ -36,6 +36,8 @@
 
 EWRAM_DATA struct PokedexView *sPokedexView = NULL;
 static EWRAM_DATA u16 sLastSelectedPokemon = 0;
+static EWRAM_DATA MainCallback sReturnTo = NULL;   // where to go when it closes, if not to the start menu
+static EWRAM_DATA u16 sOpenAtDexNum = 0;           // the entry to begin at
 static EWRAM_DATA u8 sPokeBallRotation = 0;
 EWRAM_DATA struct PokedexListItem *sPokedexListItem = NULL;
 
@@ -1440,6 +1442,46 @@ void ResetPokedexView(struct PokedexView *pokedexView)
     pokedexView->originalSearchSelectionNum = 0;
 }
 
+// Whether the list has this species: the regional one until the National Dex is given.
+bool32 Pokedex_HasInList(enum Species species)
+{
+    u32 dexNum = SpeciesToNationalPokedexNum(species);
+
+    if (dexNum == 0 || !GetSetPokedexFlag(dexNum, FLAG_GET_SEEN))
+        return FALSE;
+    return IsNationalPokedexEnabled() || (NationalToRegionalOrder(dexNum) != 0 && NationalToRegionalOrder(dexNum) <= REGIONAL_DEX_COUNT);
+}
+
+// Opens it at a species' place in the list; it closes to `callback`.
+void Pokedex_OpenAt(enum Species species, MainCallback callback)
+{
+    sReturnTo = callback;
+    sOpenAtDexNum = SpeciesToNationalPokedexNum(species);
+    SetMainCallback2(CB2_OpenPokedex);
+}
+
+static void GoToEntry(void)
+{
+    u32 i, tries;
+
+    for (tries = 0; tries < 2; tries++)
+    {
+        for (i = 0; i < sPokedexView->pokemonListCount; i++)
+        {
+            if (sPokedexView->pokedexList[i].dexNum == sOpenAtDexNum)
+            {
+                sPokedexView->selectedPokemon = i;
+                sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP + i * 16;
+                return;
+            }
+        }
+        if (!IsNationalPokedexEnabled())
+            return;
+        sPokedexView->dexMode = DEX_MODE_NATIONAL;
+        CreatePokedexList(sPokedexView->dexMode, sPokedexView->dexOrder);
+    }
+}
+
 void CB2_OpenPokedex(void)
 {
     switch (gMain.state)
@@ -1492,6 +1534,8 @@ void CB2_OpenPokedex(void)
         SetVBlankCallback(VBlankCB_Pokedex);
         SetMainCallback2(CB2_Pokedex);
         CreatePokedexList(sPokedexView->dexMode, sPokedexView->dexOrder);
+        if (sReturnTo != NULL)
+            GoToEntry();
         m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, 0x80);
         break;
     }
@@ -1719,7 +1763,8 @@ static void Task_ClosePokedex(u8 taskId)
         ClearMonSprites();
         FreeWindowAndBgBuffers();
         DestroyTask(taskId);
-        SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
+        SetMainCallback2(sReturnTo != NULL ? sReturnTo : CB2_ReturnToFieldWithOpenMenu);
+        sReturnTo = NULL;
         m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, 0x100);
         FREE_AND_SET_NULL(sPokedexView);
     }

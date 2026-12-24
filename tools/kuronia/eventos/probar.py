@@ -324,6 +324,18 @@ def cueva(liga):
     if not liga: G.paso('U'); G.run(30); return es((G.donde()), (mapa('Route103'), (x, y + 1)), 'sigue fuera')
     cambia_mapa('U', 'AlteringCave'); cambia_mapa('D', 'Route103'); es(G.donde()[1], (x, y + 1), 'sale a')
 for l in (0, 1): T[f'ruta 103 cueva {"abierta" if l else "cerrada"}'] = (cueva, l)
+def resumen_dex(lugar):
+    """the summary opens the Pokedex with SELECT, comes back to itself and goes on to where it was opened from"""
+    k = lambda q, n=60: (G.run(4, K[q]), G.run(n)); cb = lambda: G.e.emu_r32(G.S['gMain'] + 4); pon('OldaleTown', 18, 23, fs={DEX: 1}); pausa()
+    if lugar == 'equipo': k('R'); k('A', 220); k('R'); k('R'); antes = cb(); k('A', 120); k('A', 260)
+    else:
+        st, a = G.e.emu_r32(G.S['gPokemonStoragePtr']), G.S['gParties']; [G.e.emu_w8(st + 4 + b, G.e.emu_r8(a + 200 + b)) for b in range(80)]; k('SEL', 260); antes = cb(); k('A', 90); k('D', 40); k('A', 300)
+    r = cb(); es(r != antes, True, 'abre el resumen'); k('SEL', 400); es(cb() not in (r, antes), True, 'abre la Pokedex'); k('A', 300); k('B', 300); k('B', 400); es(cb(), r, 'vuelve al resumen'); k('B', 300); es(cb(), antes, 'vuelve a su sitio')
+    for _ in range(4):
+        k('B', 200)
+        if G.en_mapa() and G.libre(): return
+    raise Fallo('no vuelve al mapa')
+for q in ('equipo', 'cajas'): T['resumen a la Pokedex desde ' + q] = (resumen_dex, q)
 def corre(n):
     global G
     t = time.time(); m = ''

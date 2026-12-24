@@ -151,7 +151,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
 | Menú de equipo (diagonal) | hecho | `kuronia_party.c` + `party_menu.c` |
-| Resumen (INFO / STATS / MOVS.) | hecho | `kuronia_summary.c` |
+| Resumen (INFO / STATS / MOVS.) | hecho; etiquetas de tipo de Joaquin (`tools/kuronia/type_chips.py`, español e inglés), SELECT abre la Pokédex | `kuronia_summary.c` |
 | Opciones | hecho | `kuronia_options.c` |
 | Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |

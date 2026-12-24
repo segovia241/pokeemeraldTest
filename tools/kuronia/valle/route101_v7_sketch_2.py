@@ -102,11 +102,20 @@ elif VS==1: SALTO=[(14,15,22)]; pieza=banco
 elif VS==3:                                             # the sheet's own low ledge, with a lip of lawn
     SALTO=[(14,15,22)]; pieza=lambda k:T(54+k,123); lado=T(54,122)
 elif VS in(4,5):                                        # the bank of Ikarus in this stone
-    IK=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa_ikarus.png').convert('RGBA'); q_=lambda i:IK.crop((i*16,0,i*16+16,16)); me=Image.new('RGBA',(16,16)); me.paste(q_(3).crop((8,0,16,16)),(0,0)); me.paste(q_(4).crop((0,0,8,16)),(8,0))
+    IK=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa_ikarus.png').convert('RGBA')
+    if os.environ.get('PIEDRA','')[:1]=='C': IK=Image.fromarray(tinte(np.array(IK),dict(zip([(164,142,116),(140,118,96),(126,104,84),(100,80,66)],[PIEDRAS[os.environ['PIEDRA']][k] for k in(0,1,2,3)]))))
+    q_=lambda i:IK.crop((i*16,0,i*16+16,16)); me=Image.new('RGBA',(16,16)); me.paste(q_(3).crop((8,0,16,16)),(0,0)); me.paste(q_(4).crop((0,0,8,16)),(8,0))
     SALTO=[(14,15,22)] if VS==5 else [(14,15,18),(15,20,22)]; pieza=lambda k:me if k==1 else q_(4) if k==2 else q_(1 if VS==5 else 3); lado=q_(0)
 elif VS==6: SALTO=[(14,15,20)]; pieza=lambda k:Image.new('RGBA',(16,16))      # fallen trunks, end to end
 elif ALTO: SALTO=[]; pieza=banco
 elif VS in(13,14,15,16): SALTO={16:[(14,13,17),(13,18,22)],13:[(14,15,18),(13,19,22)],14:[(14,15,22)],15:[(13,15,17),(14,18,22)]}[VS]; pieza=banco      # two thin trees in the middle, where the bank breaks
+elif VS==17:                                            # the place of number 4, with the rock of the wall and its ends rounded
+    def punta(b):
+        a=np.array(b)
+        for i,(t,p) in enumerate(((9,3),(7,2),(6,1),(5,0))):
+            t=max(t,int(np.where((a[:,i,3]>200)&(a[:,i,0]>a[:,i,1]))[0][0])); a[:t,i]=0; a[t-2:t,i]=(88,128,70,255); a[16-p:,i]=0
+        return Image.fromarray(a)
+    SALTO=[(14,15,18),(15,20,22)]; pieza=lambda k:punta(banco(1)) if k==0 else punta(banco(1).transpose(0)).transpose(0) if k==2 else banco(1)
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 def codo(b):
@@ -140,7 +149,7 @@ if ALTO:
 for y,a,b in SALTO:
     for x in range(a,b+1):
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
-        m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,5,7) and b==22 else 2),x,y); REP.add((x,y))
+        m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,4,5,7,17) and b==22 else 2),x,y); REP.add((x,y))
         if VS==16 and x==13:                                # it rises out of the ground, little by little
             q=np.array(banco(1)); o_=np.zeros_like(q); al=[2,3,3,4,5,5,6,7,8,9,10,11,12,13,13,14]
             for i in range(16):
@@ -151,7 +160,7 @@ for y,a,b in SALTO:
             q=np.array(T(72,88)); q[:,(slice(0,9) if x==b else slice(7,16))]=0; m.p(Image.fromarray(q),x,y)
         if VS and VS!=6 and x==22:                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
-esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4) else [(16,13)] if VS==11 else {13:[(18,14),(19,14)],14:[(18,14),(19,15)],15:[(17,13),(18,14)]}.get(VS,[]); LADO=[(15,12),(15,13)] if TERR else []
+esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4,17) else [(16,13)] if VS==11 else {13:[(18,14),(19,14)],14:[(18,14),(19,15)],15:[(17,13),(18,14)]}.get(VS,[]); LADO=[(15,12),(15,13)] if TERR else []
 if VS==5: cu=np.array(q_(1)); cu[8:]=cu[:8]; cu[:,8:]=0; lado2=Image.fromarray(cu)
 elif VS==7: lado2=lado; pu=np.array(T(39,76)); pu[:,9:]=0; lado=Image.fromarray(pu)
 elif TERR: lado2=lado

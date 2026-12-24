@@ -77,7 +77,7 @@ ALTO={8:[(13,15,22),(14,15,22),(15,19,22)],9:[(13,15,22),(14,15,18)],10:[(13,18,
 HIERBA={**{k:[((11,12),[(12,16)]),((12,13),[(10,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])] for k in(13,14,15)},16:[((11,12),[(12,15)]),((12,13),[(9,14)]),((13,14),[(8,12)]),((14,15),[(7,12)]),((15,16),[(9,10)])],8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])],
  11:[((11,12),[(12,15)]),((12,13),[(10,14)]),((13,14),[(8,13)]),((14,15),[(7,13)]),((15,16),[(9,11)])],12:[((11,12),[(12,16)]),((12,13),[(10,14)]),((13,14),[(8,14)]),((14,15),[(7,12)]),((15,16),[(9,12)])]}.get(VS)
 TERR=VS in(3,5,7)                               # a terrace: bank below, and a side the grass stops at
-HI=dos(F([*(HIERBA or [((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)])]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
+HI=dos(F([*(HIERBA or [((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 16 if VS==17 and os.environ.get('PUNTA','') in('G','H') else 17)]),((14,15),[(7,13 if VS==17 and os.environ.get('PUNTA','') in('G','H') else 14)])]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
 BAJO=F([((8,10),[(18,20)])])
 P2=dos(P&(libre&~PC|BAJO)&~HI)
 z_=P_[88*16:92*16,74*16:75*16]; z_[...,:3]=(z_[...,:3]*.28+np.array((244,222,158))*.72).astype(np.uint8)
@@ -132,17 +132,17 @@ elif VS==17:                                            # the place of number 4,
     def cabo(izq):                                     # the wall's own round corner, closed on top
         a=np.array(banco(0) if izq else banco(2).transpose(0)); Ls=(88,128,70,255)
         me=np.array(banco(1)); a[:,12:]=me[:,12:]
-        top={'A':(9,6,5,4,3,3,2,2,2,2,3,3),'C':(2,1,1,2,4,5,6,6,5,5,4,4)}['C' if PT in('C','E') else 'A']
+        top={'A':(9,6,5,4,3,3,2,2,2,2,3,3),'C':(2,1,1,2,4,5,6,6,5,5,4,4)}['C' if PT in('C','E','H') else 'A']
         for i,t in enumerate(top):
             col=a[:,i].copy(); ro=np.where((col[:,3]>200)&(col[:,0]>col[:,1]))[0]; lleno=col[ro[0]] if len(ro) else a[8,i]
             for j in range(16):
                 if j<t: a[j,i]=0
                 elif (a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]) and j<(ro[-1] if len(ro) else 12): a[j,i]=lleno
-            if PT not in('C','E') or i>3: a[t:t+(2 if i>1 else 1),i]=Ls
+            if PT not in('C','E','H') or i>3: a[t:t+(2 if i>1 else 1),i]=Ls
         o_=Image.fromarray(a); return o_ if izq else o_.transpose(0)
     def tras(b,izq):                                   # and goes on behind the trees
         a=np.array(b); a[:,(slice(9,16) if izq else slice(0,7))]=0; return Image.fromarray(a)
-    SALTO=[(14,15,18),(15,20,21)] if PT in('D','E') else [(14,15,19),(15,19,22 if PT=='V' else 21)]; pieza=lambda k:banco(1)
+    SALTO=[(14,14,17),(15,19,21)] if PT in('G','H') else [(14,15,18),(15,20,21)] if PT in('D','E') else [(14,15,19),(15,19,22 if PT=='V' else 21)]; pieza=lambda k:banco(1)
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 if ALTO:
@@ -181,7 +181,14 @@ for y,a,b in SALTO:
             q=np.array(T(72,88)); q[:,(slice(0,9) if x==b else slice(7,16))]=0; m.p(Image.fromarray(q),x,y)
         if VS and VS!=6 and x==22 and (VS!=17 or PT=='V'):                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
-esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4,17) else [(16,13)] if VS==11 else {13:[(18,14),(19,14)],14:[(18,14),(19,15)],15:[(17,13),(18,14)]}.get(VS,[]); LADO=[(15,12),(15,13)] if TERR else []
+if VS==17 and PT in('G','H'):                            # each bank drawn whole; the right one runs up to the rim of the pond
+    def tira(n):
+        o_=Image.new('RGBA',(n,16)); k=16
+        while k<n-16: o_.paste(banco(1),(k,0)); k+=16
+        o_.paste(Image.new('RGBA',(16,16)),(n-16,0)); o_.paste(cabo(True),(0,0)); o_.paste(cabo(False),(n-16,0)); return o_
+    for x,y in REP: m.p(T(72,88),x,y)
+    m.p(tira(64),14,14); m.p(tira(52),19,15)
+esc=set(ESC); PINO=[(18,14),(18,15)] if VS==17 and PT in('G','H') else [(19,14),(19,15)] if VS in(2,4,17) else [(16,13)] if VS==11 else {13:[(18,14),(19,14)],14:[(18,14),(19,15)],15:[(17,13),(18,14)]}.get(VS,[]); LADO=[(15,12),(15,13)] if TERR else []
 if VS==5: cu=np.array(q_(1)); cu[8:]=cu[:8]; cu[:,8:]=0; lado2=Image.fromarray(cu)
 elif VS==7: lado2=lado; pu=np.array(T(39,76)); pu[:,9:]=0; lado=Image.fromarray(pu)
 elif TERR: lado2=lado

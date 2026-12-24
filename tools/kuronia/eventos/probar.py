@@ -457,6 +457,15 @@ def resumen(lugar):
         if G.en_mapa() and G.libre(): return
     raise Fallo('no vuelve al mapa')
 for q in ('equipo', 'cajas'): T['resumen desde ' + q] = (resumen, q)
+def correr(m, x, y):
+    """B runs without the Running Shoes (flag 0x8C0 off): half the frames for each cell"""
+    r = []
+    for k in (0, K['B']):
+        pon(m, x, y, fs={0x8C0: 0}); G.run(30); G.paso('L'); p = G.donde()[1]; t = [i for i in range(60) if (G.run(1, K['L'] | k), G.donde()[1] != p, p := G.donde()[1])[1]]
+        if len(t) < 2: raise Fallo('no hay sitio para dos casillas')
+        r.append(t[1] - t[0])
+    es(r, [16, 8], 'cuadros por casilla')
+T['correr en el pueblo'] = (correr, 'LittlerootTown', 14, 13); T['correr en casa'] = (correr, 'LittlerootTown_BrendansHouse_1F', 8, 8)
 def corre(n):
     global G
     t = time.time(); m = ''

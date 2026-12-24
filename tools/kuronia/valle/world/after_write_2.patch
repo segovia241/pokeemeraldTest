@@ -1,3 +1,16 @@
+diff --git a/include/config/general.h b/include/config/general.h
+index 3518650100..0b77c9b22d 100644
+--- a/include/config/general.h
++++ b/include/config/general.h
+@@ -74,7 +74,7 @@
+ #define GEN_LATEST GEN_9
+ 
+ // General settings
+-#define EXPANSION_INTRO              TRUE    // If TRUE, a custom RHH intro will play after the vanilla copyright screen.
++#define EXPANSION_INTRO              FALSE   // If TRUE, a custom RHH intro will play after the vanilla copyright screen.
+ #define PHONEMES_SHARED              FALSE   // If TRUE, bard phonemes all reference the same sound (sound/direct_sound_samples/phonemes/shared.bin) to save ROM space.
+ 
+ // Measurement system constants to be used for UNITS
 diff --git a/include/constants/field_effects.h b/include/constants/field_effects.h
 index 4a541fec4f..3b86df8bef 100644
 --- a/include/constants/field_effects.h
@@ -91,6 +104,20 @@ index eed665951e..ace8fb9865 100755
      SetSpritePosToOffsetMapCoords(&x, &y, 8, 8);
      spriteId = CreateSpriteAtEndUnchecked(template, x, y, 0);
      if (spriteId != MAX_SPRITES)
+diff --git a/src/field_player_avatar.c b/src/field_player_avatar.c
+index 215eba1e3d..ebde704723 100644
+--- a/src/field_player_avatar.c
++++ b/src/field_player_avatar.c
+@@ -909,8 +909,7 @@ static void PlayerNotOnBikeMoving(enum Direction direction, u16 heldKeys)
+     }
+ 
+     if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_UNDERWATER)
+-     && (heldKeys & B_BUTTON)
+-     && FlagGet(FLAG_SYS_B_DASH)
++     && (heldKeys & B_BUTTON)   // no Running Shoes needed: the player runs from the start
+      && IsRunningDisallowed(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior) == 0
+      && !FollowerNPCComingThroughDoor()
+      && (I_ORAS_DOWSING_FLAG == 0 || (I_ORAS_DOWSING_FLAG != 0 && !FlagGet(I_ORAS_DOWSING_FLAG))))
 diff --git a/src/kuronia_light.c b/src/kuronia_light.c
 index 6d5550e2ce..93d792aab4 100644
 --- a/src/kuronia_light.c
@@ -148,6 +175,28 @@ index 6d5550e2ce..93d792aab4 100644
 +    REG_BLDY = CloudDarkness();
      sOnScreen = TRUE;
  }
+diff --git a/src/new_game.c b/src/new_game.c
+index f190d91de6..649f679de5 100644
+--- a/src/new_game.c
++++ b/src/new_game.c
+@@ -102,7 +102,7 @@ static void InitPlayerTrainerId(void)
+ // L=A isnt set here for some reason.
+ static void SetDefaultOptions(void)
+ {
+-    gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_MID;
++    gSaveBlock2Ptr->optionsTextSpeed = OPTIONS_TEXT_SPEED_FAST;
+     gSaveBlock2Ptr->optionsWindowFrameType = 0;
+     gSaveBlock2Ptr->optionsSound = OPTIONS_SOUND_MONO;
+     gSaveBlock2Ptr->optionsBattleStyle = OPTIONS_BATTLE_STYLE_SHIFT;
+@@ -142,7 +142,7 @@ static void WarpToTruck(void)
+         SetWarpDestination(MAP_GROUP(MAP_PALLET_TOWN_PLAYERS_HOUSE_2F), MAP_NUM(MAP_PALLET_TOWN_PLAYERS_HOUSE_2F), WARP_ID_NONE, 6, 6);
+ #ifdef KURONIA_TILE_TEST
+     else
+-        SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN), WARP_ID_NONE, 18, 14);
++        SetWarpDestination(MAP_GROUP(MAP_LITTLEROOT_TOWN), MAP_NUM(MAP_LITTLEROOT_TOWN), WARP_ID_NONE, 14, 13);
+ #else
+     else
+         SetWarpDestination(MAP_GROUP(MAP_INSIDE_OF_TRUCK), MAP_NUM(MAP_INSIDE_OF_TRUCK), WARP_ID_NONE, -1, -1);
 diff --git a/tools/kuronia/eventos/emu.c b/tools/kuronia/eventos/emu.c
 index 6a0f336250..3148b7ebc6 100644
 --- a/tools/kuronia/eventos/emu.c
@@ -161,7 +210,7 @@ index 6a0f336250..3148b7ebc6 100644
  unsigned emu_r8(unsigned a) { return c->busRead8(c, a); }
  unsigned emu_r16(unsigned a) { return c->busRead16(c, a); }
 diff --git a/tools/kuronia/eventos/probar.py b/tools/kuronia/eventos/probar.py
-index 96c4589a81..de80500a37 100644
+index 96c4589a81..e706de5c53 100644
 --- a/tools/kuronia/eventos/probar.py
 +++ b/tools/kuronia/eventos/probar.py
 @@ -35,14 +35,19 @@ def costura(m0, xy, d, m1):
@@ -375,3 +424,19 @@ index 96c4589a81..de80500a37 100644
      for _ in range(400):
          p = G.donde()[1]
          if p == este: break
+@@ -353,6 +457,15 @@ def resumen(lugar):
+         if G.en_mapa() and G.libre(): return
+     raise Fallo('no vuelve al mapa')
+ for q in ('equipo', 'cajas'): T['resumen desde ' + q] = (resumen, q)
++def correr(m, x, y):
++    """B runs without the Running Shoes (flag 0x8C0 off): half the frames for each cell"""
++    r = []
++    for k in (0, K['B']):
++        pon(m, x, y, fs={0x8C0: 0}); G.run(30); G.paso('L'); p = G.donde()[1]; t = [i for i in range(60) if (G.run(1, K['L'] | k), G.donde()[1] != p, p := G.donde()[1])[1]]
++        if len(t) < 2: raise Fallo('no hay sitio para dos casillas')
++        r.append(t[1] - t[0])
++    es(r, [16, 8], 'cuadros por casilla')
++T['correr en el pueblo'] = (correr, 'LittlerootTown', 14, 13); T['correr en casa'] = (correr, 'LittlerootTown_BrendansHouse_1F', 8, 8)
+ def corre(n):
+     global G
+     t = time.time(); m = ''

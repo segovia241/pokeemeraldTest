@@ -178,6 +178,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
 | Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
 | Ruta 102 | en la ROM, unida sin corte a Pueblo Escaso y con fundido a Petalia; la lección de Blasco se da dentro de Petalia | `tools/kuronia/tilesets/ruta102_write.py` |
+| Arranque y ajustes de partida | sin la pantalla PRET × RHH (`EXPANSION_INTRO`), se corre desde el inicio sin zapatillas (`field_player_avatar.c`), texto rápido por defecto (`new_game.c`) | `src/` |
 | Ciudad Petalia | en la ROM, unida sin corte a la Ruta 102 y con fundido a la 104 | `tools/kuronia/valle/world/` |
 | Movimientos, habilidades y objetos | nombres y textos en español, `translations/dex_es.tsv` (tablas de PokeAPI); quien muestra una descripción la parte con `KuroniaFitText()` | `kuronia_dex.c`, `tools/kuronia/dex_es.py` |
 | Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |

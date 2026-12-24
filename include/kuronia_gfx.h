@@ -49,4 +49,14 @@ void KuroniaButtons_Update(void);       // every frame that the menu is open: th
 bool32 KuroniaButtons_On(u8 windowId);
 void KuroniaButtons_End(void);
 
+// All between two lines of the screen darker by half, behind an open menu. `targets` are the backgrounds and sprites that darken
+// (BLDCNT_TGT1_*): not the menu's own background. It uses window 0; what BLDCNT had comes back when it is taken off.
+void KuroniaDim(u32 targets, u32 top, u32 bottom);
+void KuroniaDim_Off(void);
+
+// Black 2 and White 2's menu (tessera_pokebw2's party_menu.tscn): a new window with one button for each choice, down to the bar
+// and against the screen's right side. Up to five are 20 pixels tall; more share the 112 there are over the bar. The input is
+// menu.c's, as for any other menu. `colors` has the letters' three colors for each choice, or is NULL.
+u8 KuroniaButtonMenu(u32 bg, u32 paletteNum, u32 baseBlock, const u8 *const *texts, const u8 *const *colors, u32 count, bool32 muteAPress);
+
 #endif // GUARD_KURONIA_GFX_H

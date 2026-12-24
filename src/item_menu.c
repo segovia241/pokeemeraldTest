@@ -21,6 +21,7 @@
 #include "item_menu_icons.h"
 #include "item_use.h"
 #include "kuronia_bag.h"
+#include "kuronia_gfx.h"
 #include "lilycove_lady.h"
 #include "list_menu.h"
 #include "link.h"
@@ -423,8 +424,7 @@ static const struct WindowTemplate sDefaultBagWindows[] =
     DUMMY_WIN_TEMPLATE,
 };
 
-// ITEMWIN_1x1 is the box of what to do with an item, whatever the number of choices: its height and top are
-// set when it opens (OpenActions). The three after it are no longer used.
+// ITEMWIN_1x1 is the menu of what to do with an item, whatever the number of choices: KBag_OpenActions makes its window.
 static const struct WindowTemplate sContextMenuWindowTemplates[] =
 {
     [ITEMWIN_1x1] = { .bg = 1, .tilemapLeft = 18, .tilemapTop = 5, .width = 11, .height = 13, .paletteNum = 1, .baseBlock = 0x309 },
@@ -1640,36 +1640,23 @@ static void OpenContextMenu(u8 taskId)
 // have gaps, which are left out here).
 static EWRAM_DATA u8 sActions[KBAG_ACTIONS_MAX] = {0};
 static EWRAM_DATA u8 sActionCount = 0;
-static EWRAM_DATA u8 sActionChosen = 0;
 
-static void DrawActions(void)
+static void OpenActions(void)
 {
     const u8 *texts[KBAG_ACTIONS_MAX];
     u32 i;
 
-    for (i = 0; i < sActionCount; i++)
-        texts[i] = sItemMenuActions[sActions[i]].text;
-    KBag_DrawActions(gBagMenu->windowIds[ITEMWIN_1x1], texts, sActionCount, sActionChosen);
-}
-
-static void OpenActions(void)
-{
-    struct WindowTemplate template = sContextMenuWindowTemplates[ITEMWIN_1x1];
-    u32 i;
-
     sActionCount = 0;
-    sActionChosen = 0;
     for (i = 0; i < gBagMenu->contextMenuNumItems && sActionCount < KBAG_ACTIONS_MAX; i++)
     {
         if (gBagMenu->contextMenuItemsPtr[i] != ACTION_DUMMY)
-            sActions[sActionCount++] = gBagMenu->contextMenuItemsPtr[i];
+        {
+            sActions[sActionCount] = gBagMenu->contextMenuItemsPtr[i];
+            texts[sActionCount] = sItemMenuActions[sActions[sActionCount]].text;
+            sActionCount++;
+        }
     }
-    template.height = KBag_ActionsHeight(sActionCount);
-    template.tilemapTop = 18 - template.height;
-    gBagMenu->windowIds[ITEMWIN_1x1] = AddWindow(&template);
-    PutWindowTilemap(gBagMenu->windowIds[ITEMWIN_1x1]);
-    DrawActions();
-    ScheduleBgCopyTilemapToVram(1);
+    gBagMenu->windowIds[ITEMWIN_1x1] = KBag_OpenActions(texts, sActionCount);
 }
 
 static void Task_ItemContext_Normal(u8 taskId)
@@ -1682,27 +1669,16 @@ static void Task_ItemContext_SingleRow(u8 taskId)
 {
     if (MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
     {
-        if (JOY_NEW(DPAD_UP))
-        {
-            PlaySE(SE_SELECT);
-            sActionChosen = (sActionChosen == 0) ? sActionCount - 1 : sActionChosen - 1;
-            DrawActions();
-        }
-        else if (JOY_NEW(DPAD_DOWN))
-        {
-            PlaySE(SE_SELECT);
-            sActionChosen = (sActionChosen + 1 >= sActionCount) ? 0 : sActionChosen + 1;
-            DrawActions();
-        }
-        else if (JOY_NEW(A_BUTTON))
-        {
-            PlaySE(SE_SELECT);
-            sItemMenuActions[sActions[sActionChosen]].func.void_u8(taskId);
-        }
-        else if (JOY_NEW(B_BUTTON))
+        s8 input = ProcessMenuInput_other();
+
+        if (input == MENU_B_PRESSED)
         {
             PlaySE(SE_SELECT);
             sItemMenuActions[ACTION_CANCEL].func.void_u8(taskId);
+        }
+        else if (input != MENU_NOTHING_CHOSEN)
+        {
+            sItemMenuActions[sActions[input]].func.void_u8(taskId);
         }
     }
 }
@@ -2427,6 +2403,8 @@ static void BagMenu_RemoveWindow(u8 windowType)
     u8 *windowId = &gBagMenu->windowIds[windowType];
     if (*windowId != WINDOW_NONE)
     {
+        if (windowType == ITEMWIN_1x1)
+            KuroniaDim_Off();
         ClearStdWindowAndFrameToTransparent(*windowId, FALSE);
         ClearWindowTilemap(*windowId);
         RemoveWindow(*windowId);

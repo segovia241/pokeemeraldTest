@@ -1,6 +1,7 @@
 #include "global.h"
 #include "kuronia_gfx.h"
 #include "bg.h"
+#include "gpu_regs.h"
 #include "menu.h"
 #include "palette.h"
 #include "text.h"
@@ -274,4 +275,55 @@ void KuroniaButtons_Update(void)
     if (++sButtons.timer >= KBTN_PULSE)
         sButtons.timer = 0;
     SetButtonColors();
+}
+
+static EWRAM_DATA bool8 sDimmed = FALSE;
+static EWRAM_DATA u16 sDimBefore = 0;
+
+void KuroniaDim(u32 targets, u32 top, u32 bottom)
+{
+    if (!sDimmed)
+        sDimBefore = GetGpuReg(REG_OFFSET_BLDCNT);
+    sDimmed = TRUE;
+    SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
+    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(top, bottom));
+    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR);
+    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ);
+    SetGpuReg(REG_OFFSET_BLDY, 8);
+    SetGpuReg(REG_OFFSET_BLDCNT, (sDimBefore & 0x3F00) | targets | BLDCNT_EFFECT_DARKEN);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+}
+
+void KuroniaDim_Off(void)
+{
+    if (!sDimmed)
+        return;
+    sDimmed = FALSE;
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    SetGpuReg(REG_OFFSET_BLDCNT, sDimBefore);
+}
+
+u8 KuroniaButtonMenu(u32 bg, u32 paletteNum, u32 baseBlock, const u8 *const *texts, const u8 *const *colors, u32 count, bool32 muteAPress)
+{
+    static const u8 sPlain[3] = {TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
+    struct WindowTemplate window;
+    s32 height = (count <= 5) ? 20 : 112 / count, tilesDown = (count * height + 7) / 8, tilesAcross = 9, i;
+    s32 top = tilesDown * 8 - count * height, font = (height >= 16) ? FONT_NORMAL : FONT_SMALL;
+    u8 windowId;
+
+    for (i = 0; i < count; i++)
+        tilesAcross = max(tilesAcross, (GetStringWidth(font, texts[i], 0) + 16 + 7) / 8);
+    tilesAcross = min(tilesAcross, 14);
+    SetWindowTemplateFields(&window, bg, 30 - tilesAcross, 18 - tilesDown, tilesAcross, tilesDown, paletteNum, baseBlock);
+    windowId = AddWindow(&window);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    PutWindowTilemap(windowId);
+    for (i = 0; i < count; i++)
+        AddTextPrinterParameterized4(windowId, GetFontIdToFit(texts[i], font, 0, tilesAcross * 8 - 14), 8, top + i * height + (height - 16) / 2, 0, 0, colors != NULL ? colors[i] : sPlain, TEXT_SKIP_DRAW, texts[i]);
+    if (muteAPress)
+        InitMenuMuted(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    else
+        InitMenuNormal(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    ScheduleBgCopyTilemapToVram(bg);
+    return windowId;
 }

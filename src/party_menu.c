@@ -2480,51 +2480,28 @@ static bool8 ShouldUseChooseMonText(void)
     return FALSE;
 }
 
-// Kuronia: Black 2 and White 2's menu (tessera_pokebw2's party_menu.tscn): one button for each choice, down to the bar and against
-// the screen's right side, over a dimmed screen. Up to five are 20 pixels tall; more share what there is under the strip.
-static u8 ShowPartyButtons(const u8 *const *texts, const u8 *colorIds, u32 count, bool32 muteAPress)
+// Kuronia: Black 2 and White 2's menu, over a dimmed screen
+static u8 ShowPartyButtons(const u8 *const *texts, const u8 *const *colors, u32 count, bool32 muteAPress)
 {
-    struct WindowTemplate window;
-    u32 height = (count <= 5) ? 20 : 112 / count, tilesDown = (count * height + 7) / 8, tilesAcross = 9, i;
-    u32 top = tilesDown * 8 - count * height;
-    u8 windowId;
-
-    for (i = 0; i < count; i++)
-        tilesAcross = max(tilesAcross, (GetStringWidth(height >= 16 ? FONT_NORMAL : FONT_SMALL, texts[i], 0) + 16 + 7) / 8);
-    tilesAcross = min(tilesAcross, 14);
-    SetWindowTemplateFields(&window, 2, 30 - tilesAcross, 18 - tilesDown, tilesAcross, tilesDown, 14, 0x2E9);
-    sPartyMenuInternal->windowId[0] = windowId = AddWindow(&window);
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    PutWindowTilemap(windowId);
-    for (i = 0; i < count; i++)
-    {
-        u32 font = GetFontIdToFit(texts[i], height >= 16 ? FONT_NORMAL : FONT_SMALL, 0, tilesAcross * 8 - 14);
-
-        AddTextPrinterParameterized4(windowId, font, 8, top + i * height + ((s32)height - 16) / 2, 0, 0, sFontColorTable[colorIds != NULL ? colorIds[i] : 3], TEXT_SKIP_DRAW, texts[i]);
-    }
-    if (muteAPress)
-        InitMenuMuted(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
-    else
-        InitMenuNormal(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    sPartyMenuInternal->windowId[0] = KuroniaButtonMenu(KPARTY_BG_TEXT, 14, 0x2E9, texts, colors, count, muteAPress);
     KParty_Dim(TRUE);
-    ScheduleBgCopyTilemapToVram(2);
-    return windowId;
+    return sPartyMenuInternal->windowId[0];
 }
 
 static u8 DisplaySelectionWindow(u8 windowType)
 {
     const u8 *texts[ARRAY_COUNT(sPartyMenuInternal->actions)];
-    u8 colorIds[ARRAY_COUNT(sPartyMenuInternal->actions)];
+    const u8 *colors[ARRAY_COUNT(sPartyMenuInternal->actions)];
     u32 i;
 
     for (i = 0; i < sPartyMenuInternal->numActions; i++)
     {
         bool32 isMove = sPartyMenuInternal->actions[i] >= MENU_FIELD_MOVES;
 
-        colorIds[i] = isMove ? 4 : 3;
+        colors[i] = sFontColorTable[isMove ? 4 : 3];
         texts[i] = isMove ? GetMoveName(FieldMove_GetMoveId(sPartyMenuInternal->actions[i] - MENU_FIELD_MOVES)) : sCursorOptions[sPartyMenuInternal->actions[i]].text;
     }
-    return ShowPartyButtons(texts, colorIds, sPartyMenuInternal->numActions, TRUE);
+    return ShowPartyButtons(texts, colors, sPartyMenuInternal->numActions, TRUE);
 }
 
 static void PrintMessage(const u8 *text)

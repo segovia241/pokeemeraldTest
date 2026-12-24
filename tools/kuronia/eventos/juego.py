@@ -65,6 +65,12 @@ class Juego:
     def idioma(s, i):
         """1 English, 2 Spanish"""
         s.e.emu_w8(s.S['gKuroniaLanguage'], i)
+    def mochila(s, **que):
+        """fills the bag's pockets: objetos, clave, balls, mt, bayas = [(item, how many)]"""
+        b = s.e.emu_r32(s.S['gSaveBlock1Ptr']) + 1376; k = s.e.emu_r32(s.e.emu_r32(s.S['gSaveBlock2Ptr']) + 172) & 0xffff
+        for n, o in (('objetos', 0), ('clave', 30), ('balls', 60), ('mt', 76), ('bayas', 140)):
+            for i, (q, c) in enumerate(que.get(n, ())):
+                for j, v in enumerate((q, c ^ k)): s.e.emu_w8(b + 4 * (o + i) + 2 * j, v & 255); s.e.emu_w8(b + 4 * (o + i) + 2 * j + 1, v >> 8)
     def paso(s, d):
         """one step; False if something is in the way. Stops at once when a script or a warp takes over"""
         m, p = s.donde(); q = (p[0] + VEC[d][0], p[1] + VEC[d][1])

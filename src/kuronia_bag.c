@@ -2,6 +2,7 @@
 #include "kuronia_bag.h"
 #include "kuronia_gfx.h"
 #include "bg.h"
+#include "gpu_regs.h"
 #include "item.h"
 #include "menu.h"
 #include "money.h"
@@ -322,57 +323,10 @@ void KBag_PrintDescription(u8 windowId, const u8 *text, bool8 bright)
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 
-// What to do with the picked item: cards one under another in a box at the lower right, over the list. The
-// window is 11 tiles wide at tile 18, its foot at tile row 17; KBag_ActionsHeight says how tall.
-#define ACTION_PITCH    15
-
-u8 KBag_ActionsHeight(u8 count)
+// What to do with the picked item: Black 2 and White 2's menu, with the letters of the game's own boxes (KBag_LoadFrames), over
+// the dimmed list.
+u8 KBag_OpenActions(const u8 *const *texts, u8 count)
 {
-    return (count * ACTION_PITCH + 6 + 6 + 7) / 8;
-}
-
-void KBag_DrawActions(u8 windowId, const u8 *const *texts, u8 count, u8 chosen)
-{
-    s32 foot = KBag_ActionsHeight(count) * 8 - 7;       // the box's last line (137 on the screen)
-    s32 top = foot - count * ACTION_PITCH;              // the first card's
-    s32 x0 = 6, x1 = 86, y0 = top - 4;
-    u32 i, j;
-
-    FillWindowPixelBuffer(windowId, PIXEL_FILL(C_NONE));
-    Rect(windowId, C_SHADOW, x0 + 3, y0 + 1, x1 - x0 - 3, foot - y0 + 1);
-    Rect(windowId, C_SHADOW, x0 + 1, y0 + 3, x1 - x0 + 1, foot - y0 - 3);
-    Rect(windowId, C_BOX, x0 + 2, y0, x1 - x0 - 3, foot - y0 + 1);
-    Rect(windowId, C_BOX, x0, y0 + 2, x1 - x0 + 1, foot - y0 - 3);
-    Rect(windowId, C_BOX, x0 + 1, y0 + 1, x1 - x0 - 1, foot - y0 - 1);
-    Rect(windowId, C_SLANT, x0 + 2, y0, x1 - x0 - 3, 1);
-    Rect(windowId, C_SLANT, x0 + 2, foot, x1 - x0 - 3, 1);
-    Rect(windowId, C_SLANT, x0, y0 + 2, 1, foot - y0 - 3);
-    Rect(windowId, C_SLANT, x1, y0 + 2, 1, foot - y0 - 3);
-    Rect(windowId, C_SLANT, x0 + 1, y0 + 1, 1, 1);
-    Rect(windowId, C_SLANT, x1 - 1, y0 + 1, 1, 1);
-    Rect(windowId, C_SLANT, x0 + 1, foot - 1, 1, 1);
-    Rect(windowId, C_SLANT, x1 - 1, foot - 1, 1, 1);
-    for (i = 0; i < count; i++)
-    {
-        s32 x = 10, y = top + i * ACTION_PITCH, width = 72;
-        bool32 on = (i == chosen);
-        u32 edge = on ? C_EDGE_ON : C_EDGE;
-
-        for (j = 0; j <= 12; j++)       // a card with its upper right corner cut
-        {
-            s32 cut = (j < 4) ? 4 - j : 0;
-
-            Rect(windowId, C_SHADOW, x + 1, y + j + 1, width - cut + 1, 1);
-        }
-        for (j = 0; j <= 12; j++)
-        {
-            s32 cut = (j < 4) ? 4 - j : 0;
-
-            Rect(windowId, (j == 0 || j == 12) ? edge : (on && j <= 4) ? C_BAND : on ? C_LIT : C_ROW, x, y + j, width - cut + 1, 1);
-            Rect(windowId, edge, x, y + j, 1, 1);
-            Rect(windowId, edge, x + width - cut, y + j, 1, 1);
-        }
-        Print(windowId, FONT_SMALL, x + 6, y - 1, on ? C_WHITE : C_SOFT, texts[i]);
-    }
-    CopyWindowToVram(windowId, COPYWIN_GFX);
+    KuroniaDim(BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ, 32, 144);
+    return KuroniaButtonMenu(1, 15, 0x309, texts, NULL, count, FALSE);
 }

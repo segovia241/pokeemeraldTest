@@ -1107,25 +1107,14 @@ void KParty_Choose(u8 slot, bool32 atOnce)
     }
 }
 
-// The menu's own layer, the strip and the bar keep their light. The shadow under the chosen picture stays as it is: a
-// see-through sprite blends whatever the effect.
+// The strip and the bar keep their light. The shadow under the chosen picture stays as it is: a see-through sprite blends
+// whatever the effect.
 void KParty_Dim(bool32 on)
 {
     if (on)
-    {
-        SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
-        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(KGEO_TOP, KGEO_FOOT));
-        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR);
-        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ);
-        SetGpuReg(REG_OFFSET_BLDY, 8);
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1);
-        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
-    }
+        KuroniaDim(BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ, KGEO_TOP, KGEO_FOOT);
     else
-    {
-        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
-        SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG1);
-    }
+        KuroniaDim_Off();
 }
 
 void KParty_ShowPlate(bool32 show)

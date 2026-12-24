@@ -52,7 +52,6 @@ void KBag_ListScrolled(u8 windowId);
 void KBag_ListEnd(u8 windowId, u16 shown, u16 total, u16 scroll);
 void KBag_DrawItem(u8 windowId, const u8 *name, u16 count);     // count 0: none shown
 void KBag_PrintDescription(u8 windowId, const u8 *text, bool8 bright);
-u8 KBag_ActionsHeight(u8 count);                // in tiles, of the window KBag_DrawActions needs
-void KBag_DrawActions(u8 windowId, const u8 *const *texts, u8 count, u8 chosen);
+u8 KBag_OpenActions(const u8 *const *texts, u8 count);      // gives its window
 
 #endif // GUARD_KURONIA_BAG_H

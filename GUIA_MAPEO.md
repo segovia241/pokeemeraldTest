@@ -159,6 +159,9 @@ hierba, y al final tocones, flores y matas en las esquinas vacías. Las flores, 
 
 ## 12. Lista antes de enseñar un boceto
 
+- [ ] **Medir la simetría por zonas**, no solo del mapa entero: acantilado, agua, cada orilla y pantalla a pantalla (`route103_symmetry.py`). La Ruta 103
+      pasó el ojo con un acantilado de 100 sobre 100 y dos arcos de rocas iguales, y Joaquin lo vio enseguida [J].
+- [ ] Remedios que funcionaron: costa en diagonal, acantilado que baja hacia un solo lado, islote en vez de un segundo arco, bayas fuera del centro.
 - [ ] ¿Hay algo en espejo o repetido a la misma distancia?
 - [ ] ¿Más de 4 árboles o setos iguales en línea junto a un claro?
 - [ ] ¿Cada camino llega a algún sitio?

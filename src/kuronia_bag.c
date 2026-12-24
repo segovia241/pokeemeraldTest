@@ -220,6 +220,11 @@ void KBag_DrawFoot(u8 windowId, u8 pocket, bool8 canMove)
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }
 
+void KBag_DrawCoin(u8 windowId, s32 x, s32 y)
+{
+    Bit(windowId, BIT_COIN, x, y, 9, 9);
+}
+
 // The list: a window of 18x14 tiles at tile (12, 4), so (96, 32) on the screen.
 #define LIST_X      96
 #define LIST_Y      32

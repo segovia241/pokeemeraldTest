@@ -2330,3 +2330,73 @@ Wurmple: Wuur… wurmple.
 [Route102_Text_Poochyena]
 Poochyena: Grrr… ¡Pooch!
 # === fin de textos.py ===
+
+# --- Tienda (src/kuronia_shop.c)
+[gKShopText_Title]
+Tienda
+[gKShopText_Have]
+Tienes
+[gKShopText_Exit]
+Salir
+[gKShopText_HowMany]
+¿Cuántos?
+[gKShopText_Total]
+Total
+[gKShopText_SoldOut]
+Agotado
+[gKShopText_NoMoney]
+No tienes suficiente dinero.
+[gKShopText_IsSoldOut]
+Ese artículo está agotado.
+[gKShopText_Confirm]
+¿{STR_VAR_1} x{STR_VAR_2} por {STR_VAR_3}?
+[gKShopText_Thanks]
+¡Muchas gracias!
+[gKShopText_NoRoom]
+No queda sitio en la mochila.
+[gKShopText_Sent]
+Te lo enviaremos al PC de casa.
+[gKShopText_NoRoomDecor]
+No te caben más de ese tipo.
+[gKShopText_Gift]
+¡De regalo, {STR_VAR_1} Honor Ball!
+
+# --- Elección del inicial (src/kuronia_starter.c)
+[gKStarterText_Choose]
+¡Abedul está en apuros! ¡Elige!
+[gKStarterText_Confirm]
+¿Eliges a {STR_VAR_1}?
+
+# --- Reloj (src/kuronia_clock.c)
+[gKClockText_Title]
+Reloj
+[gKClockText_Hour]
+Hora
+[gKClockText_Am]
+a.m.
+[gKClockText_Pm]
+p.m.
+[gKClockText_Morning]
+Mañana
+[gKClockText_Day]
+Día
+[gKClockText_Evening]
+Tarde
+[gKClockText_Night]
+Noche
+[gKClockText_Now]
+La hora de ahora
+[gKClockText_SetIt]
+Ajusta el reloj
+[gKClockText_Done]
+Listo
+[gKClockText_IsIt]
+¿Queda en {STR_VAR_1}?
+
+# --- Elección del inicial (src/kuronia_starter.c)
+[gKStarterText_Category1]
+Geco Bosque
+[gKStarterText_Category2]
+Polluelo
+[gKStarterText_Category3]
+Pez Lodo

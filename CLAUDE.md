@@ -109,6 +109,7 @@ Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y act
 Noom: «no podemos seguir demorando tanto». Posiciones en `tools/kuronia/eventos/*.json` (referencia, el juego no las lee); ciclo
 `eventos.py aplicar` → `make -j3` → `probar.py <escena>`, unos 30 s. Leer su `LEEME.md`. **No** probar escenas a mano en tiempo real: añadir una
 prueba a `probar.py`. El emulador con ventana de abajo queda solo para lo que haya que mirar.
+Para las interfaces, `ui_fotos.py [nombre]`: las abre en la ROM sin ventana y deja `previews/menu/<nombre>_real.png` en segundos.
 
 ## Probar en el emulador
 
@@ -177,7 +178,10 @@ con `git add -f`.
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
-| Todas las demás (33 hojas) | **boceto, sin aprobar** | lista completa por archivo en `docs/inventario_ui.md`; `tools/title_mock/ui_mocks.py` y `ui_mocks2.py` |
+| Tienda (comprar, también decoración) | hecho | `kuronia_shop.c`; el menú sobre el mapa sigue en `shop.c` |
+| Elección del inicial | hecho | `kuronia_starter.c`, `tools/kuronia/starter_screen.py` |
+| Reloj de pared (ponerlo y verlo) | hecho | `kuronia_clock.c`, `tools/kuronia/clock_screen.py` |
+| Todas las demás (30 hojas) | **boceto; a Noom le gustan y quedan guardadas para revisarlas luego.** Primero, las de la historia: orden en `docs/inventario_ui.md` | lista completa por archivo en `docs/inventario_ui.md`; `tools/title_mock/ui_mocks.py` y `ui_mocks2.py` |
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |

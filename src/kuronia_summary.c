@@ -273,32 +273,9 @@ static void Rect(u8 windowId, u32 color, s32 x, s32 y, s32 width, s32 height)
     KuroniaFillRect(windowId, color, x, y, width, height);
 }
 
-// A plate with cut corners: a head of `headHeight` rows in the head's color, the rest dark, an edge all around.
 static void Card(u8 windowId, s32 x, s32 y, s32 width, s32 height, s32 headHeight)
 {
-    s32 row, cut = 4;
-
-    for (row = 0; row < height; row++)
-    {
-        s32 inset = 0;
-
-        if (row < cut)
-            inset = cut - row;
-        else if (row >= height - cut)
-            inset = cut - (height - 1 - row);
-        Rect(windowId, row < headHeight ? C_HEAD : C_DARK, x + inset, y + row, width - 2 * inset, 1);
-        if (row == 0 || row == height - 1)
-        {
-            Rect(windowId, C_ACCENT, x + inset, y + row, width - 2 * inset, 1);
-        }
-        else
-        {
-            Rect(windowId, C_ACCENT, x + inset, y + row, 1, 1);
-            Rect(windowId, C_ACCENT, x + width - 1 - inset, y + row, 1, 1);
-        }
-    }
-    if (headHeight > 0 && headHeight < height)
-        Rect(windowId, C_ACCENT, x + 1, y + headHeight, width - 2, 1);
+    KuroniaCard(windowId, x, y, width, height, headHeight, C_HEAD, C_DARK, C_ACCENT);
 }
 
 static void Print(u8 windowId, s32 x, s32 y, u32 color, const u8 *text)

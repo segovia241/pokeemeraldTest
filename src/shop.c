@@ -29,6 +29,7 @@
 #include "scanline_effect.h"
 #include "script.h"
 #include "shop.h"
+#include "kuronia_shop.h"
 #include "sound.h"
 #include "sprite.h"
 #include "string_util.h"
@@ -183,8 +184,8 @@ static const struct WindowTemplate sShopMenuWindowTemplates[] =
 {
     [WIN_BUY_SELL_QUIT] = {
         .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 1,
+        .tilemapLeft = 20,
+        .tilemapTop = 7,
         .width = 9,
         .height = 6,
         .paletteNum = 15,
@@ -193,8 +194,8 @@ static const struct WindowTemplate sShopMenuWindowTemplates[] =
     // Separate shop menu window for decorations, which can't be sold
     [WIN_BUY_QUIT] = {
         .bg = 0,
-        .tilemapLeft = 2,
-        .tilemapTop = 1,
+        .tilemapLeft = 20,
+        .tilemapTop = 9,
         .width = 9,
         .height = 4,
         .paletteNum = 15,
@@ -514,6 +515,9 @@ static void VBlankCB_BuyMenu(void)
 static void CB2_InitBuyMenu(void)
 {
     u8 taskId;
+
+    CB2_KShop_Open();       // the screen of src/kuronia_shop.c instead of all that follows
+    return;
 
     switch (gMain.state)
     {
@@ -1280,6 +1284,26 @@ static void Task_ExitBuyMenu(u8 taskId)
     }
 }
 
+const u16 *ShopMenu_GetItems(u16 *count, bool8 *decorations)
+{
+    if (sMartInfo.martType == MART_TYPE_NORMAL)
+        TryBuildDynamicShopItemList(&sMartInfo.itemList, &sMartInfo.itemCount);
+    *count = sMartInfo.itemCount;
+    *decorations = (sMartInfo.martType != MART_TYPE_NORMAL);
+    return sMartInfo.itemList;
+}
+
+void ShopMenu_FreeItems(void)
+{
+    TryFreeDynamicShopItemList(&sMartInfo.itemList);
+}
+
+void ShopMenu_LeaveBuying(void)
+{
+    gFieldCallback = MapPostLoadHook_ReturnToShopMenu;
+    SetMainCallback2(CB2_ReturnToField);
+}
+
 static void ClearItemPurchases(void)
 {
     sPurchaseHistoryId = 0;
@@ -1290,24 +1314,29 @@ static void RecordItemPurchase(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
 
+    ShopMenu_RecordPurchase(tItemId, tItemCount);
+}
+
+void ShopMenu_RecordPurchase(u16 itemId, u16 quantity)
+{
     u16 i;
 
     for (i = 0; i < ARRAY_COUNT(gMartPurchaseHistory); i++)
     {
-        if (gMartPurchaseHistory[i].itemId == tItemId && gMartPurchaseHistory[i].quantity != 0)
+        if (gMartPurchaseHistory[i].itemId == itemId && gMartPurchaseHistory[i].quantity != 0)
         {
-            if (gMartPurchaseHistory[i].quantity + tItemCount > 255)
+            if (gMartPurchaseHistory[i].quantity + quantity > 255)
                 gMartPurchaseHistory[i].quantity = 255;
             else
-                gMartPurchaseHistory[i].quantity += tItemCount;
+                gMartPurchaseHistory[i].quantity += quantity;
             return;
         }
     }
 
     if (sPurchaseHistoryId < ARRAY_COUNT(gMartPurchaseHistory))
     {
-        gMartPurchaseHistory[sPurchaseHistoryId].itemId = tItemId;
-        gMartPurchaseHistory[sPurchaseHistoryId].quantity = tItemCount;
+        gMartPurchaseHistory[sPurchaseHistoryId].itemId = itemId;
+        gMartPurchaseHistory[sPurchaseHistoryId].quantity = quantity;
         sPurchaseHistoryId++;
     }
 }

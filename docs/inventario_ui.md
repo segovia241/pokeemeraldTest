@@ -6,6 +6,15 @@ Los bocetos están en `previews/menu/<nombre>_boceto.png`; los dibujan `tools/ti
 **Estados:** *hecha* = ya rehecha en la ROM según `CLAUDE.md` · *boceto* = dibujada, sin aprobar · *hereda* = usa una pieza o pantalla ya
 rehecha o bocetada · *no se usa* = está en el código, pero el juego no llega a ella · *sin interfaz* = solo escena, sin menús.
 
+## Orden de trabajo: primero la historia
+
+Noom (24 dic 2026): los bocetos le gustan y se guardan para revisarlos luego; antes van las que más se usan y hacen avanzar la historia.
+
+1. Hechas: `reloj`, `inicial`, `tienda` (comprar).
+2. Siguen: `evolucion`, `pokedex` (lista, ficha y registro nuevo), `mapa` y Volar, `cartel_zona` (falta que elija número),
+   `cajas_inclinadas` (falta que elija forma), `ventanas_mapa` (dinero), `combate_mas` (subir de nivel), `ficha`, `hall_fama`.
+3. Después, el resto.
+
 ## Hechas
 
 | Interfaz | Archivos |
@@ -15,6 +24,7 @@ rehecha o bocetada · *no se usa* = está en el código, pero el juego no llega 
 | Mochila | `item_menu.c`, `kuronia_bag.c` |
 | Equipo y resumen | `party_menu.c`, `kuronia_party.c`, `pokemon_summary_screen.c`, `kuronia_summary.c` |
 | Opciones, nombres, género | `option_menu.c`, `kuronia_options.c`, `naming_screen.c`, `kuronia_naming.c`, `kuronia_gender.c` |
+| Tienda (comprar), inicial, reloj | `shop.c`, `kuronia_shop.c`, `starter_choose.c`, `kuronia_starter.c`, `wallclock.c`, `kuronia_clock.c` |
 | Combate | `battle_main.c`, `battle_bg.c`, `battle_interface.c`, `battle_controller_player.c`, `kuronia_battle_status.c`, `reshow_battle_screen.c`, `recorded_battle.c`, `battle_setup.c`, `battle_transition.c` |
 | Diálogos, menús, Sí/No | `menu.c`, `list_menu.c`, `window.c`, `script_menu.c`, `scrcmd.c`, `kuronia_gfx.c`, `overworld.c` |
 
@@ -22,7 +32,7 @@ rehecha o bocetada · *no se usa* = está en el código, pero el juego no llega 
 
 | Hoja | Interfaces | Archivos |
 |---|---|---|
-| `tienda`, `tienda_mas` | comprar, vender, cantidad, decoración | `shop.c`, `menu_specialized.c` |
+| `tienda_mas` | vender (hoy, la mochila) | `menu_specialized.c` |
 | `ventanas_mapa` | dinero, fichas, puntos, nombre de quien habla, listas largas, planta, Safari, Repelente | `money.c`, `coins.c`, `field_name_box.c`, `field_specials.c`, `field_screen_effect.c`, `berry_powder.c` |
 | `ficha` | anverso y reverso, también la de otro jugador | `trainer_card.c` |
 | `pokedex`, `pokedex_mas` | lista, ficha, área, stats, evoluciones, formas, grito, talla, buscar, menú, registro nuevo | `pokedex.c`, `pokedex_plus_hgss.c`, `pokedex_area_screen.c` |
@@ -33,7 +43,7 @@ rehecha o bocetada · *no se usa* = está en el código, pero el juego no llega 
 | `cajas_inclinadas` | cajas del PC | `pokemon_storage_system.c` |
 | `pc_jugador` | objetos del PC | `player_pc.c` |
 | `correo_frases` | cartas, buzón, frases y grupos | `mail.c`, `easy_chat.c` |
-| `inicial`, `recordar_mov`, `reloj` | | `starter_choose.c`, `move_relearner.c`, `wallclock.c` |
+| `recordar_mov` | | `move_relearner.c` |
 | `evolucion`, `huevo_guarderia` | | `evolution_scene.c`, `egg_hatch.c`, `daycare.c` |
 | `intercambio` | equipos, confirmar, escena | `trade.c` |
 | `bayas`, `pokecubos` | etiqueta, licuabayas, tubo, dar | `berry_tag_screen.c`, `berry_blender.c`, `pokeblock.c`, `use_pokeblock.c` |

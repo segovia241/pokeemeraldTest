@@ -46,6 +46,7 @@ void KBag_CreatePocketSprite(u8 pocket);
 void KBag_DrawTitle(u8 windowId);
 void KBag_DrawPockets(u8 windowId, u8 open);
 void KBag_DrawFoot(u8 windowId, u8 pocket, bool8 canMove);
+void KBag_DrawCoin(u8 windowId, s32 x, s32 y);       // 9x9, before a sum of money
 void KBag_ListBegin(u8 windowId);
 void KBag_ListRow(u8 windowId, u8 row, const u8 *name, u32 flags, u16 count);
 void KBag_ListScrolled(u8 windowId);

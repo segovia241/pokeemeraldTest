@@ -55,6 +55,33 @@ void KuroniaFillRect(u8 windowId, u32 color, s32 x, s32 y, s32 width, s32 height
     }
 }
 
+void KuroniaCard(u8 windowId, s32 x, s32 y, s32 width, s32 height, s32 headHeight, u32 head, u32 dark, u32 edge)
+{
+    s32 row, cut = 4;
+
+    for (row = 0; row < height; row++)
+    {
+        s32 inset = 0;
+
+        if (row < cut)
+            inset = cut - row;
+        else if (row >= height - cut)
+            inset = cut - (height - 1 - row);
+        KuroniaFillRect(windowId, row < headHeight ? head : dark, x + inset, y + row, width - 2 * inset, 1);
+        if (row == 0 || row == height - 1)
+        {
+            KuroniaFillRect(windowId, edge, x + inset, y + row, width - 2 * inset, 1);
+        }
+        else
+        {
+            KuroniaFillRect(windowId, edge, x + inset, y + row, 1, 1);
+            KuroniaFillRect(windowId, edge, x + width - 1 - inset, y + row, 1, 1);
+        }
+    }
+    if (headHeight > 0 && headHeight < height)
+        KuroniaFillRect(windowId, edge, x + 1, y + headHeight, width - 2, 1);
+}
+
 const u8 gKKeyText_A[] = _("A");
 const u8 gKKeyText_B[] = _("B");
 const u8 gKKeyText_Start[] = _("START");

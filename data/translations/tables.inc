@@ -779,6 +779,37 @@ KTr_es_Start:
 	.4byte Route102_Text_Taillow, KTr_es_771
 	.4byte Route102_Text_Wurmple, KTr_es_772
 	.4byte Route102_Text_Poochyena, KTr_es_773
+	.4byte gKShopText_Title, KTr_es_774
+	.4byte gKShopText_Have, KTr_es_775
+	.4byte gKShopText_Exit, KTr_es_776
+	.4byte gKShopText_HowMany, KTr_es_777
+	.4byte gKShopText_Total, KTr_es_778
+	.4byte gKShopText_SoldOut, KTr_es_779
+	.4byte gKShopText_NoMoney, KTr_es_780
+	.4byte gKShopText_IsSoldOut, KTr_es_781
+	.4byte gKShopText_Confirm, KTr_es_782
+	.4byte gKShopText_Thanks, KTr_es_783
+	.4byte gKShopText_NoRoom, KTr_es_784
+	.4byte gKShopText_Sent, KTr_es_785
+	.4byte gKShopText_NoRoomDecor, KTr_es_786
+	.4byte gKShopText_Gift, KTr_es_787
+	.4byte gKStarterText_Choose, KTr_es_788
+	.4byte gKStarterText_Confirm, KTr_es_789
+	.4byte gKClockText_Title, KTr_es_790
+	.4byte gKClockText_Hour, KTr_es_791
+	.4byte gKClockText_Am, KTr_es_792
+	.4byte gKClockText_Pm, KTr_es_793
+	.4byte gKClockText_Morning, KTr_es_794
+	.4byte gKClockText_Day, KTr_es_795
+	.4byte gKClockText_Evening, KTr_es_796
+	.4byte gKClockText_Night, KTr_es_797
+	.4byte gKClockText_Now, KTr_es_798
+	.4byte gKClockText_SetIt, KTr_es_799
+	.4byte gKClockText_Done, KTr_es_800
+	.4byte gKClockText_IsIt, KTr_es_801
+	.4byte gKStarterText_Category1, KTr_es_802
+	.4byte gKStarterText_Category2, KTr_es_803
+	.4byte gKStarterText_Category3, KTr_es_804
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2334,4 +2365,66 @@ KTr_es_772: @ Route102_Text_Wurmple
 	.string "Wurmple: Wuur… wurmple.$"
 KTr_es_773: @ Route102_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Pooch!$"
+KTr_es_774: @ gKShopText_Title
+	.string "Tienda$"
+KTr_es_775: @ gKShopText_Have
+	.string "Tienes$"
+KTr_es_776: @ gKShopText_Exit
+	.string "Salir$"
+KTr_es_777: @ gKShopText_HowMany
+	.string "¿Cuántos?$"
+KTr_es_778: @ gKShopText_Total
+	.string "Total$"
+KTr_es_779: @ gKShopText_SoldOut
+	.string "Agotado$"
+KTr_es_780: @ gKShopText_NoMoney
+	.string "No tienes suficiente dinero.$"
+KTr_es_781: @ gKShopText_IsSoldOut
+	.string "Ese artículo está agotado.$"
+KTr_es_782: @ gKShopText_Confirm
+	.string "¿{STR_VAR_1} x{STR_VAR_2} por {STR_VAR_3}?$"
+KTr_es_783: @ gKShopText_Thanks
+	.string "¡Muchas gracias!$"
+KTr_es_784: @ gKShopText_NoRoom
+	.string "No queda sitio en la mochila.$"
+KTr_es_785: @ gKShopText_Sent
+	.string "Te lo enviaremos al PC de casa.$"
+KTr_es_786: @ gKShopText_NoRoomDecor
+	.string "No te caben más de ese tipo.$"
+KTr_es_787: @ gKShopText_Gift
+	.string "¡De regalo, {STR_VAR_1} Honor Ball!$"
+KTr_es_788: @ gKStarterText_Choose
+	.string "¡Abedul está en apuros! ¡Elige!$"
+KTr_es_789: @ gKStarterText_Confirm
+	.string "¿Eliges a {STR_VAR_1}?$"
+KTr_es_790: @ gKClockText_Title
+	.string "Reloj$"
+KTr_es_791: @ gKClockText_Hour
+	.string "Hora$"
+KTr_es_792: @ gKClockText_Am
+	.string "a.m.$"
+KTr_es_793: @ gKClockText_Pm
+	.string "p.m.$"
+KTr_es_794: @ gKClockText_Morning
+	.string "Mañana$"
+KTr_es_795: @ gKClockText_Day
+	.string "Día$"
+KTr_es_796: @ gKClockText_Evening
+	.string "Tarde$"
+KTr_es_797: @ gKClockText_Night
+	.string "Noche$"
+KTr_es_798: @ gKClockText_Now
+	.string "La hora de ahora$"
+KTr_es_799: @ gKClockText_SetIt
+	.string "Ajusta el reloj$"
+KTr_es_800: @ gKClockText_Done
+	.string "Listo$"
+KTr_es_801: @ gKClockText_IsIt
+	.string "¿Queda en {STR_VAR_1}?$"
+KTr_es_802: @ gKStarterText_Category1
+	.string "Geco Bosque$"
+KTr_es_803: @ gKStarterText_Category2
+	.string "Polluelo$"
+KTr_es_804: @ gKStarterText_Category3
+	.string "Pez Lodo$"
 

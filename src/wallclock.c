@@ -17,6 +17,7 @@
 #include "text_window.h"
 #include "trig.h"
 #include "wallclock.h"
+#include "kuronia_clock.h"
 #include "window.h"
 #include "constants/rgb.h"
 #include "constants/songs.h"
@@ -680,6 +681,9 @@ void CB2_StartWallClock(void)
     u8 taskId;
     u8 spriteId;
 
+    CB2_KClock_Set();      // the screen of src/kuronia_clock.c instead of all that follows
+    return;
+
     LoadWallClockGraphics();
     DecompressDataWithHeaderVram(gWallClockStart_Tilemap, (u16 *)BG_SCREEN_ADDR(7));
 
@@ -723,6 +727,9 @@ void CB2_ViewWallClock(void)
     u8 spriteId;
     u8 angle1;
     u8 angle2;
+
+    CB2_KClock_View();      // the screen of src/kuronia_clock.c instead of all that follows
+    return;
 
     LoadWallClockGraphics();
     DecompressDataWithHeaderVram(gWallClockView_Tilemap, (u16 *)BG_SCREEN_ADDR(7));

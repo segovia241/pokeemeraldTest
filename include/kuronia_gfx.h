@@ -6,6 +6,9 @@
 // own panels (pause menu, save screen, bag) froze for many frames with the game's own.
 void KuroniaFillRect(u8 windowId, u32 color, s32 x, s32 y, s32 width, s32 height);
 
+// The summary's plate, with cut corners: a head of `headHeight` rows in the head's color, the rest dark, an edge all around.
+void KuroniaCard(u8 windowId, s32 x, s32 y, s32 width, s32 height, s32 headHeight, u32 head, u32 dark, u32 edge);
+
 // How every screen announces a button: the key's name between square brackets, in grey, and what it does beside it in
 // white with the game's normal letter. Only B, and the shortcuts that nothing else on the screen gives away, are
 // announced; B is always "Back". No screen draws its own: it calls this with its palette's colors.

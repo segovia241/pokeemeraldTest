@@ -7,7 +7,7 @@ Reglas para que no choquen. Se leen **antes de tocar nada**, y no sustituyen a `
 | Agente | Rama | Zona | Tarea actual |
 |---|---|---|---|
 | Agente 1 (el que ya venía trabajando) | `expansion-test` | Mapas (por confirmar con Noom) | — |
-| Agente 2 | `agente-2` | Interfaces y combate | Bocetos de las pantallas sin tocar |
+| Agente 2 | `agente-2` | Interfaces y combate | Interfaces de la historia: siguen evolución y Pokédex |
 
 Las zonas las reparte Noom. Mientras un agente no tenga zona, no toca la ROM. Cada uno edita **solo su fila**.
 

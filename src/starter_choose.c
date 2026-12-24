@@ -14,6 +14,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "starter_choose.h"
+#include "kuronia_starter.h"
 #include "strings.h"
 #include "task.h"
 #include "text.h"
@@ -374,6 +375,9 @@ void CB2_ChooseStarter(void)
 {
     u8 taskId;
     u8 spriteId;
+
+    CB2_KStarter_Open();        // the screen of src/kuronia_starter.c instead of all that follows
+    return;
 
     SetVBlankCallback(NULL);
 

@@ -159,6 +159,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; públicos con créditos |
 | Luna Maddalena (`tools/kuronia/tilesets/lunamaddalena/`) | cabañas, laboratorio turquesa, buzón, Centros, mansión, andén | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 7 |
 | Pablus94 (`tools/kuronia/tilesets/pablus94/`) | ciudad, interiores, laboratorio por dentro, árboles, playa | las envió Noom (24 dic 2026); con créditos |
+| Árboles de las Rutas 102 y 103 (`tools/kuronia/valle/trees/`) | árbol grande y pino fino | **los de todo mapa de Hoenn**: los marcó en rojo (24 dic 2026). Los de Magiscarf, solo en los mapas de estaciones |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 
 Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

@@ -561,3 +561,12 @@ Una ladera en dos alturas: claro de Abedul abajo, muro con escalera, hierba que 
 - **Mapas unidos:** el muro, el camino y el bosque se dibujan mirando los dos. Los pinos de las primeras filas del pueblo se exportan a la ruta, para que ninguna copa
   salga cortada en la costura.
 - `revisar(..., ruta=True)`: en una ruta corta basta una charca (4 % de agua) y una mancha de camino llega a 40 casillas.
+
+## 26. Los árboles de los mapas de Hoenn (24 dic 2026)
+
+En el boceto 6 de Villa Raíz se cambiaron los árboles sin preguntar y Noom lo notó en la Ruta 101: «me cambiaste los árboles, no estábamos con esos».
+**Regla:** en Hoenn el bosque es el de las Rutas 102 y 103 (`tools/kuronia/valle/trees/`), en cuadrícula de 2 × 2 (x impar, y par), igual en todos los mapas.
+Los árboles de Magiscarf quedan para los mapas de estaciones. Un color o una pieza que ya se vio no se cambia sin decirlo.
+
+Bocetos: `littleroot_v3_sketch_9.py` y `route101_v7_sketch_2.py`; hoja `ruta101_villa_raiz_unidas.png`. Un muro que entra en el bosque se pierde en él, y los
+trozos de muro sueltos entre árboles se borran.

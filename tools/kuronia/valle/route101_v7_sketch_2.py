@@ -1,0 +1,213 @@
+import os; os.environ['ESTACION']='verano'
+"""Route 101 in the style of the new Littleroot: a hillside in two heights, grass on the way up and a jump on the way down."""
+from magiscarf_painter import *
+import seaside_pieces as PR
+from PIL import ImageDraw,ImageFont
+from scipy import ndimage as nd
+def tinte(a,m):
+    o=a.copy()
+    for k,v in m.items(): o[(a[...,:3]==k).all(-1)&(a[...,3]>0),:3]=v
+    return o
+# family: warm grey-brown stone, fresh green, deep green wood, clear water; accents: the two roofs and the old golden tree
+P_[:]=tinte(P_,{(153,148,134):(196,176,148),(125,119,106):(164,142,116),(96,90,77):(126,104,84),(80,74,61):(100,80,66),(106,100,87):(140,118,96),
+ (131,200,126):(142,204,120),(149,216,145):(160,218,134),(124,186,119):(128,188,108),(73,184,85):(96,176,84),(137,136,82):(88,128,70),(182,199,131):(150,186,104),(161,176,106):(116,158,84),
+ (59,159,198):(70,166,208),(86,175,209):(104,190,220)})
+P_[88*16:90*16,119*16:120*16]=np.concatenate([P_[51*16:52*16,89*16:90*16]]*2)
+W,H=35,28; F=lambda d:filas(d,W,H); Y_,X_=np.mgrid[0:H,0:W]
+def rizo(M,sem,q=.38):
+    """roughens an outline by one cell here and there, in runs of one or two"""
+    r=np.random.default_rng(sem); o=M.copy()
+    for A,B in ((M,o),(M.T,o.T)):
+        for y in range(1,A.shape[0]):
+            x=0
+            while x<A.shape[1]:
+                if A[y,x]!=A[y-1,x] and r.random()<q:
+                    n=int(r.integers(1,3)); v=r.random()<.5; yy=y if v else y-1
+                    B[yy,x:x+n]=A[y-1,x] if v else A[y,x]; x+=n+1
+                else: x+=1
+    return o
+
+RIO=np.zeros((H,W),bool)
+MAR=F([((13,14),[(25,29)]),((15,16),[(23,30)]),((17,18),[(24,30)]),((19,20),[(26,30)])])
+IS=np.zeros((H,W),bool)
+TIERRA=~MAR&~RIO|IS; PLAYA=np.zeros((H,W),bool); WA=~TIERRA
+NA=F([((0,6),[(0,34)]),((7,8),[(0,27),(33,34)]),((9,10),[(0,23),(32,34)]),((11,12),[(0,11),(31,34)]),((13,14),[(0,6),(31,34)]),((15,18),[(0,5),(31,34)]),((19,20),[(0,6),(31,34)]),((21,24),[(0,8),(27,34)]),((25,27),[(0,9),(25,34)])])
+NB=F([((0,2),[(0,12),(24,34)]),((3,4),[(0,9),(27,34)]),((5,6),[(0,6),(30,34)]),((7,10),[(0,4),(33,34)]),((11,14),[(0,3)]),((21,27),[(0,6),(30,34)])])
+SA=np.zeros((H,W),bool)
+NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
+FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
+P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
+m=Mapa(W,H); Y2_,X2_=np.mgrid[0:P_.shape[0],0:P_.shape[1]]
+for y in range(H):
+    for x in range(W): m.p(T(89,51),x,y)
+SUB=nd.binary_opening(nd.binary_dilation(TIERRA,np.ones((3,3)))&(Y_>8),np.ones((3,3)))|TIERRA
+m.nivel(SUB,False,0,119,lambda x,y:88)
+for y in range(H):
+    for x in range(W):
+        if RIO[y,x]: m.p(T(89,51),x,y)
+tip={}; OCU=set(); ESC={}; mar=nd.binary_dilation(WA,np.ones((3,3)))
+for k_,(M,ag) in enumerate(NIV): tip.update(m.nivel(M,False,39,72,(lambda x,y:84 if mar[y,x] else 76) if k_==0 else None))
+TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); libre=TI=='suelo'; ARENA=np.zeros((H,W),bool)
+def dos(M):
+    o=np.zeros_like(M)
+    for y in range(H-1):
+        for x in range(W-1):
+            if M[y:y+2,x:x+2].all(): o[y:y+2,x:x+2]=1
+    return o
+
+DX,DVX=21,317
+CASAS=[]; IMG={}
+ES={}; PARED=set()
+for n,px,py,dx,dy in CASAS:
+    b=IMG[n]
+    for y in range(H):
+        for x in range(W):
+            c0=np.array(b.crop((x*16-px,y*16-(py-b.height),x*16-px+16,y*16-(py-b.height)+16)))[...,3]
+            if (c0>0).mean()>.35: PARED.add((x,y))
+    PARED|={(dx-1,dy)}
+PUERTA={(x,y) for *_,x,y in CASAS}
+OCU|=PARED|{(9,12),(10,10)}
+PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
+PV2=np.zeros((H,W),bool); HI=dos(F([((11,12),[(12,16)]),((13,14),[(8,17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
+BAJO=F([((8,10),[(18,20)])])
+P2=dos(P&(libre&~PC|BAJO)&~HI)
+z_=P_[88*16:92*16,74*16:75*16]; z_[...,:3]=(z_[...,:3]*.28+np.array((244,222,158))*.72).astype(np.uint8)
+m.anillo(P2,lambda x,y:T(74,88+(x+y)%2),56,50,59,50,True)
+def salto(x0,x1,y):
+    n=x1-x0+1
+    for i in range(n):
+        c=19+(i%3); c4=19 if i==0 else 21 if i==n-1 else 20
+        for j,(cx,cy) in enumerate(((c,177),(c,178),(c,179),(c4,180))): m.p(T(cx,cy,agua=False) if j in(0,3) else T(cx,cy),x0+i,y+j)
+m.bloque(HI,32,50); REP=set()
+# the way north: steps four cells wide
+m.p(T(60,71,3,3),18,8); ESC.update({(18+a,8+b):1 for a in range(3) for b in range(3)})
+P_[124*16:125*16,59*16:62*16,:3]=(P_[124*16:125*16,59*16:62*16,:3]*np.array((.74,.66,.60))).astype(np.uint8); SALTO=[(14,18,22)]
+for y,a,b in SALTO:
+    for x in range(a,b+1): m.p(T(59 if x==a else 61 if x==b else 60,124),x,y); REP.add((x,y))
+esc=set(ESC)
+PU=set(); RAIL=set(); P2&=~BAJO|libre
+MAL=[]; AR=set(); ARB=[]
+def c(b,x,y,w=1,h=1,camino=False,agua=False):
+    ok=all(0<=x+a<W and (WA[y,x+a] if agua else (libre[y,x+a] or TI[y,x+a]=='esq')) and (camino or not P2[y,x+a]) and not HI[y,x+a] and (x+a,y) not in OCU|esc|PU|RAIL|PUERTA for a in range(w))
+    if not ok: MAL.append((x,y,b.size)); return
+    m.cosa(b,x,y+1-b.height/16,pie=y+1); OCU.update({(x+a,y-d) for a in range(w) for d in range(h)})
+for n,px,py,dx,dy in CASAS:
+    b=IMG[n]; sh=np.array(b)[...,3]>0; q=np.zeros((b.height+8,b.width+14,4),np.uint8)
+    for k in range(1,9): v=np.zeros_like(q[...,0],bool); v[k//2:k//2+b.height,k:k+b.width]=sh; q[v]=(40,60,40,80)
+    m.im.alpha_composite(Image.fromarray(q),(px,py-b.height)); m.cosa(b,px/16,(py-b.height)/16,pie=py/16)
+S={'g':T(32,0,4,4),'g2':T(36,0,4,4),'h':T(32,8,4,4),'h2':T(36,8,4,4),'X':T(32,12,4,5),'Y':T(36,12,4,5),'zz':T(32,37,1,3),'b':T(33,37,2,3),'d':T(35,37,1,3),'V':T(48,17,4,7),'A':T(32,17,4,7),'B':T(36,17,4,7)}
+def hondo(a,c0,f):
+    o=np.array(a).astype(float); q_=(o[...,3]>200)&(o[...,1]>o[...,0]+12); o[q_,:3]=o[q_,:3]*(1-f)+np.array(c0)*f; return Image.fromarray(o.clip(0,255).astype(np.uint8))
+def oscuro(a,f):
+    o=np.array(a).astype(float); q_=(o[...,3]>200); o[q_,:3]=o[q_,:3]*np.array(f); return Image.fromarray(o.clip(0,255).astype(np.uint8))
+CLARO=os.environ.get('ARBOL')=='claro'         # the trees of the first five sketches
+for k_ in ('g','g2','h','h2','X','Y','A','B'):
+    if CLARO: S[k_+'s']=hondo(S[k_],(168,206,104),.22); S[k_]=hondo(S[k_],(44,112,84),.20)
+    else: S[k_+'s']=oscuro(hondo(S[k_],(150,190,90),.18),(.76,.78,.70)); S[k_]=oscuro(hondo(S[k_],(44,112,84),.20),(.70,.74,.72))
+for k_ in ('zz','d','b'):
+    if not CLARO: S[k_]=oscuro(S[k_],(.72,.76,.72))
+for k_ in list(S):
+    o_=np.array(S[k_]); o_[(o_[...,:3].min(-1)>140)&(o_[...,:3].max(-1).astype(int)-o_[...,:3].min(-1)<22)&(o_[...,3]>0)]=0; S[k_]=Image.fromarray(o_)
+if os.environ.get('TONO'):
+    for k_ in list(S):
+        if k_.endswith('s') and k_[:-1] in S: S[k_]=S[k_[:-1]]
+if os.environ.get('TONO')=='2':
+    for k_ in ('g','g2','h','h2'):
+        S[k_]=S[k_+'s']=S['h']
+if os.environ.get('TONO')=='3':
+    S['g2']=S['g2s']=S['g']; S['h2']=S['h2s']=S['h']
+def sirve(x,y): return 0<=x<W and 0<=y<H and libre[y,x] and not P2[y,x] and not PV2[y,x] and not HI[y,x] and (x,y) not in OCU|esc|PU|RAIL|PUERTA and not {(x,y-1),(x,y-2)}&(esc|PUERTA|PARED)
+def arbol(t,x,y): b=S[t]; m.cosa(b,x-2,y+1-b.height/16,pie=y+1); AR.update({(x-1,y),(x,y),(x-1,y-1),(x,y-1)}); ARB.append((x,y,t))
+# ---- who has been here -------------------------------------------------------------------------------------------------------
+c(T(103,75,1,2),16,6); c(T(103,75,1,2),12,16)
+LOG=T(82,98,3,1); c(LOG,7,18,3); c(LOG,20,19,3); c(LOG,12,4,3)
+c(T(0,29,2,2),8,22,2); c(T(4,29,2,2),24,9,2); c(T(81,67,2,2),14,12,2) if 0 else None
+c(T(87,67),23,12); c(T(85,67,2,2),7,16,2); c(T(88,67,1,2),18,24); c(T(88,67,1,2),13,23); c(T(109,69,1,2),14,7); c(T(109,67,1,2),22,8); c(T(106,67,3,2),13,2,3) if 0 else None
+for k,x,y,w in ((T(81,69,2,2),28,15,2),(T(87,69),27,15,1),(T(88,69,1,2),24,17,1),(T(108,83),26,13,1),(T(108,83),23,16,1),(T(108,83),30,16,1),(T(108,83),29,20,1),(T(108,83),28,20,1),(T(108,83),25,18,1)): c(k,x,y,w,agua=True)
+# the wood: the trees of the game's own Routes 102 and 103, on their grid of two by two, the same for both maps
+import json
+ROMT={k:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/{k}.png').convert('RGBA') for k in('grande','debajo','fino')}; TAL=set(); S['r']=ROMT['grande']; S['zz']=ROMT['fino']
+def arbol(t,x,y):
+    q={(x-1,y),(x,y),(x-1,y-1),(x,y-1)}; AR.update(q); TAL.update(q); ARB.append((x,y,'r'))
+    for a,d in q:                                      # a rock wall that enters the wood is lost in it
+        if 0<=a<W and 0<=d<H and TI[d,a]!='suelo': m.p(T(72,88),a,d)
+limpio=lambda a,d:(a,d) not in OCU|esc|PUERTA|TAL and not P2[d,a] and not HI[d,a] and not WA[d,a]
+def cabe(x,y,todo=True):
+    cs=[(min(max(a,0),W-1),min(max(d,0),H-1)) for a in(x-1,x) for d in(y-1,y)]
+    if any((a,d) in TAL for a in(x-1,x) for d in(y-1,y)): return False
+    if any((a,y-2) in OCU for a in(x-1,x)): return False
+    if not todo: return all(sirve(a,d) for a,d in cs)
+    return sum(bool(FO[d,a]) for a,d in cs)>=MIN and all(limpio(a,d) and (FO[d,a] or sirve(a,d)) for a,d in cs)
+for k,x,y in json.load(open('/home/claude/pokeemeraldTest/tools/kuronia/valle/littleroot_seam_trees_2.json')):      # the first trees of the town rise into the route
+    if k=='r': arbol('r',x,y)
+    else: m.cosa(S['zz'],x,y+1-3,pie=y+1)
+for MIN in (3,):
+    for y in range(0,H):
+        for x in range(0,W+2):
+            if x%2==1 and y%2==0 and cabe(x,y): arbol('r',x,y)
+FIN=[]
+for y in range(H):                                     # what is left of the wood: a thin tree here and there, at its edge
+    for x in range(W):
+        if FO[y,x] and sirve(x,y) and (x,y) not in AR and (x,y-1) not in OCU and (x*7+y*3)%5<2 and not {(x-1,y),(x+1,y)}&set(FIN): c(S['zz'],x,y); AR.add((x,y)); FIN.append((x,y))
+# scraps of wall between the trees
+muro=np.array([[TI[d,a] not in('suelo','agua') and (a,d) not in TAL for a in range(W)] for d in range(H)]); lb,nl=nd.label(muro,np.ones((3,3)))
+for q in range(1,nl+1):
+    if (lb==q).sum()<9 and not (mar&(lb==q)).any() and not any(lb[d,a]==q for a,d in esc):
+        for d,a in zip(*np.where(lb==q)): m.p(T(72,88),a,d); TI[d,a]='suelo'; libre[d,a]=True
+for d in range(17,H):
+    for a in range(W):
+        if (a<=9 or a>=26 and d>=21) and muro[d,a] and not mar[d,a]: m.p(T(72,88),a,d); TI[d,a]='suelo'; libre[d,a]=True
+for t,x,y in (('hs',15,2),('g',22,2),('gs',11,3),('hs',28,7),('X',29,10),('gs',23,25),('hs',20,24),('h2',8,10),('hs',7,21)):
+    if cabe(x,y,False): arbol(t,x,y)
+for t,x,y in (('zz',21,2),('zz',22,3),('zz',6,17),('zz',17,22),('zz',10,22),('zz',26,10),('zz',27,10),('zz',15,8),('zz',11,10)):
+    if sirve(x,y) and (x,y) not in AR: c(S[t],x,y)
+for x,y,_ in ARB: m.cosa(ROMT['debajo' if (x,y+2,'r') in ARB or (y+2>=H+(2 if False else 0) and FO[H-1,min(x,W-1)]) else 'grande'],x-2,y+1-3,pie=y+1)
+FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set()
+def suelto(x,y,b):
+    if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))
+base_=nd.binary_dilation(~libre|P2|PC,np.ones((3,3)))
+for _ in range(200):
+    x,y=int(r.integers(1,W-1)),int(r.integers(1,H-1))
+    if any(abs(x-a)+abs(y-b)<7 for a,b in puesto): continue
+    fam=FL[int(r.choice([0,2,4,3]))]; s_=1 if r.random()<.5 else -1
+    for i in range(int(r.integers(2,5))): suelto(x+i*s_,y+(i>1),fam)
+    suelto(x+s_,y+1,FL[int(r.choice([5,6,7]))])
+for n_,L_,lej in ((16,FL[5:],2),(7,[T(81,71),T(82,71),T(84,71)],2),(3,[T(107,83),T(107,84)],2)):
+    n=0
+    for _ in range(900):
+        x,y=int(r.integers(1,W-1)),int(r.integers(1,H-1))
+        if not sirve(x,y) or not base_[y,x] or (x,y) in AR or any(abs(x-a)+abs(y-b)<lej for a,b in puesto): continue
+        suelto(x,y,L_[int(r.integers(len(L_)))]); n+=1
+        if n==n_: break
+BASE=np.array(m.im.convert('RGB')); PROPS=[b for _,_,b,_,_ in m.sp]; m.pinta()
+TR={q for x,y,_ in ARB for q in ((x-1,y),(x,y))}; HIELO=set()
+pas=lambda q: q in PUERTA or q in esc or q in PU or (TI[q[1],q[0]] in ('suelo','esq','orilla') and q not in OCU and q not in TR and q not in RAIL)
+def llega(a,hierba=True):
+    v={a}; pl=[a]
+    while pl:
+        x,y=pl.pop()
+        for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+            if not(0<=q[0]<W and 0<=q[1]<H) or q in v or not pas(q) or (not hierba and HI[q[1],q[0]]) or (q in REP and y>q[1]): continue
+            if ((x,y) in HIELO)!=(q in HIELO) and not((x,y) in esc or q in esc): continue
+            v.add(q); pl.append(q)
+    return v
+
+def corre(a,hierba=True):
+    v={a}; pl=[a]
+    while pl:
+        x,y=pl.pop()
+        for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+            if not(0<=q[0]<W and 0<=q[1]<H) or q in v or not pas(q) or (not hierba and HI[q[1],q[0]]): continue
+            if q in REP and not(q[0]==x and q[1]==y+1): continue            # a jump is only taken downwards
+            if (x,y) in REP and q!=(x,y+1): continue
+            v.add(q); pl.append(q)
+    return v
+if __name__=='__main__':
+    print('mal puesto',MAL)
+    S0,N0=(15,27),(17,0); v=corre(S0)
+    print('sube con hierba',N0 in v,'| sube sin hierba',N0 in corre(S0,False),'| baja sin hierba',S0 in corre(N0,False),'| rincón',(24,20) in v)
+    print('claro de Abedul libre:',all(pas((x,y)) and not HI[y,x] for x in range(10,15) for y in range(17,21)),[(x,y) for x in range(10,15) for y in range(17,21) if not pas((x,y)) or HI[y,x]],'jugador',[pas((x,y)) for x in(15,16) for y in range(20,28)].count(False))
+    print('salida norte',[x for x in range(W) if (x,0) in v],'sur',[x for x in range(W) if (x,27) in v])
+    im=m.im.convert('RGB'); im.resize((W*48,H*48),0).save('/tmp/m/n2.png')
+    im.save('/tmp/m/n2x1.png')
+    from map_rules_check import revisar; revisar(globals(),ruta=True)

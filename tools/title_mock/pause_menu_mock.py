@@ -10,7 +10,7 @@ def code(ch):
     if 'A' <= ch <= 'Z': return 0xBB + ord(ch) - 65
     if 'a' <= ch <= 'z': return 0xD5 + ord(ch) - 97
     if '0' <= ch <= '9': return 0xA1 + ord(ch) - 48
-    return {'.': 0xAD, '/': 0xBA, ':': 0xF0, 'é': 0x1B, '!': 0xAB, '-': 0xAE}.get(ch, 0)
+    return {'.': 0xAD, '/': 0xBA, ':': 0xF0, 'é': 0x1B, 'á': 0x17, 'í': 0x6F, 'ó': 0x23, 'ú': 0x27, 'ñ': 0x29, 'º': 0x2A, 'Á': 0x02, 'É': 0x06, 'Í': 0x5A, 'Ó': 0x0E, ',': 0xB8, '!': 0xAB, '-': 0xAE}.get(ch, 0)
 def text(im, x, y, s, fn='small', fg=(248, 248, 248), sh=None):
     a = F[fn]; px = im.load()
     for ch in s:

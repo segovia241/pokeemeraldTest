@@ -90,6 +90,7 @@ que es lo que se mira.
 ### Repisas
 
 - Obligan a cruzar la hierba a la ida y dejan volver rápido [17]. Cierran una zona sin levantar un muro.
+- Una repisa recta y larga corta el mapa en franjas: tramos de 3 a 5 casillas, a distinta altura o con árboles entre medio [J].
 - Medido [M]: una media de 23 casillas de repisa por ruta en Adventures y 30 en Esmeralda. En la Ruta 101, 9 y 13.
 
 ## 7. Adornos

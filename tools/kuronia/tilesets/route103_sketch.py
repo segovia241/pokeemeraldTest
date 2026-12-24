@@ -1,4 +1,5 @@
-import os; EV=os.environ.get('EV','A')                        # where the rival waits: A the seaside clearing, B a small rock platform
+import os; REP=int(os.environ.get('REP','2'))                   # how the upper clearing is parted from the lower path
+EV=os.environ.get('EV','A')                        # where the rival waits: A the seaside clearing, B a small rock platform
 # ruta103.py : Route 103, "the lookout": wood, a rock headland over the sea where the rival waits, a channel through a reef, and the far shore. Sketch.
 import sys; sys.path[:0]=['/tmp/kt']
 import ruta as Q, villa as V, cesped; from ruta3 import *
@@ -6,6 +7,7 @@ M.W=112; M.OR=None
 import oldale_rom as OR
 OR.W0=112
 KZ_=V.KZ
+_caja=R_
 def cel(cx,cy): return KZ_.crop((cx*16,cy*16,cx*16+16,cy*16+16))
 def quita(b):                                                  # the lawn painted in a piece goes, ours shows
     a=np.array(b); q=a.astype(int); a[(q[...,1]>q[...,0]+6)&(q[...,1]>q[...,2]+6)]=0; return Image.fromarray(a)
@@ -24,6 +26,17 @@ HONDO={p for p in HONDO if all((p[0]+a,p[1]+b) in MAR for a in (-1,0,1) for b in
 for _ in range(4): HONDO={(x,y) for x,y in HONDO if any(all(q in HONDO for q in ((x+a,y),(x,y+b),(x+a,y+b))) for a in (-1,1) for b in (-1,1))}
 LEDGE=[(x,11) for x in range(9,22)]
 GRASS=R_({8:[(6,8)],9:[(5,8)],10:[(4,8)],11:[(4,8)],12:[(5,8)],13:[(5,7)],14:[(6,7)]})|R_({9:[(16,17)],10:[(14,17)]})|R_({12:[(15,18)],13:[(16,17)],16:[(15,20)],15:[(17,19)]})|R_({13:[(44,48)],14:[(43,50)],15:[(44,51)],16:[(46,49)]})|R_({12:[(56,59)],13:[(54,55)]})-{(5,9),(4,11),(47,13),(44,15)}
+FR=lambda q:{p for p in q if not(p[0]<=24 and 7<=p[1]<=13)}
+sandR=FR(sandR)|R_({13:[(9,12)]}); GRASS=FR(GRASS)|(R_({8:[(6,8)],9:[(5,8)],10:[(4,8)],11:[(4,8)],12:[(5,8)],13:[(5,7)]})-{(5,9),(4,11)})
+if REP==1:                                                      # three short ledges, each higher than the last, going up towards the sea
+    LEDGE=[(x,12) for x in range(9,13)]+[(x,11) for x in range(14,18)]+[(x,10) for x in range(19,23)]
+    sandR|=R_({7:[(15,20)],8:[(11,20)],9:[(9,16)],10:[(9,12)]}); GRASS|=R_({9:[(17,18)],10:[(15,17)],12:[(15,18)],13:[(16,18)]}); NUDO=dict(S=[(13,11),(18,11)],B=[(13,12)],R=[(18,10)])
+elif REP==2:                                                    # a tongue of the wood comes in; one short ledge is left by the sea
+    LEDGE=[(x,11) for x in range(17,22)]; OPEN-={(x,y) for x in range(9,15) for y in (10,11)}
+    sandR|=R_({7:[(11,20)],8:[(9,20)],9:[(15,18)]}); GRASS|=R_({10:[(17,18)]})|R_({12:[(15,18)],13:[(14,17)]}); NUDO=dict(S=[(15,11),(9,12)],B=[(16,11),(15,10)],R=[(16,10)])
+else:                                                           # a wild hedge of bushes, rocks and saplings, with the way down at its end
+    LEDGE=[(x,11) for x in range(18,22)]
+    sandR|=R_({7:[(15,20)],8:[(11,20)],9:[(9,16)]}); GRASS|=R_({9:[(17,18)],10:[(16,17)]})|R_({12:[(11,13)],13:[(14,17)]}); NUDO=dict(S=[(10,11),(13,11),(16,11)],B=[(11,11),(12,10),(14,11),(17,11)],R=[(9,11),(12,11),(15,11)])
 # --- rock: rectangles, one over another -----------------------------------------------------------------------------------------
 def meseta(filas):
     """a brown plateau of any outline, given by the last row of every column; its face takes the last two. Where two columns end at
@@ -95,9 +108,11 @@ def bosque():
             else: t+=[(x,y) for x in range(a+(0 if a!=x0 else (y//2)%2),b,2)]
     return sorted(t,key=lambda t:(t[1],t[0]))
 Q.TR=sorted(bosque()+[(27,-1)],key=lambda t:(t[1],t[0])); Q.tcR={(x+a,y+b) for x,y in Q.TR for a in (0,1) for b in (0,1)}; Q.GOLD=[(46,6),(19,4) if EV=='A' else (12,2),(56,14),(46,6)]
-Q.SLR=[(9,8),(10,7),(12,6),(23,8),(4,10),(3,9),(9,16),(8,15),(14,17),(20,17),(19,16),(13,18),(5,13),(6,15),(29,0),(31,1),(48,6),(47,7),(54,7),(41,8),(57,8),(59,8),(61,8),(43,13),(52,14),(55,14),(61,13),(10,18),(22,16),(23,15),(45,8)]
-Q.BUR=([(20,6)] if EV=='A' else [])+[(11,7),(22,8),(14,18),(16,17),(44,8),(52,6),(56,8),(58,8),(62,8),(63,8),(26,0),(53,14),(42,13)]; Q.ROR=[(23,6),(13,17),(42,8),(53,9),(41,12),(62,7)]
+Q.SLR=[(9,8),(9,7),(12,6),(23,8),(4,10),(3,9),(9,16),(8,15),(14,17),(20,17),(19,16),(13,18),(5,13),(6,15),(29,0),(31,1),(48,6),(47,7),(54,7),(41,8),(57,8),(59,8),(61,8),(43,13),(52,14),(55,14),(61,13),(10,18),(22,16),(23,15),(45,8)]
+Q.BUR=([(20,6)] if EV=='A' else [])+[(10,7),(22,8),(14,18),(16,17),(44,8),(52,6),(56,8),(58,8),(62,8),(63,8),(26,0),(53,14),(42,13)]; Q.ROR=[(23,6),(13,17),(42,8),(53,9),(41,12),(62,7)]
 Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(48,7),(54,11),(20,13),(43,9),(61,5)],b=[(14,7),(17,6),(21,9),(12,12),(9,14),(52,7),(21,14),(28,1),(60,6)],w=[(14,10),(24,6),(50,8),(51,12),(46,9),(21,11)],r=[])
+Q.SLR=NUDO['S']+[p for p in Q.SLR if not(9<=p[0]<=24 and 9<=p[1]<=13)]; Q.BUR=NUDO['B']+Q.BUR; Q.ROR=NUDO['R']+Q.ROR; _b=set(LEDGE)|{p for l in NUDO.values() for p in l}|GRASS|sandR
+Q.FLR={k:[p for p in l if not(9<=p[0]<=24 and 9<=p[1]<=13)]+[p for p in v if p not in _b and p in OPEN] for (k,l),v in zip(Q.FLR.items(),([(20,13),(19,9)],[(21,9),(12,12)],[(14,9) if REP!=2 else (19,10),(22,13)],[]))}
 Q.LOG=[(13,16),(13,6),(54,9)]; Q.STUMP=[(22,6),(42,14),(63,7)]; Q.SIGNS=[(10,16),(43,10)]
 BANCO=[]; BAYAS=[(49,6),(50,6),(51,6)]; CORTA=[(60,8)]; OBJ=[(29,2),(62,4)]
 ball=None
@@ -132,7 +147,7 @@ def monta(people=()):
     P=[(b,x,y) for b,x,y in P]; R=[(b,x,y) for (x,y),b in ROCA.items()]
     W['props']=P+R+W['props']+[(PENAS[(x*3+y)%2],x,y) for x,y in ARRECIFE+SUELTAS]+[(PENITA,x,y) for x,y in CHICAS]+[(V.tn_bench,x,y) for x,y in BANCO]+[(V.boulder,x,y) for x,y in PIEDRAS]+[(MATA,x,y) for x,y in MATAS]+huerto(); return W
 GENTE=[(who('lass'),*AURA),(who('nate'),11,19),(who('school_kid_m'),15,16),(who('veteran_m'),44,10),(who('fisherman'),41,10),(who('pokefan_m'),48,13),(who('preschooler_f'),56,12),(who('preschooler_f'),57,12),(who('waitress'),60,11),(who('worker_26'),63,6),(who('gentleman'),58,9)]
-MONS=[('wingull','L',22,10),('taillow','R',12,10),('zigzagoon','R',17,13),('wingull','R',32,8),('tentacool','D',34,11),('poochyena','L',7,12),('taillow','L',49,9)]
+MONS=[('wingull','L',22,12) if REP==1 else ('wingull','L',22,10),('taillow','R',12,13) if REP!=2 else ('taillow','R',13,12),('zigzagoon','R',17,13),('wingull','R',32,8),('tentacool','D',34,11),('poochyena','L',7,12),('taillow','L',49,9)]
 if __name__=='__main__':
     monta(); r=alcance((11,22)); t=alcance((11,22),surf=True); G=Q.GRASS; alto=(AURA[0]-1,AURA[1])
     print('llega al mirador',alto in r,'| sin hierba',alto in alcance((11,22),G),'| vuelve sin hierba',(11,22) in alcance(alto,G),'| este a pie',(70,10) in r,'| este surfeando',(70,10) in t,'| fuera por mar',[p for p in t if p in MAR and (p[1]<=-5 or p[1]>=SUR)][:3])

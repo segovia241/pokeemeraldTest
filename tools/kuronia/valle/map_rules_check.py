@@ -49,7 +49,7 @@ def revisar(g,ordenado=None,costa=False,pueblo=False):
     toca=0
     for k in range(1,ng+1):
         q=nd.binary_dilation(lg==k)&~(lg==k); toca+=bool((q&(~libre|tc|g['P2'])).any())
-    tierra_=~WA; k_=1/tierra_.mean() if costa else 1        # on a coast, trees and grass are counted over the land
+    tierra_=~WA; k_=1/tierra_.mean() if costa else 1/(1-g['PC'].mean()) if pueblo else 1        # on a coast, trees and grass are counted over the land; in a town, over what the buildings leave
     filas=[('árboles (copas, % del mapa)',round(t.mean()*100*k_,1),32,40),('agua o hielo %',round(WA.mean()*100,1),*((24,45) if costa else (10,20))),('hierba alta %',round(G.mean()*100*k_,1),5,9),('mancha de camino más grande',max(z),0,30),
            ('manchas de camino',sum(v>3 for v in z),8,20),('borde recto más largo del camino',_recta(P),0,7),('mayor cuadrado de suelo vacío (lado)',lado,0,5),('suelo liso, % de lo pisable',round(liso,1),0,35),('pared recta más larga (casillas)',fr0,0,14),('pantallas de 15x10 con roca, orilla o casa %' if pueblo else 'pantallas de 15x10 con roca u orilla %',round(100*np.mean(pant)),80,100),('alturas distintas',len(np.unique(alto))-1,2,5),('manchas de hierba que tocan pared, árbol o camino %',round(100*toca/max(ng,1)),90,100)]
     if pueblo:         # a town has no tall grass and its path is one street that joins the doors; water is optional

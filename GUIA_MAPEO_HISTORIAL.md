@@ -515,3 +515,9 @@ dorado. El hueco entre las casas es plaza y jardín. En pueblos, `revisar()` ya 
 «Ese árbol lo veo medio innecesario, ¿cómo se ve si añades 2 casas más? como para justificar tamaño». `villa_raiz_v3_boceto_3.png`, guion `littleroot_v3_sketch_3.py`.
 Fuera el árbol dorado, el islote y el arco; estanque más pequeño; dos casas nuevas de modelo distinto. En pueblos, `revisar()` cuenta un edificio como relieve:
 solo con roca y orilla daba 68 %, con casas 96 %.
+
+### Boceto 4
+
+«Quita las 2 casas y reduce tamaño». `villa_raiz_v3_boceto_4.png`, guion `littleroot_v3_sketch_4.py`. De 39 × 34 a 32 × 28 (un tercio menos de superficie). La casa
+roja se acercó dos casillas a la plaza. El mapa se recorta por la izquierda 4 columnas: al pasar a la ROM, todos los eventos se corren (-4, 0), la casa roja (-6, 0), y la unión
+con la Ruta 101 cambia. Una calle de una sola casilla entre dos esquinas se estrangula: dejar siempre dos completas. En pueblos, los árboles se miden sin contar edificios.

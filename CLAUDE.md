@@ -3,6 +3,8 @@
 Notas para cualquier asistente (o persona) que continúe el trabajo. Describen **cómo** se ha venido trabajando con
 Joaquin, no solo qué hay hecho: síguelas tal cual para que el cambio de modelo no se note.
 
+**Hay dos agentes trabajando a la vez.** Antes de tocar nada, leer `COORDINACION.md`: zonas, ramas y archivos compartidos.
+
 ## Qué es esto
 
 `segovia241/pokeemeraldTest`, rama **`expansion-test`**: pret/pokeemerald fusionado con pokeemerald-expansion, al que

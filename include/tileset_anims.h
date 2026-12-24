@@ -8,6 +8,7 @@ void TransferTilesetAnimsBuffer(void);
 
 void InitTilesetAnim_General(void);
 void InitTilesetAnim_RemasterGeneral(void);
+void InitTilesetAnim_KuroniaOldale(void);
 void InitTilesetAnim_KuroniaLittleroot(void);
 void InitTilesetAnim_KuroniaRoute101(void);
 void InitTilesetAnim_Petalburg(void);

@@ -1,0 +1,193 @@
+LT OurNewHomeLetsGoInside|MAMÁ: ¡{PLAYER}, cariño, ya llegamos!|Debe de cansar mucho viajar con nuestras cosas en el camión.|Bueno, esta es VILLA RAÍZ.|¿Qué te parece? ¡Es nuestro nuevo hogar!|Tiene su encanto y parece un sitio cómodo para vivir, ¿no crees?|Y tendrás tu propia habitación, {PLAYER}. ¡Vamos adentro!
+LT WaitPlayer|MAMÁ: ¡Espera, {PLAYER}!
+LT WearTheseRunningShoes|MAMÁ: ¡{PLAYER}! ¡{PLAYER}! ¿Te presentaste al PROF. ABEDUL?|¡Oh! ¡Qué POKéMON tan adorable! ¿Te lo dio el PROF. ABEDUL? ¡Qué amable!|Se nota que sales a tu padre. ¡Los POKéMON y tú hacen buena pareja!|¡Toma, cariño! Si vas a salir de aventura, ponte estas DEPORTIVAS.|¡Irás mucho más rápido con ellas!
+LT SwitchShoesWithRunningShoes|{PLAYER} se puso las DEPORTIVAS.
+LT ExplainRunningShoes|MAMÁ: {PLAYER}, los zapatos traen instrucciones.|“¡Mantén pulsado el botón B con las DEPORTIVAS puestas para correr a toda velocidad!|“¡Póntelas y sal a recorrer el mundo!”
+LT ComeHomeIfAnythingHappens|… … … … … … … …|Quién diría que ya tienes tu propio POKéMON… Tu padre se pondrá muy contento.|… Pero ten cuidado, por favor. Si pasa algo, vuelve a casa.|¡Ánimo, cariño, ve por ellos!
+LT BirchSpendsDaysInLab|El PROF. ABEDUL pasa días enteros en su LABORATORIO y de pronto se va al campo a seguir investigando…|¿Cuándo pasa tiempo en su casa?
+LT CanYouGoSeeWhatsHappening|¡Eh, hola!|¡Hay POKéMON que dan miedo ahí fuera! ¡Se oyen sus gritos!|Quiero ir a ver qué ocurre, pero no tengo ningún POKéMON…|¿Puedes ir tú a ver qué pasa?
+LT YouSavedBirch|¡Salvaste al PROF. ABEDUL! ¡Qué alegría!
+LT GoodLuckCatchingPokemon|¿Vas a atrapar POKéMON? ¡Buena suerte!
+LT TownSign|VILLA RAÍZ^“Un pueblo que no se tiñe de ningún color.”
+LT ProfBirchsLab|LABORATORIO POKéMON DEL PROF. ABEDUL
+LT PlayersHouse|CASA DE {PLAYER}
+LT ProfBirchsHouse|CASA DEL PROF. ABEDUL
+LT BirchSomethingToShowYouAtLab|PROF. ABEDUL: ¡Vaya, vaya, {PLAYER}! ¡Qué buen trabajo hiciste!|Desde que te vi supe que tenías algo especial, pero esto no me lo esperaba.|Ah, sí. ¿Aún tienes la POKéDEX que te di?|Quiero enseñarte algo. Vamos a mi LABORATORIO.
+LT Lotad|Lotad: ¡Lo-lotad!
+LT Surskit|Surskit: Skiiit…
+LT Taillow|Taillow: ¡Taii, taillow!
+LT Skitty|Skitty: ¡Miaaa!
+LT Zigzagoon|Zigzagoon: ¡Zigzaag!
+LT Beautifly|Beautifly: Biu, biu.
+= InsideOfTruck_Text_BoxPrintedWithMonLogo|La caja lleva impreso un logotipo POKéMON.|Es de una empresa de mudanzas y reparto POKéMON.
+R1 HelpMe|¡So-socorro!
+R1 PleaseHelp|¡Hola! ¡Tú, ahí! ¡Por favor, ayúdame!|¡En mi BOLSA! ¡Hay una POKé BALL!
+R1 DontLeaveMe|¿A-Adónde vas? ¡No me dejes aquí!
+R1 YouSavedMe|PROF. ABEDUL: Uf…|Estudiaba a los POKéMON salvajes entre la hierba alta cuando ese me atacó.|Me has salvado. ¡Muchas gracias!|¿Eh?|¡Anda, si eres {PLAYER}!|Este no es sitio para charlar. Pásate luego por mi LABORATORIO POKéMON, ¿de acuerdo?
+R1 TakeTiredPokemonToPokeCenter|Si tus POKéMON se cansan, llévalos a un CENTRO POKéMON.|Hay uno muy cerca, en PUEBLO ESCASO.
+R1 WildPokemonInTallGrass|En la hierba alta te saldrán POKéMON salvajes.|Si quieres atrapar POKéMON, tienes que meterte en la hierba alta y buscar.
+R1 RouteSign|RUTA 101^{UP_ARROW} PUEBLO ESCASO
+R1 Taillow|Taillow: ¡Taii, taillow!
+R1 Wurmple|Wurmple: Wurm…
+R1 Lotad|Lotad: ¡Lo-lotad!
+R1 Zigzagoon|Zigzagoon: ¡Zigzaag!
+R1 Poochyena|Poochyena: Grrr… ¡Puch!
+R1 TipsSign|PISTAS PARA ENTRENADORES|Las repisas se saltan desde arriba. ¡A la vuelta te ahorras la hierba alta!
+OT Zigzagoon|Zigzagoon: ¡Zigzaa!
+OT Taillow|Taillow: ¡Taillow!
+OT Skitty|Skitty: ¡Miaa!
+OT SavingMyProgress|Quiero descansar un rato, así que estoy guardando mi partida.
+OT IWorkAtPokemonMart|¡Hola! Trabajo en una TIENDA POKéMON.|¿Me acompañas un momento?
+OT ThisIsAPokemonMart|Esta es la TIENDA POKéMON. Búscala por sus paredes azules.|Vendemos de todo, incluidas las POKé BALLS para atrapar POKéMON.|Toma, te regalo esto de promoción.
+OT PotionExplanation|La POCIÓN se usa en cualquier momento. A veces resulta más útil que un CENTRO POKéMON.
+OT WaitDontComeInHere|¡Aaah! ¡Espera! ¡No pases por aquí, por favor!|¡Acabo de encontrar las huellas de un POKéMON muy raro!|Espera a que termine de dibujarlas, ¿sí?
+OT DiscoveredFootprints|¡Acabo de encontrar las huellas de un POKéMON muy raro!|Espera a que termine de dibujarlas, ¿sí?
+OT FinishedSketchingFootprints|Ya terminé de dibujar las huellas de ese POKéMON tan raro.|Pero resulta que eran mías…
+OT MayLetsGoBack|AURA: ¡{PLAYER}! ¡Por aquí! ¡Volvamos rápido a casa!
+OT BrendanLetsGoBack|BRUNO: Ya vuelvo al LABORATORIO de mi padre. {PLAYER}, tú también deberías darte prisa.
+OT TownSign|PUEBLO ESCASO^“Donde todo empieza con poco.”
+OT_ House1_Text_LeftPokemonGoesOutFirst|Al empezar un combate sale primero el POKéMON que está a la izquierda de la lista.|Cuando tengas más POKéMON, prueba cambiar el orden de tu equipo.|Puede darte ventaja.
+OT_ House2_Text_PokemonLevelUp|Los POKéMON que combaten acaban subiendo de nivel y se hacen más fuertes.
+OT_ House2_Text_YoullGoFurtherWithStrongPokemon|Si tus POKéMON se hacen más fuertes, podrás llegar más lejos.
+OT_ PokemonCenter_1F_Text_TrainersCanUsePC|Ese PC del rincón lo puede usar cualquier ENTRENADOR POKéMON.|O sea que tú también puedes usarlo.
+OT_ PokemonCenter_1F_Text_PokemonCentersAreGreat|¡Los CENTROS POKéMON son geniales!|Puedes venir cuanto quieras y todo es gratis. ¡No hay de qué preocuparse!
+OT_ PokemonCenter_1F_Text_WirelessClubNotAvailable|Hace poco abrieron el CLUB INALÁMBRICO POKéMON en el piso de arriba.|Pero dicen que aún lo están ajustando.
+OT_ PokemonCenter_1F_Text_TradedInWirelessClub|Hace poco abrieron el CLUB INALÁMBRICO POKéMON en el piso de arriba.|Yo ya intercambié POKéMON allí.
+OT_ Mart_Text_PokeBallsAreSoldOut|El dependiente dice que no queda ninguna. No puedo comprar POKé BALLS.
+OT_ Mart_Text_ImGoingToBuyPokeBalls|¡Voy a comprar un montón de POKé BALLS y a atrapar un montón de POKéMON!
+OT_ Mart_Text_RestoreHPWithPotion|Si un POKéMON se queda sin PS, se debilita y no puede combatir.|Para evitarlo, recupera sus PS con una POCIÓN.
+P1 IsntItNiceInHere|MAMÁ: ¿Ves, {PLAYER}? ¿No es bonita también por dentro?
+P1 MoversPokemonGoSetClock|Los POKéMON de la mudanza lo cargan todo y luego limpian. ¡Qué cómodo!|{PLAYER}, tu habitación está arriba. ¡Ve a verla, cariño!|PAPÁ te compró un reloj nuevo para celebrar la mudanza. ¡No olvides ponerlo en hora!
+P1 ArentYouInterestedInRoom|MAMÁ: ¿Y bien, {PLAYER}?|¿No tienes ganas de ver tu propia habitación?
+P1 GoSetTheClock|MAMÁ: {PLAYER}.|Ve a poner en hora el reloj de tu habitación, cariño.
+P1 OhComeQuickly|MAMÁ: ¡Oh! ¡{PLAYER}, {PLAYER}! ¡Corre, ven!
+P1 MaybeDadWillBeOn|MAMÁ: ¡Mira! ¡Es el GIMNASIO de CIUDAD PETALIA! ¡Quizá salga PAPÁ!
+P1 ItsOverWeMissedHim|MAMÁ: Oh… Ya terminó.|Creo que salió PAPÁ, pero nos lo perdimos. Qué pena.
+P1 GoIntroduceYourselfNextDoor|Ah, sí. Un amigo de PAPÁ vive en el pueblo.|Es el PROF. ABEDUL.|Vive en la casa de al lado, así que ve a presentarte.
+P1 SeeYouHoney|MAMÁ: ¡Hasta luego, cariño!
+P1 DidYouMeetProfBirch|MAMÁ: ¿Ya te presentaste al PROF. ABEDUL?
+P1 YouShouldRestABit|MAMÁ: ¿Cómo te va, {PLAYER}? Se te nota el cansancio.|Creo que deberías descansar un poco.
+P1 TakeCareHoney|MAMÁ: ¡Cuídate mucho, cariño!
+P1 GotDadsBadgeHeresSomethingFromMom|MAMÁ: ¿Y eso? ¿PAPÁ te dio esa MEDALLA?|¡Pues aquí tienes algo de tu MAMÁ!
+P1 DontPushYourselfTooHard|No te esfuerces demasiado, cariño. Siempre puedes volver a casa.|¡Ánimo!
+P1 IsThatAPokenav|MAMÁ: ¿Qué es eso, cariño? ¿Un POKéNAV? ¿Te lo dio alguien de DEVON?|Pues oye, ¿por qué no registras a tu madre?|… … …
+P1 RegisteredMom|MAMÁ quedó registrada en el POKéNAV.
+P1 Vigoroth1|¡Fuguiiiih!
+P1 Vigoroth2|Hugoh, ugo ugo…
+P1 ReportFromPetalburgGym|REPORTERA: … Y hasta aquí nuestro reportaje desde el GIMNASIO de CIUDAD PETALIA.
+P1 TheresAMovieOnTV|En la tele ponen una película.|Dos hombres bailan sobre las teclas de un piano enorme.|¡Mejor me pongo en marcha!
+P1 RunningShoesManual|Son las instrucciones de las DEPORTIVAS.|“Mantén pulsado el botón B para correr con las DEPORTIVAS puestas.|“¡Átate bien los cordones y échate a correr por los caminos!”
+P1 TicketFromBrineyCameForYou|PAPÁ: ¿Mmm?|¡Pero si es {PLAYER}!|Hacía mucho que no te veía. Pareces… más fuerte, no sé.|Esa impresión me das. ¡Pero tu viejo aún no se rinde!|Ah, sí, tengo algo para ti. Te lo manda un tal SR. ARENQUE.
+P1 PortsInSlateportLilycove|PAPÁ: Mmm, ¿un TICKET para un ferri?|Si no recuerdo mal, hay puertos en CIUDAD PORTUAL y CIUDAD CALAGUA.
+P1 BetterGetBackToGym|Será mejor que vuelva al GIMNASIO de CIUDAD PETALIA.|MAMÁ, gracias por cuidar de la casa mientras no estoy.
+P1 DadShouldStayLonger|MAMÁ: Ay, tu PAPÁ…|Vuelve a casa después de tanto tiempo y solo habla de POKéMON.|Debería relajarse y quedarse un poco más.
+P1 IsThatABreakingStory|MAMÁ: ¿Es una noticia de última hora?
+P1 LatiEmergencyNewsFlash|¡Interrumpimos la programación por una noticia de última hora!|En varios lugares de HOENN han visto volar un POKéMON de color BZZT…|Por ahora se desconoce qué POKéMON es.|Continuamos con la película.
+P1 WhatColorDidTheySay|MAMÁ: {PLAYER}, ¿lo oíste?|¿De qué color dijo el locutor que era ese POKéMON?
+P1 StillUnknownPokemon|MAMÁ: ¡Qué cosas! Todavía quedan POKéMON desconocidos.
+P2 ClockIsStopped|El reloj está parado…|¡Mejor lo pongo en hora!
+P2 HowDoYouLikeYourRoom|MAMÁ: {PLAYER}, ¿te gusta tu nueva habitación?|¡Bien! ¡Está todo muy ordenado!|Abajo también terminaron de colocarlo todo.|¡Qué prácticos son los POKéMON de mudanzas!|Ah, comprueba que no falte nada en tu escritorio.
+P2 Notebook|{PLAYER} abrió el cuaderno.|REGLA DE AVENTURA N.º 1^Abre el MENÚ con START.|REGLA DE AVENTURA N.º 2^Anota tu progreso con GUARDAR.|El resto de las páginas está en blanco…
+= Common_Text_LookCloserAtMap|{PLAYER} miró de cerca el mapa de {REGION}.
+P2 ItsAGameCube|Es una Nintendo GameCube.|Tiene conectada una Game Boy Advance que hace de mando.
+H1 OhYoureTheNewNeighbor|Oh, hola. ¿Y tú eres…?|… … … … … … … … …|¡Ah, eres {PLAYER}, de la casa de al lado! ¡Hola!|{STR_VAR_1} tiene más o menos tu edad.|Le hacía mucha ilusión conocer a alguien nuevo.|Creo que está arriba.
+H1 LikeChildLikeFather|De tal palo, tal astilla.|A mi marido le vuelven loco los POKéMON, igual que a {RIVAL}.|Si no está en su LABORATORIO, andará gateando por la hierba.
+H1 TooBusyToNoticeVisit|¡Ay, {RIVAL}!|Con tantos POKéMON en la cabeza, ni se ha enterado de tu visita, {PLAYER}.
+H1 WentOutToRoute103|Vaya, {RIVAL} se fue hace un momento a la RUTA 103.|De tal palo, tal astilla. {RIVAL} no aguanta en casa.
+H1 ShouldGoHomeEverySoOften|Me parece maravilloso viajar con POKéMON.|Pero pasa por casa de vez en cuando para que tu madre sepa que estás bien.|Quizá no lo diga, pero seguro que se preocupa por ti, {PLAYER}.
+H1 MayWhoAreYou|¿Eh? ¿Qui-Quién eres?|… … … … … … … …|Ah, eres {PLAYER}. Así que la mudanza era hoy.|Esto… Yo soy AURA. ¡Encantada!|Yo… Sueño con hacerme amiga de POKéMON de todo el mundo.|Mi padre, el PROF. ABEDUL, me habló de ti, {PLAYER}.|Esperaba que fueras amable y que pudiéramos llevarnos bien.|Qué tonta, ¿verdad? Si acabamos de conocernos, {PLAYER}.|Jejeje…|¡Oh, no! ¡Se me olvidaba!|¡Tenía que ayudar a papá a atrapar POKéMON salvajes!|¡Nos vemos luego, {PLAYER}!
+H1 BrendanWhoAreYou|¡Eh! Tú…|¿Quién eres?|Ah, eres {PLAYER}, ¿no? Se mudaron aquí al lado, ¿verdad?|No sabía que fueras una chica.|Mi padre, el PROF. ABEDUL, dijo que venía la familia de un LÍDER DE GIMNASIO. Me imaginé a un chico.|Yo me llamo BRUNO. ¡Hola, vecina!|¿Eh? Oye, {PLAYER}, ¿no tienes ningún POKéMON?|¿Quieres que vaya a atraparte uno?|Ay, se me olvidaba…|Tengo que ayudar a mi padre a atrapar POKéMON salvajes.|Otro día será, ¿sí?
+H1 DoYouHavePokemon|¡Hola, somos vecinos!|¿Ya tienes tu propio POKéMON?
+H2 MayWhoAreYou|=H1 MayWhoAreYou
+H2 MayGettingReady|¡POKéMON recuperados! Los objetos, listos, y…
+H2 BrendanWhoAreYou|=H1 BrendanWhoAreYou
+H2 BrendanGettingReady|POKéMON recuperados… Los objetos, guardados, y…
+H2 ItsRivalsPokeBall|¡Es la POKé BALL de {RIVAL}!|Mejor la dejo donde está.
+H2 MayJustCheckingMyPokedex|AURA: ¡{PLAYER}!|Estaba revisando mi POKéDEX.|Aún hay muchos POKéMON que he visto, pero no he atrapado.|Y creo que otros muchos van a evolucionar.|¿Adónde podría ir ahora a atrapar POKéMON?
+H2 MayWhereShouldIGoNext|AURA: ¿Adónde podría ir ahora a atrapar POKéMON?|Sería gracioso que nos encontráramos por ahí, ¿eh, {PLAYER}?
+H2 BrendanJustCheckingMyPokedex|BRUNO: Anda, si es {PLAYER}.|Estaba echando un vistazo a mi POKéDEX.|Ya sé que me faltan muchos POKéMON, pero no tiene mala pinta.|Al verla me entran ganas de volver a los caminos.
+H2 BrendanWhereShouldIGoNext|BRUNO: No sé adónde ir ahora a atrapar POKéMON.|Oye, {PLAYER}, si te veo por ahí mientras los busco, podemos tener un combate.
+LB BirchAwayOnFieldwork|¿Eh? ¿El PROF. ABEDUL?|Está haciendo trabajo de campo, o sea que no está aquí.|Ah, te explico lo que es eso.|Consiste en estudiar las cosas en la naturaleza, en prados y montañas, y no en un laboratorio.|Al PROF. no le va el papeleo. Prefiere salir y vivir las cosas antes que leerlas aquí.
+LB BirchIsntOneForDeskWork|Al PROF. no le va el papeleo. Prefiere salir y vivir las cosas antes que leerlas aquí.
+LB BirchEnjoysRivalsHelpToo|El PROF. ABEDUL estudia dónde y cómo viven los POKéMON.|También le encanta que {RIVAL} le ayude. Se quieren mucho.
+LB LikeYouToHavePokemon|PROF. ABEDUL: Bueno, {PLAYER}.|Tu padre me ha hablado mucho de ti.|Me dijo que aún no tienes tu propio POKéMON.|¡Pero en el combate de antes te desenvolviste de maravilla!|¡Está claro que llevas la sangre de tu padre!|Ah, sí. Para darte las gracias por el rescate, quiero que te quedes con el POKéMON que usaste.|¡{PLAYER} recibió a {STR_VAR_1}!
+LB WhyNotGiveNicknameToMon|PROF. ABEDUL: Ya que estamos, ¿por qué no le pones un mote a {STR_VAR_1}?
+LB MightBeGoodIdeaToGoSeeRival|PROF. ABEDUL: Si te esfuerzas y ganas experiencia, llegarás muy lejos como ENTRENADOR.|{RIVAL} también estudia a los POKéMON mientras me ayuda.|{PLAYER}, ¿no crees que sería buena idea ir a ver a {RIVAL}?
+LB GetRivalToTeachYou|PROF. ABEDUL: ¡Genial! {RIVAL} también se alegrará.|Que {RIVAL} te enseñe lo que significa ser ENTRENADOR.
+LB DontBeThatWay|PROF. ABEDUL: Vamos, no seas así. Deberías ir a ver a {RIVAL}.
+LB BirchRivalGoneHome|PROF. ABEDUL: ¿{RIVAL}? Creo que se fue a casa.|O quizá ande otra vez gateando por la hierba alta…|Si tú o tus POKéMON se cansan, descansen un poco en casa.
+LB HeardYouBeatRivalTakePokedex|PROF. ABEDUL: ¡Ah, hola, {PLAYER}!|Me enteré de que venciste a {RIVAL} a la primera. ¡Excelente!|{RIVAL} me ayuda con mi investigación desde hace mucho tiempo.|Ya tiene mucha experiencia como ENTRENADOR.|Toma, {PLAYER}. Encargué esta POKéDEX para investigar, pero creo que debe ser tuya.
+LB ReceivedPokedex|¡{PLAYER} recibió la POKéDEX!
+LB ExplainPokedex|PROF. ABEDUL: La POKéDEX es un aparato muy avanzado que registra solo cada POKéMON que ves o atrapas.|{RIVAL} la lleva siempre encima.|Cuando atrapa un POKéMON raro y lo registra, viene a buscarme al campo para enseñármelo.
+LB CountlessPokemonAwait|PROF. ABEDUL: ¡Te esperan incontables POKéMON!|¡Ay, ya me pica otra vez el gusanillo de salir al campo!
+LB MayGotPokedexTooTakeThese|AURA: ¡Guau, {PLAYER}! ¡Tú también tienes una POKéDEX!|¡Qué bien! ¡Como yo! ¡También tengo algo para ti!
+LB CatchCutePokemonWithPokeBalls|AURA: ¡Es divertido tener muchos POKéMON!|Voy a buscar por todas partes, porque quiero tener POKéMON distintos.|¡Si encuentro alguno lindo, lo atraparé con una POKé BALL!
+LB OhYourBagsFull|¿Oh? Tienes la BOLSA llena.
+LB MayWhereShouldIGoNext|AURA: ¿Adónde podría ir ahora a buscar POKéMON?
+LB BrendanGotPokedexTooTakeThese|BRUNO: Vaya… Así que tú también tienes una POKéDEX.|Pues toma, te doy esto.
+LB CatchCoolPokemonWithPokeBalls|BRUNO: Es más divertido tener un montón de POKéMON, ¿sabes?|Voy a explorar por todas partes para encontrar POKéMON distintos.|Si encuentro alguno genial, intentaré atraparlo con una POKé BALL.
+LB HeyYourBagsFull|Oye, tienes la BOLSA llena.
+LB BrendanWhereShouldIGoNext|BRUNO: ¿Dónde busco POKéMON ahora…?
+LB SeriousLookingMachine|Es una máquina muy seria. El PROF. la usará para investigar.
+LB PCUsedForResearch|Es un PC para investigar. Mejor no tocarlo.
+LB CrammedWithBooksOnPokemon|Está lleno de libros sobre POKéMON.
+LB BookTooHardToRead|Es un libro demasiado difícil.
+LB OtherRegionsUpgradeToNational|PROF. ABEDUL: Bien…|{PLAYER} y {RIVAL}, los dos me han ayudado a estudiar a los POKéMON.|Gracias a ustedes están saliendo a la luz datos nuevos.|Parece que en HOENN también hay POKéMON de otras regiones.|Eso demuestra lo rica y variada que es la naturaleza de HOENN.|Por eso creo que debo actualizar sus POKéDEX al MODO NACIONAL.|A ver, déjenme sus POKéDEX.
+LB MayUpgradeSoCool|AURA: ¡Jejeje!|¡Qué bien que también actualicen mi POKéDEX!|¡Es gracias a todos los POKéMON que has atrapado, {PLAYER}!
+LB BrendanYouCanThankMe|BRUNO: Recorrí todo HOENN buscando POKéMON.|Dame las gracias por el MODO NACIONAL de la POKéDEX.|¡Sí, qué suerte tienes, {PLAYER}!
+LB OkayAllDone|PROF. ABEDUL: ¡Muy bien, listo!
+LB PokedexUpgradedToNational|¡La POKéDEX de {PLAYER} pasó al MODO NACIONAL!
+LB GrassyPatchWaiting2|PROF. ABEDUL: Pero escucha. Ganaste la LIGA, pero tu viaje POKéMON no ha terminado.|El camino de los POKéMON no tiene final.|¡En algún lugar hay un trozo de hierba que te espera!
+LB MayTakeBreakFromFieldwork|AURA: Creo que voy a dejar un tiempo el trabajo de campo.|Me quedaré aquí ayudando al PROF.
+LB BrendanTakeBreakFromFieldwork|BRUNO: Por ahora voy a descansar del trabajo de campo.|Me quedaré un tiempo aquí ayudando al PROF.
+LB CompletedDexChoosePokemon|PROF. ABEDUL: ¡Ah, {PLAYER}! Veamos tu POKéDEX.|… … … … … …|Sí, no cabe duda.|De verdad completaste la POKéDEX de HOENN.|Es más que impresionante.|Tengo un regalo para ti.|Es mi forma de agradecerte este trabajo fantástico.|¡Es un POKéMON raro que solo vive en otra región!|¡Puedes quedarte con uno de estos tres POKéMON!
+LB CanHaveAnyOneOfRarePokemon|PROF. ABEDUL: ¡Son POKéMON raros que solo viven en otra región!|¡Puedes quedarte con uno de estos tres POKéMON!
+LB YoullTakeCyndaquil|PROF. ABEDUL: ¡Te fijaste en CYNDAQUIL, el POKéMON de FUEGO!|¡Tienes tan buen ojo como siempre!|Entonces, ¿eliges a CYNDAQUIL?
+LB YoullTakeTotodile|PROF. ABEDUL: ¡Eliges a TOTODILE, el POKéMON de AGUA!|Sabes escoger bien.|Entonces, ¿te quedas con TOTODILE?
+LB YoullTakeChikorita|PROF. ABEDUL: ¡Eliges a CHIKORITA, el POKéMON de PLANTA!|Se nota que sabes lo que haces.|Entonces, ¿te quedas con CHIKORITA?
+LB TakeYourTimeAllInvaluable|PROF. ABEDUL: Piénsalo con calma.|Los tres son POKéMON muy valiosos.
+LB PickedFinePokemon|PROF. ABEDUL: ¡Ya veo! ¡Elegiste un POKéMON estupendo!
+LB ReceivedJohtoStarter|¡{PLAYER} recibió a {STR_VAR_1} del PROF. ABEDUL!
+LB NicknameJohtoStarter|¿Quieres ponerle un mote a {STR_VAR_1}?
+LB GrassyPatchWaiting|PROF. ABEDUL: Escucha, {PLAYER}. Completaste la POKéDEX de HOENN, pero tu viaje POKéMON no ha terminado.|El camino de los POKéMON no tiene final.|¡En algún lugar hay un trozo de hierba que te espera!
+LB BetterLeaveOthersAlone|Ya recibiste el POKéMON prometido. Mejor deja en paz a los demás.
+LB DontHaveAnyRoomForPokemon|Oh, no tienes sitio para este POKéMON.
+LB MayWhatNextImStayingHere|AURA: {PLAYER}, después de esto… ¿Qué vas a hacer?|¿Vas a seguir combatiendo para mejorar?|¿O intentarás completar la POKéDEX NACIONAL?|Yo me quedo aquí ayudando al PROF.
+LB BrendanPreferCollectingSlowly|BRUNO: Más que coleccionar POKéMON, prefiero criar con calma al que elegí.
+LB MayHaveYouGoneToBattleFrontier|AURA: ¡Ah, hola, {PLAYER}! ¿Ya fuiste a ese sitio, el FRENTE BATALLA?
+LB BrendanHaveYouGoneToBattleFrontier|BRUNO: ¡Eh, {PLAYER}! ¿Ya fuiste a ese sitio, el FRENTE BATALLA?
+LB ScottAboardSSTidalCall|… … … … … … ¡Bip!|SCOTT: ¡Hola, hola, {PLAYER}! Soy yo, SCOTT.|Estoy a bordo del S.S. MAREA. ¡Qué bien se está en el mar!|Por cierto…|Hay un sitio al que me gustaría invitarte.|Si te interesa, toma un ferri en CIUDAD PORTUAL o en CIUDAD CALAGUA.|Te contaré los detalles cuando nos veamos. ¡Te espero!|… … … … … … ¡Clic!
+= gText_PlayerHouseBootPC|{PLAYER} encendió el PC.
+= gText_PokemonTrainerSchoolEmail|Hay un correo de la ESCUELA DE ENTRENADORES POKéMON.|… … … … … …|Un POKéMON puede aprender hasta cuatro movimientos.|La habilidad de un ENTRENADOR se ve en los movimientos que elige.|… … … … … …
+= MatchCall_Text_BirchRegisterCall|PROF. ABEDUL: ¡Ah, {PLAYER}! ¡Ya me contaron!|Parece que a tu POKéNAV le añadieron el BUSCAPERSONAS.|¡Pues yo también me registro!|Así podré revisar tu POKéDEX aunque estés lejos.|… … … … … …
+= MatchCall_Text_RegisteredBirch|El PROF. ABEDUL quedó registrado en el POKéNAV.
+= gText_NicknameThisPokemon|¿Quieres ponerle un mote a {STR_VAR_1}?
+= gText_TooBadBagIsFull|¡Qué pena! La BOLSA está llena…
+= gText_HowMayIServeYou|¡Hola!|¿En qué puedo ayudarte?
+= gText_PleaseComeAgain|¡Vuelve cuando quieras!
+= gText_PokemartSign|“¡Todo lo que necesitas!”^TIENDA POKéMON
+= gText_PokemonCenterSign|“¡Un descanso para tus compañeros!”^CENTRO POKéMON
+= Route102_Text_RouteSignPetalburg|RUTA 102^{LEFT_ARROW} CIUDAD PETALIA
+= gText_WouldYouLikeToRestYourPkmn|¡Hola! Te damos la bienvenida al CENTRO POKéMON.|Aquí curamos a tus POKéMON cansados.|¿Quieres que descansen tus POKéMON?
+= gText_WelcomeCutShort|¡Hola! Te damos la bienvenida al CENTRO POKéMON.|Aquí curamos a tus POKéMON cansados.|¿Quieres que…?
+= gText_IllTakeYourPkmn|Muy bien, déjame tus POKéMON unos segundos.
+= gText_IllTakeYourPkmn2|Muy bien, déjame tus POKéMON unos segundos.
+= gText_RestoredPkmnToFullHealth|Gracias por esperar.|Tus POKéMON ya están en plena forma.
+= gText_ThankYouForWaiting|Gracias por esperar.
+= gText_WeHopeToSeeYouAgain|¡Esperamos volver a verte!
+= gText_WeHopeToSeeYouAgain2|¡Esperamos volver a verte!
+= gText_YouWantTheUsual|¡Qué alegría verte, {PLAYER}! Lo de siempre, ¿verdad?
+= gText_PokerusExplanation|Puede que tus POKéMON tengan el POKéRUS.|Se sabe muy poco de él, solo que son seres microscópicos que se pegan a los POKéMON.|Dicen que los POKéMON infectados crecen muy bien.
+= gText_ObtainedTheItem|¡Conseguiste {STR_VAR_2}!
+= gText_ObtainedTheItems|¡Conseguiste {STR_VAR_1} {STR_VAR_2}!
+= gText_PutItemInPocket|{PLAYER} guardó {STR_VAR_2} en el bolsillo {STR_VAR_3}.
+= gText_PlayerPutItemInBag|{PLAYER} guardó {STR_VAR_2} en la BOLSA.
+= gText_BirchInTrouble|¡El PROF. ABEDUL está en apuros!^¡Saca un POKéMON y rescátalo!
+= gText_ExpandedPlaceholder_Brendan|BRUNO
+= gText_ExpandedPlaceholder_May|AURA
+= gKMapName_LittlerootTown|VILLA RAÍZ
+= gKMapName_Route101|RUTA 101
+= gKMapName_OldaleTown|PUEBLO ESCASO
+= gKText_RivalDaughter|Mi hija
+= gKText_RivalSon|Mi hijo
+= gText_NoticesGoldCard|E-esa tarjeta… ¡¿No será la TARJETA ORO?!|¡Oh, qué brillo tan bonito! ¡Las cuatro estrellas parecen relucir!|He visto a varios ENTRENADORES con la TARJETA PLATA, pero, {PLAYER}, eres el primer caso que veo con la TARJETA ORO.|{PLAYER}, ¡será un honor cuidar de tus POKéMON!

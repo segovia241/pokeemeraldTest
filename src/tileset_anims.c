@@ -660,6 +660,7 @@ struct RemasterAnim
 #include "data/tilesets/remaster_anims.h"
 #include "data/tilesets/kuronia_littleroot_anims.h"
 #include "data/tilesets/kuronia_route101_anims.h"
+#include "data/tilesets/kuronia_oldale_anims.h"
 
 // Flowers and grass sway, the water glints, the foam laps the shore, the lily pads bob. One group per frame.
 static void TilesetAnim_RemasterGeneral(u16 timer)
@@ -717,6 +718,25 @@ void InitTilesetAnim_KuroniaRoute101(void)
     sPrimaryTilesetAnimCounter = 0;
     sPrimaryTilesetAnimCounterMax = 256;
     sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaRoute101;
+}
+
+static void TilesetAnim_KuroniaOldale(u16 timer)
+{
+    u32 i = timer % 16;
+
+    if (i < ARRAY_COUNT(sKuroniaOldaleAnims))
+    {
+        const struct RemasterAnim *anim = &sKuroniaOldaleAnims[i];
+
+        AppendTilesetAnimToBuffer(anim->frames[(timer / (i == 0 ? 32 : 16)) % anim->count], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(anim->firstTile)), anim->numTiles * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_KuroniaOldale(void)
+{
+    sPrimaryTilesetAnimCounter = 0;
+    sPrimaryTilesetAnimCounterMax = 256;
+    sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaOldale;
 }
 
 static void QueueAnimTiles_General_Flower(u16 timer)

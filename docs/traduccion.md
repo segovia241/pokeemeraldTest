@@ -18,6 +18,9 @@ Idiomas ahora mismo: inglés y español.
 
 ## Cómo añadir o cambiar una traducción
 
+Los textos de los mapas rehechos se escriben en `tools/kuronia/textos_pueblos_es.txt` y `python3 tools/kuronia/textos.py` los corta en líneas que caben
+y los pone en `translations/es.txt`. `textos.py revisar` dice cuáles faltan: pasarlo con cada mapa nuevo (añadirlo a `MAPS`).
+
 Todo el español está en un solo archivo de texto: `translations/es.txt`. Cada entrada es la etiqueta del texto
 en inglés entre corchetes y, debajo, la traducción:
 

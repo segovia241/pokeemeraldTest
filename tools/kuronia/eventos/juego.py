@@ -5,7 +5,7 @@ from PIL import Image
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.normpath(AQUI + '/../../..'); SO = '/tmp/kuronia_emu.so'
 K = dict(A=1, B=2, SEL=4, START=8, R=16, L=32, U=64, D=128); VEC = dict(U=(0, -1), D=(0, 1), L=(-1, 0), R=(1, 0))
 def simbolos(elf=RAIZ + '/pokeemerald.elf'):
-    want = ('gSaveBlock1Ptr', 'gObjectEvents', 'sGlobalScriptContextStatus', 'sLockFieldControls', 'gPaletteFade', 'gMain', 'gPlayerAvatar', 'CB2_Overworld')
+    want = ('gSaveBlock1Ptr', 'gObjectEvents', 'sGlobalScriptContextStatus', 'sLockFieldControls', 'gPaletteFade', 'gMain', 'gPlayerAvatar', 'CB2_Overworld', 'gKuroniaLanguage')
     return {p[2]: int(p[0], 16) for p in (l.split() for l in subprocess.check_output(['arm-none-eabi-nm', elf], text=True).splitlines()) if len(p) == 3 and p[2] in want}
 def constantes(*names):
     """values of VAR_/FLAG_ names, asked of the compiler"""
@@ -62,6 +62,9 @@ class Juego:
         for k in range(16):
             a = s.S['gObjectEvents'] + 0x24 * k
             if s.e.emu_r8(a) & 1 and s.e.emu_r8(a + 8) == i: return (s.e.emu_r16(a + 16) - 7, s.e.emu_r16(a + 18) - 7), s.e.emu_r8(a + 24) & 15
+    def idioma(s, i):
+        """1 English, 2 Spanish"""
+        s.e.emu_w8(s.S['gKuroniaLanguage'], i)
     def paso(s, d):
         """one step; False if something is in the way. Stops at once when a script or a warp takes over"""
         m, p = s.donde(); q = (p[0] + VEC[d][0], p[1] + VEC[d][1])

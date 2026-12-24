@@ -951,7 +951,7 @@ const struct Tileset gTileset_KuroniaOldale =
     .palettes = gTilesetPalettes_KuroniaOldale,
     .metatiles = gMetatiles_KuroniaOldale,
     .metatileAttributes = gMetatileAttributes_KuroniaOldale,
-    .callback = NULL,
+    .callback = InitTilesetAnim_KuroniaOldale,
 };
 
 const struct Tileset gTileset_KuroniaOldaleSecondary =

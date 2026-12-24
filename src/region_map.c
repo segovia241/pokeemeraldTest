@@ -1863,6 +1863,26 @@ void TrySetPlayerIconBlink(void)
 #undef sVisible
 #undef sTimer
 
+// The names in gRegionMapEntries have no label of their own, which translations/es.txt needs.
+const u8 gKMapName_LittlerootTown[] = _("LITTLEROOT TOWN");
+const u8 gKMapName_Route101[] = _("ROUTE 101");
+const u8 gKMapName_OldaleTown[] = _("OLDALE TOWN");
+
+static const u8 *TranslatableMapName(mapsec_u16_t mapSecId)
+{
+    switch (mapSecId)
+    {
+    case MAPSEC_LITTLEROOT_TOWN:
+        return gKMapName_LittlerootTown;
+    case MAPSEC_ROUTE_101:
+        return gKMapName_Route101;
+    case MAPSEC_OLDALE_TOWN:
+        return gKMapName_OldaleTown;
+    default:
+        return gRegionMapEntries[mapSecId].name;
+    }
+}
+
 u8 *GetMapName(u8 *dest, mapsec_u16_t regionMapId, u16 padLength)
 {
     u8 *str;
@@ -1874,7 +1894,7 @@ u8 *GetMapName(u8 *dest, mapsec_u16_t regionMapId, u16 padLength)
     }
     else if (regionMapId < MAPSEC_NONE)
     {
-        str = StringCopy(dest, gRegionMapEntries[regionMapId].name);
+        str = StringCopy(dest, TranslatableMapName(regionMapId));
     }
     else
     {

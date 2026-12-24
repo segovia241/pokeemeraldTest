@@ -118,6 +118,10 @@ for i in (0, 1): T[f'gemela {i}'] = (gemela, i); T[f'salida norte {i}'] = (norte
 T['gemela pide ayuda'] = (ayuda,)
 for k, d in (('casa de Aura', 'LittlerootTown_MaysHouse_1F'), ('casa de Bruno', 'LittlerootTown_BrendansHouse_1F'), ('laboratorio', 'LittlerootTown_ProfessorBirchsLab')): T['puerta ' + k] = (puerta, k, d)
 for k in E['letreros']: T['letrero ' + k] = (letrero, k)
+O1 = Mapa('OldaleTown')
+def puerta_escaso(i, dentro):
+    x, y = [(w['x'], w['y']) for w in O1.j['warp_events']][i]; pon('OldaleTown', x, y + 1); cambia_mapa('U', dentro); cambia_mapa('D', 'OldaleTown'); es(G.donde()[1], (x, y + 1), 'sale a')
+for i, d in enumerate(('House1', 'House2', 'PokemonCenter_1F', 'Mart')): T['escaso puerta ' + d] = (puerta_escaso, i, 'OldaleTown_' + d)
 def corre(n):
     global G
     t = time.time(); m = ''

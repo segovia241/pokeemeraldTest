@@ -18,7 +18,7 @@ def stamp(a,ok,x,y,lines,col):
     for j,l in enumerate(lines):
         for i,c in enumerate(l):
             if c in col and 0<=y+j<a.shape[0] and 0<=x+i<a.shape[1] and ok[y+j,x+i]: a[y+j,x+i,:3]=col[c]
-def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7,lean=False,stamps=True):   # lean: one ground pattern in the cells an edge crosses; stamps=False: the ground without tufts
+def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7,lean=False,stamps=True,calm=False):   # lean: one ground pattern in the cells an edge crosses; stamps=False: the ground without tufts
     a=np.array(im); H,W=a.shape[:2]; h,w=H//16,W//16; q=a[...,:3].astype(int)
     lawn=(q[...,1]>q[...,0]+30)&(q[...,1]>q[...,2]+50)&(q[...,1]>165); ok=dist(np.pad(lawn,1,mode='edge'))[1:-1,1:-1]>1.4
     from scipy.ndimage import binary_closing
@@ -27,7 +27,7 @@ def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7,lean=False,stamps=Tru
     r=np.random.default_rng(seed); Y,X=np.mgrid[0:H,0:W]
     patch=np.zeros((H,W),bool)
     if level>=2:                                          # darker patches: a few blobs on the grid of cell corners, the edge the same for every like corner
-        n=r.random((h+1,w+1)); s=(n+np.roll(n,1,0)+np.roll(n,1,1)+np.roll(n,(1,1),(0,1)))/4; c=(s>.53).astype(float)
+        n=r.random((h+1,w+1)); s=(n+np.roll(n,1,0)+np.roll(n,1,1)+np.roll(n,(1,1),(0,1)))/4; c=(s>(.62 if calm else .53)).astype(float)
         fy,fx=(Y%16+.5)/16,(X%16+.5)/16; cy,cx=Y//16,X//16; v=c[cy,cx]*(1-fy)*(1-fx)+c[cy,cx+1]*(1-fy)*fx+c[cy+1,cx]*fy*(1-fx)+c[cy+1,cx+1]*fy*fx
         wob=np.array([0,1,1,0,-1,-1,0,1,0,-1,0,1,1,-1,-1,0])*.045; patch=(v+wob[Y%16]*((X//2)%2*2-1)+wob[(X+5)%16]*((Y//2)%2*2-1))>.5
     a[lawnf&ok,:3]=BASE; a[lawnf&ok&patch,:3]=P_BASE
@@ -44,6 +44,7 @@ def detail(im,level,avoid=set(),gold=(),org=(17,13),seed=7,lean=False,stamps=Tru
     for cy in range(h):
         for cx in range(w):
             if busy(cx,cy): continue
+            if calm and r.random()<.5: continue
             u=r.random(); big={1:.16,2:.20,3:.24}[level]
             if u<big: k='abc'[int(r.integers(3))]
             elif u<big+.34: k='d'

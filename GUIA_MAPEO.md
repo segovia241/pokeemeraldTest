@@ -220,6 +220,13 @@ Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus ca
 - **Pokémon en techos y árboles, o atravesando obstáculos** [J].
 - **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].
 
+## Ruta 101 frente a Adventures (boceto v2 → v3)
+
+- Hierba alta: 23 % del suelo → 37 % (Adventures, 38 %). Mata clara con césped visible alrededor; oscura se lee como bosque.
+- El césped nivel 3 es para pueblos. En una ruta con hierba alta compite con ella: nivel 2 y la mitad de adornos (`calm=True`).
+- Un grupo de árboles **dentro** del claro y los delgados en filas de 2 o 3, no sueltos por todas partes.
+- Menos césped sin uso: 182 casillas → 128.
+
 ## Fuentes
 
 1. Neti, Natural Mapping Tutorial: pokecommunity.com/threads/170454

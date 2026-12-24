@@ -35,4 +35,18 @@ s32 KuroniaKeyRight(u8 windowId, s32 right, s32 y, const struct KuroniaKeyColors
 void KuroniaBar(u8 windowId, u32 back, u32 line);
 s32 KuroniaKeyWidth(const u8 *key, const u8 *what);
 
+// Black 2 and White 2's buttons, for every menu of actions and every yes or no: one per choice, with pointed ends and no box
+// around them, the chosen one blue with an edge that pulses (tessera_pokebw2's party_menu_button.tscn). src/menu.c puts them on
+// whatever window a menu is begun in, over the words already printed there with the standard text colors: a caller does nothing.
+// They take four places of the window's palette, and two more if its letters are not white already (2) with a dark shadow (3).
+// It has to be one of text, with its red, green and blue in 4, 6 and 8: a menu in any other palette stays with the arrow.
+enum { KBTN_FILL = 10, KBTN_WHITE, KBTN_DARK, KBTN_EDGE, KBTN_FILL_ON, KBTN_GLOW };
+
+// The first cell's corner, a cell's size, how many and in how many columns. FALSE if the window's palette is another.
+bool32 KuroniaButtons_Begin(u8 windowId, s32 x, s32 y, s32 width, s32 height, u32 columns, u32 count, u32 chosen);
+void KuroniaButtons_Choose(u32 chosen);
+void KuroniaButtons_Update(void);       // every frame that the menu is open: the pulse
+bool32 KuroniaButtons_On(u8 windowId);
+void KuroniaButtons_End(void);
+
 #endif // GUARD_KURONIA_GFX_H

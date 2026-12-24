@@ -9,6 +9,7 @@
 #include "gpu_regs.h"
 #include "graphics.h"
 #include "main.h"
+#include "kuronia_gfx.h"
 #include "malloc.h"
 #include "map_name_popup.h"
 #include "match_call.h"
@@ -638,6 +639,15 @@ void HofPCTopBar_RemoveWindow(void)
     }
 }
 
+// Kuronia: a menu's choices stand on Black 2 and White 2's buttons (kuronia_gfx.h). The words were printed a pixel under each
+// line's top.
+static void BeginButtons(bool32 isGrid)
+{
+    s32 width = GetWindowAttribute(sMenu.windowId, WINDOW_WIDTH) * 8 - sMenu.left;
+
+    KuroniaButtons_Begin(sMenu.windowId, sMenu.left, sMenu.top - 1, isGrid ? min(sMenu.optionWidth, width) : width, sMenu.optionHeight, isGrid ? sMenu.columns : 1, sMenu.maxCursorPos + 1, sMenu.cursorPos);
+}
+
 static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 numChoices, u8 initialCursorPos, bool8 muteAPress)
 {
     s32 pos;
@@ -658,6 +668,7 @@ static u8 InitMenu(u8 windowId, u8 fontId, u8 left, u8 top, u8 cursorHeight, u8 
     else
         sMenu.cursorPos = pos;
 
+    BeginButtons(FALSE);
     Menu_MoveCursor(0);
     return sMenu.cursorPos;
 }
@@ -677,6 +688,12 @@ static u8 UNUSED InitMenuDefaultCursorHeight(u8 windowId, u8 fontId, u8 left, u8
 void RedrawMenuCursor(u8 oldPos, u8 newPos)
 {
     u8 width, height;
+
+    if (KuroniaButtons_On(sMenu.windowId))
+    {
+        KuroniaButtons_Choose(newPos);
+        return;
+    }
 
     width = GetMenuCursorDimensionByFont(sMenu.fontId, 0);
     height = GetMenuCursorDimensionByFont(sMenu.fontId, 1);
@@ -723,6 +740,7 @@ u8 Menu_GetCursorPos(void)
 
 s8 Menu_ProcessInput(void)
 {
+    KuroniaButtons_Update();
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -753,6 +771,7 @@ s8 Menu_ProcessInputNoWrap(void)
 {
     u8 oldPos = sMenu.cursorPos;
 
+    KuroniaButtons_Update();
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -781,6 +800,7 @@ s8 Menu_ProcessInputNoWrap(void)
 
 s8 ProcessMenuInput_other(void)
 {
+    KuroniaButtons_Update();
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -811,6 +831,7 @@ s8 Menu_ProcessInputNoWrapAround_other(void)
 {
     u8 oldPos = sMenu.cursorPos;
 
+    KuroniaButtons_Update();
     if (JOY_NEW(A_BUTTON))
     {
         if (!sMenu.APressMuted)
@@ -1039,6 +1060,7 @@ static u8 InitMenuGrid(u8 windowId, u8 fontId, u8 left, u8 top, u8 optionWidth, 
     else
         sMenu.cursorPos = pos;
 
+    BeginButtons(TRUE);
     // Why call this when it's not gonna move?
     ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_NONE);
     return sMenu.cursorPos;
@@ -1059,6 +1081,12 @@ static void MoveMenuGridCursor(u8 oldCursorPos, u8 newCursorPos)
 
     u8 xPos = (oldCursorPos % sMenu.columns) * sMenu.optionWidth + sMenu.left;
     u8 yPos = (oldCursorPos / sMenu.columns) * sMenu.optionHeight + sMenu.top;
+
+    if (KuroniaButtons_On(sMenu.windowId))
+    {
+        KuroniaButtons_Choose(newCursorPos);
+        return;
+    }
     FillWindowPixelRect(sMenu.windowId, PIXEL_FILL(1), xPos, yPos, cursorWidth, cursorHeight);
 
     xPos = (newCursorPos % sMenu.columns) * sMenu.optionWidth + sMenu.left;
@@ -1179,6 +1207,7 @@ s8 Menu_ProcessGridInput(void)
 {
     u8 oldPos = sMenu.cursorPos;
 
+    KuroniaButtons_Update();
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -1316,6 +1345,7 @@ u8 InitMenuInUpperLeftCorner(u8 windowId, u8 itemCount, u8 initialCursorPos, boo
     else
         sMenu.cursorPos = pos;
 
+    BeginButtons(FALSE);
     return Menu_MoveCursor(0);
 }
 
@@ -1455,6 +1485,7 @@ u8 InitMenuActionGrid(u8 windowId, u8 optionWidth, u8 columns, u8 rows, u8 initi
     else
         sMenu.cursorPos = pos;
 
+    BeginButtons(TRUE);
     // Why call this when it's not gonna move?
     ChangeMenuGridCursorPosition(MENU_CURSOR_DELTA_NONE, MENU_CURSOR_DELTA_NONE);
     return sMenu.cursorPos;

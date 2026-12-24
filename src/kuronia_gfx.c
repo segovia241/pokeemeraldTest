@@ -1,8 +1,12 @@
 #include "global.h"
 #include "kuronia_gfx.h"
+#include "bg.h"
 #include "menu.h"
+#include "palette.h"
 #include "text.h"
+#include "trig.h"
 #include "window.h"
+#include "constants/rgb.h"
 
 // See kuronia_gfx.h. A window's pixels are tiles of 8x8 at 4 bits a pixel, one after another by rows of tiles; a
 // row of 8 pixels of a tile is one 32-bit word whose lowest 4 bits are the leftmost pixel.
@@ -102,4 +106,172 @@ void KuroniaBar(u8 windowId, u32 back, u32 line)
 {
     KuroniaFillRect(windowId, back, 0, 1, 240, 15);
     KuroniaFillRect(windowId, line, 0, 0, 240, 1);
+}
+
+// --- Black 2 and White 2's buttons ----------------------------------------------------------------------------------
+
+#define KBTN_PULSE  64      // frames
+
+static EWRAM_DATA struct
+{
+    bool8 on;
+    u8 windowId;
+    u8 columns, count, chosen;
+    u8 width, height;
+    s16 x, y;
+    u8 around;              // what is left between the buttons: nothing, or the inside of the box they are in
+    u8 white, dark;         // their places
+    u8 timer;
+} sButtons = {0};
+
+static void SetColor(u32 index, u16 color)
+{
+    gPlttBufferUnfaded[index] = color;
+    if (!gPaletteFade.active)
+        gPlttBufferFaded[index] = color;
+}
+
+static void SetButtonColors(void)
+{
+    u32 index = BG_PLTT_ID(GetWindowAttribute(sButtons.windowId, WINDOW_PALETTE_NUM));
+    s32 lit = 128 + (gSineTable[(sButtons.timer * 256 / KBTN_PULSE + 64) & 0xFF] / 2);        // 0 to 256
+
+    SetColor(index + KBTN_FILL, RGB(7, 7, 10));
+    SetColor(index + KBTN_EDGE, RGB(18, 18, 20));
+    SetColor(index + KBTN_FILL_ON, RGB(1, 11, 17));
+    SetColor(index + KBTN_GLOW, RGB(12 * lit / 256, 7 + 18 * lit / 256, 11 + 20 * lit / 256));
+    if (sButtons.white == KBTN_WHITE)
+    {
+        SetColor(index + KBTN_WHITE, RGB(31, 31, 31));
+        SetColor(index + KBTN_DARK, RGB(3, 3, 4));
+    }
+}
+
+// The button goes under what is printed in its cell: of the cell's pixels, those of the letters are kept.
+static void DrawButton(u32 which)
+{
+    struct Window *win = &gWindows[sButtons.windowId];
+    s32 x0 = sButtons.x + (which % sButtons.columns) * sButtons.width, y0 = sButtons.y + (which / sButtons.columns) * sButtons.height;
+    bool32 on = (which == sButtons.chosen);
+    s32 cut = min(6, sButtons.height / 2 - 1), row, column;
+    u8 colors[16], outer = on ? KBTN_GLOW : sButtons.dark, line = on ? sButtons.white : KBTN_EDGE;
+
+    for (row = 0; row < 16; row++)
+        colors[row] = row;
+    colors[0] = colors[1] = colors[KBTN_FILL] = colors[KBTN_FILL_ON] = on ? KBTN_FILL_ON : KBTN_FILL;
+    colors[2] = sButtons.white;
+    colors[3] = sButtons.dark;
+    for (row = 0; row < sButtons.height; row++)
+    {
+        s32 y = y0 + row, edge = min(row, sButtons.height - 1 - row), inset = max(0, cut - edge);
+
+        if (y < 0 || y >= win->window.height * 8)
+            continue;
+        for (column = 0; column < sButtons.width; column++)
+        {
+            s32 x = x0 + column, depth = min(column, sButtons.width - 1 - column) - inset;
+            u8 *p;
+            u32 shift, color;
+
+            if (x < 0 || x >= win->window.width * 8)
+                continue;
+            p = win->tileData + ((y >> 3) * win->window.width + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1);
+            shift = (x & 1) * 4;
+            if (depth < 0)
+                color = sButtons.around;
+            else if (depth == 0 || edge == 0)
+                color = outer;
+            else if (depth == 1 || edge == 1)
+                color = line;
+            else
+                color = colors[(*p >> shift) & 0xF];
+            *p = (*p & (0xF0 >> shift)) | color << shift;
+        }
+    }
+}
+
+bool32 KuroniaButtons_On(u8 windowId)
+{
+    return sButtons.on && sButtons.windowId == windowId;
+}
+
+void KuroniaButtons_End(void)
+{
+    sButtons.on = FALSE;
+}
+
+bool32 KuroniaButtons_Begin(u8 windowId, s32 x, s32 y, s32 width, s32 height, u32 columns, u32 count, u32 chosen)
+{
+    const struct WindowTemplate *window = &gWindows[windowId].window;
+    u32 rows = (count + columns - 1) / columns, i;
+    s32 end = y + rows * height;
+    const u16 *palette = &gPlttBufferUnfaded[BG_PLTT_ID(window->paletteNum)];
+    bool32 light = ((palette[2] >> 5) & 31) >= 24;
+
+    sButtons.on = FALSE;
+    if (count == 0 || height < 12 || gWindows[windowId].tileData == NULL)
+        return FALSE;
+    for (i = 0; i < 3; i++)
+    {
+        u32 color = palette[4 + i * 2], parts[3] = {color & 31, (color >> 5) & 31, (color >> 10) & 31};
+
+        if (parts[i] <= parts[(i + 1) % 3] || parts[i] <= parts[(i + 2) % 3])
+            return FALSE;
+    }
+    sButtons.on = TRUE;
+    sButtons.windowId = windowId;
+    sButtons.x = x;
+    sButtons.y = y;
+    sButtons.width = width;
+    sButtons.height = height;
+    sButtons.columns = columns;
+    sButtons.count = count;
+    sButtons.chosen = chosen;
+    sButtons.timer = 0;
+    sButtons.around = 1;
+    sButtons.white = light ? 2 : KBTN_WHITE;
+    sButtons.dark = light ? 3 : KBTN_DARK;
+    if (y < 8 && end + 8 > window->height * 8 && x < 8 && x + (s32)columns * width + 8 > window->width * 8)
+    {
+        // They are all there is in the window: its box goes
+        sButtons.around = 0;
+        KuroniaFillRect(windowId, 0, 0, 0, window->width * 8, y);
+        KuroniaFillRect(windowId, 0, 0, end, window->width * 8, window->height * 8 - end);
+        if (x > 0)
+            KuroniaFillRect(windowId, 0, 0, 0, x, window->height * 8);
+        KuroniaFillRect(windowId, 0, x + (s32)columns * width, 0, window->width * 8, window->height * 8);
+        if (window->tilemapLeft > 0 && window->tilemapTop > 0)
+        {
+            FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft - 1, window->tilemapTop - 1, window->width + 2, 1);
+            FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft - 1, window->tilemapTop + window->height, window->width + 2, 1);
+            FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft - 1, window->tilemapTop, 1, window->height);
+            FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft + window->width, window->tilemapTop, 1, window->height);
+        }
+    }
+    SetButtonColors();
+    for (i = 0; i < count; i++)
+        DrawButton(i);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    return TRUE;
+}
+
+void KuroniaButtons_Choose(u32 chosen)
+{
+    u32 old = sButtons.chosen;
+
+    sButtons.chosen = chosen;
+    if (old != chosen)
+        DrawButton(old);
+    DrawButton(chosen);
+    sButtons.timer = 0;
+    CopyWindowToVram(sButtons.windowId, COPYWIN_GFX);
+}
+
+void KuroniaButtons_Update(void)
+{
+    if (!sButtons.on)
+        return;
+    if (++sButtons.timer >= KBTN_PULSE)
+        sButtons.timer = 0;
+    SetButtonColors();
 }

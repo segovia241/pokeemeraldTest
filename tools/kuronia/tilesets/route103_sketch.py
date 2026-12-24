@@ -24,19 +24,23 @@ LEDGE=[(x,11) for x in range(9,22)]
 GRASS=R_({8:[(6,8)],9:[(5,8)],10:[(4,8)],11:[(4,8)],12:[(5,8)],13:[(5,7)],14:[(6,7)]})|R_({9:[(18,20)],10:[(17,21)]})|R_({12:[(15,18)],13:[(15,17)],16:[(15,18)]})|R_({14:[(45,48),(56,57)],15:[(47,50)]})-{(5,9),(4,11)}
 # --- rock: rectangles, one over another -----------------------------------------------------------------------------------------
 def meseta(filas):
-    """a brown plateau of any outline, given by the last row of every column; its face takes the last two"""
-    B={x:y1 for a,b,y1 in filas for x in range(a,b+1)}; o={}
+    """a brown plateau of any outline, given by the last row of every column; its face takes the last two. Where two columns end at
+    different rows (two or more apart) the corner is the sheet's own inner one"""
+    B={x:y1 for a,b,y1 in filas for x in range(a,b+1)}; o={}; assert all(abs(B[x]-B[x+1]) in (0,*range(2,30)) for x in B if x+1 in B)
     for x,y1 in B.items():
+        l,r_=B.get(x-1,-99),B.get(x+1,-99)
         for y in range(-14,y1+1):
-            lado=lambda k:k in B and y<=B[k]-(2 if B[k]<y1 else 0)
-            o[x,y]=quita(cel(34+(0 if not lado(x-1) else 2 if not lado(x+1) else 1),32+(3 if y==y1 else 2 if y==y1-1 else 1)))
+            if y1>l>-99 and y in (l-1,l): c=(35,36+y-l+1)
+            elif y1>r_>-99 and y in (r_-1,r_): c=(34,36+y-r_+1)
+            else: c=(34+(0 if y>l else 2 if y>r_ else 1),32+(3 if y==y1 else 2 if y==y1-1 else 1))
+            o[x,y]=quita(cel(*c))
     return o
-CERROS=[[(38,40,3),(41,45,5),(46,48,4),(49,58,3),(59,64,4),(65,68,3)],[(43,53,1),(54,57,0),(62,68,1)],[(47,56,-3)]]
+CERROS=[[(38,40,2),(41,46,5),(47,58,2),(59,64,5),(65,68,2)],[(43,51,-1),(52,57,-4)],[(62,68,-2)]]
 ROCA={}
 for c in CERROS:
     for k,b in meseta(c).items(): ROCA[k]=Image.alpha_composite(ROCA[k],b) if k in ROCA else b
 ALTO=set(); ESCALON=set()
-PIEDRAS=[(42,2),(50,2),(61,3),(48,-1),(54,-5),(64,-2),(39,1)]; MATAS=[(56,2),(46,-1),(63,-4)]
+PIEDRAS=[(39,0),(44,3),(54,-1),(62,3),(47,-3),(59,-3),(66,-4)]; MATAS=[(49,-4),(57,0),(41,-3)]
 def mar(cx,x,y,S):
     i=lambda a,b:(x+a,y+b) in S
     if not all((i(-1,0),i(1,0),i(0,-1),i(0,1))): c=(cx+(0 if not i(-1,0) else 2 if not i(1,0) else 1),25+(0 if not i(0,-1) else 2 if not i(0,1) else 1))
@@ -78,7 +82,7 @@ def bosque():
 Q.TR=bosque(); Q.tcR={(x+a,y+b) for x,y in Q.TR for a in (0,1) for b in (0,1)}; Q.GOLD=[(48,6),(57,6),(18,2)]
 Q.SLR=[(9,8),(10,7),(12,5),(15,4),(23,8),(24,4),(4,10),(3,9),(9,16),(8,15),(14,17),(18,16),(19,16),(13,18),(5,13),(6,15),(48,8),(47,9),(51,9),(54,9),(56,9),(43,13),(43,14),(46,15),(55,14),(58,13),(61,12),(62,12),(59,8),(63,7),(56,8),(47,8),(10,18)]
 Q.BUR=[(11,6),(22,8),(14,18),(16,17),(44,7),(49,14),(49,8),(60,13),(57,8),(58,8),(61,8),(62,8),(63,8)]; Q.ROR=[(23,6),(13,17),(41,8),(46,8),(53,13)]
-Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(50,7),(55,8),(59,12),(20,13)],b=[(14,7),(23,4),(21,8),(12,12),(9,14),(51,8),(56,7),(60,12),(21,14)],w=[(14,10),(16,4),(24,6),(44,9),(53,14)],r=[])
+Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(50,7),(55,8),(59,12),(20,13)],b=[(14,7),(23,4),(21,8),(12,12),(9,14),(56,7),(60,12),(21,14)],w=[(14,10),(16,4),(24,6),(44,9),(53,14)],r=[])
 Q.LOG=[(13,16),(13,6)]; Q.STUMP=[(51,14),(22,5)]; Q.SIGNS=[(10,16),(43,9)]
 BANCO=[]; BAYAS=[(52,7),(53,7),(54,7)]; TIERRA=R_({7:[(52,54)]}); CORTA=[(60,8)]; OBJ=[(42,7),(61,7)]
 ball=None

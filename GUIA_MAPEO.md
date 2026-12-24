@@ -84,6 +84,9 @@ que es lo que se mira.
 6. Escaleras y pasos entre paredes de 2 casillas o más: los de 1 agobian [16].
 7. Piedras y escombros **al pie**, como si se hubieran caído, y más planta abajo que arriba [15].
 
+8. Las esquinas interiores llevan su pieza propia (en el acantilado marrón, celdas 34-35, 36-37 de la hoja). Dos tramos vecinos
+   difieren 2 filas o más: con 1 sola no hay pieza y el borde queda cortado [J]. `meseta()` en `route103_sketch.py` lo comprueba.
+
 ### Repisas
 
 - Obligan a cruzar la hierba a la ida y dejan volver rápido [17]. Cierran una zona sin levantar un muro.

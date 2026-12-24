@@ -217,7 +217,7 @@ r['objetos'].update({'Abedul de paseo':[17,7],'Taillow 2':[21,5],'Wurmple':[21,1
 di={f'rescate {i}':[x,24] for i,x in enumerate((15,16,14,13,17,21))}; di.update({f'no salir al sur {6+i}':[x,25] for i,x in enumerate((13,14,15,16,17,21))}); di.update({f'no salir al norte {12+i}':[10+i,18] for i in range(10)}); r['disparadores']=di
 r['repisa']=[17,14]; r['union norte']=[[17,0],[18,0]]; guarda(E_+'Route101.json',r)
 o=json.load(open(J(E_+'OldaleTown.json'))); o['union sur']=[[17,33],[18,33]]; guarda(E_+'OldaleTown.json',o)
-a=json.load(open(J(E_+'Route102.json'))); a['objetos']['Lotad']=[31,15]; guarda(E_+'Route102.json',a)
+a=json.load(open(J(E_+'Route102.json'))); a['objetos']['Lotad']=[31,15]; a.pop('repisa',None); a['escaleras']={'oeste':[21,11],'norte':[28,7]}; guarda(E_+'Route102.json',a)
 sub('src/new_game.c','WARP_ID_NONE, 18, 14)','WARP_ID_NONE, 14, 13)')
 for a,b in(((12,11),(8,11)),((26,13),(20,13))): sub('src/data/heal_locations.json','"map": "MAP_LITTLEROOT_TOWN",\n      "x": %d,\n      "y": %d,'%a,'"map": "MAP_LITTLEROOT_TOWN",\n      "x": %d,\n      "y": %d,'%b)
 for a,b in((('10, 13'),('6, 13')),(('24, 15'),('18, 15'))): sub('data/maps/InsideOfTruck/scripts.inc','MAP_LITTLEROOT_TOWN, '+a,'MAP_LITTLEROOT_TOWN, '+b)

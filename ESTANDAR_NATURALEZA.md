@@ -31,4 +31,4 @@ Las casas no son naturaleza: cada pueblo conserva las suyas.
 Comprobar siempre con `nature_walk_test.py`: puertas, salidas y personas alcanzables, con hierba y sin ella. En el boceto de Pueblo Escaso el arco cerraba la entrada sur: bajo un arco se pasa, solo son sólidas las patas.
 La orilla lateral y trasera del agua se pisa (de ahí se sale y se entra surfeando); la de frente, no. El camino manda sobre la hierba alta cuando se tocan.
 
-**Ruta 102 con alturas** (24 dic 2026, pedido tras el push): `route102_heights.py`, hoja `previews/mapa/ruta102_alturas.png`, cuatro planos; pendiente de elegir. Se cruza siempre pisando hierba, como antes; la orilla (36-40,17) es firme para que no haya atajo. Las dos repisas de salto las sustituyen las escaleras.
+**Ruta 102 con alturas** (24 dic 2026, pedido tras el push): `route102_heights.py`, hoja `previews/mapa/ruta102_alturas.png`, cuatro planos; **eligió la 1, en la ROM** (`ruta102_alturas_en_rom.png`). Se cruza siempre pisando hierba, como antes; la orilla (36-40,17) es firme para que no haya atajo. Las dos repisas de salto las sustituyen las escaleras.

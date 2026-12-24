@@ -15,8 +15,8 @@ def ruta102h(v):
     cam=dos(cam); hi=mata_(p,cam); hi[:,14:28]=0; hi|=F([((8,10),[(23,26)]),((6,9),[(14,16)]) if v not in(2,4) else ((9,10),[(23,26)]),((15,16),[(24,27)]),((16,17),[(15,20)]),((17,19),[(19,20)]),((13,15),[(25,27)])])|F([((17,19),[(36,40)]),((19,20),[(34,37)]),((9,10),[(36,39)])]); hi&=~cam
     if v in(3,4): hi[9:14,42:50]=0; hi|=F([((13,14),[(49,53)]),((9,10),[(36,40)])])
     lib=T_&~nd.binary_dilation(WA,np.ones((3,3)))&~np.roll(WA,-2,0)&~cara
-    cos=[('cartel',*q) for q in b['cart']]; hu=[(31,7),(32,7)]; b['I']=[q for q in b['I'] if lib[q[1],q[0]] and not hi[q[1],q[0]] and not cam[q[1],q[0]]]
-    fuera=set(hu)|{(x,14) for x in range(6)}|{(x,y) for y in range(H) for x in range(W) if cara[y,x] or cam[y,x] or hi[y,x]}
+    cos=[('cartel',*q) for q in b['cart']]; hu=[(31,7),(32,7)]; b['I']=[q for q in b['I'] if lib[q[1],q[0]] and not hi[q[1],q[0]] and not cam[q[1],q[0]] and q!=(28,7)]
+    fuera=set(hu)|{(28,7)}|{(x,14) for x in range(6)}|{(x,y) for y in range(H) for x in range(W) if cara[y,x] or cam[y,x] or hi[y,x]}
     G=[(x,y) for x,y in b['G'] if not any((cara|cam)[d,a] and b['ande'][d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H)]; b['G']=G
     G,I,C=rellena(b,lib,cos,fuera)
     m=Mundo(W,H,tierra=T_,alturas=alt,camino=cam,hierba=hi,escaleras=esc,arboles=G,pinos=I,cosas=C,huerto=hu,tono=b['tono'],libre=b['gente'],firme={(x,17) for x in range(36,41)},mar=[('mar1',37,16),('mar_r',36,14),('mar_a',30,16),('nenufar',33,14),('nenufar',33,17),('nenufar',34,17),('nenufar',38,15)]).hazlo(); informe('102 '+str(v),m,b); return m,b

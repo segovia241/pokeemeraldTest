@@ -330,9 +330,25 @@ for k, dx, dy, ruta in (('Calvin', 2, -1, 'D'), ('Rick', 2, 1, 'U'), ('Tiana', 0
 T['ruta 102 objeto Pocion'] = (objeto_103, 'Pocion', 0x3E8, R2)
 for k in ('baya 1', 'baya 2'): T['ruta 102 ' + k] = (bayas, k, R2)
 for k, (x, y) in R2.E['letreros'].items(): T['ruta 102 letrero ' + k] = (habla_con, 'Route102', x, y + 1, 'U')
-def repisa_102(i):
-    x, y = R2.E['repisa'][i]; pon('Route102', x, y - 1, vs={REPEL: 250}); G.paso('D'); G.run(60); es(G.donde()[1], (x, y + 1), 'salta a'); G.paso('U'); G.run(20); es(G.donde()[1], (x, y + 1), 'no se sube')
-T['ruta 102 repisa 1'] = (repisa_102, 1); T['ruta 102 repisa 2'] = (repisa_102, -2)
+def escalera_102(k):
+    """down the steps and up again; the rock beside them is shut"""
+    x, y = R2.E['escaleras'][k]; pon('Route102', x, y, vs={REPEL: 250})
+    for _ in range(4): G.paso('D')
+    es(G.donde()[1], (x, y + 4), 'baja a')
+    for _ in range(4): G.paso('U')
+    es(G.donde()[1], (x, y), 'sube a')
+for k in ('oeste', 'norte'): T['ruta 102 escalera ' + k] = (escalera_102, k)
+def cruza_102():
+    """the whole route on foot, from Oldale to Petalburg's side"""
+    pon('Route102', 58, 15, vs={REPEL: 250}, fs={i: 1 for i in range(0x500, 0x500 + 900)}); p = G.donde()[1]
+    for _ in range(300):
+        p = G.donde()[1]
+        if p == (9, 12): return
+        g = {o[0] for o in (G.objeto(i) for i in range(1, 26)) if o}; w = R2.camino(p, {(9, 12)}, g - {(9, 12)})
+        if w: G.paso(LADO[w[0]])
+        else: G.run(20)
+    raise Fallo(f'se queda en {p}')
+T['ruta 102 entera'] = (cruza_102,)
 def petalia(i):
     """to Petalburg and back, by each row of the way"""
     x, y = R2.E['puertas'][f'petalia {i}']; pon('Route102', x + 1, y, vs={REPEL: 250}); G.paso('L'); cambia_mapa('L', 'PetalburgCity'); G.run(60); G.foto().save(f'/tmp/ref/petalia_{i}.png'); a = G.donde()[1]; es(a[0], 30, 'llega a la columna'); G.paso('L'); es(G.donde()[1], (29, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'Route102'); es(G.donde()[1], (x, y), 'vuelve a')

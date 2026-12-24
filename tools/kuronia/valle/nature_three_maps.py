@@ -53,7 +53,7 @@ def ruta102():
     b=base('A'); W,H=b['W'],b['H']; p=b['p']; WA=F_([((13,14),[(32,36)]),((14,15),[(30,38)]),((16,16),[(29,37)]),((17,17),[(31,35)])],W,H); WA=F_([((13,14),[(33,37)]),((15,16),[(29,39)]),((17,17),[(29,35)])],W,H); T_=~WA
     cam=(p['arena']>.2)&(p['col']==0); hi=mata_(p,cam); lib=T_&~nd.binary_dilation(WA,np.ones((3,3))); lib&=~np.roll(WA,-2,0)
     cos=[('cartel',*q) for q in b['cart']]; hu=[(31,7),(32,7)]
-    G,I,C=rellena(b,lib,cos,set(hu)|{tuple(q) for q in b['ev']['repisa']}|{(30,12),(28,17)}|{(x,14) for x in range(6)})
+    G,I,C=rellena(b,lib,cos,set(hu)|{tuple(q) for q in b['ev'].get('repisa',())}|{(30,12),(28,17)}|{(x,14) for x in range(6)})
     m=Mundo(W,H,tierra=T_,camino=cam,hierba=hi,saltos=[(15,15,18),(16,20,23)],arboles=G,pinos=I,cosas=C,huerto=hu,tono=b['tono'],libre=b['gente'],mar=[('mar1',37,16),('mar_r',36,14),('mar_a',30,16),('nenufar',33,14),('nenufar',33,17),('nenufar',34,17),('nenufar',38,15)]).hazlo(); informe('102',m,b); return m
 def ruta103(cueva=True):
     b=base('B'); W,H=b['W'],b['H']; p=b['p']; E=lambda y:23 if y<4 else 25 if y<10 else 28 if y<14 else 26 if y<21 else 28 if y<23 else 30

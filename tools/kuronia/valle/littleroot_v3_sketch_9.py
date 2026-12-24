@@ -85,6 +85,7 @@ esc=set(ESC)
 PU=set(); RAIL=set(); P2&=~BAJO|libre
 MAL=[]; AR=set(); ARB=[]
 def c(b,x,y,w=1,h=1,camino=False,agua=False):
+    if b is S.get('zz') and 'ROMF' in globals() and fresco(x,y): b=ROMF['fino']
     ok=all(0<=x+a<W and (WA[y,x+a] if agua else (libre[y,x+a] or TI[y,x+a]=='esq')) and (camino or not P2[y,x+a]) and not HI[y,x+a] and (x+a,y) not in OCU|esc|PU|RAIL|PUERTA for a in range(w))
     if not ok: MAL.append((x,y,b.size)); return
     m.cosa(b,x,y+1-b.height/16,pie=y+1); OCU.update({(x+a,y-d) for a in range(w) for d in range(h)})
@@ -147,9 +148,9 @@ for k,x,y,w in ((T(81,69,2,2),23,22,2),(T(87,69),22,22,1),(T(108,83),18,18,1),(T
 import json
 CL=os.environ.get('VERDE','')          # '' the game's greens; 1 the light ones; 2 light and cool, mixed
 abre=lambda k,t:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/{k}.png' if not CL else f'/home/claude/pokeemeraldTest/tools/kuronia/valle/trees_light/{k}_{t}.png').convert('RGBA')
-ROMT={k:abre(k,'c') for k in('grande','debajo','fino')}; ROMF={k:abre(k,'f') for k in ROMT}; DY_=28
+ROMT={k:abre(k,'c') for k in('grande','debajo','fino')}; ROMF={k:abre(k,{'2':'f','3':'p','4':'z'}.get(CL,'c')) for k in ROMT}; DY_=28
 def fresco(x,y):                                       # drifts of the cool green, the same on both sides of the seam
-    X,Y=(x-2)//2,(y+DY_)//2; return CL=='2' and np.sin(X*1.1+Y*.7+1)+np.sin(Y*1.3-X*.6+2)+np.sin(X*2.3+Y*2.9)>.25
+    X,Y=(x-2)//2,(y+DY_)//2; return CL in('2','3','4') and np.sin(X*1.1+Y*.7+1)+np.sin(Y*1.3-X*.6+2)+np.sin(X*2.3+Y*2.9)>.1
 TAL=set(); S['r']=ROMT['grande']; S['zz']=ROMT['fino']
 def arbol(t,x,y):
     q={(x-1,y),(x,y),(x-1,y-1),(x,y-1)}; AR.update(q); TAL.update(q); ARB.append((x,y,'r'))

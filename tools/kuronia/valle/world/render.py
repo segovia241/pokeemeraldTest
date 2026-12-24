@@ -1,6 +1,6 @@
 import numpy as np,os,json,sys
 from PIL import Image
-R='/home/claude/pokeemeraldTest/'
+R='/tmp/base/'          # the repository as it was before the two tones (c4bfd5ef81)
 def pal(d):
     out=[]
     for i in range(16):

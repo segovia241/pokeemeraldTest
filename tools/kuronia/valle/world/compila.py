@@ -228,7 +228,7 @@ comun=lambda i:i in Ocomun
 import re
 ANIM={}
 for k,n in(('N','oldale'),('A','route102'),('B','route103')):
-    s=open(f'/home/claude/pokeemeraldTest/src/data/tilesets/kuronia_{n}_anims.h').read(); ANIM[k]=[(a.lower(),int(c),int(f)) for a,c,f in re.findall(r'\{s\w+?_(\w+), ARRAY_COUNT\(\w+\), (\d+), (\d+)\}',s)]; print(k,ANIM[k])
+    s=open(f'/tmp/base/src/data/tilesets/kuronia_{n}_anims.h').read(); ANIM[k]=[(a.lower(),int(c),int(f)) for a,c,f in re.findall(r'\{s\w+?_(\w+), ARRAY_COUNT\(\w+\), (\d+), (\d+)\}',s)]; print(k,ANIM[k])
     J[k].res|={i for _,c,f in ANIM[k] for i in range(f,f+c)}
 for z in 'MSZ': J[z].res|={i for _,c,f in ANIM['N'] for i in range(f,f+c)}
 J['O']=Juego('O'); PAL['O']=PAL['N']; LABP['O']=LABP['N']
@@ -303,7 +303,7 @@ for key,i in ID.items():
         for z in 'MNSZ': J[z].meta.setdefault(i,((0,)*8,CEL[key]['at']))
 print('metatiles que siguen igual',len(ID))
 if 'B' in J:                                             # those the scripts of Route 103 put on the map
-    T,M,at,P=V['B']['raw']; s=open('/home/claude/pokeemeraldTest/include/constants/metatile_labels.h').read(); extra=[int(x,16) for x in re.findall(r'METATILE_KuroniaRoute103_\w+\s+0x(\w+)',s)]+[int(x,16) for x in re.findall(r'METATILE_KuroniaRoute103_\w+\s+0x(\w+)',''.join(open(f'/home/claude/pokeemeraldTest/{f}').read() for f in('src/data/route103_metatiles.h',) if os.path.exists('/home/claude/pokeemeraldTest/'+f)))]; print('de guion en 103',extra)
+    T,M,at,P=V['B']['raw']; s=open('/tmp/base/include/constants/metatile_labels.h').read(); extra=[int(x,16) for x in re.findall(r'METATILE_KuroniaRoute103_\w+\s+0x(\w+)',s)]+[int(x,16) for x in re.findall(r'METATILE_KuroniaRoute103_\w+\s+0x(\w+)',''.join(open(f'/home/claude/pokeemeraldTest/{f}').read() for f in('src/data/route103_metatiles.h',) if os.path.exists('/home/claude/pokeemeraldTest/'+f)))]; print('de guion en 103',extra)
     for i in extra:
         e=[]
         for v in map(int,M[i]):

@@ -52,6 +52,15 @@ def pinta(C,ARB,ox,oy):
             s=np.s_[y0-Y:y1-Y,x0-X:x1-X]
             for c in(0,1):
                 z=C[c,y0:y1,x0:x1]; k=m[s]&igual(z,a[s])&~hecho[c,y0:y1,x0:x1]&(z[...,0]>=0); N[c,y0:y1,x0:x1][k]=b[s][k]; hecho[c,y0:y1,x0:x1]|=k
+    # the fill at the foot of a tree is a block of its own colour: deep shade between trees, whatever their tones, and lawn at the edge of the wood
+    G=[(x,y) for n,x,y in ARB if n=='grande']; S=set(G); rel=np.array(v5(np.array((80,136,64)))); som,cesp=v5(np.array((38,98,62))),v5(np.array((131,189,98)))
+    F_=junta(C)
+    for x,y in G:
+        for lado in(-1,1):
+            X0=(x-1)*16-1 if lado<0 else x*16+6; X1=X0+11; Y0=y*16; y0,y1,x0,x1=max(Y0,0),min(Y0+16,H),max(X0,0),min(X1,W)
+            if y1<=y0 or x1<=x0: continue
+            k=igual(F_[y0:y1,x0:x1],rel,0); junto=any((x+lado*d,y+e) in S for d in(1,2,3) for e in(-1,0,1)) or not 0<x+lado*2<W//16
+            for c in(0,1): z=N[c,y0:y1,x0:x1]; z[k&(z[...,0]>=0)&igual(C[c,y0:y1,x0:x1],rel,0)]=som if junto else cesp
     return N,hecho
 MUNDO=dict(O=(0,-34),A=(-61,-31),B=(6,-62),R=(0,0),L=(2,28))
 def todo(k):

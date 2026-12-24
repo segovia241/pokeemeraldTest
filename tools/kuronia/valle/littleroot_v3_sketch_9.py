@@ -181,7 +181,13 @@ for t,x,y in (('Xs',9,17),('hs',21,1),('g',24,3),('gs',26,3),('h2',13,2),('h',8,
     if cabe(x,y,False): arbol(t,x,y)
 for t,x,y in (('zz',10,8),('zz',16,5),('zz',10,17),('zz',28,8),('zz',29,11),('zz',12,27),('zz',15,8),('zz',25,27)):
     if sirve(x,y) and (x,y) not in AR: c(S[t],x,y)
-for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['debajo' if (x,y+2,'r') in ARB or (y+2>=H+(2 if True else 0) and FO[H-1,min(x,W-1)]) else 'grande'],x-2,y+1-3,pie=y+1)
+# between four trees the ground is in deep shade, the same whatever their tones; at the edge of the wood it is lawn
+PIES={(x,y) for x,y,_ in ARB}; BAJO_=lambda x,y:(x,y) in PIES or y>=H-1 and any((x,y-2*k) in PIES for k in(1,2)) or x<0 or x>W
+for x,y in PIES:
+    for lado in(-1,1):
+        if BAJO_(x+2*lado,y) and BAJO_(x,y+2) and BAJO_(x+2*lado,y+2):
+            m.im.paste((38,98,62,255),(int(x*16-(16 if lado<0 else 0)),int(y*16+2),int(x*16+(0 if lado<0 else 16)),int(y*16+16)))
+for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['grande'],x-2,y+1-3,pie=y+1)
 FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set()
 def suelto(x,y,b):
     if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))

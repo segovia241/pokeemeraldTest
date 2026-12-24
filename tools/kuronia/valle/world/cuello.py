@@ -22,8 +22,12 @@ arbol(13,2)
 for x,y,_ in r.ARB:
     if y<=2: arbol(x,y+6)
 def fino(x,y): m.cosa((r.ROMF if r.fresco(x,y-6) else r.ROMT)['fino'],x,y+1-3,pie=y+1); OCU.add((x,y))
+PIES=set(ARB)|{(x,y+6) for x,y,_ in r.ARB}
+for x,y in PIES:
+    for lado in(-1,1):
+        if all(q in PIES or not 0<=q[0]<=W for q in((x+2*lado,y),(x,y+2),(x+2*lado,y+2))): m.im.paste((38,98,62,255),(int(x*16-(16 if lado<0 else 0)),int(y*16+2),int(x*16+(0 if lado<0 else 16)),int(y*16+16)))
 for x,y in ARB:
-    b=(r.ROMF if (tono_viejo(x,y-6) if (x,y) in VIEJOS else r.fresco(x,y-6)) else r.ROMT)['debajo' if (x,y+2) in ARB or (x,y+2-6,'r') in r.ARB else 'grande']; m.cosa(b,x-2,y+1-3,pie=y+1)
+    b=(r.ROMF if (tono_viejo(x,y-6) if (x,y) in VIEJOS else r.fresco(x,y-6)) else r.ROMT)['grande']; m.cosa(b,x-2,y+1-3,pie=y+1)
 for x,y in r.FIN:
     if y<=1: fino(x,y+6)
 fino(16,2); fino(22,1); fino(22,5) if (22,5) not in AR else None

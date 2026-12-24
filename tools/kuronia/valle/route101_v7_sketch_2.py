@@ -27,6 +27,7 @@ def rizo(M,sem,q=.38):
                 else: x+=1
     return o
 
+VS=int(os.environ.get('SALTO','1'))           # how the jump is drawn: 0 the first one, refused; 1 low rock bank; 2 two short ledges; 3 the bank in steps
 RIO=np.zeros((H,W),bool)
 MAR=F([((13,14),[(25,29)]),((15,16),[(23,30)]),((17,18),[(24,30)]),((19,20),[(26,30)])])
 IS=np.zeros((H,W),bool)
@@ -36,7 +37,7 @@ NB=F([((0,2),[(0,12),(24,34)]),((3,4),[(0,9),(27,34)]),((5,6),[(0,6),(30,34)]),(
 SA=np.zeros((H,W),bool)
 NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
 FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
-P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
+P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [((12,13),[(20,21)]),*([((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
 m=Mapa(W,H); Y2_,X2_=np.mgrid[0:P_.shape[0],0:P_.shape[1]]
 for y in range(H):
     for x in range(W): m.p(T(89,51),x,y)
@@ -68,7 +69,7 @@ for n,px,py,dx,dy in CASAS:
 PUERTA={(x,y) for *_,x,y in CASAS}
 OCU|=PARED|{(9,12),(10,10)}
 PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
-PV2=np.zeros((H,W),bool); HI=dos(F([((11,12),[(12,16)]),((13,14),[(8,17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
+PV2=np.zeros((H,W),bool); HI=dos(F([((11,12),[(12,16)]),((13,13+(VS==0)),[(8,17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
 BAJO=F([((8,10),[(18,20)])])
 P2=dos(P&(libre&~PC|BAJO)&~HI)
 z_=P_[88*16:92*16,74*16:75*16]; z_[...,:3]=(z_[...,:3]*.28+np.array((244,222,158))*.72).astype(np.uint8)
@@ -81,10 +82,23 @@ def salto(x0,x1,y):
 m.bloque(HI,32,50); REP=set()
 # the way north: steps four cells wide
 m.p(T(60,71,3,3),18,8); ESC.update({(18+a,8+b):1 for a in range(3) for b in range(3)})
-P_[124*16:125*16,59*16:62*16,:3]=(P_[124*16:125*16,59*16:62*16,:3]*np.array((.74,.66,.60))).astype(np.uint8); SALTO=[(14,18,22)]
+def banco(k):
+    """a bank one cell high, cut from the rock wall: the lip of the lawn and the foot of the wall"""
+    a,b=np.array(T(39+k,78)),np.array(T(39+k,79)); return Image.fromarray(np.concatenate([a[2:10],b[8:16]]))
+BR=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa.png').convert('RGBA')                 # the ledge of Route 102, in this stone
+if VS==0:
+    P_[124*16:125*16,59*16:62*16,:3]=(P_[124*16:125*16,59*16:62*16,:3]*np.array((.74,.66,.60))).astype(np.uint8); SALTO=[(14,18,22)]
+    pieza=lambda k:T(59+k,124)
+elif VS==2: SALTO=[(14,15,18),(15,20,22)]; pieza=lambda k:BR.crop((k*16,0,k*16+16,16))
+elif VS==1: SALTO=[(14,15,22)]; pieza=banco
+else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 for y,a,b in SALTO:
-    for x in range(a,b+1): m.p(T(59 if x==a else 61 if x==b else 60,124),x,y); REP.add((x,y))
-esc=set(ESC)
+    for x in range(a,b+1):
+        antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
+        m.p(pieza(0 if x==a and VS!=1 else 1 if x<b or VS in(1,3) and b==22 else 2),x,y); REP.add((x,y))
+        if VS and x==22:                                   # it dies against the rim of the pond
+            q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
+esc=set(ESC); PINO=[(19,14),(19,15)] if VS==2 else []
 PU=set(); RAIL=set(); P2&=~BAJO|libre
 MAL=[]; AR=set(); ARB=[]
 def c(b,x,y,w=1,h=1,camino=False,agua=False):
@@ -152,6 +166,7 @@ for MIN in (3,):
         for x in range(0,W+2):
             if x%2==1 and y%2==0 and cabe(x,y): arbol('r',x,y)
 FIN=[]
+for x,y in PINO: c(S['zz'],x,y); AR.add((x,y))
 for y in range(H):                                     # what is left of the wood: a thin tree here and there, at its edge
     for x in range(W):
         if FO[y,x] and sirve(x,y) and (x,y) not in AR and (x,y-1) not in OCU and (x*7+y*3)%5<2 and not {(x-1,y),(x+1,y)}&set(FIN): c(S['zz'],x,y); AR.add((x,y)); FIN.append((x,y))
@@ -167,8 +182,14 @@ for t,x,y in (('hs',15,2),('g',22,2),('gs',11,3),('hs',28,7),('X',29,10),('gs',2
     if cabe(x,y,False): arbol(t,x,y)
 for t,x,y in (('zz',21,2),('zz',22,3),('zz',6,17),('zz',17,22),('zz',10,22),('zz',26,10),('zz',27,10),('zz',15,8),('zz',11,10)):
     if sirve(x,y) and (x,y) not in AR: c(S[t],x,y)
-for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['debajo' if (x,y+2,'r') in ARB or (y+2>=H+(2 if False else 0) and FO[H-1,min(x,W-1)]) else 'grande'],x-2,y+1-3,pie=y+1)
-FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set()
+# between four trees the ground is in deep shade, the same whatever their tones; at the edge of the wood it is lawn
+PIES={(x,y) for x,y,_ in ARB}; BAJO_=lambda x,y:(x,y) in PIES or y>=H-1 and any((x,y-2*k) in PIES for k in(1,2)) or x<0 or x>W
+for x,y in PIES:
+    for lado in(-1,1):
+        if BAJO_(x+2*lado,y) and BAJO_(x,y+2) and BAJO_(x+2*lado,y+2):
+            m.im.paste((38,98,62,255),(int(x*16-(16 if lado<0 else 0)),int(y*16+2),int(x*16+(0 if lado<0 else 16)),int(y*16+16)))
+for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['grande'],x-2,y+1-3,pie=y+1)
+FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set(REP) if VS else set()
 def suelto(x,y,b):
     if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))
 base_=nd.binary_dilation(~libre|P2|PC,np.ones((3,3)))

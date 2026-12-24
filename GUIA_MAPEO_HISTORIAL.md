@@ -579,3 +579,11 @@ Dibujo de los árboles de la Ruta 102, un tono claro y otro verde profundo. Apro
 - La Ruta 101 y Villa Raíz tienen entradas anchas (4 casillas): cada casilla lleva su disparador y la escena lleva primero al jugador al centro.
 - Quien pisa la hierba nueva mueve una mata de esa misma hierba (`tall_grass_effect.py`).
 - Al reducir colores, los que hacen la textura (los tres del césped, los dos del camino) van juntos en una paleta, o el suelo sale liso.
+
+### Lo que vio al jugarlo (24 dic 2026)
+
+- **«En esos árboles la base no se ve bien»**: el hueco entre un árbol y el de abajo era un rectángulo del color de su tono, y en el borde del bosque salía una columna recta.
+  Ahora la sombra entre árboles es una sola para los dos tonos, y en el borde se ve césped: la copa termina redonda.
+- **Capas**: lo que sobresale hacia un lado (el barril) tapaba la cabeza de quien estaba en su misma fila, y la puerta tapaba a quien salía. Regla en `capas.py`: delante del
+  personaje solo va lo que tiene su pie en una fila más baja, y nunca sobre una columna donde se puede estar en esa fila. Las puertas no cuentan como suelo libre.
+- **El salto**: «feo y mal puesto». Una tira suelta que corta el camino no es un desnivel. Opciones en `ruta101_salto_opciones.png`, por elegir.

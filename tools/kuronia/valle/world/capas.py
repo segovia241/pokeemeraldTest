@@ -3,12 +3,14 @@ import pickle,numpy as np
 from pals import v5,v8
 TR=-1
 def capas(d,x0=0,y0=0,w=None,h=None):
-    W,H=d['W'],d['H']; w=w or W; h=h or H; B=np.array(d['base'].convert('RGB')).astype(int); im=d['im'].astype(int); pas=d['pas']
+    W,H=d['W'],d['H']; w=w or W; h=h or H; B=np.array(d['base'].convert('RGB')).astype(int); im=d['im'].astype(int); pas=d['pas']-set(d.get('PUERTA') or ())
     pad=128; al_del=np.zeros((H*16+2*pad,W*16+2*pad),bool); al_mis=al_del.copy()       # opaque or shaded pixels: of sprites whose foot is lower than the cell, and of those of the same row
     yy=np.arange(H*16+2*pad)-pad; fila=yy//16
     for pie,i,b,x,y in d['sp']:
         X,Y=int(x*16)+pad,int(y*16)+pad; hh,ww=b.shape[:2]; m=b[...,3]>0; f=fila[Y:Y+hh][:,None]
-        al_del[Y:Y+hh,X:X+ww]|=m&(f<pie-1); al_mis[Y:Y+hh,X:X+ww]|=m&(f>=pie-1)
+        # whoever stands beside the sprite, in the row of its foot, keeps his head before it: only over free cells of that row
+        F=int(pie)-1; col=(np.arange(X,X+ww)-pad)//16; libre=np.array([(int(c_),F) in pas for c_ in col])[None]&(f==F-1); de_=m&(f<F)&~libre
+        al_del[Y:Y+hh,X:X+ww]|=de_; al_mis[Y:Y+hh,X:X+ww]|=m&~de_
     c=lambda a:a[pad:-pad,pad:-pad]; al_del,al_mis=c(al_del),c(al_mis); out={}
     for cy in range(y0,y0+h):
         for cx in range(x0,x0+w):

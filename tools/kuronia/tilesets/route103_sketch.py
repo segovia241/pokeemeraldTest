@@ -10,11 +10,11 @@ def quita(b):                                                  # the lawn painte
     a=np.array(b); q=a.astype(int); a[(q[...,1]>q[...,0]+6)&(q[...,1]>q[...,2]+6)]=0; return Image.fromarray(a)
 # --- plan ------------------------------------------------------------------------------------------------------------------
 SUR,ESTE=26,70
-OPEN=R_({2:[(20,23)],3:[(19,23)],4:[(17,24)],5:[(14,24)],6:[(11,24)],7:[(10,23)],8:[(6,23)],9:[(5,22)],10:[(4,22)],11:[(4,21)],12:[(5,21)],13:[(5,22)],14:[(6,22)],15:[(7,24)],16:[(8,21)],17:[(9,16)],18:[(10,14)]})|{(x,y) for x in range(10,14) for y in range(18,42)}
-OPEN|=R_({3:[(47,49)],4:[(45,51)],5:[(44,52)],6:[(38,53)],7:[(38,54),(60,61)],8:[(41,56),(60,61)],9:[(41,63)],10:[(41,63)],11:[(41,63)],12:[(41,60)],13:[(42,55)],14:[(43,53)],15:[(44,51)],16:[(46,50)]})|{(x,y) for x in range(62,100) for y in range(8,12)}
+OPEN=R_({2:[(20,21)],3:[(19,23)],4:[(17,24)],5:[(14,24)],6:[(11,24)],7:[(10,23)],8:[(6,23)],9:[(5,22)],10:[(4,22)],11:[(4,21)],12:[(5,21)],13:[(5,22)],14:[(6,22)],15:[(7,24)],16:[(8,21)],17:[(9,16)],18:[(10,14)]})|{(x,y) for x in range(10,14) for y in range(18,42)}
+OPEN|=R_({4:[(61,62)],5:[(61,62)],6:[(48,52),(60,63)],7:[(47,54),(60,63)],8:[(41,56),(60,60)],9:[(41,63)],10:[(41,63)],11:[(41,63)],12:[(41,60)],13:[(42,55)],14:[(43,53)],15:[(44,51)],16:[(46,50)]})|{(x,y) for x in range(62,100) for y in range(8,12)}
 sandR=R_({5:[(17,20)],6:[(16,20)],7:[(16,18)],8:[(13,17)],9:[(10,16)],10:[(9,12)],13:[(9,12)],14:[(9,20)],15:[(11,22)],16:[(11,12)],17:[(11,12)]})|{(x,y) for x in (11,12) for y in range(16,42)}
 sandR|=R_({9:[(57,63)],10:[(47,63)],11:[(42,58)],12:[(42,50)]})|{(x,y) for x in range(61,100) for y in (9,10)}
-PERFIL=[(-4,20,32),(-1,21,33),(1,22,35),(3,24,36),(6,25,36),(8,24,38),(10,23,40),(12,22,40),(14,23,41),(16,25,40),(18,27,40),(20,28,41),(99,28,40)]   # the strait runs aslant: up to the row, first and last cell of water
+PERFIL=[(-4,20,32),(-1,21,33),(2,22,35),(3,24,36),(6,25,36),(8,24,38),(10,23,40),(12,22,40),(14,23,41),(16,25,40),(18,27,40),(20,28,41),(99,28,40)]   # the strait runs aslant: up to the row, first and last cell of water
 def orilla(y): return next((l,r) for t,l,r in PERFIL if y<=t)
 ISLA=R_({-1:[(27,29)],0:[(26,30)],1:[(26,31)],2:[(28,31)]})
 MAR={(x,y) for y in range(-20,44) for x in range(orilla(y)[0],orilla(y)[1]+1)}-ISLA
@@ -65,8 +65,10 @@ PENAS,PENITA=[],None
 def rocas(k):
     global PENITA; PENAS[:]=[ROCAS[k][0],ROCAS[k][0].transpose(0)]; PENITA=ROCAS[k][1]
 rocas(1)
-ARRECIFE=[(22,1),(24,2),(32,1),(34,2),(25,16),(27,17),(29,17),(31,18),(33,17),(35,18),(37,18),(39,17)]
-SUELTAS=[(22,-5),(30,6),(29,-4),(35,21),(30,20)]; CHICAS=[(27,4),(33,13),(26,8),(36,3),(28,12),(37,7),(25,-3),(34,14),(29,21)]
+ARRECIFE=[(23,1),(33,1),(28,17),(32,17),(34,18),(38,17)]
+SUELTAS=[(22,-5),(30,6),(28,-4),(32,21),(36,20)]; CHICAS=[(30,18),(31,17),(36,18),(37,17),(33,13),(26,8),(28,12),(35,8),(25,-2),(34,14),(30,20)]
+TOPE={(x,y) for x,y in MAR if y in (1,17,18) and not all((x+a,y+b) in MAR for a in (-1,0,1) for b in (-1,0,1))}   # the bank beside a rock: no way round it
+NADAN=[(30,9),(36,14)]
 Q.OPEN=OPEN|MAR|set(ROCA)|ISLA|set(ROCA)
 Q.sandR=sandR; Q.lakeR=set(); Q.LEDGE=LEDGE; Q.GRASS=set(GRASS)-sandR; Q.LILYR={}
 def bosque():
@@ -80,16 +82,16 @@ def bosque():
             if a==x0 and b!=x1: t+=[(x,y) for x in range(b-1,a,-2)]
             else: t+=[(x,y) for x in range(a+(0 if a!=x0 else (y//2)%2),b,2)]
     return sorted(t,key=lambda t:(t[1],t[0]))
-Q.TR=sorted(bosque()+[(27,-1)],key=lambda t:(t[1],t[0])); Q.tcR={(x+a,y+b) for x,y in Q.TR for a in (0,1) for b in (0,1)}; Q.GOLD=[(46,6),(16,2),(56,14)]
-Q.SLR=[(9,8),(10,7),(12,6),(16,4),(23,8),(18,3),(4,10),(3,9),(9,16),(8,15),(14,17),(20,17),(19,16),(13,18),(5,13),(6,15),(29,0),(31,1),(44,6),(45,6),(55,8),(54,7),(46,8),(57,8),(59,8),(63,7),(43,13),(52,14),(55,14),(61,13),(10,18),(22,16),(23,15)]
-Q.BUR=[(11,7),(22,8),(14,18),(16,17),(39,8),(51,6),(56,9),(58,8),(61,8),(62,8),(63,8),(26,0)]; Q.ROR=[(23,6),(13,17),(40,7),(53,9),(41,12)]
-Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(47,5),(54,11),(20,13),(43,8)],b=[(14,7),(22,3),(21,8),(12,12),(9,14),(48,8),(59,8),(21,14),(28,1)],w=[(14,10),(17,5),(24,6),(45,9),(51,12)],r=[])
-Q.LOG=[(13,16),(13,6),(51,9)]; Q.STUMP=[(21,3),(42,14)]; Q.SIGNS=[(10,16),(43,10)]
-BANCO=[]; BAYAS=[(48,6),(49,6),(50,6)]; CORTA=[(60,8)]; OBJ=[(29,2),(61,7)]
+Q.TR=sorted(bosque()+[(27,-1)],key=lambda t:(t[1],t[0])); Q.tcR={(x+a,y+b) for x,y in Q.TR for a in (0,1) for b in (0,1)}; Q.GOLD=[(46,6),(16,2),(56,14),(46,6)]
+Q.SLR=[(9,8),(10,7),(12,6),(16,4),(23,8),(18,3),(4,10),(3,9),(9,16),(8,15),(14,17),(20,17),(19,16),(13,18),(5,13),(6,15),(29,0),(31,1),(48,6),(47,7),(54,7),(41,8),(57,8),(59,8),(61,8),(43,13),(52,14),(55,14),(61,13),(10,18),(22,16),(23,15),(45,8)]
+Q.BUR=[(11,7),(22,8),(14,18),(16,17),(44,8),(52,6),(56,8),(58,8),(62,8),(63,8),(26,0),(53,14),(21,6),(42,13)]; Q.ROR=[(23,6),(13,17),(42,8),(53,9),(41,12),(62,7)]
+Q.FLR=dict(o=[(15,6),(22,7),(13,12),(10,15),(48,7),(54,11),(20,13),(43,9),(61,5)],b=[(14,7),(22,3),(21,8),(12,12),(9,14),(52,7),(21,14),(28,1),(60,6)],w=[(14,10),(17,5),(24,6),(50,8),(51,12),(46,9),(21,11)],r=[])
+Q.LOG=[(13,16),(13,6),(54,9)]; Q.STUMP=[(21,3),(42,14),(63,7)]; Q.SIGNS=[(10,16),(43,10)]
+BANCO=[]; BAYAS=[(49,6),(50,6),(51,6)]; CORTA=[(60,8)]; OBJ=[(29,2),(62,4)]
 ball=None
 def solido(): return (Q.tcR|set(V.SL)|set(V.BUSH)|set(V.ROCK)|set(Q.STUMP)|set(Q.SIGNS)|{(x+a,y) for x,y in Q.LOG+BANCO for a in (0,1)}|(set(ROCA)-ALTO-ESCALON)|set(BAYAS)|MAR|set(PIEDRAS)|set(MATAS))
 def alcance(a,no=(),surf=False,corte=False):
-    s=solido()|set(no)|(set() if corte else set(CORTA)); arr={(x+k,y) for x,y in ARRECIFE+SUELTAS for k in (0,1)}|set(CHICAS)
+    s=solido()|set(no)|(set() if corte else set(CORTA)); arr={(x+k,y) for x,y in ARRECIFE+SUELTAS for k in (0,1)}|set(CHICAS)|TOPE
     if surf: s=(s-MAR)|arr
     q=[a]; v={a}
     while q:
@@ -117,8 +119,8 @@ def monta(people=()):
     P=[(mar(39,x,y,MAR),x,y) for x,y in sorted(MAR,key=lambda p:(p[1],p[0]))]+[(mar(42,x,y,HONDO),x,y) for x,y in sorted(HONDO)]
     P=[(b,x,y) for b,x,y in P]; R=[(b,x,y) for (x,y),b in ROCA.items()]
     W['props']=P+R+W['props']+[(PENAS[(x*3+y)%2],x,y) for x,y in ARRECIFE+SUELTAS]+[(PENITA,x,y) for x,y in CHICAS]+[(V.tn_bench,x,y) for x,y in BANCO]+[(V.boulder,x,y) for x,y in PIEDRAS]+[(MATA,x,y) for x,y in MATAS]+huerto(); return W
-GENTE=[(who('lass'),20,5),(who('nate'),11,19),(who('school_kid_m'),15,16),(who('veteran_m'),45,10),(who('fisherman'),41,10),(who('pokefan_m'),48,13),(who('preschooler_f'),56,12),(who('preschooler_f'),57,12),(who('waitress'),60,11),(who('worker_26'),60,7),(who('gentleman'),58,9)]
-MONS=[('wingull','L',23,4),('taillow','R',12,10),('zigzagoon','R',17,13),('wingull','R',32,8),('tentacool','D',34,11),('poochyena','L',7,12),('taillow','L',47,9)]
+GENTE=[(who('lass'),20,5),(who('nate'),11,19),(who('school_kid_m'),15,16),(who('veteran_m'),44,10),(who('fisherman'),41,10),(who('pokefan_m'),48,13),(who('preschooler_f'),56,12),(who('preschooler_f'),57,12),(who('waitress'),60,11),(who('worker_26'),63,6),(who('gentleman'),58,9)]
+MONS=[('wingull','L',23,4),('taillow','R',12,10),('zigzagoon','R',17,13),('wingull','R',32,8),('tentacool','D',34,11),('poochyena','L',7,12),('taillow','L',49,9)]
 if __name__=='__main__':
     monta(); r=alcance((11,22)); t=alcance((11,22),surf=True); G=Q.GRASS; alto=(20,5)
     print('llega al mirador',alto in r,'| sin hierba',alto in alcance((11,22),G),'| vuelve sin hierba',(11,22) in alcance(alto,G),'| este a pie',(70,10) in r,'| este surfeando',(70,10) in t,'| fuera por mar',[p for p in t if p in MAR and (p[1]<=-5 or p[1]>=SUR)][:3])

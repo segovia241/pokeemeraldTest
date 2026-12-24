@@ -159,6 +159,9 @@ hierba, y al final tocones, flores y matas en las esquinas vacías. Las flores, 
 
 ## 12. Lista antes de enseñar un boceto
 
+- [ ] `route103_check.py` (copiarlo para cada ruta), las tres cosas que Joaquin encontró a mano en la 103 [J]:
+      cada objeto, baya y persona se alcanza **con la gente puesta en su sitio** (un entrenador detrás de un arbolito de corte lo tapa);
+      ninguna roca de agua toca la orilla; ningún claro de césped de 3 x 3 sin camino, hierba, flores, gente u objeto.
 - [ ] **Medir la simetría por zonas**, no solo del mapa entero: acantilado, agua, cada orilla y pantalla a pantalla (`route103_symmetry.py`). La Ruta 103
       pasó el ojo con un acantilado de 100 sobre 100 y dos arcos de rocas iguales, y Joaquin lo vio enseguida [J].
 - [ ] Remedios que funcionaron: costa en diagonal, acantilado que baja hacia un solo lado, islote en vez de un segundo arco, bayas fuera del centro.

@@ -39,7 +39,7 @@ for M_ in (NA,NB): M_[7:,25:]=False          # no high ground hidden in the east
 SA=np.zeros((H,W),bool)
 NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
 FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
-P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [*([] if VS in(9,13,14,15) else [((12,13),[(18,19)])] if VS in(11,12) else [((12,13),[(20,21)])]),*([((17,18),[(18,21)])] if VS in(8,10) else [((16,17),[(17,20)]),((17,18),[(16,18)])] if VS==11 else [((17,18),[(17,20)])] if VS==12 else [((16,17),[(18,21)])] if VS in(9,13) else [((17,18),[(18,21)])] if VS in(14,15) else [((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
+P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),*([] if VS==16 else [((11,12),[(18,21)])]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [*([] if VS in(9,13,14,15,16) else [((12,13),[(18,19)])] if VS in(11,12) else [((12,13),[(20,21)])]),*([((17,18),[(18,21)])] if VS in(8,10) else [((16,17),[(17,20)]),((17,18),[(16,18)])] if VS in(11,16) else [((17,18),[(17,20)])] if VS==12 else [((16,17),[(18,21)])] if VS in(9,13) else [((17,18),[(18,21)])] if VS in(14,15) else [((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
 m=Mapa(W,H); Y2_,X2_=np.mgrid[0:P_.shape[0],0:P_.shape[1]]
 for y in range(H):
     for x in range(W): m.p(T(89,51),x,y)
@@ -74,7 +74,7 @@ PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
 PV2=np.zeros((H,W),bool)
 # uneven terraces: the high ground itself, row by row, and the grass that leads up to it
 ALTO={8:[(13,15,22),(14,15,22),(15,19,22)],9:[(13,15,22),(14,15,18)],10:[(13,18,22),(14,18,22),(15,20,22)],11:[(13,14,22),(14,14,20),(15,14,16)],12:[(13,15,22),(14,15,20),(15,17,20)]}.get(VS)
-HIERBA={**{k:[((11,12),[(12,16)]),((12,13),[(10,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])] for k in(13,14,15)},8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])],
+HIERBA={**{k:[((11,12),[(12,16)]),((12,13),[(10,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])] for k in(13,14,15)},16:[((11,12),[(12,15)]),((12,13),[(9,14)]),((13,14),[(8,12)]),((14,15),[(7,12)]),((15,16),[(9,10)])],8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])],
  11:[((11,12),[(12,15)]),((12,13),[(10,14)]),((13,14),[(8,13)]),((14,15),[(7,13)]),((15,16),[(9,11)])],12:[((11,12),[(12,16)]),((12,13),[(10,14)]),((13,14),[(8,14)]),((14,15),[(7,12)]),((15,16),[(9,12)])]}.get(VS)
 TERR=VS in(3,5,7)                               # a terrace: bank below, and a side the grass stops at
 HI=dos(F([*(HIERBA or [((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)])]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
@@ -106,7 +106,7 @@ elif VS in(4,5):                                        # the bank of Ikarus in 
     SALTO=[(14,15,22)] if VS==5 else [(14,15,18),(15,20,22)]; pieza=lambda k:me if k==1 else q_(4) if k==2 else q_(1 if VS==5 else 3); lado=q_(0)
 elif VS==6: SALTO=[(14,15,20)]; pieza=lambda k:Image.new('RGBA',(16,16))      # fallen trunks, end to end
 elif ALTO: SALTO=[]; pieza=banco
-elif VS in(13,14,15): SALTO={13:[(14,15,18),(13,19,22)],14:[(14,15,22)],15:[(13,15,17),(14,18,22)]}[VS]; pieza=banco      # two thin trees in the middle, where the bank breaks
+elif VS in(13,14,15,16): SALTO={16:[(14,13,17),(13,18,22)],13:[(14,15,18),(13,19,22)],14:[(14,15,22)],15:[(13,15,17),(14,18,22)]}[VS]; pieza=banco      # two thin trees in the middle, where the bank breaks
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 def codo(b):
@@ -140,8 +140,14 @@ if ALTO:
 for y,a,b in SALTO:
     for x in range(a,b+1):
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
-        m.p(pieza(0 if x==a and VS not in(1,13,14,15) else 1 if x<b or VS in(1,13,14,15) or VS in(3,5,7) and b==22 else 2),x,y); REP.add((x,y))
-        if VS in(13,15) and (x==b<22 or x==a>15):          # the end of each bank stays behind its tree
+        m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,5,7) and b==22 else 2),x,y); REP.add((x,y))
+        if VS==16 and x==13:                                # it rises out of the ground, little by little
+            q=np.array(banco(1)); o_=np.zeros_like(q); al=[2,3,3,4,5,5,6,7,8,9,10,11,12,13,13,14]
+            for i in range(16):
+                cu=np.where(q[:,i,3]>0)[0]; n_=len(cu)
+                for j in range(al[i]): o_[int(cu[-1])-j,i]=q[cu[-1]-int(j*(n_-1)/max(al[i]-1,1)),i]
+            m.p(T(72,88),x,y); m.p(Image.fromarray(o_),x,y)
+        if VS in(13,15,16) and (x==b<22 or x==a>15):          # the end of each bank stays behind its tree
             q=np.array(T(72,88)); q[:,(slice(0,9) if x==b else slice(7,16))]=0; m.p(Image.fromarray(q),x,y)
         if VS and VS!=6 and x==22:                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
@@ -223,6 +229,8 @@ if VS==6:
     for x in(15,18): m.cosa(T(82,98,3,1),x,14,pie=15); REP.update({(x+a,14) for a in range(3)})
     m.cosa(T(85,67,2,2),21,13,pie=15); OCU.update({(21,14),(22,14)})
 for x,y in PINO: c(S['zz'],x,y); AR.add((x,y))
+if VS==16:                                             # two that are not twins: the tall light one behind, a deep one half hidden in front
+    for t_,x,y,dx,dy in ((ROMT,18,13,1,0),(ROMF,17,14,-1,0)): b=t_['fino']; m.cosa(b,x+dx/16,y+1-3+dy/16,pie=y+1); OCU.add((x,y)); AR.add((x,y))
 for y in range(H):                                     # what is left of the wood: a thin tree here and there, at its edge
     for x in range(W):
         if FO[y,x] and sirve(x,y) and (x,y) not in AR and (x,y-1) not in OCU and (x*7+y*3)%5<2 and not {(x-1,y),(x+1,y)}&set(FIN): c(S['zz'],x,y); AR.add((x,y)); FIN.append((x,y))
@@ -248,8 +256,8 @@ for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['grande'],x-2,y+1-3,pie
 FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set(REP) if VS else set()
 def suelto(x,y,b):
     if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))
-if VS in(13,14,15):
-    for x,y,b in {13:[(21,14,FL[0]),(16,15,FL[5]),(20,15,T(81,71))],14:[(21,15,FL[0]),(16,15,FL[5]),(17,16,T(82,71))],15:[(20,15,FL[0]),(16,14,FL[5]),(17,15,T(82,71))]}[VS]: suelto(x,y,b)
+if VS in(13,14,15,16):
+    for x,y,b in {16:[(18,14,FL[0]),(21,14,FL[5]),(19,11,FL[7]),(17,15,FL[6]),(15,13,FL[7]),(14,15,FL[2]),(21,15,T(81,71))],13:[(21,14,FL[0]),(16,15,FL[5]),(20,15,T(81,71))],14:[(21,15,FL[0]),(16,15,FL[5]),(17,16,T(82,71))],15:[(20,15,FL[0]),(16,14,FL[5]),(17,15,T(82,71))]}[VS]: suelto(x,y,b)
 if VS==11:                                              # what gathers at a bank: flowers in the shelter of the bends, stones fallen at the foot, tufts on the edge
     for x,y,b in ((17,15,FL[0]),(18,15,FL[5]),(21,14,FL[0]),(21,15,T(81,71)),(14,16,FL[6]),(15,16,T(82,71)),(17,13,FL[7]),(20,12,T(81,71))): suelto(x,y,b)
 base_=nd.binary_dilation(~libre|P2|PC,np.ones((3,3)))

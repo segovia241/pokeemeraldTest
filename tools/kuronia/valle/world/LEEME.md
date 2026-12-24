@@ -16,3 +16,5 @@ Los guiones trabajan en `/tmp/rz` con los bocetos de `/tmp/kt/mg` (`raiz9.py` = 
 - **Pueblo Escaso va en cuatro partes** (`sOldaleParts` en `overworld.c`): norte, centro, sur y salida, con los mismos números de metatile. El juego cambia de una a otra al caminar, cuando
   lo que hay en pantalla está en las dos. Si se mueve algo, respetar las filas de `T_()` en `compila.py`.
 - En una unión solo tienen que coincidir las casillas que caben en pantalla (5 o 6 filas, 8 columnas).
+
+Salto de la Ruta 101: Noom eligió el **7** (terraza con la roca del muro, 24 dic 2026). `PIEDRA=A…D` elige el tono de la piedra (`ruta101_piedra_tonos.png`, `stone_tones.py`), pendiente de elegir.

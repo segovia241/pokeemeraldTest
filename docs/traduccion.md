@@ -90,9 +90,8 @@ La búsqueda de traducción está puesta en los puntos por donde pasa casi todo 
 No se traducen solos:
 
 - Textos dibujados como **imagen** (el logo, los botones de combate de Kuronia, la pantalla de título).
-- Nombres de especies, movimientos, objetos y habilidades, y sus descripciones: no son textos con etiqueta
-  propia, sino campos dentro de tablas de datos (`src/data/...`), así que no se pueden poner en `es.txt`.
-  Necesitarán su propio mecanismo (una tabla de datos por idioma). Es el trabajo grande que queda y no está hecho.
+- Nombres y descripciones de movimientos, habilidades y objetos: no van en `es.txt`, sino en `translations/dex_es.tsv`
+  (`src/kuronia_dex.c`, `tools/kuronia/dex_es.py`). Quien muestra una descripción la parte con `KuroniaFitText()`.
 - Textos que el código arma letra a letra en memoria.
 
 Dentro del código, si alguna vez hace falta la traducción a mano: `Tr(texto)` devuelve el texto en el idioma

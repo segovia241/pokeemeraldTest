@@ -7,7 +7,7 @@ Noom, no solo qué hay hecho: síguelas tal cual para que el cambio de modelo no
 
 ## Qué es esto
 
-`segovia241/pokeemeraldTest`, rama **`expansion-test`**: pret/pokeemerald fusionado con pokeemerald-expansion, al que
+`segovia241/pokeemeraldTest`, rama **`expansion-test`** (y `agente-2`, ver `COORDINACION.md`): pret/pokeemerald fusionado con pokeemerald-expansion, al que
 se le va rehaciendo cada interfaz con el aspecto de los proyectos propios de Noom:
 
 - **Tessera / «Kuronia»** (`segovia241/tessera`, módulo `addons/tessera_pokebw2`): es la referencia visual y de
@@ -48,11 +48,12 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    - **Menús de acciones, Sí/No y confirmaciones:** el botón hexagonal de Blanco y Negro 2 («el de blanco y negro 2, verifica el resto de pantallas»).
      Sale solo en todo menú que empiece con `InitMenu*` o `CreateYesNoMenu` sobre una paleta de texto (`KuroniaButtons_*`, enganchado en `menu.c`); los de
      acciones van con `KuroniaButtonMenu()` abajo a la derecha y `KuroniaDim()` detrás. Nunca un recuadro con flecha. En combate, `BattleCreateYesNoCursorAt`.
-   - Al terminar una interfaz: captura junto a las demás para comparar (`tools/title_mock/keys_mock.py` lo hace con los pies).
+   - Al terminar una interfaz: captura junto a las demás para comparar, como en `previews/menu/botones_en_rom.png`.
 
 ## Flujo de una interfaz, paso a paso
 
-1. Leer la pantalla equivalente de Tessera y la del juego (`src/<pantalla>.c`).
+1. Leer la pantalla equivalente de Tessera (sus escenas, guiones y arte; **no hace falta ejecutarla**) y la del juego
+   (`src/<pantalla>.c`): qué datos muestra, qué botones usa y qué estados tiene. El boceto no puede perder ninguno.
 2. Boceto: `tools/title_mock/<algo>_mock.py` → `previews/menu/<algo>_boceto.png` (hoja a 2× con uno o varios
    estados). Los bocetos reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
    `finish`). La fuente de los bocetos no tiene Ñ ni tildes ni muchos símbolos: avisarlo.
@@ -66,6 +67,27 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    original conservando su lógica.
 6. Compilar, probar en el emulador, capturar, guardar las capturas en `previews/menu/<algo>_real*.png`.
 7. Commit local. Enviar ROM + capturas. Decir qué se probó y qué no.
+
+### Medidas y colores comunes
+
+| Pieza | Valor |
+|---|---|
+| Pantalla útil | 240×144; de y = 144 a 159 va la barra |
+| Barra | fondo `RGB(1,1,2)`, línea `RGB(7,18,28)`; teclas en y = 147, acaban en x = 234 |
+| Tecla | corchetes y nombre en gris `RGB(17,19,22)`, acción en blanco |
+| Botones de un menú | 20 px de alto hasta cinco opciones; con más, se reparten 112 px |
+
+Los colores son de GBA, de 0 a 31 por canal. La fuente de verdad es `include/kuronia_gfx.h`.
+
+### Antes de dar una interfaz por buena
+
+- [ ] Barra de abajo común, con `[B] Atrás` la última a la derecha.
+- [ ] Solo se anuncian B y los atajos que no se adivinan.
+- [ ] Menús y Sí/No con el botón hexagonal, nunca un recuadro con flecha.
+- [ ] Tipos, vida, estado y nivel con las piezas ya hechas.
+- [ ] El texto más largo en español cabe (reglas en `docs/traduccion.md`).
+- [ ] Están los estados raros: vacío, lleno, sin dinero, sin datos.
+- [ ] Comparada con las demás pantallas en una misma hoja.
 
 ## Compilar
 
@@ -120,29 +142,10 @@ Recetas (los tiempos fallan a veces: si una secuencia se desvía, alargar las es
 `littleroot.sav` es una partida en Villa Raíz con equipo de seis; está en `.gitignore` por extensión y se añadió
 con `git add -f`.
 
-## Ejecutar Tessera y capturar sus pantallas
-
-Se puede, y **hay que hacerlo antes de bocetar** una pantalla que exista en Tessera: leer solo las escenas llevó a dos
-bocetos equivocados de la elección de género. Siempre sobre una copia, nunca en el clon del repositorio:
-
-```
-mkdir -p /tmp/godot && cd /tmp/godot
-curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip && unzip -oq g.zip
-cp -r /home/claude/segovia241/tessera proj && rm -rf proj/.git
-cp <repo>/tools/kuronia/godot/*.gd proj/ && cd proj
-xvfb-run -a ../Godot_v4.7-stable_linux.x86_64 --headless --path . --import
-xvfb-run -a -s "-screen 0 1280x720x24" ../Godot_v4.7-stable_linux.x86_64 --path . --rendering-driver opengl3 \
-    --audio-driver Dummy --resolution 640x360 --script res://shot_gender.gd      # deja /tmp/godot/out_*.png
-```
-`shot_gender.gd` abre una pantalla, recorre sus estados y captura cada uno; `gender_timeline.gd` imprime cada cuadro de
-sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores: tipar todo (`for i: int in 600`).
-
 ## Técnicas que ya están en uso (no reinventar)
 
 - **Charla del profesor**: `KURONIA_BATTLE_TEST` se la salta; está comentado en `include/config/general.h`. Para el
   combate de prueba, activarlo, compilar y volver a comentarlo antes de commitear.
-- **Animaciones de Tessera tal cual**: `tools/kuronia/godot/gender_timeline.gd` imprime cada cuadro de una animación y el
-  guion de arte lo vuelve una tabla de C (`src/data/kuronia_gender_timeline.h`). Mejor que imitarlas a ojo.
 - **Figuras grandes con muchos colores**: en piezas de 64×64, cada una con su paleta (`gender_screen.py`).
 
 - **Ventana a pantalla completa** de 30×20 en BG0 dibujada entera por código (opciones, resumen, nombre): se

@@ -276,7 +276,9 @@ def gente(k, fs={}, vs={}, R3=R3):
     (x, y), d = cerca(k, R3); pon(R3.n, x, y, vs=vs, fs=fs); G.run(30); n = list(R3.E['objetos']).index(k) + 1; m = G.objeto(n)[0]; dd = next((q for q, (a, b) in VEC.items() if (x + a, y + b) == m), None)
     if dd is None: return ir_y_hablar(n, R3)
     G.run(4, K[dd]); G.run(20); G.run(3, K['A']); G.run(10)
-    if G.libre(): raise Fallo('no contesta')
+    if G.libre():
+        if G.objeto(n)[0] != m: return ir_y_hablar(n, R3)                    # he walks about and left just before the button: go after him
+        raise Fallo('no contesta')
     G.habla()
 def ir_y_hablar(n, R3=R3):
     for _ in range(40):

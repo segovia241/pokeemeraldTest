@@ -89,7 +89,7 @@ index eed665951e..6f21fe1d00 100755
      spriteId = CreateSpriteAtEndUnchecked(template, x, y, 0);
      if (spriteId != MAX_SPRITES)
 diff --git a/tools/kuronia/eventos/probar.py b/tools/kuronia/eventos/probar.py
-index 96c4589a81..abe3f9d46b 100644
+index 96c4589a81..9b9a3faa00 100644
 --- a/tools/kuronia/eventos/probar.py
 +++ b/tools/kuronia/eventos/probar.py
 @@ -35,14 +35,19 @@ def costura(m0, xy, d, m1):
@@ -194,3 +194,14 @@ index 96c4589a81..abe3f9d46b 100644
  for k, d in (('casa de Aura', 'LittlerootTown_MaysHouse_1F'), ('casa de Bruno', 'LittlerootTown_BrendansHouse_1F'), ('laboratorio', 'LittlerootTown_ProfessorBirchsLab')): T['puerta ' + k] = (puerta, k, d)
  for k in E['letreros']: T['letrero ' + k] = (letrero, k)
  O1 = Mapa('OldaleTown')
+@@ -237,7 +276,9 @@ def gente(k, fs={}, vs={}, R3=R3):
+     (x, y), d = cerca(k, R3); pon(R3.n, x, y, vs=vs, fs=fs); G.run(30); n = list(R3.E['objetos']).index(k) + 1; m = G.objeto(n)[0]; dd = next((q for q, (a, b) in VEC.items() if (x + a, y + b) == m), None)
+     if dd is None: return ir_y_hablar(n, R3)
+     G.run(4, K[dd]); G.run(20); G.run(3, K['A']); G.run(10)
+-    if G.libre(): raise Fallo('no contesta')
++    if G.libre():
++        if G.objeto(n)[0] != m: return ir_y_hablar(n, R3)                    # he walks about and left just before the button: go after him
++        raise Fallo('no contesta')
+     G.habla()
+ def ir_y_hablar(n, R3=R3):
+     for _ in range(40):

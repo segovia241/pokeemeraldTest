@@ -47,6 +47,9 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
      acciones van con `KuroniaButtonMenu()` abajo a la derecha y `KuroniaDim()` detrás. Nunca un recuadro con flecha. En combate, `BattleCreateYesNoCursorAt`.
    - Al terminar una interfaz: captura junto a las demás para comparar (`tools/title_mock/keys_mock.py` lo hace con los pies).
 
+11. **«Debemos tener un estándar de naturaleza».** Césped, tierra, roca, agua, hierba alta, árboles, repisas y detalles son los mismos en todo mapa de Hoenn: `ESTANDAR_NATURALEZA.md`, pintado
+    con `tools/kuronia/valle/nature_standard.py`. No inventar piezas ni tonos por mapa; un cambio al estándar se aprueba y se aplica a todos.
+
 ## Flujo de una interfaz, paso a paso
 
 1. Leer la pantalla equivalente de Tessera y la del juego (`src/<pantalla>.c`).

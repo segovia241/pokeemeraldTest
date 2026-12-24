@@ -137,6 +137,8 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 
 ## Tiles permitidos
 
+**La naturaleza de los mapas de Hoenn sale solo de `ESTANDAR_NATURALEZA.md`** (24 dic 2026). La tabla de abajo es el historial y vale para edificios y mapas de estaciones.
+
 Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chronicles, Ikarus y lo que él apruebe.
 
 | Fuente | Piezas | Estado |

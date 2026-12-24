@@ -56,7 +56,7 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    (`src/<pantalla>.c`): qué datos muestra, qué botones usa y qué estados tiene. El boceto no puede perder ninguno.
 2. Boceto: `tools/title_mock/<algo>_mock.py` → `previews/menu/<algo>_boceto.png` (hoja a 2× con uno o varios
    estados). Para uno nuevo, partir de `ui_kit.py` (barra, teclas, botones, paneles, pestañas, iconos, mapa de Hoenn; avisa si un
-   texto no cabe) y añadir la pantalla a `ui_mocks.py`. Los anteriores reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
+   texto no cabe) y añadir la pantalla a `ui_mocks2.py` y a `docs/inventario_ui.md`. Los anteriores reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
    `finish`). Con `ui_kit.py` la letra es la del juego, con Ñ y tildes; avisa de los
    signos que falten.
 3. Enviar la hoja, explicar en pocas líneas qué cambia y qué cuesta, y **terminar con la pregunta de aprobación**.
@@ -177,8 +177,7 @@ con `git add -f`.
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
-| Tienda, ficha, Pokédex, mapa y Volar, cartel de zona, PokéNav, DexNav, inicial, recordar movimientos, PC del jugador, reloj, evolución, Hall de la Fama | **boceto, sin aprobar** | `tools/title_mock/ui_mocks.py`, `previews/menu/<nombre>_boceto.png` |
-| Concursos, Pokécubos, intercambio, correo, Frente Batalla, casino, estado y cintas del PokéNav | sin tocar, sin boceto | — |
+| Todas las demás (33 hojas) | **boceto, sin aprobar** | lista completa por archivo en `docs/inventario_ui.md`; `tools/title_mock/ui_mocks.py` y `ui_mocks2.py` |
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |

@@ -539,3 +539,8 @@ Comparación con Adventures y «nuestros caminos son muy poco naturales». `vill
 | Camino | 183 | 191 | 193 |
 
 Fuera el anillo; estanque en diagonal pegado al laboratorio; cuña de bosque entre las casas; la mitad de detalle suelto. La planta se acerca ahora a la de Adventures.
+
+### Boceto 7
+
+Noom descargó seis hojas de Pablus94 y Luna Maddalena. `villa_raiz_v3_boceto_7.png`, guion `littleroot_v3_sketch_7.py`: las tres construcciones de la hoja de Luna, de la
+misma madera, sobre los caminos del boceto 6. Los tejados se bajan de saturación para que no griten más que el resto, y el verde pasa a rojo para no perderse en el bosque.

@@ -527,3 +527,15 @@ con la Ruta 101 cambia. Una calle de una sola casilla entre dos esquinas se estr
 Noom envió «Tiles de ciudad» (Pablus94 y Luna Maddalena). `villa_raiz_v3_boceto_5.png`, guion `littleroot_v3_sketch_5.py`. Mismo tamaño, 32 × 28. El laboratorio mide 10 × 9 casillas
 y manda en el oeste; el patio queda dentro de la L. Las puertas cambian: azul (12,11), roja (24,13), laboratorio (10,20), antes del recorte de 4 columnas.
 Para recuperar píxeles de una hoja ampliada: buscar el periodo de los bordes (aquí 1,635 en los dos ejes), muestrear el centro de cada píxel y reducir colores.
+
+### Boceto 6
+
+Comparación con Adventures y «nuestros caminos son muy poco naturales». `villa_raiz_v3_boceto_6.png`, guion `littleroot_v3_sketch_6.py`, 32 × 29.
+
+| | Adventures | Boceto 4 | Boceto 6 |
+|---|---|---|---|
+| Bosque (0-255) | 100 | 146 | 115 |
+| Césped | 158 | 173 | 185 |
+| Camino | 183 | 191 | 193 |
+
+Fuera el anillo; estanque en diagonal pegado al laboratorio; cuña de bosque entre las casas; la mitad de detalle suelto. La planta se acerca ahora a la de Adventures.

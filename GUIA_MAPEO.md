@@ -30,6 +30,15 @@ Pasar `revisar(globals(), pueblo=True)`. Además: **el mapa mide lo que piden su
 muestras de hierba cercadas) y el camino da una vuelta completa. Puertas, salidas y activadores del mapa original se fijan primero y todo se dibuja alrededor.
 El camino no pisa las esquinas de una orilla: rompe la pieza.
 
+**El camino de un pueblo es suelo pisado, no una tubería** (Noom: «nuestros caminos son muy poco naturales»):
+
+- El ancho cambia sin parar: 2 casillas en la entrada, 5 o más donde se cruza gente. Nunca un pasillo de ancho fijo.
+- Cambia de dirección en diagonal, con escalones de 1-2 casillas en los dos bordes a la vez. Nada de esquinas en L.
+- No se cierra en anillo alrededor de algo. Empieza en la entrada y termina en una puerta.
+- Se ensancha delante de cada puerta y el césped lo muerde entre una y otra.
+- Lo empuja el agua: si el estanque baja en diagonal, el camino baja con él.
+- Borde oscuro y camino claro. El bosque va mucho más oscuro que el césped (cerca de 110 frente a 180, de 0 a 255): mirar siempre en grises.
+
 ## 3. Medidas
 
 Las mide `revisar()` (`tools/kuronia/valle/map_rules_check.py`) y dice «bien» o «MAL». Son para mapas de unas 55 × 54 casillas.

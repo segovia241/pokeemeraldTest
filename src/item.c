@@ -1,4 +1,7 @@
 #include "global.h"
+#include "kuronia_dex.h"
+#include "kuronia_lang.h"
+#include "move.h"
 #include "item.h"
 #include "berry.h"
 #include "pokeball.h"
@@ -807,7 +810,7 @@ const u8 *GetItemName(enum Item itemId)
 {
     const u8 *name = gItemsInfo[SanitizeItemId(itemId)].name;
 
-    return name == NULL ? gQuestionMarksItemName : name;
+    return name == NULL ? gQuestionMarksItemName : KuroniaItemText(SanitizeItemId(itemId), KDEX_NAME, name);
 }
 
 u32 GetItemPrice(enum Item itemId)
@@ -817,6 +820,8 @@ u32 GetItemPrice(enum Item itemId)
 
 static bool32 DoesItemHavePluralName(enum Item itemId)
 {
+    if (gKuroniaLanguage == KLANG_SPANISH)      // Kuronia: only the singular is translated
+        return FALSE;
     return gItemsInfo[SanitizeItemId(itemId)].pluralName != NULL;
 }
 
@@ -856,7 +861,10 @@ u32 GetItemHoldEffectParam(enum Item itemId)
 
 const u8 *GetItemDescription(enum Item itemId)
 {
-    return gItemsInfo[SanitizeItemId(itemId)].description;
+    itemId = SanitizeItemId(itemId);
+    if (gKuroniaLanguage == KLANG_SPANISH && GetItemPocket(itemId) == POCKET_TM_HM)
+        return GetMoveDescription(GetItemTMHMMoveId(itemId));
+    return KuroniaItemText(itemId, KDEX_TEXT, gItemsInfo[itemId].description);
 }
 
 u8 GetItemImportance(enum Item itemId)

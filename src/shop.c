@@ -13,6 +13,7 @@
 #include "graphics.h"
 #include "international_string_util.h"
 #include "item.h"
+#include "kuronia_dex.h"
 #include "item_icon.h"
 #include "item_menu.h"
 #include "list_menu.h"
@@ -631,7 +632,13 @@ static void BuyMenuPrintItemDescriptionAndShowItemIcon(s32 item, bool8 onInit, s
     }
 
     FillWindowPixelBuffer(WIN_ITEM_DESCRIPTION, PIXEL_FILL(0));
-    BuyMenuPrint(WIN_ITEM_DESCRIPTION, description, 3, 1, 0, COLORID_NORMAL);
+    {
+        // Kuronia: dark on the page's white; the Spanish ones have no lines of their own
+        static const u8 sColors[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_GRAY, TEXT_COLOR_TRANSPARENT};
+        u32 font = KuroniaFitText(gStringVar4, description, gKuroniaFontsNormal, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 6, 48, 16);
+
+        AddTextPrinterParameterized4(WIN_ITEM_DESCRIPTION, font, 3, 1, 0, 16 - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), sColors, 0, gStringVar4);
+    }
 }
 
 static void BuyMenuPrintPriceInList(u8 windowId, u32 itemId, u8 y)

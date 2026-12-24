@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "malloc.h"
 #include "battle_main.h"
 #include "contest.h"
@@ -808,8 +809,8 @@ static void MoveRelearnerLoadBattleMoveDescription(u32 chosenMove)
     AddTextPrinterParameterized(RELEARNERWIN_DESC_BATTLE, FONT_NORMAL, str, 106, 41, TEXT_SKIP_DRAW, NULL);
 
     const u8 *moveDescription = GetMoveDescription(chosenMove);
-    u32 fontId = GetFontIdToFit(moveDescription, FONT_NARROW, 0, WindowWidthPx(RELEARNERWIN_DESC_BATTLE));
-    AddTextPrinterParameterized(RELEARNERWIN_DESC_BATTLE, fontId, moveDescription, 0, 65, 0, NULL);
+    u32 fontId = KuroniaFitText(gStringVar4, moveDescription, gKuroniaFontsNormal + 1, WindowWidthPx(RELEARNERWIN_DESC_BATTLE), WindowHeightPx(RELEARNERWIN_DESC_BATTLE) - 65, 16);
+    AddTextPrinterParameterized(RELEARNERWIN_DESC_BATTLE, fontId, gStringVar4, 0, 65, 0, NULL);
 }
 
 static void MoveRelearnerMenuLoadContestMoveDescription(u32 chosenMove)

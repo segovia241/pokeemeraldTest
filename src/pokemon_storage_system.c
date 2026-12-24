@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "kuronia_gfx.h"
 #include "kuronia_lang.h"
 #include "malloc.h"
@@ -4195,7 +4196,7 @@ static void KDrawLeft(void)
             if (sStorage->displayMonItemId != ITEM_NONE)
                 KText(WIN_DISPLAY_INFO, 5, 96, KL_INK, 56, sStorage->displayMonItemName);
             KText(WIN_DISPLAY_INFO, 5, 107, KL_SOFT, 56, gNaturesInfo[sKNature].name);
-            KText(WIN_DISPLAY_INFO, 5, 118, KL_SOFT, 56, gAbilitiesInfo[sKAbility].name);
+            KText(WIN_DISPLAY_INFO, 5, 118, KL_SOFT, 56, GetAbilityName(sKAbility));
             StringCopy(StringCopy(text, gKBoxText_OT), sKOt);
             KText(WIN_DISPLAY_INFO, 5, 129, KL_SOFT, 56, text);
         }
@@ -9422,7 +9423,7 @@ static void PrintItemDescription(void)
         description = GetItemDescription(sStorage->displayMonItemId);
 
     FillWindowPixelBuffer(WIN_ITEM_DESC, PIXEL_FILL(1));
-    AddTextPrinterParameterized5(WIN_ITEM_DESC, FONT_NORMAL, description, 4, 0, 0, NULL, 0, 1);
+    AddTextPrinterParameterized5(WIN_ITEM_DESC, KuroniaFitText(gStringVar4, description, gKuroniaFontsNormal, 160, 56, 16), gStringVar4, 4, 0, 0, NULL, 0, 1);
 }
 
 static void InitItemInfoWindow(void)

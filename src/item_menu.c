@@ -215,11 +215,11 @@ static void ConfirmSell(u8);
 static void CancelSell(u8);
 static void Task_FadeAndCloseBagMenuIfMulch(u8 taskId);
 
-static const u8 sText_Var1CantBeHeldHere[] = _("The {STR_VAR_1} can't be held\nhere.");
-static const u8 sText_DepositHowManyVar1[] = _("Deposit how many\n{STR_VAR_1}?");
-static const u8 sText_DepositedVar2Var1s[] = _("Deposited {STR_VAR_2}\n{STR_VAR_1}.");
-static const u8 sText_NoRoomForItems[] = _("There's no room to\nstore items.");
-static const u8 sText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
+const u8 gKItemText_Var1CantBeHeldHere[] = _("The {STR_VAR_1} can't be held\nhere.");
+const u8 gKItemText_DepositHowManyVar1[] = _("Deposit how many\n{STR_VAR_1}?");
+const u8 gKItemText_DepositedVar2Var1s[] = _("Deposited {STR_VAR_2}\n{STR_VAR_1}.");
+const u8 gKItemText_NoRoomForItems[] = _("There's no room to\nstore items.");
+const u8 gKItemText_CantStoreImportantItems[] = _("Important items\ncan't be stored in\nthe PC!");
 
 static void Task_LoadBagSortOptions(u8 taskId);
 static void ItemMenu_SortByName(u8 taskId);
@@ -289,7 +289,7 @@ static const struct ListMenuTemplate sItemListMenu =
     .cursorKind = CURSOR_INVISIBLE
 };
 
-static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
+const u8 gKItemText_NothingToSort[] = _("There's nothing to sort!");
 static const struct MenuAction sItemMenuActions[] = {
     [ACTION_USE]               = {gKBagText_Use,                {ItemMenu_UseOutOfBattle}},
     [ACTION_TOSS]              = {gKBagText_Toss,               {ItemMenu_Toss}},
@@ -1222,9 +1222,9 @@ static void Task_BagMenu_HandleInput(u8 taskId)
             {
                 if ((gBagMenu->numItemStacks[gBagPosition.pocket] - 1) <= 1) //can't sort with 0 or 1 item in bag
                 {
-                    static const u8 sText_NothingToSort[] = _("There's nothing to sort!");
+                    const u8 gKItemText_NothingToSort[] = _("There's nothing to sort!");
                     PlaySE(SE_FAILURE);
-                    DisplayItemMessage(taskId, FONT_NORMAL, sText_NothingToSort, HandleErrorMessage);
+                    DisplayItemMessage(taskId, FONT_NORMAL, gKItemText_NothingToSort, HandleErrorMessage);
                     break;
                 }
                 else
@@ -1944,7 +1944,7 @@ static void Task_ItemContext_GiveToParty(u8 taskId)
     else if (!IsHoldingItemAllowed(gSpecialVar_ItemId))
     {
         CopyItemName(gSpecialVar_ItemId, gStringVar1);
-        StringExpandPlaceholders(gStringVar4, sText_Var1CantBeHeldHere);
+        StringExpandPlaceholders(gStringVar4, gKItemText_Var1CantBeHeldHere);
         DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, HandleErrorMessage);
     }
     else if (gBagPosition.pocket != POCKET_KEY_ITEMS && !GetItemImportance(gSpecialVar_ItemId))
@@ -2145,7 +2145,7 @@ static void Task_ItemContext_Deposit(u8 taskId)
     {
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
-        StringExpandPlaceholders(gStringVar4, sText_DepositHowManyVar1);
+        StringExpandPlaceholders(gStringVar4, gKItemText_DepositHowManyVar1);
         FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
         PrintPrompt(gStringVar4);
         AddItemQuantityWindow(ITEMWIN_QUANTITY);
@@ -2185,7 +2185,7 @@ static void TryDepositItem(u8 taskId)
     if (GetItemImportance(gSpecialVar_ItemId))
     {
         // Can't deposit important items
-        PrintPrompt(sText_CantStoreImportantItems);
+        PrintPrompt(gKItemText_CantStoreImportantItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
     else if (AddPCItem(gSpecialVar_ItemId, tItemCount) == TRUE)
@@ -2194,14 +2194,14 @@ static void TryDepositItem(u8 taskId)
         u8 *end = CopyItemNameHandlePlural(gSpecialVar_ItemId, gStringVar1, tItemCount);
         WrapFontIdToFit(gStringVar1, end, FONT_SMALL, 78);
         ConvertIntToDecimalStringN(gStringVar2, tItemCount, STR_CONV_MODE_LEFT_ALIGN, MAX_ITEM_DIGITS);
-        StringExpandPlaceholders(gStringVar4, sText_DepositedVar2Var1s);
+        StringExpandPlaceholders(gStringVar4, gKItemText_DepositedVar2Var1s);
         PrintPrompt(gStringVar4);
         gTasks[taskId].func = Task_RemoveItemFromBag;
     }
     else
     {
         // No room to deposit
-        PrintPrompt(sText_NoRoomForItems);
+        PrintPrompt(gKItemText_NoRoomForItems);
         gTasks[taskId].func = WaitDepositErrorMessage;
     }
 }
@@ -2511,8 +2511,8 @@ static void PrintTMHMMoveData(enum Item itemId)
     }
 }
 
-static const u8 sText_SortItemsHow[] = _("Sort items how?");
-static const u8 sText_ItemsSorted[] = _("Items sorted by {STR_VAR_1}!");
+const u8 gKItemText_SortItemsHow[] = _("Sort items how?");
+const u8 gKItemText_ItemsSorted[] = _("Items sorted by {STR_VAR_1}!");
 static const u8 *const sSortTypeStrings[] =
 {
     [SORT_ALPHABETICALLY] = COMPOUND_STRING("name"),
@@ -2578,7 +2578,7 @@ static void AddBagSortSubMenu(void)
         break;
     }
 
-    StringExpandPlaceholders(gStringVar4, sText_SortItemsHow);
+    StringExpandPlaceholders(gStringVar4, gKItemText_SortItemsHow);
     PrintPrompt(gStringVar4);
 
     OpenActions();
@@ -2635,7 +2635,7 @@ static void SortBagItems(u8 taskId)
     ScheduleBgCopyTilemapToVram(0);
 
     StringCopy(gStringVar1, sSortTypeStrings[tSortType]);
-    StringExpandPlaceholders(gStringVar4, sText_ItemsSorted);
+    StringExpandPlaceholders(gStringVar4, gKItemText_ItemsSorted);
     DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, Task_SortFinish);
 }
 

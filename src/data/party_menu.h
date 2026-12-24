@@ -52,7 +52,7 @@ static const struct BgTemplate sPartyMenuBgTemplates[] =
             24, 40, 72, 16, /* Max HP (the same) */                 \
             KPARTY_GAUGE_X, KPARTY_GAUGE_Y, KPARTY_GAUGE_W, 3 /* HP bar */ \
         },                                                          \
-        6, 33, 84, 16       /* Description text (e.g. NO USE) */    \
+        42, 38, 50, 16      /* Description text (e.g. NO USE) */    \
     }
 
 static const struct PartyMenuBoxInfoRects sPartyBoxInfoRects[] =

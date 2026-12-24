@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "berry.h"
 #include "event_data.h"
 #include "event_object_movement.h"
@@ -2822,7 +2823,7 @@ void ObjectEventInteractionApplyMulch(void)
     u8 mulch = ITEM_TO_MULCH(gSpecialVar_ItemId);
 
     gSaveBlock1Ptr->berryTrees[GetObjectEventBerryTreeId(gSelectedObjectEvent)].mulch = mulch;
-    StringExpandPlaceholders(gStringVar1, gItemsInfo[gSpecialVar_ItemId].name);
+    StringExpandPlaceholders(gStringVar1, GetItemName(gSpecialVar_ItemId));
 }
 
 void ObjectEventInteractionPickBerryTree(void)

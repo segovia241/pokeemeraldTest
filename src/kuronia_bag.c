@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_bag.h"
+#include "kuronia_dex.h"
 #include "kuronia_gfx.h"
 #include "bg.h"
 #include "gpu_regs.h"
@@ -307,19 +308,14 @@ void KBag_DrawItem(u8 windowId, const u8 *name, u16 count)
 }
 
 // What the item does, or what the bag asks: a window of 12x8 tiles at tile (0, 10), so (0, 80) on the screen.
-// The texts were written for a wider box, so the widest of the small fonts in which every line fits is used.
+// The widest of the small fonts in which it all fits is used.
 void KBag_PrintDescription(u8 windowId, const u8 *text, bool8 bright)
 {
-    static const u8 sFonts[] = { FONT_SMALL, FONT_SMALL_NARROW, FONT_SMALL_NARROWER };
-    u32 i;
+    u8 colors[3] = { C_NONE, bright ? C_INK : C_SOFT, C_NONE };
+    u32 font = KuroniaFitText(gStringVar3, text, gKuroniaFontsSmall, 78, 62, 11);
 
-    for (i = 0; i < ARRAY_COUNT(sFonts) - 1; i++)
-    {
-        if (GetStringWidth(sFonts[i], text, 0) <= 78)
-            break;
-    }
     FillWindowPixelBuffer(windowId, PIXEL_FILL(C_NONE));
-    Print(windowId, sFonts[i], 11, 0, bright ? C_INK : C_SOFT, text);
+    AddTextPrinterParameterized4(windowId, font, 11, 0, 0, 11 - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), colors, TEXT_SKIP_DRAW, gStringVar3);
     CopyWindowToVram(windowId, COPYWIN_GFX);
 }
 

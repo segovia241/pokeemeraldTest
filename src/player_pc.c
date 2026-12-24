@@ -8,6 +8,7 @@
 #include "field_weather.h"
 #include "international_string_util.h"
 #include "item.h"
+#include "kuronia_dex.h"
 #include "item_icon.h"
 #include "item_menu.h"
 #include "constants/items.h"
@@ -1067,7 +1068,12 @@ static void ItemStorage_PrintDescription(s32 id)
         description = gText_GoBackPrevMenu;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, description, 0, 1, 0, NULL);
+    {
+        static const u8 sColors[] = {TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
+        u32 font = KuroniaFitText(gStringVar4, description, gKuroniaFontsNormal, WindowWidthPx(windowId), WindowHeightPx(windowId), 16);
+
+        AddTextPrinterParameterized4(windowId, font, 0, 1, 0, 16 - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), sColors, 0, gStringVar4);
+    }
 }
 
 static void ItemStorage_AddScrollIndicator(void)

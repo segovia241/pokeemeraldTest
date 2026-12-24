@@ -2117,3 +2117,127 @@ en la Mochila.
 ¡Es demasiado\n
 importante para\n
 tirarlo!
+
+# --- Usar objetos y mochila
+[gText_DadsAdvice]
+Consejo de papá…\n
+¡{PLAYER}, hay un momento y un lugar\l
+para cada cosa!{PAUSE_UNTIL_PRESS}
+[gText_ExpShareOff]
+El Repartir Experiencia se apagó.{PAUSE_UNTIL_PRESS}
+[gText_ExpShareOn]
+El Repartir Experiencia se encendió.{PAUSE_UNTIL_PRESS}
+[gText_PlayerUsedVar2]
+{PLAYER} usó:\n
+{STR_VAR_2}.{PAUSE_UNTIL_PRESS}
+[gText_RepelEffectsLingered]
+Aún dura el efecto del\n
+Repelente anterior.{PAUSE_UNTIL_PRESS}
+[gText_LureEffectsLingered]
+Aún dura el efecto del\n
+Cebo anterior.{PAUSE_UNTIL_PRESS}
+[gText_BoxFull]
+La Caja está llena.{PAUSE_UNTIL_PRESS}
+[gKUseText_CantDismountBike]
+Aquí no puedes bajarte de la bici.{PAUSE_UNTIL_PRESS}
+[gKUseText_ItemFinderNearby]
+¿Eh?\n
+¡El Zahorí responde!\p
+¡Hay un objeto enterrado por aquí!{PAUSE_UNTIL_PRESS}
+[gKUseText_ItemFinderOnTop]
+¡Oh!\n
+¡El Zahorí se agita sin parar!{PAUSE_UNTIL_PRESS}
+[gKUseText_ItemFinderNothing]
+… … … …¡Nada!\n
+No responde.{PAUSE_UNTIL_PRESS}
+[gKUseText_CoinCase]
+Tus Fichas:\n
+{STR_VAR_1}{PAUSE_UNTIL_PRESS}
+[gKUseText_PowderQty]
+Polvo: {STR_VAR_1}{PAUSE_UNTIL_PRESS}
+[gKUseText_BootedUpTM]
+Encendiste una MT.
+[gKUseText_BootedUpHM]
+Encendiste una MO.
+[gKUseText_TMHMContainedVar1]
+Contiene:\n
+{STR_VAR_1}.\p
+¿Le enseñas {STR_VAR_1}\n
+a un Pokémon?
+[gKUseText_UsedVar2WildLured]
+{PLAYER} usó:\n
+{STR_VAR_2}.\p
+Atraerá a los Pokémon salvajes.{PAUSE_UNTIL_PRESS}
+[gKUseText_UsedVar2WildRepelled]
+{PLAYER} usó:\n
+{STR_VAR_2}.\p
+Alejará a los Pokémon salvajes.{PAUSE_UNTIL_PRESS}
+[gKUseText_PlayedPokeFluteCatchy]
+Tocaste la Poké Flauta.\p
+¡Qué melodía tan pegadiza!{PAUSE_UNTIL_PRESS}
+[gKUseText_PlayedPokeFlute]
+Tocaste la Poké Flauta.
+[gKUseText_PokeFluteAwakenedMon]
+La Poké Flauta despertó a los\n
+Pokémon dormidos.{PAUSE_UNTIL_PRESS}
+[gKUseText_CantThrowPokeBall_TwoMons]
+¡No puedes lanzar la Ball!\n
+¡Hay dos Pokémon!\p
+[gKUseText_CantThrowPokeBall_SemiInvulnerable]
+¡No puedes lanzar la Ball!\n
+¡No se ve a ningún Pokémon!\p
+[gKUseText_CantThrowPokeBall_Disabled]
+¡Ahora no puedes usar\n
+Poké Balls!\p
+[gText_ReturnToVar1]
+Volver\n
+{STR_VAR_1}.
+[gText_TheField]
+al mapa
+[gText_TheBattle]
+al combate
+[gText_ThePokemonList]
+al equipo
+[gText_TheShop]
+a la tienda
+[gText_ThePC]
+al PC
+[gText_CantWriteMail]
+Aquí no puedes\n
+escribir cartas.
+[gText_Var1CantBeHeld]
+No se puede llevar: {STR_VAR_1}.
+[gText_CantBuyKeyItem]
+¿{STR_VAR_2}? Oh, no.\n
+Eso no puedo comprarlo.{PAUSE_UNTIL_PRESS}
+[gText_HowManyToSell]
+¿{STR_VAR_2}?\n
+¿Cuántas unidades quieres vender?
+[gText_ICanPayVar1]
+Puedo pagarte {STR_VAR_1}¥.\n
+¿Te parece bien?
+[gText_TurnedOverVar1ForVar2]
+Entregaste {STR_VAR_2}\n
+y recibiste {STR_VAR_1}¥.
+[gKItemText_Var1CantBeHeldHere]
+Aquí no se puede llevar:\n
+{STR_VAR_1}.
+[gKItemText_DepositHowManyVar1]
+¿Cuántos guardas?\n
+{STR_VAR_1}
+[gKItemText_DepositedVar2Var1s]
+Guardaste {STR_VAR_2}:\n
+{STR_VAR_1}.
+[gKItemText_NoRoomForItems]
+No queda sitio\n
+para guardar.
+[gKItemText_CantStoreImportantItems]
+¡Los objetos clave\n
+no se guardan en\n
+el PC!
+[gKItemText_NothingToSort]
+¡No hay nada que ordenar!
+[gKItemText_SortItemsHow]
+¿Cómo los ordenas?
+[gKItemText_ItemsSorted]
+¡Ordenados por {STR_VAR_1}!

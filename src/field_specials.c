@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "debug.h"
 #include "malloc.h"
 #include "battle.h"
@@ -4697,7 +4698,7 @@ bool8 CapeBrinkGetMoveToTeachLeadPokemon(void)
         return FALSE;
     }
 
-    StringCopy(gStringVar2, gMovesInfo[moveId].name);
+    StringCopy(gStringVar2, GetMoveName(moveId));
     if (FlagGet(tutorFlag) == TRUE)
         return FALSE;
 

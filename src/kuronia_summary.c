@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "kuronia_summary.h"
 #include "kuronia_gfx.h"
 #include "kuronia_lang.h"
@@ -854,6 +855,15 @@ static void Row(s32 y, const u8 *label, const u8 *value, u32 color)
     }
 }
 
+// White words in as many lines as there is room for.
+static void PrintFitted(s32 x, s32 y, s32 width, s32 height, const u8 *text)
+{
+    static const u8 sColors[] = {TEXT_COLOR_TRANSPARENT, C_WHITE, C_DARK};
+    u32 font = KuroniaFitText(gStringVar4, text, gKuroniaFontsSmall, width, height, 12);
+
+    AddTextPrinterParameterized4(WIN_LEFT, font, x, y, 0, 12 - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), sColors, TEXT_SKIP_DRAW, gStringVar4);
+}
+
 // Its description under the ability's name, in the two lines there are.
 static void DrawAbility(s32 y)
 {
@@ -861,10 +871,8 @@ static void DrawAbility(s32 y)
 
     Card(WIN_LEFT, 4, y, 142, 40, 13);
     Print(WIN_LEFT, 10, y - 1, C_LABEL, gKSummaryText_Ability);
-    PrintRight(WIN_LEFT, 140, y - 1, C_WHITE, gAbilitiesInfo[ability].name);
-    StringCopy(gStringVar4, gAbilitiesInfo[ability].description);
-    BreakStringAutomatic(gStringVar4, 132, 2, FONT_SMALL, HIDE_SCROLL_PROMPT);
-    Print(WIN_LEFT, 9, y + 13, C_WHITE, gStringVar4);
+    PrintRight(WIN_LEFT, 140, y - 1, C_WHITE, GetAbilityName(ability));
+    PrintFitted(9, y + 13, 132, 26, GetAbilityDescription(ability));
 }
 
 // What it holds: the item's own picture, nothing behind it.
@@ -1117,7 +1125,7 @@ static void DrawMoveDetail(void)
     Print(WIN_LEFT, 70, y + 1, C_WHITE, GetMovePower(move) > 1 ? Number(GetMovePower(move)) : sDashes);
     Print(WIN_LEFT, 94, y + 1, C_LABEL, gKSummaryText_Accuracy);
     PrintRight(WIN_LEFT, 141, y + 1, C_WHITE, GetMoveAccuracy(move) != 0 ? Number(GetMoveAccuracy(move)) : sDashes);
-    Print(WIN_LEFT, 9, y + 15, C_WHITE, GetMoveDescription(move));
+    PrintFitted(9, y + 15, 134, height - 16, GetMoveDescription(move));
 }
 
 static void DrawMoves(void)

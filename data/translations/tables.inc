@@ -706,6 +706,50 @@ KTr_es_Start:
 	.4byte gKPcText_WithdrawXItems, KTr_es_698
 	.4byte gKPcText_NoRoomInBag, KTr_es_699
 	.4byte gKPcText_TooImportantToToss, KTr_es_700
+	.4byte gText_DadsAdvice, KTr_es_701
+	.4byte gText_ExpShareOff, KTr_es_702
+	.4byte gText_ExpShareOn, KTr_es_703
+	.4byte gText_PlayerUsedVar2, KTr_es_704
+	.4byte gText_RepelEffectsLingered, KTr_es_705
+	.4byte gText_LureEffectsLingered, KTr_es_706
+	.4byte gText_BoxFull, KTr_es_707
+	.4byte gKUseText_CantDismountBike, KTr_es_708
+	.4byte gKUseText_ItemFinderNearby, KTr_es_709
+	.4byte gKUseText_ItemFinderOnTop, KTr_es_710
+	.4byte gKUseText_ItemFinderNothing, KTr_es_711
+	.4byte gKUseText_CoinCase, KTr_es_712
+	.4byte gKUseText_PowderQty, KTr_es_713
+	.4byte gKUseText_BootedUpTM, KTr_es_714
+	.4byte gKUseText_BootedUpHM, KTr_es_715
+	.4byte gKUseText_TMHMContainedVar1, KTr_es_716
+	.4byte gKUseText_UsedVar2WildLured, KTr_es_717
+	.4byte gKUseText_UsedVar2WildRepelled, KTr_es_718
+	.4byte gKUseText_PlayedPokeFluteCatchy, KTr_es_719
+	.4byte gKUseText_PlayedPokeFlute, KTr_es_720
+	.4byte gKUseText_PokeFluteAwakenedMon, KTr_es_721
+	.4byte gKUseText_CantThrowPokeBall_TwoMons, KTr_es_722
+	.4byte gKUseText_CantThrowPokeBall_SemiInvulnerable, KTr_es_723
+	.4byte gKUseText_CantThrowPokeBall_Disabled, KTr_es_724
+	.4byte gText_ReturnToVar1, KTr_es_725
+	.4byte gText_TheField, KTr_es_726
+	.4byte gText_TheBattle, KTr_es_727
+	.4byte gText_ThePokemonList, KTr_es_728
+	.4byte gText_TheShop, KTr_es_729
+	.4byte gText_ThePC, KTr_es_730
+	.4byte gText_CantWriteMail, KTr_es_731
+	.4byte gText_Var1CantBeHeld, KTr_es_732
+	.4byte gText_CantBuyKeyItem, KTr_es_733
+	.4byte gText_HowManyToSell, KTr_es_734
+	.4byte gText_ICanPayVar1, KTr_es_735
+	.4byte gText_TurnedOverVar1ForVar2, KTr_es_736
+	.4byte gKItemText_Var1CantBeHeldHere, KTr_es_737
+	.4byte gKItemText_DepositHowManyVar1, KTr_es_738
+	.4byte gKItemText_DepositedVar2Var1s, KTr_es_739
+	.4byte gKItemText_NoRoomForItems, KTr_es_740
+	.4byte gKItemText_CantStoreImportantItems, KTr_es_741
+	.4byte gKItemText_NothingToSort, KTr_es_742
+	.4byte gKItemText_SortItemsHow, KTr_es_743
+	.4byte gKItemText_ItemsSorted, KTr_es_744
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2115,4 +2159,92 @@ KTr_es_699: @ gKPcText_NoRoomInBag
 	.string "No queda sitio\nen la Mochila.$"
 KTr_es_700: @ gKPcText_TooImportantToToss
 	.string "¡Es demasiado\nimportante para\ntirarlo!$"
+KTr_es_701: @ gText_DadsAdvice
+	.string "Consejo de papá…\n¡{PLAYER}, hay un momento y un lugar\lpara cada cosa!{PAUSE_UNTIL_PRESS}$"
+KTr_es_702: @ gText_ExpShareOff
+	.string "El Repartir Experiencia se apagó.{PAUSE_UNTIL_PRESS}$"
+KTr_es_703: @ gText_ExpShareOn
+	.string "El Repartir Experiencia se encendió.{PAUSE_UNTIL_PRESS}$"
+KTr_es_704: @ gText_PlayerUsedVar2
+	.string "{PLAYER} usó:\n{STR_VAR_2}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_705: @ gText_RepelEffectsLingered
+	.string "Aún dura el efecto del\nRepelente anterior.{PAUSE_UNTIL_PRESS}$"
+KTr_es_706: @ gText_LureEffectsLingered
+	.string "Aún dura el efecto del\nCebo anterior.{PAUSE_UNTIL_PRESS}$"
+KTr_es_707: @ gText_BoxFull
+	.string "La Caja está llena.{PAUSE_UNTIL_PRESS}$"
+KTr_es_708: @ gKUseText_CantDismountBike
+	.string "Aquí no puedes bajarte de la bici.{PAUSE_UNTIL_PRESS}$"
+KTr_es_709: @ gKUseText_ItemFinderNearby
+	.string "¿Eh?\n¡El Zahorí responde!\p¡Hay un objeto enterrado por aquí!{PAUSE_UNTIL_PRESS}$"
+KTr_es_710: @ gKUseText_ItemFinderOnTop
+	.string "¡Oh!\n¡El Zahorí se agita sin parar!{PAUSE_UNTIL_PRESS}$"
+KTr_es_711: @ gKUseText_ItemFinderNothing
+	.string "… … … …¡Nada!\nNo responde.{PAUSE_UNTIL_PRESS}$"
+KTr_es_712: @ gKUseText_CoinCase
+	.string "Tus Fichas:\n{STR_VAR_1}{PAUSE_UNTIL_PRESS}$"
+KTr_es_713: @ gKUseText_PowderQty
+	.string "Polvo: {STR_VAR_1}{PAUSE_UNTIL_PRESS}$"
+KTr_es_714: @ gKUseText_BootedUpTM
+	.string "Encendiste una MT.$"
+KTr_es_715: @ gKUseText_BootedUpHM
+	.string "Encendiste una MO.$"
+KTr_es_716: @ gKUseText_TMHMContainedVar1
+	.string "Contiene:\n{STR_VAR_1}.\p¿Le enseñas {STR_VAR_1}\na un Pokémon?$"
+KTr_es_717: @ gKUseText_UsedVar2WildLured
+	.string "{PLAYER} usó:\n{STR_VAR_2}.\pAtraerá a los Pokémon salvajes.{PAUSE_UNTIL_PRESS}$"
+KTr_es_718: @ gKUseText_UsedVar2WildRepelled
+	.string "{PLAYER} usó:\n{STR_VAR_2}.\pAlejará a los Pokémon salvajes.{PAUSE_UNTIL_PRESS}$"
+KTr_es_719: @ gKUseText_PlayedPokeFluteCatchy
+	.string "Tocaste la Poké Flauta.\p¡Qué melodía tan pegadiza!{PAUSE_UNTIL_PRESS}$"
+KTr_es_720: @ gKUseText_PlayedPokeFlute
+	.string "Tocaste la Poké Flauta.$"
+KTr_es_721: @ gKUseText_PokeFluteAwakenedMon
+	.string "La Poké Flauta despertó a los\nPokémon dormidos.{PAUSE_UNTIL_PRESS}$"
+KTr_es_722: @ gKUseText_CantThrowPokeBall_TwoMons
+	.string "¡No puedes lanzar la Ball!\n¡Hay dos Pokémon!\p$"
+KTr_es_723: @ gKUseText_CantThrowPokeBall_SemiInvulnerable
+	.string "¡No puedes lanzar la Ball!\n¡No se ve a ningún Pokémon!\p$"
+KTr_es_724: @ gKUseText_CantThrowPokeBall_Disabled
+	.string "¡Ahora no puedes usar\nPoké Balls!\p$"
+KTr_es_725: @ gText_ReturnToVar1
+	.string "Volver\n{STR_VAR_1}.$"
+KTr_es_726: @ gText_TheField
+	.string "al mapa$"
+KTr_es_727: @ gText_TheBattle
+	.string "al combate$"
+KTr_es_728: @ gText_ThePokemonList
+	.string "al equipo$"
+KTr_es_729: @ gText_TheShop
+	.string "a la tienda$"
+KTr_es_730: @ gText_ThePC
+	.string "al PC$"
+KTr_es_731: @ gText_CantWriteMail
+	.string "Aquí no puedes\nescribir cartas.$"
+KTr_es_732: @ gText_Var1CantBeHeld
+	.string "No se puede llevar: {STR_VAR_1}.$"
+KTr_es_733: @ gText_CantBuyKeyItem
+	.string "¿{STR_VAR_2}? Oh, no.\nEso no puedo comprarlo.{PAUSE_UNTIL_PRESS}$"
+KTr_es_734: @ gText_HowManyToSell
+	.string "¿{STR_VAR_2}?\n¿Cuántas unidades quieres vender?$"
+KTr_es_735: @ gText_ICanPayVar1
+	.string "Puedo pagarte {STR_VAR_1}¥.\n¿Te parece bien?$"
+KTr_es_736: @ gText_TurnedOverVar1ForVar2
+	.string "Entregaste {STR_VAR_2}\ny recibiste {STR_VAR_1}¥.$"
+KTr_es_737: @ gKItemText_Var1CantBeHeldHere
+	.string "Aquí no se puede llevar:\n{STR_VAR_1}.$"
+KTr_es_738: @ gKItemText_DepositHowManyVar1
+	.string "¿Cuántos guardas?\n{STR_VAR_1}$"
+KTr_es_739: @ gKItemText_DepositedVar2Var1s
+	.string "Guardaste {STR_VAR_2}:\n{STR_VAR_1}.$"
+KTr_es_740: @ gKItemText_NoRoomForItems
+	.string "No queda sitio\npara guardar.$"
+KTr_es_741: @ gKItemText_CantStoreImportantItems
+	.string "¡Los objetos clave\nno se guardan en\nel PC!$"
+KTr_es_742: @ gKItemText_NothingToSort
+	.string "¡No hay nada que ordenar!$"
+KTr_es_743: @ gKItemText_SortItemsHow
+	.string "¿Cómo los ordenas?$"
+KTr_es_744: @ gKItemText_ItemsSorted
+	.string "¡Ordenados por {STR_VAR_1}!$"
 

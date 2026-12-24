@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex.h"
 #include "battle_info.h"
 #include "battle.h"
 #include "battle_controllers.h"
@@ -1825,7 +1826,7 @@ static void PrintAbilityText(struct PrintText text, enum BattlerId battler)
     PrintTextOnWindow(&text);
 
     enum Ability ability = gBattleMons[battler].ability;
-    const u8 *string = (ability != ABILITY_NONE) ? gAbilitiesInfo[ability].name : COMPOUND_STRING("None");
+    const u8 *string = (ability != ABILITY_NONE) ? GetAbilityName(ability) : COMPOUND_STRING("None");
 
     text.font = GetFontIdToFit(string, FONT_SMALL, 0, MAX_VALUE_WIDTH);
     text.top = 66;

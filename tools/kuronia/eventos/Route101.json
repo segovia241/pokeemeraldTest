@@ -4,43 +4,43 @@
   "Abedul en apuros": [13, 18],
   "mochila": [14, 19],
   "Zigzagoon que persigue": [13, 17],
-  "Abedul de paseo": [17, 9],
+  "Abedul de paseo": [17, 7],
   "chico del lago": [20, 17],
   "Taillow 1": [14, 11],
-  "Taillow 2": [21, 4],
-  "Wurmple": [25, 16],
-  "Lotad": [22, 13],
+  "Taillow 2": [21, 5],
+  "Wurmple": [21, 12],
+  "Lotad": [25, 15],
   "Zigzagoon": [10, 14],
-  "Poochyena": [23, 20]
+  "Poochyena": [22, 20]
  },
  "puertas": {},
  "disparadores": {
   "rescate 0": [15, 24],
   "rescate 1": [16, 24],
-  "no salir al sur 2": [14, 23],
-  "no salir al sur 3": [15, 23],
-  "no salir al sur 4": [16, 23],
-  "no salir al sur 5": [17, 23],
-  "no salir al norte 6": [9, 18],
-  "no salir al norte 7": [10, 18],
-  "no salir al norte 8": [11, 18],
-  "no salir al norte 9": [12, 18],
-  "no salir al norte 10": [13, 18],
-  "no salir al norte 11": [14, 18],
-  "no salir al norte 12": [15, 18],
-  "no salir al norte 13": [16, 18],
-  "no salir al norte 14": [17, 18],
-  "no salir al norte 15": [18, 18],
-  "no salir al norte 16": [19, 18],
-  "no salir al norte 17": [20, 18],
-  "no salir al norte 18": [21, 18],
-  "no salir al norte 19": [22, 18],
-  "no salir al norte 20": [23, 18],
-  "no salir al norte 21": [25, 18]
+  "rescate 2": [14, 24],
+  "rescate 3": [13, 24],
+  "rescate 4": [17, 24],
+  "rescate 5": [21, 24],
+  "no salir al sur 6": [13, 25],
+  "no salir al sur 7": [14, 25],
+  "no salir al sur 8": [15, 25],
+  "no salir al sur 9": [16, 25],
+  "no salir al sur 10": [17, 25],
+  "no salir al sur 11": [21, 25],
+  "no salir al norte 12": [10, 18],
+  "no salir al norte 13": [11, 18],
+  "no salir al norte 14": [12, 18],
+  "no salir al norte 15": [13, 18],
+  "no salir al norte 16": [14, 18],
+  "no salir al norte 17": [15, 18],
+  "no salir al norte 18": [16, 18],
+  "no salir al norte 19": [17, 18],
+  "no salir al norte 20": [18, 18],
+  "no salir al norte 21": [19, 18]
  },
  "letreros": {
   "ruta": [16, 6],
-  "consejos": [12, 17]
+  "consejos": [12, 16]
  },
  "guion": [
   {
@@ -59,7 +59,7 @@
    "en": [12, 20]
   }
  ],
- "repisa": [16, 14],
+ "repisa": [20, 14],
  "rescate": {
   "claro": [
    [10, 18],
@@ -74,7 +74,7 @@
   [16, 27]
  ],
  "union norte": [
-  [18, 0],
-  [19, 0]
+  [17, 0],
+  [18, 0]
  ]
 }

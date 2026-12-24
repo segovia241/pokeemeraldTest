@@ -570,3 +570,12 @@ Los árboles de Magiscarf quedan para los mapas de estaciones. Un color o una pi
 
 Bocetos: `littleroot_v3_sketch_9.py` y `route101_v7_sketch_2.py`; hoja `ruta101_villa_raiz_unidas.png`. Un muro que entra en el bosque se pierde en él, y los
 trozos de muro sueltos entre árboles se borran.
+
+## 27. Los cinco mapas en la ROM con dos tonos de árbol (24 dic 2026)
+
+Dibujo de los árboles de la Ruta 102, un tono claro y otro verde profundo. Aprobado: «el 1, aplica a rom». Captura: `mundo_dos_tonos_en_rom.png`.
+
+- Dos tonos que se parecen no sirven: a la primera los vio iguales. El segundo tiene que ser bastante más oscuro.
+- La Ruta 101 y Villa Raíz tienen entradas anchas (4 casillas): cada casilla lleva su disparador y la escena lleva primero al jugador al centro.
+- Quien pisa la hierba nueva mueve una mata de esa misma hierba (`tall_grass_effect.py`).
+- Al reducir colores, los que hacen la textura (los tres del césped, los dos del camino) van juntos en una paleta, o el suelo sale liso.

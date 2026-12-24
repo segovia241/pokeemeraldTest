@@ -270,6 +270,24 @@ const u16 gMetatileAttributes_KuroniaOldale[] = INCBIN_U16("data/tilesets/primar
 const u16 gMetatiles_KuroniaOldaleSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaOldaleSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale/metatile_attributes.bin");
 
+const u16 gMetatiles_KuroniaOldaleNorth[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_north/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleNorth[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_north/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleNorthSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_north/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleNorthSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_north/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleSouth[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_south/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleSouth[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_south/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleSouthSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_south/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleSouthSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_south/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleGate[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_gate/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleGate[] = INCBIN_U16("data/tilesets/primary/kuronia_oldale_gate/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaOldaleGateSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_gate/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaOldaleGateSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_oldale_gate/metatile_attributes.bin");
+
 const u16 gMetatiles_KuroniaLittleroot[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaLittleroot[] = INCBIN_U16("data/tilesets/primary/kuronia_littleroot/metatile_attributes.bin");
 

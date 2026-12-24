@@ -21,6 +21,8 @@
 
 extern const struct SpritePalette gSpritePalette_TallGrassBw2;
 extern const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassBw2;
+extern const struct SpritePalette gSpritePalette_TallGrassLight;
+extern const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassLight;
 
 #define OBJ_EVENT_PAL_TAG_NONE 0x11FF // duplicate of define in event_object_movement.c
 #define PAL_TAG_REFLECTION_OFFSET 0x0800 // reflection tag value is paletteTag + 0x0800
@@ -442,7 +444,7 @@ u32 FldEff_TallGrass(void)
     s16 y = gFieldEffectArguments[1];
     const struct SpriteTemplate *template = gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS];
 
-    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101
+    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral
      || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute102
      || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute103)
     {
@@ -451,6 +453,15 @@ u32 FldEff_TallGrass(void)
         {
             LoadSpritePalette(&gSpritePalette_TallGrassBw2);
             UpdateSpritePaletteWithWeather(IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2), FALSE);
+        }
+    }
+    else if (gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101 || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaLittleroot)
+    {
+        template = &gFieldEffectObjectTemplate_TallGrassLight;
+        if (IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_LIGHT) == 0xFF)
+        {
+            LoadSpritePalette(&gSpritePalette_TallGrassLight);
+            UpdateSpritePaletteWithWeather(IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_LIGHT), FALSE);
         }
     }
     SetSpritePosToOffsetMapCoords(&x, &y, 8, 8);

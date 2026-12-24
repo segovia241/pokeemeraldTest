@@ -357,7 +357,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
 #if !IS_FRLG
     {
         .metatileNum = METATILE_KuroniaOldale_Door_HouseRed,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleNorth,
         .sound = DOOR_SOUND_NORMAL,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleHouseRed,
@@ -365,7 +365,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_HouseBlue,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleSouth,
         .sound = DOOR_SOUND_NORMAL,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleHouseBlue,
@@ -373,7 +373,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_Center,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleSouth,
         .sound = DOOR_SOUND_SLIDING,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleCenter,
@@ -381,7 +381,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_Mart,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleNorth,
         .sound = DOOR_SOUND_SLIDING,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleMart,

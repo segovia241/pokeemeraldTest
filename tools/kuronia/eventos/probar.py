@@ -35,14 +35,19 @@ def costura(m0, xy, d, m1):
     """after crossing, tiles and palettes are what the map loads by itself"""
     leer = lambda: (bytes(G.e.emu_r8(0x06000000 + i) for i in range(0x8000)), [G.e.emu_r16(0x05000000 + 2 * i) for i in range(13 * 16)])
     pon(m0, *xy); cruza(d, m1); G.run(200); p = G.donde()[1]; a = leer(); pon(m1, *p); G.run(200); b = leer()
-    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale', 'Route103': 'route103', 'Route102': 'route102'}[m1]; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
+    parte = '' if m1 != 'OldaleTown' else '_north' if p[1] <= 15 else '' if p[1] <= 20 else '_south' if p[1] <= 27 else '_gate'      # Oldale's four parts
+    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale', 'Route103': 'route103', 'Route102': 'route102'}[m1] + parte; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
     t = {i // 32 for i in range(0x8000) if a[0][i] != b[0][i]} & usa; q = [i for i in range(208) if i % 16 and max(abs((a[1][i] >> k & 31) - (b[1][i] >> k & 31)) for k in (0, 5, 10)) > 2]
     if len(t) > 45 or q: raise Fallo(f'{len(t)} tiles distintos {sorted(t)[:8]}, colores {q[:8]}')
+def distintos(a, b):
+    """pixels that are not the same, nor the same under the shadow of a cloud: those drift"""
+    a, b = a.astype(float) + 4, b.astype(float) + 4; q = a / b; k = q.mean(-1, keepdims=True)
+    return (np.abs(a - b).max(-1) > 24) & ((np.abs(q / k - 1).max(-1) > .13) | (k[..., 0] < .6) | (k[..., 0] > 1.67))
 def vista(m0, xy, d, m1):
     """a few steps past the seam, the tilemaps on screen are the ones drawn on arrival by warp"""
     for n in (0, 2, 4):
         pon(m0, *xy, fs={0x4000: 0}); cruza(d, m1); [G.paso(d) for _ in range(n)]; G.run(240); p = G.donde()[1]; a = G.foto(); pon(m1, *p); G.run(240); b = G.foto()
-        a, b = (np.asarray(i.convert('RGB')).astype(int) for i in (a, b)); dif = (np.abs(a - b).max(-1) > 24); dif[56:112, 88:152] = 0
+        a, b = (np.asarray(i.convert('RGB')).astype(int) for i in (a, b)); dif = distintos(a, b); dif[56:112, 88:152] = 0
         if dif.mean() > .06: raise Fallo(f'{n} pasos tras la union la pantalla difiere {dif.mean():.0%}')
 def cambia_mapa(d, m, n=3):
     a = G.donde()[0]
@@ -79,6 +84,12 @@ def camion(chica):
 def gemela(i):
     pon('Route101', *SUR[i], 0, 0, 0); cruza('D', 'LittlerootTown'); c = tuple(E['disparadores'][('gemela izq', 'gemela der')[i]]); ir((c[0], c[1] - 1)); a = G.objeto(GEMELA); G.paso('D'); G.habla(); G.run(20)
     es(G.donde()[1], (c[0], c[1] + 1), 'empujado a'); es(G.objeto(GEMELA), a, 'la gemela vuelve')
+def gemela_lejos(i):
+    """from the outer cells of the way out the player is drawn to the middle first"""
+    pon('Route101', *SUR[i], 0, 0, 0); cruza('D', 'LittlerootTown'); c = tuple(E['disparadores'][('gemela lejos izq', 'gemela lejos der')[i]]); ir((c[0], c[1] - 1)); a = G.objeto(GEMELA); G.paso('D'); G.habla(); G.run(20)
+    es(G.donde()[1], (c[0] + (1, -1)[i], c[1] + 1), 'empujado a'); es(G.objeto(GEMELA), a, 'la gemela vuelve')
+def ayuda_lejos(i):
+    pon('Route101', *SUR[i], 0, 1, 0); cruza('D', 'LittlerootTown'); c = E['disparadores'][('gemela pide ayuda izq', 'gemela pide ayuda der')[i]]; ir((c[0], c[1] - 1)); G.paso('D'); G.habla(); es(G.var(PUEBLO), 2, 'estado')
 def ayuda():
     pon('Route101', *SUR[1], 0, 1, 0); cruza('D', 'LittlerootTown'); c = E['disparadores']['gemela pide ayuda']; ir((c[0], c[1] - 1)); G.paso('D'); G.habla(); es(G.var(PUEBLO), 2, 'estado')
 def puerta(k, dentro):
@@ -86,7 +97,8 @@ def puerta(k, dentro):
 def norte(i):
     x, y = E['union norte'][i]; pon('LittlerootTown', x, y); cruza('U', 'Route101'); es(list(G.donde()[1]), SUR[i], 'sale a'); cruza('D', 'LittlerootTown'); es(G.donde()[1], (x, y), 'vuelve a')
 def letrero(k):
-    x, y = E['letreros'][k]; pon('LittlerootTown', x, y + 1); G.run(4, K['U']); G.run(20); G.run(3, K['A']); G.run(10)
+    x, y = E['letreros'][k]; (a, b), d = next(((x - a, y - b), d) for d, (a, b) in VEC.items() if (x - a, y - b) in L.libre)
+    pon('LittlerootTown', a, b); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
     if G.libre(): raise Fallo('no dice nada')
     G.habla()
 def mama_en_puerta(chica):
@@ -107,7 +119,7 @@ def rescate(i, chica):
             m = G.objeto(k)
             if m and m[0] not in R1.libre: malas.add((k, m[0]))
     G.habla(6000, mira); es(malas, set(), 'pisan'); es(G.var(R101), 2, 'estado'); es([list(G.objeto(k)[0]) for k in (ABEDUL, ZIG)], [z['Abedul acaba en'], z['Zigzagoon acaba en']], 'acaban en'); es(G.donde()[1], (SUR[i][0], R1.E['disparadores'][f'rescate {i}'][1] - 4), 'jugador')
-    for d, n, v in (('D', 3, -1), ('U', 9, 1)):                      # nobody leaves before helping
+    for d, n, v in (('D', 7, -1), ('U', 9, 1)):                      # nobody leaves before helping
         for _ in range(n):
             p = G.donde()[1]; G.paso(d)
             if not G.libre(): G.habla(); break
@@ -119,6 +131,30 @@ def rescate(i, chica):
         if G.donde()[0] == mapa('LittlerootTown_ProfessorBirchsLab'): break
     else: raise Fallo('no termina el rescate')
     es(G.var(R101), 3, 'estado')
+def rescate_lejos(i, x1):
+    """the other cells of the entrance start the same scene, from the way in the middle"""
+    x, y = R1.E['disparadores'][f'rescate {i}']; pon('Route101', x, y + 1, 0, 2, 0, {R101: 1, INTRO: 7}, {0x860: 0, 0x2D0: 0, 0x2EE: 0, 0x2BC: 0, 0x381: 1, 0x3DF: 1}); G.paso('U'); malas = set()
+    def mira():
+        p = G.donde()[1]
+        if p not in R1.libre: malas.add(p)
+    G.habla(6000, mira); es(malas, set(), 'pisa'); es(G.var(R101), 2, 'estado'); es(G.donde()[1], (x1, y - 4), 'jugador')
+def cerrado():
+    """while Birch waits, no cell leads out of the clearing without a trigger"""
+    t = {tuple(v) for k, v in R1.E['disparadores'].items() if k.startswith('no salir')}
+    for fin in (*SUR, *NOR, (20, 13), (10, 14)): es(R1.camino((15, 20), {tuple(fin)}, t), None, f'se escapa a {fin}')
+def tramos(baja):
+    """through Oldale from end to end: at every change of tilesets the screen is the one a warp draws"""
+    a, b = ((22, 1), (18, 32)) if baja else ((18, 32), (22, 1)); pon('OldaleTown', *a, fs={0x4000: 0}); d = 'D' if baja else 'U'
+    for y in ((16, 21, 28, 31) if baja else (26, 19, 14, 3)):
+        w = O1.camino(G.donde()[1], {(x, y) for x in range(38)} & O1.libre, {tuple(v) for v in O1.E['objetos'].values()}); assert w, y
+        for k in w: G.paso(LADO[k])
+        G.run(240); p = G.donde()[1]; es(p[1], y, 'fila'); A = np.asarray(G.foto().convert('RGB')).astype(int); G.foto().save(f'/tmp/ref/tramo_{d}{y}.png')
+        F.setdefault((baja, y), (p, A))
+    for (q, y), (p, A) in F.items():
+        if q != baja: continue
+        pon('OldaleTown', *p, fs={0x4000: 0}); G.run(240); B = np.asarray(G.foto().convert('RGB')).astype(int); dif = distintos(A, B); dif[32:112, 80:160] = 0
+        if dif.mean() > .06: raise Fallo(f'en la fila {y} la pantalla difiere {dif.mean():.0%}')
+F = {}
 def recorre(sube):
     a, b = (SUR[0], NOR[0]) if sube else (NOR[0], SUR[0]); pon('Route101', a[0], a[1], vs={REPEL: 250}); n = 0; hierba = 0
     if sube: ir(b, R1); cruza('U', 'OldaleTown')
@@ -131,6 +167,8 @@ def letrero_ruta(k):
 T = {}
 for i in (0, 1):
     for c in (0, 1): T[f'ruta 101 rescate {i} {"chica" if c else "chico"}'] = (rescate, i, c)
+for i, x1 in ((2, 14), (3, 14), (4, 16), (5, 16)): T[f'ruta 101 rescate desde otra casilla {i}'] = (rescate_lejos, i, x1)
+T['ruta 101 rescate cerrado'] = (cerrado,); T['escaso tramos hacia el sur'] = (tramos, True); T['escaso tramos hacia el norte'] = (tramos, False)
 T['ruta 101 subir'] = (recorre, True); T['ruta 101 bajar por la repisa'] = (recorre, False)
 for k in R1.E['letreros']: T['ruta 101 letrero ' + k] = (letrero_ruta, k)
 for q in E['zapatillas']['casillas']:
@@ -138,6 +176,7 @@ for q in E['zapatillas']['casillas']:
 for c in (0, 1): T[f'camion {"chica" if c else "chico"}'] = (camion, c); T[f'zapatillas en la puerta {"chica" if c else "chico"}'] = (mama_en_puerta, c)
 for i in (0, 1): T[f'gemela {i}'] = (gemela, i); T[f'salida norte {i}'] = (norte, i)
 T['gemela pide ayuda'] = (ayuda,)
+for i in (0, 1): T[f'gemela lejos {i}'] = (gemela_lejos, i); T[f'gemela pide ayuda lejos {i}'] = (ayuda_lejos, i)
 for k, d in (('casa de Aura', 'LittlerootTown_MaysHouse_1F'), ('casa de Bruno', 'LittlerootTown_BrendansHouse_1F'), ('laboratorio', 'LittlerootTown_ProfessorBirchsLab')): T['puerta ' + k] = (puerta, k, d)
 for k in E['letreros']: T['letrero ' + k] = (letrero, k)
 O1 = Mapa('OldaleTown')

@@ -6,11 +6,11 @@ static const u8 sDoorAnimPalettes_OldaleHouseRed[] = {10, 7, 1, 7, 8, 7, 8, 11};
 
 #define METATILE_KuroniaOldale_Door_HouseBlue 0x086
 static const u8 sDoorAnimTiles_OldaleHouseBlue[] = INCGFX_U8("graphics/door_anims/oldale_houseblue.png", ".4bpp");
-static const u8 sDoorAnimPalettes_OldaleHouseBlue[] = {4, 7, 1, 7, 1, 4, 4, 4};
+static const u8 sDoorAnimPalettes_OldaleHouseBlue[] = {4, 7, 12, 7, 4, 4, 4, 4};
 
 #define METATILE_KuroniaOldale_Door_Center 0x087
 static const u8 sDoorAnimTiles_OldaleCenter[] = INCGFX_U8("graphics/door_anims/oldale_center.png", ".4bpp");
-static const u8 sDoorAnimPalettes_OldaleCenter[] = {4, 4, 9, 9, 9, 1, 12, 0};
+static const u8 sDoorAnimPalettes_OldaleCenter[] = {4, 4, 9, 9, 9, 9, 12, 0};
 
 #define METATILE_KuroniaOldale_Door_Mart 0x088
 static const u8 sDoorAnimTiles_OldaleMart[] = INCGFX_U8("graphics/door_anims/oldale_mart.png", ".4bpp");

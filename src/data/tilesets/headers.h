@@ -1053,6 +1053,72 @@ const struct Tileset gTileset_KuroniaOldaleSecondary =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_KuroniaOldaleNorth =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaOldaleNorth,
+    .palettes = gTilesetPalettes_KuroniaOldaleNorth,
+    .metatiles = gMetatiles_KuroniaOldaleNorth,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleNorth,
+    .callback = InitTilesetAnim_KuroniaOldale,
+};
+
+const struct Tileset gTileset_KuroniaOldaleNorthSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaOldaleNorthSecondary,
+    .palettes = gTilesetPalettes_KuroniaOldaleNorthSecondary,
+    .metatiles = gMetatiles_KuroniaOldaleNorthSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleNorthSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaOldaleSouth =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaOldaleSouth,
+    .palettes = gTilesetPalettes_KuroniaOldaleSouth,
+    .metatiles = gMetatiles_KuroniaOldaleSouth,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleSouth,
+    .callback = InitTilesetAnim_KuroniaOldale,
+};
+
+const struct Tileset gTileset_KuroniaOldaleSouthSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaOldaleSouthSecondary,
+    .palettes = gTilesetPalettes_KuroniaOldaleSouthSecondary,
+    .metatiles = gMetatiles_KuroniaOldaleSouthSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleSouthSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaOldaleGate =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaOldaleGate,
+    .palettes = gTilesetPalettes_KuroniaOldaleGate,
+    .metatiles = gMetatiles_KuroniaOldaleGate,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleGate,
+    .callback = InitTilesetAnim_KuroniaOldale,
+};
+
+const struct Tileset gTileset_KuroniaOldaleGateSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaOldaleGateSecondary,
+    .palettes = gTilesetPalettes_KuroniaOldaleGateSecondary,
+    .metatiles = gMetatiles_KuroniaOldaleGateSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaOldaleGateSecondary,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_KuroniaLittleroot =
 {
     .isCompressed = TRUE,

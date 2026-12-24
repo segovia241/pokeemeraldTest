@@ -776,6 +776,7 @@ bool8 CameraMove(s32 x, s32 y)
     {
         gSaveBlock1Ptr->pos.x += x;
         gSaveBlock1Ptr->pos.y += y;
+        UpdateMapLayoutPart();
     }
     else
     {

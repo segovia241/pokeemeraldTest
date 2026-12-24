@@ -113,9 +113,9 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 
 | Mapa | Estado | Falta |
 |---|---|---|
-| Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
-| Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
-| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`); unido sin fundido con las Rutas 101 y 103 | Segundo piso del Centro; unión con la Ruta 102, que aún va con fundido |
+| Villa Raíz | En la ROM, rehecha (32×29, boceto 9), 982 tiles; captura `mundo_dos_tonos_en_rom.png` | — |
+| Ruta 101 | En la ROM, rehecha (35×28, `ruta101_v7`), 724 tiles, dos alturas y charca | — |
+| Pueblo Escaso | En la ROM; salida sur nueva y tilesets en cuatro partes (`tools/kuronia/valle/world/LEEME.md`) | Segundo piso del Centro |
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |
 | Ciudad Petalia | Pendiente | — |
@@ -159,7 +159,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; públicos con créditos |
 | Luna Maddalena (`tools/kuronia/tilesets/lunamaddalena/`) | cabañas, laboratorio turquesa, buzón, Centros, mansión, andén | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 7 |
 | Pablus94 (`tools/kuronia/tilesets/pablus94/`) | ciudad, interiores, laboratorio por dentro, árboles, playa | las envió Noom (24 dic 2026); con créditos |
-| Árboles de las Rutas 102 y 103 (`tools/kuronia/valle/trees/`) | árbol grande y pino fino | **los de todo mapa de Hoenn**: los marcó en rojo (24 dic 2026). Los de Magiscarf, solo en los mapas de estaciones |
+| Árboles de las Rutas 102 y 103 (`tools/kuronia/valle/trees/`) | árbol grande y pino fino, en dos tonos: claro y verde profundo (`trees_light/*_c` y `*_p`; «deben ser 2 tonos», «el 1») | **los de todo mapa de Hoenn**: los marcó en rojo (24 dic 2026). Los de Magiscarf, solo en los mapas de estaciones |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 
 Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

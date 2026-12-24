@@ -55,8 +55,10 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
 1. Leer la pantalla equivalente de Tessera (sus escenas, guiones y arte; **no hace falta ejecutarla**) y la del juego
    (`src/<pantalla>.c`): qué datos muestra, qué botones usa y qué estados tiene. El boceto no puede perder ninguno.
 2. Boceto: `tools/title_mock/<algo>_mock.py` → `previews/menu/<algo>_boceto.png` (hoja a 2× con uno o varios
-   estados). Los bocetos reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
-   `finish`). La fuente de los bocetos no tiene Ñ ni tildes ni muchos símbolos: avisarlo.
+   estados). Para uno nuevo, partir de `ui_kit.py` (barra, teclas, botones, paneles, pestañas, iconos, mapa de Hoenn; avisa si un
+   texto no cabe) y añadir la pantalla a `ui_mocks.py`. Los anteriores reutilizan ayudas de `box_mock.py`/`summary_mock.py` (`m.text`, `icon`, `dg.front`,
+   `finish`). Con `ui_kit.py` la letra es la del juego, con Ñ y tildes; avisa de los
+   signos que falten.
 3. Enviar la hoja, explicar en pocas líneas qué cambia y qué cuesta, y **terminar con la pregunta de aprobación**.
 4. Aprobado: guion de arte `tools/kuronia/<pantalla>_screen.py` que escribe en `graphics/kuronia/<pantalla>/`
    (PNG indexados, `.pal` JASC, mapas `.bin`) y, si hace falta, cabeceras en `src/data/`. El arte generado **se
@@ -175,7 +177,8 @@ con `git add -f`.
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
-| Tienda, ficha de entrenador, Pokédex, mapa, cartel de zona | sin tocar | — |
+| Tienda, ficha, Pokédex, mapa y Volar, cartel de zona, PokéNav, DexNav, inicial, recordar movimientos, PC del jugador, reloj, evolución, Hall de la Fama | **boceto, sin aprobar** | `tools/title_mock/ui_mocks.py`, `previews/menu/<nombre>_boceto.png` |
+| Concursos, Pokécubos, intercambio, correo, Frente Batalla, casino, estado y cintas del PokéNav | sin tocar, sin boceto | — |
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |

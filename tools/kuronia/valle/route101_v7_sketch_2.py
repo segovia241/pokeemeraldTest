@@ -39,7 +39,7 @@ for M_ in (NA,NB): M_[7:,25:]=False          # no high ground hidden in the east
 SA=np.zeros((H,W),bool)
 NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
 FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
-P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [((12,13),[(20,21)]),*([((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
+P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [*([] if VS==9 else [((12,13),[(20,21)])]),*([((17,18),[(18,21)])] if VS in(8,10) else [((16,17),[(18,21)])] if VS==9 else [((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
 m=Mapa(W,H); Y2_,X2_=np.mgrid[0:P_.shape[0],0:P_.shape[1]]
 for y in range(H):
     for x in range(W): m.p(T(89,51),x,y)
@@ -72,8 +72,11 @@ PUERTA={(x,y) for *_,x,y in CASAS}
 OCU|=PARED|{(9,12),(10,10)}
 PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
 PV2=np.zeros((H,W),bool)
+# uneven terraces: the high ground itself, row by row, and the grass that leads up to it
+ALTO={8:[(13,15,22),(14,15,22),(15,19,22)],9:[(13,15,22),(14,15,18)],10:[(13,18,22),(14,18,22),(15,20,22)]}.get(VS)
+HIERBA={8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])]}.get(VS)
 TERR=VS in(3,5,7)                               # a terrace: bank below, and a side the grass stops at
-HI=dos(F([((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
+HI=dos(F([*(HIERBA or [((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)])]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
 BAJO=F([((8,10),[(18,20)])])
 P2=dos(P&(libre&~PC|BAJO)&~HI)
 z_=P_[88*16:92*16,74*16:75*16]; z_[...,:3]=(z_[...,:3]*.28+np.array((244,222,158))*.72).astype(np.uint8)
@@ -101,8 +104,37 @@ elif VS in(4,5):                                        # the bank of Ikarus in 
     IK=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa_ikarus.png').convert('RGBA'); q_=lambda i:IK.crop((i*16,0,i*16+16,16)); me=Image.new('RGBA',(16,16)); me.paste(q_(3).crop((8,0,16,16)),(0,0)); me.paste(q_(4).crop((0,0,8,16)),(8,0))
     SALTO=[(14,15,22)] if VS==5 else [(14,15,18),(15,20,22)]; pieza=lambda k:me if k==1 else q_(4) if k==2 else q_(1 if VS==5 else 3); lado=q_(0)
 elif VS==6: SALTO=[(14,15,20)]; pieza=lambda k:Image.new('RGBA',(16,16))      # fallen trunks, end to end
+elif ALTO: SALTO=[]; pieza=banco
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
+def codo(b):
+    """the side of the bank where another bank runs into it from the left: it starts at that bank's lip, rounded"""
+    a=np.array(b); T0=[4,4,3,3,4,4,5,6,7,8,9,10,10,10,10,10]
+    for i in range(16):
+        ro=np.where((a[:,i,3]>200)&(a[:,i,0]>a[:,i,1]))[0]; a[:T0[i],i]=0
+        if len(ro) and i<12: a[T0[i]:T0[i]+2,i]=(88,128,70,255)
+    os_=min((tuple(int(v) for v in p[:3]) for p in a.reshape(-1,4) if p[3]>200 and p[0]>p[1]),key=sum)
+    for i in range(3):
+        for j in range(T0[i]+2,14):
+            if a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]: a[j,i]=(*os_,255)      # no slit of lawn between the two banks
+    return Image.fromarray(a)
+if ALTO:
+    AL={(x,y) for y,a,b in ALTO for x in range(a,b+1)}; dentro=lambda x,y:(x,y) in AL or x>22 or y<ALTO[0][0] or VS==9 and x<15
+    for x,y in sorted(AL):
+        iz,de,ab=dentro(x-1,y),dentro(x+1,y),dentro(x,y+1); antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); q=None
+        if x==22 and TI[y,x]!='suelo' and y>ALTO[0][0] and dentro(21,y+1) and not ab: ab=True
+        if not ab: q=banco(0 if not iz else 2 if not de else 1); (REP.add((x,y)) if iz and de or x==18 else OCU.add((x,y)))
+        elif not iz: q=T(39,77)
+        elif not dentro(x-1,y+1): q=codo(T(39,77))
+        elif not de: q=T(41,77)
+        elif not dentro(x+1,y+1) and x<22: q=codo(T(41,77).transpose(0)).transpose(0)
+        if q is not None and y==ALTO[0][0] and not iz: q=np.array(T(39,76)); q[:,9:]=0; q=Image.fromarray(q)
+        if q is None: continue
+        if ab: OCU.add((x,y))
+        m.p(T(72,88),x,y); m.p(q,x,y)
+        if x==22:
+            q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1])
+            if k.any(): k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
 for y,a,b in SALTO:
     for x in range(a,b+1):
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
@@ -150,6 +182,7 @@ def sirve(x,y): return 0<=x<W and 0<=y<H and libre[y,x] and not P2[y,x] and not 
 def arbol(t,x,y): b=S[t]; m.cosa(b,x-2,y+1-b.height/16,pie=y+1); AR.update({(x-1,y),(x,y),(x-1,y-1),(x,y-1)}); ARB.append((x,y,t))
 # ---- who has been here -------------------------------------------------------------------------------------------------------
 c(T(103,75,1,2),16,6); c(T(103,75,1,2),12,16)
+c(T(85,67,2,2),16,14,2) if VS==10 else None
 LOG=T(82,98,3,1); c(LOG,7,18,3); c(LOG,20,19,3); c(LOG,12,4,3)
 c(T(0,29,2,2),8,22,2); c(T(4,29,2,2),24,9,2); c(T(81,67,2,2),14,12,2) if 0 else None
 c(T(87,67),23,12); c(T(85,67,2,2),7,16,2); c(T(88,67,1,2),18,24); c(T(88,67,1,2),13,23); c(T(109,69,1,2),14,7); c(T(109,67,1,2),22,8); c(T(106,67,3,2),13,2,3) if 0 else None

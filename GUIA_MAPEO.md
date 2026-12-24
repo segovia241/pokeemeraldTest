@@ -235,7 +235,7 @@ El pisoteo mata el pasto, compacta la tierra y la lluvia se lleva la capa oscura
 
 - Van por donde es más cómodo y siempre llevan a algo (salida, puerta, orilla). Un ramal que no llega a nada se quita o se lleva a un sitio.
 - Se ensanchan en cruces, carteles y orillas; el borde es irregular.
-- **No se cortan en seco** contra la hierba alta si todos cruzan por ahí: el rastro sigue, más angosto, con matas más pequeñas (siguen siendo hierba alta).
+- El rastro de tierra rota con matas encogidas «se ve feo» [J]: se resuelve con piezas enteras, nunca con píxeles sueltos ni piezas reducidas.
 
 ## Fuentes
 

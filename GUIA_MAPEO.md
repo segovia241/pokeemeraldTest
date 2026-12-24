@@ -154,6 +154,18 @@ rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos e
 - Bosque de dos tonos alternados de un mismo color. Tres verdes salpicados al azar hacen ruido (caleta del faro, rechazada).
 - **El hito manda desde el agua:** faro en una isla de dos o tres anillos, un puente a cada orilla y el muelle enfrente. Tierra firme, solo un marco.
 
+**La arena (se viste en este orden):**
+
+1. Arena mojada: franja más oscura de una casilla que sigue la orilla, sin ruido, para que los tiles se repitan.
+2. Ondas del viento en grupos de dos a cuatro casillas, nunca sueltas ni por toda la playa.
+3. Línea de marea a dos casillas del agua: algas, conchas y piedritas.
+4. Matas de duna donde la arena toca la roca.
+5. Huellas que van de la entrada a lo que hay que ver.
+6. Dos o tres escenas pequeñas (sombrilla y toalla, poza, castillo), con arena libre entre ellas.
+
+En el agua: matas en grupos de dos a cuatro y pocas; muchas y en fila parecen una rejilla. Los restos (postes, maderos, columnas) cuentan qué hubo ahí.
+Tras añadir detalle, volver a pasar `llega()`: una roca o una estatuilla puede cerrar el único paso.
+
 ## 13. Límites de la GBA
 
 - La pantalla son 15 × 10 casillas: cada una debe tener algo que ver, y se juzga a ese tamaño.

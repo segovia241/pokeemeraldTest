@@ -492,3 +492,9 @@ Boceto `previews/mapa/caleta_faro_boceto_1.png`, guion `tools/kuronia/valle/ligh
 
 - **Por qué pasó:** se aplicó lo de los concursos (escenas y objetos) antes que las ocho ideas de la sección 1, y se entregó con dos medidas en rojo.
 - Se parece en estructura a la isla del cerezo. La próxima composición tiene que ser otra.
+
+### Boceto 3: más detalle
+
+«Mejor, aunque necesitamos más tiles de detalles» y «detalles en la arena de costa». `previews/mapa/isla_faro_boceto_3.png`, guion `lighthouse_island_sketch_3.py`.
+De la hoja se usaron por primera vez: cueva, columnas en el agua, postes, maderos, poza, matas, setas, tocón, leña y columnas finas. Lo que la hoja no
+trae se dibujó en `seaside_pieces.py`. Fallos corregidos: matas en rejilla, y dos pasos cerrados por una estatuilla y una roca.

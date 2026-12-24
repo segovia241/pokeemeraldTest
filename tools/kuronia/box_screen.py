@@ -25,7 +25,7 @@ LEFT = [(255, 0, 255), (44, 44, 50), (50, 50, 57), (32, 32, 38), (40, 40, 47), (
 T, BACK, DOT, PANEL, SHADE, HEAD, WELL, WELL2, GROUND, EDGE, INK, SOFT, CELL, CELL_ON, RED_F, BLUE_M = range(16)
 # the frame's and the foot's
 FOOT = [(255, 0, 255), (44, 44, 50), (50, 50, 57), (22, 22, 26), (96, 96, 108), (20, 20, 24), (78, 78, 90), (255, 255, 255),
-        (228, 228, 236), (200, 0, 0), (0, 96, 216), (83, 20, 22), (20, 47, 91), (128, 20, 22), (20, 66, 139), (0, 0, 0)]
+        (228, 228, 236), (200, 0, 0), (0, 96, 216), (83, 20, 22), (20, 47, 91), (128, 20, 22), (20, 66, 139), (150, 156, 170)]
 F_BACK, F_DOT, F_FRAME, F_EDGE, F_FOOT, F_KEY, F_WHITE, F_TEXT, F_RED, F_BLUE, F_RED_OFF, F_BLUE_OFF, F_RED_RIM, F_BLUE_RIM = range(1, 15)
 
 

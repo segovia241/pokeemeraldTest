@@ -710,8 +710,7 @@ static u32 BoxesHere(void)
 
 static void DrawBar(void)
 {
-    static const u8 sText_Select[] = _("SELECT");
-    static const u8 sText_PC[] = _("PC");
+    static const struct KuroniaKeyColors sColors = {C_SOFT, C_WHITE, C_NONE}, sShut = {C_EDGE, C_EDGE, C_NONE};
     u32 win = sPause->barWindow;
     s32 x, w, right = 240;
     u8 text[32];
@@ -722,15 +721,8 @@ static void DrawBar(void)
     // The shortcut to the boxes at the right end: a key and what it opens, dim where they stay shut.
     if (BoxesHere() != BOXES_NONE)
     {
-        bool32 open = BoxesHere() == BOXES_OPEN;
-
-        w = GetStringWidth(FONT_SMALL_NARROW, sText_Select, 0) + 6;
-        right = 240 - 5 - GetStringWidth(FONT_SMALL_NARROW, sText_PC, 0) - 4 - w;
-        KuroniaFillRect(win, open ? C_EDGE : C_KEY, right + 1, 2, w - 2, 12);
-        KuroniaFillRect(win, open ? C_EDGE : C_KEY, right, 3, w, 10);
-        KuroniaFillRect(win, open ? C_KEY : C_DARK, right + 1, 3, w - 2, 10);
-        Print(win, FONT_SMALL_NARROW, right + 3, 0, open ? C_WHITE : C_EDGE, 0, sText_Select);
-        Print(win, FONT_SMALL_NARROW, right + w + 4, 0, open ? C_EXP : C_EDGE, 0, sText_PC);
+        right = 240 - 6 - KuroniaKeyWidth(gKKeyText_Select, gKKeyText_PC);
+        KuroniaKey(win, right, 2, BoxesHere() == BOXES_OPEN ? &sColors : &sShut, gKKeyText_Select, gKKeyText_PC);
     }
     // The place's name in the middle, or as near to it as the shortcut lets it.
     w = GetStringWidth(FONT_NARROW, text, 0);

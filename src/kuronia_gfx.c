@@ -1,5 +1,7 @@
 #include "global.h"
 #include "kuronia_gfx.h"
+#include "menu.h"
+#include "text.h"
 #include "window.h"
 
 // See kuronia_gfx.h. A window's pixels are tiles of 8x8 at 4 bits a pixel, one after another by rows of tiles; a
@@ -46,4 +48,40 @@ void KuroniaFillRect(u8 windowId, u32 color, s32 x, s32 y, s32 width, s32 height
             *p = word;
         *p = (*p & ~last) | (word & last);
     }
+}
+
+const u8 gKKeyText_A[] = _("A");
+const u8 gKKeyText_B[] = _("B");
+const u8 gKKeyText_Start[] = _("START");
+const u8 gKKeyText_Select[] = _("SELECT");
+const u8 gKKeyText_Back[] = _("Back");
+const u8 gKKeyText_Move[] = _("Move");
+const u8 gKKeyText_Mode[] = _("Mode");
+const u8 gKKeyText_Party[] = _("Party");
+const u8 gKKeyText_Stats[] = _("Stats");
+const u8 gKKeyText_Effects[] = _("Effects");
+const u8 gKKeyText_PC[] = _("PC");
+
+#define KEY_GAP     4       // from the bracket to the word
+#define KEY_APART   12      // from one to the next
+
+s32 KuroniaKeyWidth(const u8 *key, const u8 *what)
+{
+    return GetStringWidth(FONT_SMALL, key, 0) + 6 + KEY_GAP + GetStringWidth(FONT_NORMAL, what, 0);
+}
+
+s32 KuroniaKey(u8 windowId, s32 x, s32 y, const struct KuroniaKeyColors *colors, const u8 *key, const u8 *what)
+{
+    u8 letters[3] = {TEXT_COLOR_TRANSPARENT, colors->grey, TEXT_COLOR_TRANSPARENT}, word[3] = {TEXT_COLOR_TRANSPARENT, colors->white, colors->shadow};
+    s32 width = GetStringWidth(FONT_SMALL, key, 0) + 6, i;
+
+    for (i = 0; i < 2; i++)
+    {
+        KuroniaFillRect(windowId, colors->grey, x + i * (width - 1), y, 1, 12);
+        KuroniaFillRect(windowId, colors->grey, x + i * (width - 3), y, 3, 1);
+        KuroniaFillRect(windowId, colors->grey, x + i * (width - 3), y + 11, 3, 1);
+    }
+    AddTextPrinterParameterized4(windowId, FONT_SMALL, x + 3, y - 1, 0, 0, letters, TEXT_SKIP_DRAW, key);
+    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x + width + KEY_GAP, y - 2, 0, 0, word, TEXT_SKIP_DRAW, what);
+    return x + KuroniaKeyWidth(key, what) + KEY_APART;
 }

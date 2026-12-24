@@ -53,7 +53,7 @@ enum { FD_DARK = 1, FD_LEFT, FD_LEFT2, FD_LIGHT, FD_BASE, FD_DEEP, FD_DEEPER, FD
 // The head's: then a fill and an edge for each tab (3 + 2i, 4 + 2i)
 enum { HD_WHITE = 11, HD_SOFT, HD_INK };
 // The foot's (the party menu's)
-enum { FT_WHITE = 5, FT_SHADE, FT_KEY, FT_KEY_BAND, FT_KEY_EDGE };
+enum { FT_WHITE = 5, FT_SHADE, FT_GREY };
 
 enum { PAL_FIELD, PAL_CARD, PAL_MOVES, PAL_HEAD = PAL_MOVES + MAX_MON_MOVES + 1, PAL_FOOT };
 enum { WIN_LEFT, WIN_SIDE, WIN_BOTTOM, WIN_MOVES, WIN_HEAD = WIN_MOVES + MAX_MON_MOVES + 1, WIN_FOOT };
@@ -126,10 +126,6 @@ const u8 gKSummaryText_Def[] = _("Def");
 const u8 gKSummaryText_Spe[] = _("Spe");
 const u8 gKSummaryText_SpD[] = _("SpD");
 const u8 gKSummaryText_SpA[] = _("SpA");
-const u8 gKSummaryText_KeyB[] = _("B");
-const u8 gKSummaryText_HintBack[] = _("Back");
-const u8 gKSummaryText_HintDone[] = _("Done");
-const u8 gKSummaryText_HintCancel[] = _("Cancel");
 const u8 gKSummaryText_HintCantForget[] = _("It can't be forgotten!");
 
 // The natures' names in Spanish, in the order of the NATURE_ constants (the game's own have no label to translate by)
@@ -694,17 +690,6 @@ static void DrawHead(void)
     CopyWindowToVram(WIN_HEAD, COPYWIN_GFX);
 }
 
-static void Hint(s32 x, const u8 *key, const u8 *what)
-{
-    static const u8 sColors[3] = {TEXT_COLOR_TRANSPARENT, FT_WHITE, FT_SHADE};
-    s32 width = GetStringWidth(FONT_SMALL, key, 0) + 6;
-
-    Rect(WIN_FOOT, FT_KEY_EDGE, x, 3, width, 11);
-    Rect(WIN_FOOT, FT_KEY, x + 1, 4, width - 2, 9);
-    AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL, x + 3, 1, sColors, TEXT_SKIP_DRAW, key);
-    AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL_NARROW, x + width + 2, 1, sColors, TEXT_SKIP_DRAW, what);
-}
-
 // The Pokedex from the first page: not amid a battle or a link, and only where its list has the species.
 static bool32 CanOpenDex(void)
 {
@@ -725,7 +710,9 @@ static void DrawFoot(void)
     }
     else        // only the way out: the other buttons are not announced
     {
-        Hint(x, gKSummaryText_KeyB, sS->mode == SUMMARY_MODE_SELECT_MOVE ? gKSummaryText_HintCancel : sS->inside ? gKSummaryText_HintDone : gKSummaryText_HintBack);
+        static const struct KuroniaKeyColors sColors = {FT_GREY, FT_WHITE, FT_SHADE};
+
+        KuroniaKey(WIN_FOOT, x, 3, &sColors, gKKeyText_B, gKKeyText_Back);
     }
     CopyWindowToVram(WIN_FOOT, COPYWIN_GFX);
     sS->footStale = FALSE;
@@ -1532,6 +1519,7 @@ static void CB2_KSummaryInit(void)
     LoadPalette(sCardPal, BG_PLTT_ID(PAL_CARD), PLTT_SIZE_4BPP);
     LoadPalette(sHeadPal, BG_PLTT_ID(PAL_HEAD), PLTT_SIZE_4BPP);
     LoadPalette(sFootPal, BG_PLTT_ID(PAL_FOOT), PLTT_SIZE_4BPP);
+    SetColor(BG_PLTT_ID(PAL_FOOT) + FT_GREY, RGB(18, 19, 22));
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG1);
     SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 5));

@@ -6,6 +6,7 @@
 #include "gpu_regs.h"
 #include "item.h"
 #include "kuronia_battle_status.h"
+#include "kuronia_gfx.h"
 #include "main.h"
 #include "malloc.h"
 #include "menu.h"
@@ -194,28 +195,10 @@ static void DestroyIcon(void)
 
 static void DrawKeys(void)
 {
-    static const u8 sKeyColors[] = {14, 11, 14};
-    static const u8 sTextColors[] = {14, 13, 15};
-    static const u8 *const sKeysText[] = {COMPOUND_STRING("{LEFT_ARROW}{RIGHT_ARROW}"), COMPOUND_STRING("A"), COMPOUND_STRING("B")};
-    const u8 *words[] = {COMPOUND_STRING("Next"), sEffects ? COMPOUND_STRING("Stats") : COMPOUND_STRING("Effects"), COMPOUND_STRING("Back")};
-    s32 x = 4;
-    u32 i;
+    static const struct KuroniaKeyColors sColors = {11, 13, 15};
 
     FillWindowPixelBuffer(sKeys, PIXEL_FILL(14));
-    for (i = 0; i < 3; i++)
-    {
-        s32 w = GetStringWidth(FONT_SMALL, sKeysText[i], 0) + 5;
-
-        if (i == 0 && sCount < 2)
-            continue;
-        FillWindowPixelRect(sKeys, 11, x, 2, w + 1, 1);
-        FillWindowPixelRect(sKeys, 11, x, 13, w + 1, 1);
-        FillWindowPixelRect(sKeys, 11, x, 2, 1, 12);
-        FillWindowPixelRect(sKeys, 11, x + w, 2, 1, 12);
-        AddTextPrinterParameterized4(sKeys, FONT_SMALL, x + 3, 1, 0, 0, sKeyColors, TEXT_SKIP_DRAW, sKeysText[i]);
-        x += w + 5;
-        x += Print(sKeys, FONT_NORMAL, x, 0, sTextColors, words[i]) + 14;
-    }
+    KuroniaKey(sKeys, KuroniaKey(sKeys, 4, 2, &sColors, gKKeyText_A, sEffects ? gKKeyText_Stats : gKKeyText_Effects), 2, &sColors, gKKeyText_B, gKKeyText_Back);
     CopyWindowToVram(sKeys, COPYWIN_FULL);
 }
 

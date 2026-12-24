@@ -35,6 +35,13 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    para todo mapa nuevo, bocetos incluidos. Lo permitido, y dónde se apunta cada pieza que aprueba: «Tiles permitidos» en
    `PASOS_MAPA_NUEVO.md`. Una pieza de otra fuente se enseña primero y no se usa hasta que la apruebe.
 
+10. **«Deja como regla tener persistencia de estilo».** Lo que hace lo mismo se ve y se llama igual en todas las pantallas.
+   Antes de dibujar un elemento, buscar si ya existe en otra interfaz nuestra y reusar la misma función, no copiarla.
+   - **Botones:** solo con `KuroniaKey()` (`src/kuronia_gfx.c`): la tecla entre corchetes en gris y la acción en blanco con la letra
+     normal. B siempre es «Atrás», SELECT se escribe entero, y solo se anuncian B y los atajos que no se adivinan.
+   - **Tipos:** las etiquetas de `type_chips.png`. **Estado, vida y nivel:** los de la placa del equipo.
+   - Al terminar una interfaz: captura junto a las demás para comparar (`tools/title_mock/keys_mock.py` lo hace con los pies).
+
 ## Flujo de una interfaz, paso a paso
 
 1. Leer la pantalla equivalente de Tessera y la del juego (`src/<pantalla>.c`).

@@ -74,11 +74,6 @@ const u8 gKOptionsText_HelpLanguage[] = _("The language of the menus.");
 const u8 gKOptionsText_HelpCards[] = _("Keep these options?");
 const u8 gKOptionsText_Save[] = _("Save changes");
 const u8 gKOptionsText_Discard[] = _("Back without saving");
-const u8 gKOptionsText_HintChange[] = _("Change");
-const u8 gKOptionsText_HintChoose[] = _("Choose");
-const u8 gKOptionsText_HintBack[] = _("Back");
-const u8 gKOptionsText_KeyA[] = _("A");
-const u8 gKOptionsText_KeyB[] = _("B");
 
 static const u8 *const sNames[OPT_COUNT] =
 {
@@ -272,43 +267,17 @@ static void Card(u32 index, const u8 *text)
     Print(FONT_SMALL_NARROW, x + (w - GetStringWidth(FONT_SMALL_NARROW, text, 0)) / 2, y, chosen ? C_WHITE : C_SOFT, text);
 }
 
-static s32 Hint(s32 x, const u8 *key, const u8 *what)
-{
-    s32 width = (key != NULL ? GetStringWidth(FONT_SMALL, key, 0) : 12) + 6;
-
-    Pill(C_EDGE, x, 148, width, 10);
-    if (key != NULL)
-    {
-        Print(FONT_SMALL, x + 3, 146, C_WHITE, key);
-    }
-    else        // left and right: two arrowheads
-    {
-        s32 i;
-
-        for (i = 0; i < 4; i++)
-        {
-            Rect(C_WHITE, x + 3 + i, 153 - i, 1, 1 + 2 * i);
-            Rect(C_WHITE, x + width - 4 - i, 153 - i, 1, 1 + 2 * i);
-        }
-    }
-    Print(FONT_SMALL, x + width + 4, 146, C_SOFT, what);
-    return x + width + GetStringWidth(FONT_SMALL, what, 0) + 14;
-}
-
 // The options, the cards and the foot. The foot's rows of tiles go back to the backdrop first: the panel's last
 // rows are in them too.
 static void DrawBody(void)
 {
-    s32 x = 10;
+    static const struct KuroniaKeyColors sColors = {C_SOFT, C_WHITE, C_SHADOW};
 
     Restore(15, 5);
     DrawRows();
     Card(0, gKOptionsText_Save);
     Card(1, gKOptionsText_Discard);
-    x = Hint(x, NULL, gKOptionsText_HintChange);
-    if (sO.row == ROW_CARDS)
-        x = Hint(x, gKOptionsText_KeyA, gKOptionsText_HintChoose);
-    Hint(x, gKOptionsText_KeyB, gKOptionsText_HintBack);
+    KuroniaKey(0, 10, 147, &sColors, gKKeyText_B, gKKeyText_Back);
 }
 
 static void DrawAll(void)

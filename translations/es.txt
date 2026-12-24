@@ -124,8 +124,6 @@ Bayas
 Objetos clave
 [gKBagText_Close]
 Cerrar mochila
-[gKBagText_Move]
-Mover
 [gKBagText_Use]
 Usar
 [gKBagText_Give]
@@ -238,12 +236,6 @@ Vel
 DfE
 [gKSummaryText_SpA]
 AtE
-[gKSummaryText_HintBack]
-Atrás
-[gKSummaryText_HintDone]
-Listo
-[gKSummaryText_HintCancel]
-Cancelar
 [gKSummaryText_HintCantForget]
 ¡No se puede olvidar!
 
@@ -308,25 +300,13 @@ El idioma de los menús.
 Guardar cambios
 [gKOptionsText_Discard]
 Volver sin guardar
-[gKOptionsText_HintChange]
-Cambiar
-[gKOptionsText_HintChoose]
-Elegir
-[gKOptionsText_HintBack]
-Volver
 
 # --- Cajas del PC (src/pokemon_storage_system.c)
 [gKBoxText_Party]
 Equipo
 
-[gKBoxText_Mode]
-Modo
 
-[gKBoxText_Box]
-Caja
 
-[gKBoxText_Close]
-Salir
 
 [gKBoxText_OT]
 EO 
@@ -1529,3 +1509,15 @@ Tocaba la guitarra donde no hay casi\n
 nadie, pero se juntaron muchos fans.\p
 Je, quizá debería hacerme profesional.
 # === fin de textos.py ===
+
+# --- los botones, iguales en todas las pantallas (src/kuronia_gfx.c)
+[gKKeyText_Back]
+Atrás
+[gKKeyText_Move]
+Mover
+[gKKeyText_Mode]
+Modo
+[gKKeyText_Party]
+Equipo
+[gKKeyText_Effects]
+Efectos

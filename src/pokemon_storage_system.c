@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_gfx.h"
 #include "malloc.h"
 #include "bg.h"
 #include "data.h"
@@ -4082,18 +4083,11 @@ static void LoadDisplayMonGfx(enum Species species, u32 pid, bool32 isEgg)
 }
 
 const u8 gKBoxText_Party[] = _("Party");
-const u8 gKBoxText_Mode[] = _("Mode");
-const u8 gKBoxText_Box[] = _("Box");
-const u8 gKBoxText_Close[] = _("Close");
 const u8 gKBoxText_OT[] = _("OT ");
-static const u8 sKKey_Select[] = _("SEL");
-static const u8 sKKey_Start[] = _("START");
-static const u8 sKKey_LR[] = _("L R");
-static const u8 sKKey_B[] = _("B");
 
 // The left window's colors (graphics/kuronia/box/left.pal) and the foot's (foot.pal).
 enum { KL_SHADE = 4, KL_INK = 10, KL_SOFT = 11, KL_CELL_ON = 13, KL_FEMALE = 14, KL_MALE = 15 };
-enum { KF_KEY = 6, KF_WHITE = 7, KF_TEXT = 8 };
+enum { KF_WHITE = 7, KF_GREY = 15 };
 
 static void KText(u8 windowId, u8 x, u8 y, u8 color, u8 width, const u8 *string)
 {
@@ -4169,27 +4163,16 @@ static void KDrawLeft(void)
     CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_FULL);
 }
 
-static u32 KKey(u32 x, const u8 *key, const u8 *what)
-{
-    u32 width = GetStringWidth(FONT_SMALL, key, 0) + 6;
-
-    FillWindowPixelRect(WIN_K_FOOT, PIXEL_FILL(KF_KEY), x + 1, 5, width - 2, 10);
-    FillWindowPixelRect(WIN_K_FOOT, PIXEL_FILL(KF_KEY), x, 6, width, 8);
-    KText(WIN_K_FOOT, x + 3, 3, KF_WHITE, 60, key);
-    KText(WIN_K_FOOT, x + width + 3, 3, KF_TEXT, 60, what);
-    return x + width + 3 + GetStringWidth(FONT_SMALL, what, 0) + 6;
-}
-
 // The foot: the cursor's two ways as chips, the one in use lit, and the keys.
 static void KDrawFoot(void)
 {
-    u32 x = 37;
+    static const struct KuroniaKeyColors sColors = {KF_GREY, KF_WHITE, TEXT_COLOR_TRANSPARENT};
+    s32 x = 38;
 
     BlitBitmapRectToWindow(WIN_K_FOOT, (const u8 *)sKFootGfx, 0, sAutoActionOn ? 16 : 0, 240, 32, 0, 0, 240, 16);
-    x = KKey(x, sKKey_Select, gKBoxText_Mode);
-    x = KKey(x, sKKey_Start, gKBoxText_Party);
-    x = KKey(x, sKKey_LR, gKBoxText_Box);
-    x = KKey(x, sKKey_B, gKBoxText_Close);
+    x = KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_Select, gKKeyText_Mode);
+    x = KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_Start, gKKeyText_Party);
+    KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_B, gKKeyText_Back);
     PutWindowTilemap(WIN_K_FOOT);
     CopyWindowToVram(WIN_K_FOOT, COPYWIN_FULL);
 }

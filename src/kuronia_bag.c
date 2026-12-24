@@ -46,8 +46,6 @@ const u8 gKBagText_TmHm[] = _("TMs & HMs");
 const u8 gKBagText_Berries[] = _("Berries");
 const u8 gKBagText_KeyItems[] = _("Key Items");
 const u8 gKBagText_Close[] = _("Close bag");
-const u8 gKBagText_Move[] = _("Move");
-const u8 gKBagText_Select[] = _("SEL");
 const u8 gKBagText_Use[] = _("Use");
 const u8 gKBagText_Give[] = _("Give");
 const u8 gKBagText_Toss[] = _("Toss");
@@ -208,9 +206,9 @@ void KBag_DrawFoot(u8 windowId, u8 pocket, bool8 canMove)
     Bit(windowId, BIT_RIGHT, x + width + 4, 4, 9, 9);
     if (canMove)
     {
-        Bit(windowId, BIT_KEY, 112, 4, 18, 10);
-        Print(windowId, FONT_SMALL, 115, 1, C_WHITE, gKBagText_Select);
-        Print(windowId, FONT_SMALL, 133, 1, C_SOFT, gKBagText_Move);
+        static const struct KuroniaKeyColors sColors = {C_SOFT, C_WHITE, C_NONE};
+
+        KuroniaKey(windowId, 110, 2, &sColors, gKKeyText_Select, gKKeyText_Move);
     }
     ConvertIntToDecimalStringN(money, GetMoney(&gSaveBlock1Ptr->money), STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
     x = 234 - GetStringWidth(FONT_SMALL, money, 0);

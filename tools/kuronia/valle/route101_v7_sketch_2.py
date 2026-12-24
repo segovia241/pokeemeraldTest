@@ -93,6 +93,17 @@ m.p(T(60,71,3,3),18,8); ESC.update({(18+a,8+b):1 for a in range(3) for b in rang
 def banco(k):
     """a bank one cell high, cut from the rock wall: the lip of the lawn and the foot of the wall"""
     a,b=np.array(T(39+k,78)),np.array(T(39+k,79)); return Image.fromarray(np.concatenate([a[2:10],b[8:16]]))
+def codo(b):
+    """the side of the bank where another bank runs into it from the left: it starts at that bank's lip, rounded"""
+    a=np.array(b); T0=[4,4,3,3,4,4,5,6,7,8,9,10,10,10,10,10]
+    for i in range(16):
+        ro=np.where((a[:,i,3]>200)&(a[:,i,0]>a[:,i,1]))[0]; a[:T0[i],i]=0
+        if len(ro) and i<12: a[T0[i]:T0[i]+2,i]=(88,128,70,255)
+    os_=min((tuple(int(v) for v in p[:3]) for p in a.reshape(-1,4) if p[3]>200 and p[0]>p[1]),key=sum)
+    for i in range(3):
+        for j in range(T0[i]+2,14):
+            if a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]: a[j,i]=(*os_,255)      # no slit of lawn between the two banks
+    return Image.fromarray(a)
 BR=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/trees/repisa.png').convert('RGBA')                 # the ledge of Route 102, in this stone
 if VS==0:
     P_[124*16:125*16,59*16:62*16,:3]=(P_[124*16:125*16,59*16:62*16,:3]*np.array((.74,.66,.60))).astype(np.uint8); SALTO=[(14,18,22)]
@@ -121,30 +132,19 @@ elif VS==17:                                            # the place of number 4,
     def cabo(izq):                                     # the wall's own round corner, closed on top
         a=np.array(banco(0) if izq else banco(2).transpose(0)); Ls=(88,128,70,255)
         me=np.array(banco(1)); a[:,12:]=me[:,12:]
-        top={'A':(9,6,5,4,3,3,2,2,2,2,3,3),'C':(2,1,1,2,4,5,6,6,5,5,4,4)}['C' if PT=='C' else 'A']
+        top={'A':(9,6,5,4,3,3,2,2,2,2,3,3),'C':(2,1,1,2,4,5,6,6,5,5,4,4)}['C' if PT in('C','E') else 'A']
         for i,t in enumerate(top):
             col=a[:,i].copy(); ro=np.where((col[:,3]>200)&(col[:,0]>col[:,1]))[0]; lleno=col[ro[0]] if len(ro) else a[8,i]
             for j in range(16):
                 if j<t: a[j,i]=0
                 elif (a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]) and j<(ro[-1] if len(ro) else 12): a[j,i]=lleno
-            if PT!='C' or i>3: a[t:t+(2 if i>1 else 1),i]=Ls
+            if PT not in('C','E') or i>3: a[t:t+(2 if i>1 else 1),i]=Ls
         o_=Image.fromarray(a); return o_ if izq else o_.transpose(0)
     def tras(b,izq):                                   # and goes on behind the trees
         a=np.array(b); a[:,(slice(9,16) if izq else slice(0,7))]=0; return Image.fromarray(a)
-    SALTO=[(14,15,19),(15,19,22 if PT=='V' else 21)]; pieza=lambda k:banco(1)
+    SALTO=[(14,15,18),(15,20,21)] if PT in('D','E') else [(14,15,19),(15,19,22 if PT=='V' else 21)]; pieza=lambda k:banco(1)
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
-def codo(b):
-    """the side of the bank where another bank runs into it from the left: it starts at that bank's lip, rounded"""
-    a=np.array(b); T0=[4,4,3,3,4,4,5,6,7,8,9,10,10,10,10,10]
-    for i in range(16):
-        ro=np.where((a[:,i,3]>200)&(a[:,i,0]>a[:,i,1]))[0]; a[:T0[i],i]=0
-        if len(ro) and i<12: a[T0[i]:T0[i]+2,i]=(88,128,70,255)
-    os_=min((tuple(int(v) for v in p[:3]) for p in a.reshape(-1,4) if p[3]>200 and p[0]>p[1]),key=sum)
-    for i in range(3):
-        for j in range(T0[i]+2,14):
-            if a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]: a[j,i]=(*os_,255)      # no slit of lawn between the two banks
-    return Image.fromarray(a)
 if ALTO:
     AL={(x,y) for y,a,b in ALTO for x in range(a,b+1)}; dentro=lambda x,y:(x,y) in AL or x>22 or y<ALTO[0][0] or VS in(9,12) and x<15 or VS==11 and x<14
     for x,y in sorted(AL):
@@ -168,6 +168,8 @@ for y,a,b in SALTO:
         m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,4,5,7,17) and b==22 else 2),x,y); REP.add((x,y))
         if VS==17:
             q=nace(banco(1)) if x==15 and PT=='V' else cabo(True) if x==15 else cabo(False) if x==21 and PT!='V' else tras(banco(1),True) if (x,y)==(19,14) else tras(banco(1),False) if (x,y)==(19,15) else None
+            if PT in('D','E') and x in(18,20): q=cabo(x==20)
+            if PT=='F' and x==19: q=codo(T(39,77)) if y==14 else banco(0)      # the bank turns down behind the trees, in one piece
             if q is not None: m.p(T(72,88),x,y); m.p(q,x,y)
         if VS==16 and x==13:                                # it rises out of the ground, little by little
             q=np.array(banco(1)); o_=np.zeros_like(q); al=[2,3,3,4,5,5,6,7,8,9,10,11,12,13,13,14]

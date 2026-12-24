@@ -348,3 +348,39 @@ convertir en plano (una letra por casilla) cualquier imagen pintada con la hoja 
 
 Errores del motor que salieron al dibujar: un escalón de orilla de 1 fila rompe la pared (mínimo 2), y ni la arena ni la hierba deben pintarse sobre las
 esquinas cóncavas de la roca (`tipo == 'esq'`).
+
+## 17. Cambiar de estación (lago helado, 24 dic 2026)
+
+«Vamos a hacer otro mapa para que sigas aprendiendo y documentando, ahora otra estación». Boceto: `previews/mapa/lago_helado_boceto_1.png`,
+guion `tools/kuronia/valle/frozen_lake_sketch_1.py`. Las reglas de la sección 16 valieron tal cual; esto es lo que cambia o se añadió.
+
+**Lo que se conserva en cualquier estación**
+- Charcos de camino, hierba que tapona, saltos que no se rodean, bosque en dos filas alternas y un hito en el centro. Cambia la piel, no la estructura.
+- El orden: agua → alturas → camino → hierba → saltos → bosque → adornos, y las pruebas de recorrido antes de mirar los detalles.
+
+**Lo que cambia el invierno**
+- **El suelo es lo más claro del mapa.** En otoño destacan las copas; en la nieve destaca lo oscuro: la roca y la tierra. Por eso la tierra se nota mucho más
+  y hacen falta charcos más pequeños (casi todos de 6 a 12 casillas).
+- **Un solo color de acento, y poco:** el torii rojo y tres árboles rojos en todo el mapa. Uno de cada 19 árboles va sin nieve, para que el bosque no sea una mancha blanca.
+- **El hielo son tres capas que se achican:** rayado junto a la orilla, celeste, y agua abierta en el centro. La orilla solo existe con hielo rayado, así
+  que siempre queda una casilla rayada pegada a la tierra. El agua queda abierta donde cae la cascada: tiene una razón.
+- El lago helado **se camina**: es un atajo entre las dos orillas. Se entra solo por sus escaleras.
+- La hierba nevada necesita el tono pajizo; la blanca no se distingue del suelo.
+
+**Paredes en paralelo (pendiente del valle de otoño, resuelto aquí)**
+- Cuatro alturas cuyos contornos bajan en la **misma diagonal**, separadas 3-4 columnas. Cada borde baja 3-6 filas y avanza 2-3 columnas.
+- Las escaleras se alternan de lado, así subir es ir y volver; arriba espera un premio (la cueva).
+- El pasillo entre dos paredes mide 3 casillas o más. Con 2 no cabe nada.
+
+**Errores que salieron**
+- Tierra pintada sobre las esquinas de la roca: rompe la pared.
+- Un salto junto a un corredor lateral se rodea: el corredor tiene que salir por encima del salto, nunca por debajo.
+- La arena del otoño trae borde propio; en nieve se pinta la tierra primero y **la nieve encima** con su borde irregular.
+- Medir también lo nuevo: una mancha de tierra llegó a 39 casillas aunque la regla ya estaba escrita. El guion imprime el tamaño de cada una.
+
+| | Referencia | Otoño, boceto 4 | Lago helado |
+|---|---|---|---|
+| Árboles | 37 % | 32 % | 30 % |
+| Agua y hielo | 18 % | 16 % | 15 % |
+| Hierba alta | 6 % | 8 % | 6 % |
+| Charco más grande | 16 | 12 | 21 (la que cruza el salto del sur) |

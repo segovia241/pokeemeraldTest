@@ -126,21 +126,9 @@ const u8 gKSummaryText_Def[] = _("Def");
 const u8 gKSummaryText_Spe[] = _("Spe");
 const u8 gKSummaryText_SpD[] = _("SpD");
 const u8 gKSummaryText_SpA[] = _("SpA");
-const u8 gKSummaryText_KeyPage[] = _("L/R");
-const u8 gKSummaryText_KeyMon[] = _("U/D");
-const u8 gKSummaryText_KeyA[] = _("A");
 const u8 gKSummaryText_KeyB[] = _("B");
-const u8 gKSummaryText_KeyStart[] = _("START");
-const u8 gKSummaryText_KeySelect[] = _("SELECT");
-const u8 gKSummaryText_HintDex[] = _("Dex");
-const u8 gKSummaryText_HintPage[] = _("Page");
-const u8 gKSummaryText_HintMon[] = _("Pokémon");
-const u8 gKSummaryText_HintMoves[] = _("Moves");
-const u8 gKSummaryText_HintView[] = _("View");
 const u8 gKSummaryText_HintBack[] = _("Back");
-const u8 gKSummaryText_HintSwap[] = _("Swap");
 const u8 gKSummaryText_HintDone[] = _("Done");
-const u8 gKSummaryText_HintForget[] = _("Forget");
 const u8 gKSummaryText_HintCancel[] = _("Cancel");
 const u8 gKSummaryText_HintCantForget[] = _("It can't be forgotten!");
 
@@ -706,7 +694,7 @@ static void DrawHead(void)
     CopyWindowToVram(WIN_HEAD, COPYWIN_GFX);
 }
 
-static s32 Hint(s32 x, const u8 *key, const u8 *what)
+static void Hint(s32 x, const u8 *key, const u8 *what)
 {
     static const u8 sColors[3] = {TEXT_COLOR_TRANSPARENT, FT_WHITE, FT_SHADE};
     s32 width = GetStringWidth(FONT_SMALL, key, 0) + 6;
@@ -715,7 +703,6 @@ static s32 Hint(s32 x, const u8 *key, const u8 *what)
     Rect(WIN_FOOT, FT_KEY, x + 1, 4, width - 2, 9);
     AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL, x + 3, 1, sColors, TEXT_SKIP_DRAW, key);
     AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL_NARROW, x + width + 2, 1, sColors, TEXT_SKIP_DRAW, what);
-    return x + width + GetStringWidth(FONT_SMALL_NARROW, what, 0) + 5;
 }
 
 // The Pokedex from the first page: not amid a battle or a link, and only where its list has the species.
@@ -736,29 +723,9 @@ static void DrawFoot(void)
 
         AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL, x, 1, sColors, TEXT_SKIP_DRAW, gKSummaryText_HintCantForget);
     }
-    else if (sS->mode == SUMMARY_MODE_SELECT_MOVE)
+    else        // only the way out: the other buttons are not announced
     {
-        x = Hint(x, gKSummaryText_KeyA, gKSummaryText_HintForget);
-        x = Hint(x, gKSummaryText_KeyB, gKSummaryText_HintCancel);
-    }
-    else if (sS->inside)
-    {
-        x = Hint(x, gKSummaryText_KeyA, gKSummaryText_HintSwap);
-        x = Hint(x, gKSummaryText_KeyB, gKSummaryText_HintDone);
-    }
-    else
-    {
-        if (!sS->isEgg)
-            x = Hint(x, gKSummaryText_KeyPage, gKSummaryText_HintPage);
-        if (!sS->lockMon && sS->max > 0)
-            x = Hint(x, gKSummaryText_KeyMon, gKSummaryText_HintMon);
-        if (sS->page == PAGE_MOVES && !sS->lockMoves && !sS->isEgg)
-            x = Hint(x, gKSummaryText_KeyA, gKSummaryText_HintMoves);
-        if (sS->page == PAGE_STATS)
-            x = Hint(x, gKSummaryText_KeyStart, gKSummaryText_HintView);
-        if (CanOpenDex())
-            x = Hint(x, gKSummaryText_KeySelect, gKSummaryText_HintDex);
-        x = Hint(x, gKSummaryText_KeyB, gKSummaryText_HintBack);
+        Hint(x, gKSummaryText_KeyB, sS->mode == SUMMARY_MODE_SELECT_MOVE ? gKSummaryText_HintCancel : sS->inside ? gKSummaryText_HintDone : gKSummaryText_HintBack);
     }
     CopyWindowToVram(WIN_FOOT, COPYWIN_GFX);
     sS->footStale = FALSE;

@@ -142,6 +142,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | Fuente | Piezas | Estado |
 |---|---|---|
 | GS Chronicles, Ikarus | todas | permitidas |
+| Magiscarf, «Tileset ver.3» (`tools/kuronia/tilesets/magiscarf/`, CC BY-NC-SA 3.0, con crédito) | toda la hoja, para el valle de otoño | la envió Joaquin (24 dic 2026) para ese mapa; en otros, preguntar antes |
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |

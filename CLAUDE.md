@@ -1,14 +1,14 @@
 # Cómo se trabaja en este repositorio
 
 Notas para cualquier asistente (o persona) que continúe el trabajo. Describen **cómo** se ha venido trabajando con
-Joaquin, no solo qué hay hecho: síguelas tal cual para que el cambio de modelo no se note.
+Noom, no solo qué hay hecho: síguelas tal cual para que el cambio de modelo no se note.
 
 **Hay dos agentes trabajando a la vez.** Antes de tocar nada, leer `COORDINACION.md`: zonas, ramas y archivos compartidos.
 
 ## Qué es esto
 
 `segovia241/pokeemeraldTest`, rama **`expansion-test`**: pret/pokeemerald fusionado con pokeemerald-expansion, al que
-se le va rehaciendo cada interfaz con el aspecto de los proyectos propios de Joaquin:
+se le va rehaciendo cada interfaz con el aspecto de los proyectos propios de Noom:
 
 - **Tessera / «Kuronia»** (`segovia241/tessera`, módulo `addons/tessera_pokebw2`): es la referencia visual y de
   comportamiento. Antes de rediseñar una pantalla, **lee cómo es la de Tessera** (escenas `.tscn`, guiones `.gd`,
@@ -17,8 +17,9 @@ se le va rehaciendo cada interfaz con el aspecto de los proyectos propios de Joa
 
 Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = pret.
 
-## Reglas de Joaquin (no negociables)
+## Reglas de Noom (no negociables)
 
+0. **Llámalo siempre Noom** en este proyecto: respuestas, documentos, comentarios y commits. Nunca por su nombre real.
 1. **Responde en español.** Mensajes de commit y comentarios de código, en inglés (así está todo el repositorio).
 2. **«Primero haz las imágenes preview antes de pasarlas a ingame».** Toda interfaz empieza como boceto en
    `previews/menu/` generado por un guion de `tools/title_mock/`. Solo cuando lo aprueba se toca la ROM.
@@ -81,7 +82,7 @@ Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y act
 
 ## Mover y probar eventos (usar esto primero)
 
-Joaquin: «no podemos seguir demorando tanto». Posiciones en `tools/kuronia/eventos/*.json` (referencia, el juego no las lee); ciclo
+Noom: «no podemos seguir demorando tanto». Posiciones en `tools/kuronia/eventos/*.json` (referencia, el juego no las lee); ciclo
 `eventos.py aplicar` → `make -j3` → `probar.py <escena>`, unos 30 s. Leer su `LEEME.md`. **No** probar escenas a mano en tiempo real: añadir una
 prueba a `probar.py`. El emulador con ventana de abajo queda solo para lo que haya que mirar.
 
@@ -165,7 +166,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
 | Menú de equipo (diagonal) | hecho; placa y etiquetas como las del resumen, menú de Blanco y Negro 2 | `kuronia_party.c` + `party_menu.c` |
-| Resumen (INFO / STATS / MOVS.) | hecho; etiquetas de tipo de Joaquin (`tools/kuronia/type_chips.py`, español e inglés). Sin atajos: la barra dice B y, en STATS y MOVS., la acción de esa pestaña | `kuronia_summary.c` |
+| Resumen (INFO / STATS / MOVS.) | hecho; etiquetas de tipo de Noom (`tools/kuronia/type_chips.py`, español e inglés). Sin atajos: la barra dice B y, en STATS y MOVS., la acción de esa pestaña | `kuronia_summary.c` |
 | Opciones | hecho | `kuronia_options.c` |
 | Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
@@ -187,7 +188,7 @@ panel izquierdo, bandeja del equipo 2×3, flecha 16×16 como la de BW2, 16 fondo
 mover cursor, cambiar caja, abrir equipo, menús, coger. Mover del equipo a la caja y retirar también. **Sin probar:** liberar,
 selección múltiple, modo objetos. Fallo conocido: al volver del teclado el panel sale vacío hasta mover el cursor.
 
-Joaquin no quedó conforme: quiere **romper la estructura clásica**. Lo que dijo que le importa: ver bien la caja
+Noom no quedó conforme: quiere **romper la estructura clásica**. Lo que dijo que le importa: ver bien la caja
 llena, aprovechar el espacio, **el equipo no necesita sitio propio** (se superpone 2×3 como en X/Y y se oculta), y
 solo datos del seleccionado (lo demás, solo iconos). Le gustó la variante 4 de `cajas_caja_primero.png` y las ideas
 de `cajas_otras_formas.png`; el último boceto fue el panal a pantalla completa (`cajas_panal_boceto.png`). Todos
@@ -207,7 +208,7 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ## Cosas pendientes anotadas (no pedidas aún)
 
-- Elección de género: Joaquin **descartó** cambiar las figuras por los sprites frontales de batalla ampliados
+- Elección de género: Noom **descartó** cambiar las figuras por los sprites frontales de batalla ampliados
   (`genero_front_boceto.png`, «está feo»). Se queda con las figuras grandes de Tessera.
 - Charla del profesor: sus textos siguen en inglés, y el personaje junto al profesor es el de Esmeralda (Bruno/Aura), no
   el de BW2. El Sí/No de esa charla lleva doble marco.
@@ -219,7 +220,7 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 - Entrada de texto: solo se verificó guardar con el nombre de caja.
 - `KURONIA_BATTLE_TEST` está desactivado: la partida nueva pide género y nombre.
 
-## Estilo de las respuestas a Joaquin
+## Estilo de las respuestas a Noom
 
 - Lo primero, el resultado: qué archivo mirar y qué cambió. Sin relatar los pasos.
 - Listas cortas; una tabla solo para medidas o comparaciones.

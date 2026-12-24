@@ -6,10 +6,10 @@ Reglas para que no choquen. Se leen **antes de tocar nada**, y no sustituyen a `
 
 | Agente | Rama | Zona | Tarea actual |
 |---|---|---|---|
-| Agente 1 (el que ya venía trabajando) | `expansion-test` | por confirmar con Joaquin | — |
-| Agente 2 | `agente-2` | por confirmar con Joaquin | — |
+| Agente 1 (el que ya venía trabajando) | `expansion-test` | por confirmar con Noom | — |
+| Agente 2 | `agente-2` | por confirmar con Noom | — |
 
-Las zonas las reparte Joaquin. Mientras un agente no tenga zona, no toca la ROM. Cada uno edita **solo su fila**.
+Las zonas las reparte Noom. Mientras un agente no tenga zona, no toca la ROM. Cada uno edita **solo su fila**.
 
 ## Zonas
 
@@ -26,7 +26,7 @@ de cada pantalla (`party_menu.c`, `pokemon_storage_system.c`, `start_menu.c`, `m
 **Los mapas no se reparten entre dos.** Los mapas vecinos comparten paletas, tiles y metatiles en archivos binarios, y los guiones
 `*_write.py` reescriben también al vecino: git no puede unir eso y se perdería el trabajo de uno.
 
-Lo que no está en ninguna zona se pregunta a Joaquin antes de tocarlo.
+Lo que no está en ninguna zona se pregunta a Noom antes de tocarlo.
 
 ## Archivos compartidos
 
@@ -35,19 +35,19 @@ Lo que no está en ninguna zona se pregunta a Joaquin antes de tocarlo.
 | `translations/es.txt` | Mapas escribe solo entre las marcas de `textos.py`; Interfaces, solo fuera de ellas. No reordenar ni reformatear |
 | `data/translations/tables.inc` | Se genera. Nunca se une a mano: tras unir `es.txt`, `python3 tools/kuronia/translations.py` |
 | `src/overworld.c`, `src/new_game.c`, `src/field_specials.c`, `data/scripts/kuronia_test.inc` | Cambios pequeños, en un commit aparte que solo toque eso |
-| `include/global.h` (partida guardada), flags, variables y specials | Avisar a Joaquin antes: dos cambios a la vez pueden romper las partidas aunque git los una bien |
+| `include/global.h` (partida guardada), flags, variables y specials | Avisar a Noom antes: dos cambios a la vez pueden romper las partidas aunque git los una bien |
 | `include/config/*.h` | Los interruptores de prueba (`KURONIA_BATTLE_TEST`) no se commitean activados |
-| `CLAUDE.md` | Cada uno cambia solo lo de su zona. Las reglas de Joaquin, solo si él lo pide |
+| `CLAUDE.md` | Cada uno cambia solo lo de su zona. Las reglas de Noom, solo si él lo pide |
 | Partidas de prueba (`*.sav`) | No se sobrescriben: se añade otra con nombre nuevo |
 
 ## Si hace falta algo de la zona del otro
 
-No editarlo. Decírselo a Joaquin con el archivo, la función y el cambio exacto, para que se lo pase al otro agente.
+No editarlo. Decírselo a Noom con el archivo, la función y el cambio exacto, para que se lo pase al otro agente.
 
 ## Ramas
 
 1. Cada agente commitea y pushea **solo en su rama**. Nunca en la del otro, ni en `master`.
-2. Push solo cuando Joaquin lo pide (regla 4 de `CLAUDE.md`). Lo que no está pusheado, el otro no lo ve.
+2. Push solo cuando Noom lo pide (regla 4 de `CLAUDE.md`). Lo que no está pusheado, el otro no lo ve.
 3. Prohibido `push --force`, y también `rebase` o `commit --amend` sobre commits ya pusheados.
 4. Cada agente trabaja en su propio clon. Si comparten máquina, también con carpetas propias en `/tmp`.
 5. `git add` con rutas concretas, no `git add -A`.
@@ -57,6 +57,6 @@ No editarlo. Decírselo a Joaquin con el archivo, la función y el cambio exacto
 - Al empezar cada tarea y antes de cada push: `git fetch origin` y unir la rama del otro con `git merge` (sin rebase).
 - Si el clon es superficial, antes de unir: `git fetch --unshallow origin`.
 - Conflicto en la zona del otro: vale **su** versión. En la propia, la propia. En un compartido se conservan los dos cambios.
-- Conflicto en un binario (`.bin`, `.png`): no elegir a ciegas. Parar y decírselo a Joaquin.
+- Conflicto en un binario (`.bin`, `.png`): no elegir a ciegas. Parar y decírselo a Noom.
 - Tras unir: regenerar `tables.inc`, `make -j3` y las pruebas de `probar.py`. No se pushea una unión que no compila.
-- `agente-2` entra en `expansion-test` solo cuando Joaquin lo pide, y lo hace un solo agente, el que él diga.
+- `agente-2` entra en `expansion-test` solo cuando Noom lo pide, y lo hace un solo agente, el que él diga.

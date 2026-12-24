@@ -129,6 +129,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | aprobadas: «nos quedamos con el 3, aplica a la rom» |
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
+| El mismo tileset | repisa baja (recoloreada como la orilla del lago), tronco claro y tocón | en el boceto de la Ruta 101, **sin aprobar** |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 

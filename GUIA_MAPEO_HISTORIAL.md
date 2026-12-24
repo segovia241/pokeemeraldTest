@@ -426,13 +426,31 @@ Solo se miraron en su página para aprender; no hay copia ni piezas suyas en el 
 
 **Pendiente:** 3 puntos de bosque, vida (gente y Pokémon) y el hielo, que aún tiene bordes rectos.
 
-## 19. Arroyo de los cerezos (24 dic 2026)
+## 19. Arroyo de los cerezos (24 dic 2026, rechazado)
 
 «De momento sin personajes, solo mapeo». Boceto `previews/mapa/arroyo_cerezos_boceto_1.png`, guion `tools/kuronia/valle/cherry_stream_sketch_1.py`.
 
-- Primer mapa hecho con las reglas desde el principio: a la primera salió mejor que el cuarto boceto de otoño.
+- Primer mapa hecho con las reglas desde el principio..
 - Nuevo: la pared de roca llega hasta el agua y la cascada ocupa sus mismas filas; la especie se elige por distancia al agua (menos de 4,6 casillas, cerezo).
 - Fallos corregidos: escalera y huerto tapados por copas; árboles celestes sueltos que manchaban; un salto que se rodeaba por el huerto (lo cerró la cerca);
   un arco que no llevaba a nada (ahora baja a un banco frente al agua); un borde de camino recto de 8 que encontró `revisar()`.
 - `revisar()` también encontró en el otoño 4 una mancha de camino de 46 casillas. Sigue pendiente.
 - La tabla de la sección 16 cuenta casillas llenas por color; `revisar()` cuenta la máscara entera. Por eso los números de camino no coinciden.
+
+## 20. La isla del cerezo (24 dic 2026)
+
+«No me convence el de primavera, rehazlo y mejora». Boceto `previews/mapa/isla_cerezo_boceto_2.png`, guion `tools/kuronia/valle/cherry_island_sketch_2.py`.
+Sustituye al arroyo de los cerezos.
+
+| Qué fallaba en el arroyo | Qué se hizo |
+|---|---|
+| Medio mapa era césped abierto con cosas encima | bosque cerrado (35 %) y roca u orilla en 92 de cada 100 pantallas |
+| Bosque verde con cerezos sueltos | todo en flor: rosado, rosado pálido y uno mezclado; lo verde, solo en la roca alta |
+| Paredes rectas de 16 casillas | contornos en diagonal, ninguna de más de 12 |
+| Hierba en rectángulos y charcos iguales | bordes mordidos con `rizo()` |
+| La casa, enorme, competía con el árbol | un solo hito, en lo alto de una isla con dos anillos de roca |
+| Verde vivo y roca marrón | césped cálido, agua más suave y la roca gris con musgo de la hoja |
+
+- Los tonos pálidos y el mezclado son árboles de la misma hoja recoloreados (`ROSA`, `MIX`), no piezas nuevas.
+- La prueba de recorrido pilló un salto que tapaba el paso entero: nadie podía subir por el este. Un salto siempre necesita hierba al lado.
+- Lección para el revisor: pasar los números no basta. Si un mapa rechazado los pasa, faltan números.

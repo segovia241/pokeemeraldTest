@@ -5,7 +5,7 @@ y las fuentes: `GUIA_MAPEO_HISTORIAL.md`. El proceso (permisos, bocetos, paso a 
 
 ![Las reglas en imágenes](previews/mapa/guia_reglas.png)
 
-## 1. Las siete ideas
+## 1. Las ocho ideas
 
 1. **La piedra y el agua mandan; lo demás obedece.** Se dibujan primero y el bosque, el camino y la hierba se acomodan a ellas.
 2. **Todo tiene un porqué que se ve.** El agua cae porque ahí hay una pared; el lago no se heló porque cae la cascada; hay leña porque hay casa.
@@ -13,7 +13,8 @@ y las fuentes: `GUIA_MAPEO_HISTORIAL.md`. El proceso (permisos, bocetos, paso a 
 4. **El camino se insinúa.** Se ve por dónde ir sin una cinta que lo una todo.
 5. **Subir cuesta, bajar es rápido.** La hierba obliga y el salto recompensa.
 6. **Un color domina y otro contrasta.** El acento es poco y está contado.
-7. **La vida la ponen las piezas**, no los personajes: huerto, leña, banco que mira al agua, cerca, farol, ruina.
+7. **Cerrado, no abierto.** El bosque y la roca llenan; lo que se pisa es lo que queda entre ellos, no al revés.
+8. **La vida la ponen las piezas**, no los personajes: huerto, leña, banco que mira al agua, cerca, farol, ruina.
 
 ## 2. Antes de dibujar: cinco respuestas
 
@@ -30,17 +31,19 @@ une puertas; casas desalineadas 1-2 casillas, con bosque o cerca a la espalda; u
 
 Las mide `revisar()` (`tools/kuronia/valle/map_rules_check.py`) y dice «bien» o «MAL». Son para mapas de unas 55 × 54 casillas.
 
-| | Debe estar | Otoño 4 | Lago helado 2 | Arroyo 1 |
-|---|---|---|---|---|
-| Copas de árbol | 30-40 % (meta 35) | 30,5 | 33,9 | 30,2 |
-| Agua o hielo | 10-20 % | 18,5 | 15,4 | 11,4 |
-| Hierba alta | 5-9 % | 8,9 | 6,2 | 8,6 |
-| Mancha de camino más grande (casillas) | 30 o menos | **46** | 12 | 28 |
-| Manchas de camino | 8-20 | 15 | 18 | 13 |
-| Borde recto más largo del camino | 7 o menos | 7 | 5 | 6 |
-| Mayor cuadrado de suelo vacío | 5 × 5 o menos | 3 | 4 | 4 |
-| Alturas | 2-5 | 3 | 5 | 4 |
-| Hierba que toca pared, árbol o camino | 90 % o más | 100 | 100 | 100 |
+| | Debe estar | Otoño 4 | Invierno 2 | Primavera 1 (rechazada) | Primavera 2 |
+|---|---|---|---|---|---|
+| Copas de árbol | 32-40 % (meta 35-37) | **30,5** | 33,9 | **30,2** | 35,3 |
+| Agua o hielo | 10-20 % | 18,5 | 15,4 | 11,4 | 19,8 |
+| Pantallas de 15 × 10 con roca u orilla | 80 % o más | **77** | 85 | **62** | 92 |
+| Pared recta más larga (casillas) | 14 o menos | 11 | 13 | **16** | 12 |
+| Suelo liso, de lo que se pisa | 35 % o menos | 18 | 33 | 26 | 19 |
+| Hierba alta | 5-9 % | 8,9 | 6,2 | 8,6 | 7 |
+| Mancha de camino más grande (casillas) | 30 o menos | **46** | 12 | 28 | 23 |
+| Borde recto más largo del camino | 7 o menos | 7 | 5 | 6 | 5 |
+
+También mide el mayor cuadrado vacío (5 × 5 o menos), las alturas (2-5), cuántas manchas de camino hay (8-20) y si la hierba toca pared, árbol o camino.
+En **negrita**, lo que falla. La primavera 1 pasaba el revisor antiguo y no gustó: de ahí salieron las filas de pantallas y pared recta.
 
 El porcentaje de hierba es sobre el mapa entero; sobre el suelo que se pisa, equivale al 18-19 % de las rutas de Adventures y Esmeralda.
 **Los números encuentran fallos, no aprueban mapas.** Después se mira.
@@ -58,6 +61,7 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 - Escalón mínimo de orilla: **2 filas**. Con 1 no hay pieza y la pared se rompe.
 - **La cascada va en las mismas filas que la cara de la pared** que tiene al lado. Es lo que más vende la altura. Mide 4 filas: borde, dos de caída y espuma.
 - Recorrido completo: nace, cae, se remansa, cae otra vez y sale del mapa.
+- **El agua rodea algo.** Un río que abraza una loma da hito, eje y dos orillas de una vez; un estanque suelto no da nada.
 - 1 o 2 islas de 3 × 4 o más; una puede llevar un árbol solo. Rocas al pie de la cascada y donde el cauce se ensancha, en pareja grande y pequeña.
 - Puente donde el cauce es más estrecho y recto. Los pilares apoyan en la orilla y el empedrado sale 2-3 casillas por cada lado, deshilachado.
 
@@ -66,6 +70,8 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 - Cada altura es una máscara dentro de la anterior. La cara de roca ocupa sus dos últimas filas; el borde del fondo, un filo.
 - **Diagonal cerrada:** el borde avanza 1 columna cada 1-2 filas durante 6-10 pasos. Se endereza solo donde hay escalera.
 - Dos usos, y hay que elegir: **ladera** (paredes a 1-3 casillas, no se pisa entre ellas) o **terrazas** (pasillo de 3 o más, se camina). El de 2 no sirve.
+- **El relieve está en casi todas las pantallas**, no en una esquina: ninguna zona de 15 × 10 toda llana salvo una o dos a propósito.
+- El hito, arriba: 2 o 3 anillos de roca, escaleras en línea y el árbol o la torre en el último.
 - Los contornos se siguen unos a otros, como curvas de nivel, y se aprietan hacia la cima.
 - Las escaleras se alternan de lado: subir es ir y volver. Arriba siempre hay algo: cueva, fuente, vista.
 - La escalera cae directo a hierba o camino, mejor encajonada entre dos paredes.
@@ -74,15 +80,16 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 ## 7. Hierba y saltos
 
 - La hierba va **en el paso, de pared a pared**. Si se puede rodear, no sirve. Nunca de adorno en un claro al que no se va.
-- Manchas de 3-8 casillas de lado con contorno en escalones de 1. Toca la roca y los troncos sin dejar hueco.
+- Manchas de 3-8 casillas de lado con contorno en escalones de 1. **Un rectángulo de hierba se nota enseguida:** `rizo()` muerde el borde. Toca la roca y los troncos sin dejar hueco.
 - **Salto = 3-5 casillas que tapan justo lo que la hierba deja libre.** Hierba + salto + pared (o cerca, o bosque) = todo el ancho.
 - La arena pasa por debajo del salto: es la pista de que por ahí se baja.
 - Prueba de cada salto: se baja sin hierba (sí), se sube sin hierba (**no**), se sube con hierba (sí). Los guiones la imprimen.
 - El hueco traidor es el corredor lateral: si sale por debajo del salto, lo rodea. Que salga por encima.
-- El tono debe distinguirse del suelo de un vistazo: pajizo en la nieve, verde azulado sobre el césped.
+- El tono debe distinguirse del suelo de un vistazo: pajizo en la nieve, verde más oscuro y apagado sobre el césped.
 
 ## 8. Camino
 
+- Cada charco tiene su propia forma. La misma «S» repetida por el mapa parece una calcomanía; `rizo()` también sirve aquí.
 - **Charcos** de 3-5 casillas de ancho, contorno en escalones de 1 y puntas redondas, con 1-3 casillas de suelo entre uno y otro.
 - Un charco termina donde empieza otra cosa: hierba, escalera, empedrado, puerta. Y sigue al otro lado.
 - 1 casilla de suelo entre la tierra y la roca.
@@ -116,8 +123,10 @@ La estructura no cambia con la estación; cambia la piel.
 |---|---|---|---|---|
 | Otoño | naranja y rojo de las copas | agua verde azulada | pinos grises junto a la roca | suelo y camino se parecen: el borde del charco lo salva |
 | Invierno | blanco del suelo | roca y tierra oscuras | torii y dos o tres árboles rojos | la tierra grita: charcos de 6-12 casillas |
-| Primavera | verdes | cerezos rosados | flores de color, techo de la casa | la hierba alta se pierde: tono azulado |
+| Primavera | rosados, en dos tonos y uno mezclado | césped cálido y agua celeste | pinos grises y verdes solo en la roca alta | el verde y la hierba, si son vivos, gritan más que las flores |
 
+- **La estación manda en el bosque entero.** Un árbol de color aquí y otro allá sobre un bosque verde no es primavera: es verano con adornos.
+- El bosque necesita dos tonos del mismo color y uno mezclado, alternados. Con uno solo queda plano.
 - **Comprobar en grises:** bosque oscuro, suelo medio, camino claro. Contraste de luz entre 0,11 y 0,15; en la nieve sube a 0,22.
 - Un árbol de otro color suelto en una masa parece un error, no un detalle.
 - Hielo en tres capas: rayado en la orilla (1 casilla como mínimo), celeste y agua abierta.
@@ -144,7 +153,6 @@ La estructura no cambia con la estación; cambia la piel.
 
 ## 14. Lo que aún no sabemos hacer bien
 
-- Un bosque del 37 % como la referencia sin perder espacio para caminar.
 - Las orillas del hielo, que salen rectas.
 - Verano, noche, playa, cueva y ciudad: sin estudiar.
 - Pasar uno de estos mapas a la ROM dentro del límite de tiles.

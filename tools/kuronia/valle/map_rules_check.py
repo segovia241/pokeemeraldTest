@@ -36,11 +36,19 @@ def revisar(g,ordenado=None):
     vacio=libre&~g['P2']&~G&~g['PV2']&~occ&~tc; lado,donde=_hueco(vacio)
     alto=np.zeros((H,W),int)
     for k,(M,_) in enumerate(g['NIV']): alto[M]=k+1
+    liso=100*vacio.sum()/libre.sum(); caras=[M&~np.roll(M,-1,0) for M,_ in g['NIV'][1:]]; fr0=0
+    for C in caras:
+        C=C.copy(); C[-1]=0
+        for f in C:
+            n=0
+            for v in f: n=n+1 if v else 0; fr0=max(fr0,n)
+    # screens (15x10) that show something high: rock or water
+    al=np.isin(g['TI'],('alto','pie','lado','canto')); pant=[(al[y:y+10,x:x+15].sum()>=12) for y in range(0,H-9,3) for x in range(0,W-14,3)]
     fr=max([_recta(M&~np.roll(M,-1,0)) for M,_ in g['NIV'][1:]] or [0])
     toca=0
     for k in range(1,ng+1):
         q=nd.binary_dilation(lg==k)&~(lg==k); toca+=bool((q&(~libre|tc|g['P2'])).any())
-    filas=[('árboles (copas, % del mapa)',round(t.mean()*100,1),30,40),('agua o hielo %',round(WA.mean()*100,1),10,20),('hierba alta %',round(G.mean()*100,1),5,9),('mancha de camino más grande',max(z),0,30),
-           ('manchas de camino',sum(v>3 for v in z),8,20),('borde recto más largo del camino',_recta(P),0,7),('mayor cuadrado de suelo vacío (lado)',lado,0,5),('alturas distintas',len(np.unique(alto))-1,2,5),('manchas de hierba que tocan pared, árbol o camino %',round(100*toca/max(ng,1)),90,100)]
+    filas=[('árboles (copas, % del mapa)',round(t.mean()*100,1),32,40),('agua o hielo %',round(WA.mean()*100,1),10,20),('hierba alta %',round(G.mean()*100,1),5,9),('mancha de camino más grande',max(z),0,30),
+           ('manchas de camino',sum(v>3 for v in z),8,20),('borde recto más largo del camino',_recta(P),0,7),('mayor cuadrado de suelo vacío (lado)',lado,0,5),('suelo liso, % de lo pisable',round(liso,1),0,35),('pared recta más larga (casillas)',fr0,0,14),('pantallas de 15x10 con roca u orilla %',round(100*np.mean(pant)),80,100),('alturas distintas',len(np.unique(alto))-1,2,5),('manchas de hierba que tocan pared, árbol o camino %',round(100*toca/max(ng,1)),90,100)]
     for a,v,lo,hi in filas: print(('bien ' if lo<=v<=hi else 'MAL  ')+f'{a}: {v}  (entre {lo} y {hi})'+(f'  en {donde}' if 'vacío' in a else ''))
     return {a:v for a,v,_,_ in filas}

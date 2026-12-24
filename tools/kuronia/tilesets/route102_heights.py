@@ -45,6 +45,22 @@ Q.SLR,Q.BUR,Q.ROR=cl(p['slim']),cl(p['bush']),cl(p['rock']); Q.FLR={k:cl(v) for 
 Q.LOG=p['log']; Q.STUMP=p['stump']; Q.SIGNS=p['signs']; BAYAS=p['bayas']; OLD_.BAYAS[:]=BAYAS; OLD_.OBJ[:]=p['obj']
 GENTE=[(who(n),x,y) for n,x,y in p['gente']]; MONS=p['mons']; PT=set()
 if PUENTE: x0,y0,w=PUENTE; PT={(x,y) for x in range(x0,x0+w) for y in (y0,y0+1)}
+CAIDA=p.get('caida')                                            # x0,y0,w,h of the waterfall
+if CAIDA:
+    for x in range(CAIDA[0],CAIDA[0]+CAIDA[2]):
+        for y in range(CAIDA[1],CAIDA[1]+CAIDA[3]): wall.pop((x,y),None)
+    W_=set(wall)
+def caida():
+    x0,y0,w,h=CAIDA; b=KZ_.crop((672,480,720,496)).convert('RGBA'); a=np.array(b).astype(float); m=(a[...,2]>a[...,0]+40); a[m,0]=np.clip(a[m,0]+18,0,255); a[m,1]=np.clip(a[m,1]+44,0,255); b=Image.fromarray(a.astype(np.uint8))
+    def fila(j):                                                # the foam only at the foot
+        c=b.copy()
+        if j<h-1: c.paste(b.crop((0,0,48,8)),(0,8))
+        return c
+    o=[]
+    for j in range(h):
+        f=fila(j)
+        for i in range(w): o.append((f.crop((0,0,16,16)) if i==0 else f.crop((32,0,48,16)) if i==w-1 else f.crop((16,0,32,16)),x0+i,y0+j))
+    return o
 def puente():
     x0,y0,w=PUENTE; b=KZ_.crop((656,885,736,944)); a=np.array(b); q=a.astype(int); a[(q[...,1]>q[...,0]+6)&(q[...,1]>q[...,2]+6)]=0; b=OLD_.V and Image.fromarray(a); s=5*16; o=Image.new('RGBA',(w*16,59))
     o.paste(b.crop((0,0,32,59)),(0,0)); mid=b.crop((32,0,48,59)); [o.paste(mid,(i*16,0)) for i in range(2,w-2)]; o.paste(b.crop((48,0,80,59)),(w*16-32,0)); return o
@@ -65,8 +81,8 @@ def alcance(a,no=()):
     return v
 COST=OLD_.COST; cesped.QUIETO_X=[(45+17,111)]
 def monta(people=()):
-    V.TONE['ground']=lambda im:cesped.detail(G0(im),2,avoid=Q.used_()|W_|COST|set(V.SL)|set(V.BUSH)|set(V.ROCK)|set(Q.STUMP)|{(x+a,y) for x,y in Q.LOG for a in (0,1)}|{(x,y) for l in V.BD.values() for x,y in l},gold=[],lean=True,calm=True,stamps=STAMPS['on']); W=setupR(plant(),people); W['tree']={k:g48 for k in [min(Q.TR,key=lambda t:abs(t[0]-g[0])+abs(t[1]-g[1])) for g in Q.GOLD]}; W['clear']=set(wall)
-    n=len(LAKE)+len(V.LILY); R=[(b,x,y) for (x,y),b in sorted(wall.items(),key=lambda k:(k[0][1],k[0][0]))]; W['props']=W['props'][:n]+R+([(puente(),PUENTE[0],PUENTE[1]+1)] if PUENTE else [])+W['props'][n:]+OLD_.huerto(); return W
+    V.TONE['ground']=lambda im:cesped.detail(G0(im),2,avoid=Q.used_()|W_|COST|set(V.SL)|set(V.BUSH)|set(V.ROCK)|set(Q.STUMP)|{(x+a,y) for x,y in Q.LOG for a in (0,1)}|{(x,y) for l in V.BD.values() for x,y in l},gold=[],lean=True,calm=True,stamps=STAMPS['on']); W=setupR(plant(),people); W['tree']={k:g48 for k in [min(Q.TR,key=lambda t:abs(t[0]-g[0])+abs(t[1]-g[1])) for g in Q.GOLD]}; W['clear']=set(wall)|{(x,y) for x,y in LAKE}
+    n=len(LAKE)+len(V.LILY); R=[(b,x,y) for (x,y),b in sorted(wall.items(),key=lambda k:(k[0][1],k[0][0]))]; W['props']=W['props'][:n]+R+(caida() if CAIDA else [])+([(puente(),PUENTE[0],PUENTE[1]+1)] if PUENTE else [])+W['props'][n:]+OLD_.huerto(); return W
 def revisa():
     monta(); O,Pq=(XE,11),(0,7); G=Q.GRASS; r=alcance(O); w=alcance(Pq); s=r|w
     print('VAR',VAR,'oeste',Pq in r,'| sin hierba',Pq in alcance(O,G),'| vuelve',O in w,'| vuelve sin hierba',O in alcance(Pq,G))

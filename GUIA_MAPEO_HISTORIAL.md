@@ -521,3 +521,9 @@ solo con roca y orilla daba 68 %, con casas 96 %.
 «Quita las 2 casas y reduce tamaño». `villa_raiz_v3_boceto_4.png`, guion `littleroot_v3_sketch_4.py`. De 39 × 34 a 32 × 28 (un tercio menos de superficie). La casa
 roja se acercó dos casillas a la plaza. El mapa se recorta por la izquierda 4 columnas: al pasar a la ROM, todos los eventos se corren (-4, 0), la casa roja (-6, 0), y la unión
 con la Ruta 101 cambia. Una calle de una sola casilla entre dos esquinas se estrangula: dejar siempre dos completas. En pueblos, los árboles se miden sin contar edificios.
+
+### Boceto 5
+
+Noom envió «Tiles de ciudad» (Pablus94 y Luna Maddalena). `villa_raiz_v3_boceto_5.png`, guion `littleroot_v3_sketch_5.py`. Mismo tamaño, 32 × 28. El laboratorio mide 10 × 9 casillas
+y manda en el oeste; el patio queda dentro de la L. Las puertas cambian: azul (12,11), roja (24,13), laboratorio (10,20), antes del recorte de 4 columnas.
+Para recuperar píxeles de una hoja ampliada: buscar el periodo de los bordes (aquí 1,635 en los dos ejes), muestrear el centro de cada píxel y reducir colores.

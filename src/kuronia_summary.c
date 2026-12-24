@@ -10,7 +10,6 @@
 #include "item.h"
 #include "item_icon.h"
 #include "line_break.h"
-#include "link.h"
 #include "m4a.h"
 #include "main.h"
 #include "malloc.h"
@@ -21,7 +20,6 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
-#include "pokedex.h"
 #include "pokemon.h"
 #include "pokemon_animation.h"
 #include "pokemon_storage_system.h"
@@ -184,7 +182,6 @@ struct KSummary
     bool8 monStale, pageStale, footStale;
     bool8 cantForget;
     bool8 closing;
-    bool8 toDex;
     enum Species species;
     u8 types[2];
     s8 drop;
@@ -197,15 +194,6 @@ struct KSummary
 };
 
 static EWRAM_DATA struct KSummary *sS = NULL;
-
-// What is needed to open it again on the way back from the Pokedex
-static EWRAM_DATA struct
-{
-    MainCallback callback;
-    void *mons;
-    u8 mode, index, max;
-    bool8 isBox;
-} sBack = {0};
 
 static const struct BgTemplate sBgTemplates[] =
 {
@@ -241,7 +229,6 @@ static const struct SpriteTemplate sItemTemplate = TEMPLATE(TAG_ITEM, TAG_ITEM, 
 static const struct SpriteTemplate sCategoryTemplate = TEMPLATE(TAG_CATEGORY, TAG_CATEGORY, sOamCategory);
 
 static void Task_KSummary(u8 taskId);
-static void CB2_BackFromDex(void);
 
 // --- colors and small drawing -------------------------------------------------------------------------------------
 
@@ -689,11 +676,27 @@ static void DrawHead(void)
     CopyWindowToVram(WIN_HEAD, COPYWIN_GFX);
 }
 
-// The Pokedex from the first page: not amid a battle or a link, and only where its list has the species.
-static bool32 CanOpenDex(void)
+// What A or START does on this page, announced beside B: nothing on the first; on the stats, the view START goes to; on
+// the moves, what A does with the one under the cursor.
+static const u8 *PageAction(const u8 **key)
 {
-    return sS->page == PAGE_INFO && !sS->isEgg && (sS->mode == SUMMARY_MODE_NORMAL || sS->mode == SUMMARY_MODE_BOX) && !gMain.inBattle
-        && !gReceivedRemoteLinkPlayers && FlagGet(FLAG_SYS_POKEDEX_GET) && Pokedex_HasInList(sS->species);
+    static const u8 *const sNextView[VIEW_COUNT] = {gKSummaryText_ViewIVs, gKSummaryText_ViewEVs, gKSummaryText_ViewStats};
+
+    *key = gKKeyText_A;
+    if (sS->mode == SUMMARY_MODE_SELECT_MOVE)
+        return gKKeyText_Forget;
+    if (sS->isEgg)
+        return NULL;
+    if (sS->page == PAGE_STATS)
+    {
+        *key = gKKeyText_Start;
+        return sNextView[sS->view];
+    }
+    if (sS->page != PAGE_MOVES || sS->lockMoves || sS->moveCount == 0)
+        return NULL;
+    if (!sS->inside)
+        return gKKeyText_Choose;
+    return sS->swapFrom < 0 ? gKKeyText_Move : gKKeyText_Swap;
 }
 
 static void DrawFoot(void)
@@ -705,11 +708,14 @@ static void DrawFoot(void)
 
         AddTextPrinterParameterized3(WIN_FOOT, FONT_SMALL, 10, 1, sColors, TEXT_SKIP_DRAW, gKSummaryText_HintCantForget);
     }
-    else        // only the way out: the other buttons are not announced
+    else
     {
         static const struct KuroniaKeyColors sColors = {FT_GREY, FT_WHITE, FT_SHADE};
+        const u8 *key, *action = PageAction(&key);
+        s32 right = KuroniaKeyRight(WIN_FOOT, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
 
-        KuroniaKeyRight(WIN_FOOT, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+        if (action != NULL)
+            KuroniaKeyRight(WIN_FOOT, right, KBAR_KEY_Y, &sColors, key, action);
     }
     CopyWindowToVram(WIN_FOOT, COPYWIN_GFX);
     sS->footStale = FALSE;
@@ -1356,10 +1362,9 @@ static void HandleInput(u8 taskId)
     }
     else if (JOY_NEW(A_BUTTON))
     {
-        if ((sS->page == PAGE_STATS || sS->page == PAGE_MOVES) && !sS->lockMoves && !sS->isEgg && sS->moveCount != 0)
+        if (sS->page == PAGE_MOVES && !sS->lockMoves && !sS->isEgg && sS->moveCount != 0)
         {
             PlaySE(SE_SELECT);
-            sS->page = PAGE_MOVES;
             sS->inside = TRUE;
             sS->swapFrom = -1;
             if (sS->cursor >= sS->moveCount)
@@ -1376,15 +1381,6 @@ static void HandleInput(u8 taskId)
             sS->pageStale = TRUE;
         }
     }
-    else if (JOY_NEW(SELECT_BUTTON))
-    {
-        if (CanOpenDex())
-        {
-            PlaySE(SE_SELECT);
-            sS->toDex = TRUE;
-            Close(taskId);
-        }
-    }
     else if (JOY_NEW(B_BUTTON))
     {
         PlaySE(SE_SELECT);
@@ -1399,15 +1395,8 @@ static void Task_KSummary(u8 taskId)
         if (!gPaletteFade.active)
         {
             MainCallback callback = sS->callback;
-            enum Species toDex = sS->toDex ? sS->species : SPECIES_NONE;
 
-            sBack.callback = callback;
-            sBack.mons = sS->mons;
-            sBack.mode = sS->mode;
-            sBack.index = sS->index;
-            sBack.max = sS->max;
-            sBack.isBox = sS->isBox;
-            if (callback == gInitialSummaryScreenCallback && toDex == SPECIES_NONE)
+            if (callback == gInitialSummaryScreenCallback)
                 gInitialSummaryScreenCallback = NULL;
             gLastViewedMonIndex = sS->index;
             ResetSpriteData();
@@ -1419,10 +1408,7 @@ static void Task_KSummary(u8 taskId)
             Free(sS->fieldMap);
             FREE_AND_SET_NULL(sS);
             DestroyTask(taskId);
-            if (toDex != SPECIES_NONE)
-                Pokedex_OpenAt(toDex, CB2_BackFromDex);
-            else
-                SetMainCallback2(callback);
+            SetMainCallback2(callback);
         }
         return;
     }
@@ -1634,10 +1620,4 @@ void KSummary_Open(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, MainCallbac
     }
     SummaryScreen_SetAnimDelayTaskId(TASK_NONE);
     SetMainCallback2(CB2_KSummaryInit);
-}
-
-static void CB2_BackFromDex(void)
-{
-    KSummary_Open(sBack.mode, sBack.mons, sBack.index, sBack.max, sBack.callback, MOVE_NONE);
-    sS->isBox = sBack.isBox;
 }

@@ -26,6 +26,7 @@ struct KuroniaKeyColors
 
 extern const u8 gKKeyText_A[], gKKeyText_B[], gKKeyText_Start[], gKKeyText_Select[];
 extern const u8 gKKeyText_Back[], gKKeyText_Move[], gKKeyText_Mode[], gKKeyText_Party[], gKKeyText_Stats[], gKKeyText_Effects[], gKKeyText_PC[];
+extern const u8 gKKeyText_Choose[], gKKeyText_Swap[], gKKeyText_Forget[];
 
 // Draws one with the brackets' top at (x, y), 12 rows tall; gives where the next begins.
 s32 KuroniaKey(u8 windowId, s32 x, s32 y, const struct KuroniaKeyColors *colors, const u8 *key, const u8 *what);

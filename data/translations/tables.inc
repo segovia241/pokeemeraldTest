@@ -448,6 +448,9 @@ KTr_es_Start:
 	.4byte gKKeyText_Mode, KTr_es_440
 	.4byte gKKeyText_Party, KTr_es_441
 	.4byte gKKeyText_Effects, KTr_es_442
+	.4byte gKKeyText_Choose, KTr_es_443
+	.4byte gKKeyText_Swap, KTr_es_444
+	.4byte gKKeyText_Forget, KTr_es_445
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -1341,4 +1344,10 @@ KTr_es_441: @ gKKeyText_Party
 	.string "Equipo$"
 KTr_es_442: @ gKKeyText_Effects
 	.string "Efectos$"
+KTr_es_443: @ gKKeyText_Choose
+	.string "Elegir$"
+KTr_es_444: @ gKKeyText_Swap
+	.string "Cambiar$"
+KTr_es_445: @ gKKeyText_Forget
+	.string "Olvidar$"
 

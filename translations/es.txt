@@ -1521,3 +1521,9 @@ Modo
 Equipo
 [gKKeyText_Effects]
 Efectos
+[gKKeyText_Choose]
+Elegir
+[gKKeyText_Swap]
+Cambiar
+[gKKeyText_Forget]
+Olvidar

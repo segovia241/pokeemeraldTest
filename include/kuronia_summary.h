@@ -7,7 +7,7 @@
 // with a leaning tab per page, the Pokemon at the right in a region of its type's color under the party menu's
 // plate (name, gender, level, state, types, HP), and at the left one page of cards:
 //   INFO   number and species, original trainer and ID, nature, where it was met; the ability and what it does; the
-//          held item with its picture. SELECT opens the Pokedex at the species, which comes back here
+//          held item with its picture
 //   STATS  a chart of the six stats, or of the IVs, or of the EVs (START changes which), their numbers beside it
 //          (the nature's raised and lowered ones colored), the Tera type; the experience
 //   MOVES  the four moves as plates of their types' colors; the chosen one's category, power, accuracy and text.

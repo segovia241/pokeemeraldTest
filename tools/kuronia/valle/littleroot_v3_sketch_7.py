@@ -110,7 +110,7 @@ c(S['V'],22,24,1) if 0 else None        # the old golden tree, alone on its isle
 c(T(99,67,3,2),14,13,3) if 0 else None
 Bz=Image.new('RGBA',(16,32)); Bz.paste(Image.open('/home/claude/pokeemeraldTest/tools/kuronia/valle/houses/l_buzon.png').convert('RGBA'),(2,7))
 c(T(108,92,2,2),8,11,2); c(T(110,91,2,2),8,14,1)                       # firewood of the blue cabin
-c(Bz,15,14); c(Bz,22,12); OCU|={(22,10),(22,11),(15,13)}; c(T(103,75,1,2),9,21)   # letter boxes, town sign, laboratory sign
+c(Bz,15,14); c(Bz,28,14); OCU|={(22,10),(22,11),(15,13)}; c(T(103,75,1,2),9,21)   # letter boxes, town sign, laboratory sign
 c(T(103,77,3,3),29,14,3); c(T(110,67,2,2),31,18,2); c(T(106,69,3,2),13,9,3) if 0 else None
 for x in range(6,10):
     for y in (22,23,24,25):
@@ -144,7 +144,7 @@ for y in range(0,H+2):
         if not all(FO[b,a] and sirve(a,b) for a,b in cs): continue
         k=(x//2+y//2)%2; j=((x//2)+2*((y//2)%2))%4
         arbol(('h','hs')[k] if x%2==0 else ('h2','gs','g','h2s')[j],x,y)
-for t,x,y in (('hs',21,1),('g',24,3),('gs',26,3),('h2',13,2),('h2s',22,3),('hs',28,3),('gs',21,7),('g',21,9),('hs',30,10),('g',8,17),('gs',33,20),('Y',32,24),('gs',10,28),('hs',34,12),('X',33,15),('hs',13,27),('hs',33,24),('g',14,3),('h2s',9,3),('gs',27,28),('h',7,28)):
+for t,x,y in (('hs',21,1),('g',24,3),('gs',26,3),('h2',13,2),('h2s',22,3),('hs',28,3),('gs',21,7),('g',21,9),('hs',30,10),('g',8,17),('gs',33,20),('Y',32,24),('gs',10,28),('hs',34,12),('X',33,15),('hs',13,27),('hs',33,24),('h',12,4),('gs',33,22),('h2',15,27),('hs',28,5),('g',7,10),('g',14,3),('h2s',9,3),('gs',27,28),('h',7,28)):
     if all(sirve(a,y) for a in(x-1,x)) and not any(q in AR for q in((x-1,y),(x,y))): arbol(t,x,y)
 for t,x,y in (('zz',9,8),('zz',16,6),('zz',29,8),('zz',29,11),('zz',25,27),('zz',12,15)):
     if sirve(x,y) and (x,y) not in AR: c(S[t],x,y)

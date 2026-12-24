@@ -117,9 +117,21 @@ elif VS==17:                                            # the place of number 4,
             for j_ in range(h_): o_[int(cu[-1])-j_,i]=a[cu[-1]-int(j_*(n_-1)/max(h_-1,1)),i]
             if h_<n_: t_=int(cu[-1])-h_+1; o_[t_:t_+(2 if h_>6 else 1),i]=(88,128,70,255)
         return Image.fromarray(o_)
+    PT=os.environ.get('PUNTA','A')
+    def cabo(izq):                                     # the wall's own round corner, closed on top
+        a=np.array(banco(0) if izq else banco(2).transpose(0)); Ls=(88,128,70,255)
+        me=np.array(banco(1)); a[:,12:]=me[:,12:]
+        top={'A':(9,6,5,4,3,3,2,2,2,2,3,3),'C':(2,1,1,2,4,5,6,6,5,5,4,4)}['C' if PT=='C' else 'A']
+        for i,t in enumerate(top):
+            col=a[:,i].copy(); ro=np.where((col[:,3]>200)&(col[:,0]>col[:,1]))[0]; lleno=col[ro[0]] if len(ro) else a[8,i]
+            for j in range(16):
+                if j<t: a[j,i]=0
+                elif (a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]) and j<(ro[-1] if len(ro) else 12): a[j,i]=lleno
+            if PT!='C' or i>3: a[t:t+(2 if i>1 else 1),i]=Ls
+        o_=Image.fromarray(a); return o_ if izq else o_.transpose(0)
     def tras(b,izq):                                   # and goes on behind the trees
         a=np.array(b); a[:,(slice(9,16) if izq else slice(0,7))]=0; return Image.fromarray(a)
-    SALTO=[(14,15,19),(15,19,22)]; pieza=lambda k:banco(1)
+    SALTO=[(14,15,19),(15,19,22 if PT=='V' else 21)]; pieza=lambda k:banco(1)
 elif VS==7: SALTO=[(14,15,22)]; pieza=banco; lado=T(39,77)
 else: SALTO=[(15,15,17),(14,18,20),(13,21,22)]; pieza=banco
 def codo(b):
@@ -155,7 +167,7 @@ for y,a,b in SALTO:
         antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); m.p(T(72,88),x,y) if VS else None
         m.p(pieza(0 if x==a and VS not in(1,13,14,15,16) else 1 if x<b or VS in(1,13,14,15,16) or VS in(3,4,5,7,17) and b==22 else 2),x,y); REP.add((x,y))
         if VS==17:
-            q=nace(banco(1)) if x==15 else tras(banco(1),True) if (x,y)==(19,14) else tras(banco(1),False) if (x,y)==(19,15) else None
+            q=nace(banco(1)) if x==15 and PT=='V' else cabo(True) if x==15 else cabo(False) if x==21 and PT!='V' else tras(banco(1),True) if (x,y)==(19,14) else tras(banco(1),False) if (x,y)==(19,15) else None
             if q is not None: m.p(T(72,88),x,y); m.p(q,x,y)
         if VS==16 and x==13:                                # it rises out of the ground, little by little
             q=np.array(banco(1)); o_=np.zeros_like(q); al=[2,3,3,4,5,5,6,7,8,9,10,11,12,13,13,14]
@@ -165,7 +177,7 @@ for y,a,b in SALTO:
             m.p(T(72,88),x,y); m.p(Image.fromarray(o_),x,y)
         if VS in(13,15,16) and (x==b<22 or x==a>15):          # the end of each bank stays behind its tree
             q=np.array(T(72,88)); q[:,(slice(0,9) if x==b else slice(7,16))]=0; m.p(Image.fromarray(q),x,y)
-        if VS and VS!=6 and x==22:                                   # it dies against the rim of the pond
+        if VS and VS!=6 and x==22 and (VS!=17 or PT=='V'):                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
 esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4,17) else [(16,13)] if VS==11 else {13:[(18,14),(19,14)],14:[(18,14),(19,15)],15:[(17,13),(18,14)]}.get(VS,[]); LADO=[(15,12),(15,13)] if TERR else []
 if VS==5: cu=np.array(q_(1)); cu[8:]=cu[:8]; cu[:,8:]=0; lado2=Image.fromarray(cu)
@@ -245,6 +257,8 @@ if VS==6:
     for x in(15,18): m.cosa(T(82,98,3,1),x,14,pie=15); REP.update({(x+a,14) for a in range(3)})
     m.cosa(T(85,67,2,2),21,13,pie=15); OCU.update({(21,14),(22,14)})
 for x,y in PINO: c(S['zz'],x,y); AR.add((x,y))
+if VS==17 and PT=='B':                                 # a stone set against each end
+    for x,y,dx in ((15,14,-3),(21,15,5)): m.cosa(T(87,67),x+dx/16,y+1/16,pie=y+1); OCU.add((x,y))
 if VS==16:                                             # two that are not twins: the tall light one behind, a deep one half hidden in front
     for t_,x,y,dx,dy in ((ROMT,18,13,1,0),(ROMF,17,14,-1,0)): b=t_['fino']; m.cosa(b,x+dx/16,y+1-3+dy/16,pie=y+1); OCU.add((x,y)); AR.add((x,y))
 for y in range(H):                                     # what is left of the wood: a thin tree here and there, at its edge

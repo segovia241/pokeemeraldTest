@@ -39,7 +39,7 @@ for M_ in (NA,NB): M_[7:,25:]=False          # no high ground hidden in the east
 SA=np.zeros((H,W),bool)
 NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
 FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
-P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [*([] if VS==9 else [((12,13),[(20,21)])]),*([((17,18),[(18,21)])] if VS in(8,10) else [((16,17),[(18,21)])] if VS==9 else [((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
+P=F([((0,3),[(17,18)]),((3,4),[(16,19)]),((6,8),[(18,20)]),((5,7),[(19,21)]),((11,12),[(18,21)]),*([((12,14),[(19,22)]),((15,15),[(18,22)]),((15,17),[(18,20)])] if VS==0 else [*([] if VS==9 else [((12,13),[(18,19)])] if VS in(11,12) else [((12,13),[(20,21)])]),*([((17,18),[(18,21)])] if VS in(8,10) else [((16,17),[(17,20)]),((17,18),[(16,18)])] if VS==11 else [((17,18),[(17,20)])] if VS==12 else [((16,17),[(18,21)])] if VS==9 else [((15,16),[(19,21)]),((16,17),[(17,20)])] if VS==1 else [((16,17),[(17,21)])])]),((18,19),[(10,16)]),((17,18),[(12,15)]),((19,20),[(9,14)]),((23,25),[(14,16)]),((22,23),[(14,16)]),((24,27),[(15,16)]),((4,5),[(18,20)])])
 m=Mapa(W,H); Y2_,X2_=np.mgrid[0:P_.shape[0],0:P_.shape[1]]
 for y in range(H):
     for x in range(W): m.p(T(89,51),x,y)
@@ -73,8 +73,9 @@ OCU|=PARED|{(9,12),(10,10)}
 PC=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)])
 PV2=np.zeros((H,W),bool)
 # uneven terraces: the high ground itself, row by row, and the grass that leads up to it
-ALTO={8:[(13,15,22),(14,15,22),(15,19,22)],9:[(13,15,22),(14,15,18)],10:[(13,18,22),(14,18,22),(15,20,22)]}.get(VS)
-HIERBA={8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])]}.get(VS)
+ALTO={8:[(13,15,22),(14,15,22),(15,19,22)],9:[(13,15,22),(14,15,18)],10:[(13,18,22),(14,18,22),(15,20,22)],11:[(13,14,22),(14,14,20),(15,14,16)],12:[(13,15,22),(14,15,20),(15,17,20)]}.get(VS)
+HIERBA={8:[((11,12),[(12,15)]),((13,14),[(8,14)]),((14,15),[(7,13)])],9:[((11,12),[(12,16)]),((13,14),[(8,14)]),((14,15),[(7,13)])],10:[((11,12),[(12,16)]),((13,13),[(8,15)]),((14,15),[(7,14)])],
+ 11:[((11,12),[(12,15)]),((12,13),[(10,14)]),((13,14),[(8,13)]),((14,15),[(7,13)]),((15,16),[(9,11)])],12:[((11,12),[(12,16)]),((12,13),[(10,14)]),((13,14),[(8,14)]),((14,15),[(7,12)]),((15,16),[(9,12)])]}.get(VS)
 TERR=VS in(3,5,7)                               # a terrace: bank below, and a side the grass stops at
 HI=dos(F([*(HIERBA or [((11,12),[(12,14 if TERR else 16)]),((13,13+(VS==0)),[(8,14 if TERR else 17)]),((14,15),[(7,14)])]),((21,22),[(18,22)]),((20,21),[(20,25)]),((4,6),[(23,25)]),((3,5),[(24,26)]),((6,8),[(9,12)]),((7,8),[(8,11)])])&libre)
 BAJO=F([((8,10),[(18,20)])])
@@ -119,7 +120,7 @@ def codo(b):
             if a[j,i,3]<200 or a[j,i,1]>=a[j,i,0]: a[j,i]=(*os_,255)      # no slit of lawn between the two banks
     return Image.fromarray(a)
 if ALTO:
-    AL={(x,y) for y,a,b in ALTO for x in range(a,b+1)}; dentro=lambda x,y:(x,y) in AL or x>22 or y<ALTO[0][0] or VS==9 and x<15
+    AL={(x,y) for y,a,b in ALTO for x in range(a,b+1)}; dentro=lambda x,y:(x,y) in AL or x>22 or y<ALTO[0][0] or VS in(9,12) and x<15 or VS==11 and x<14
     for x,y in sorted(AL):
         iz,de,ab=dentro(x-1,y),dentro(x+1,y),dentro(x,y+1); antes=np.array(m.im.crop((x*16,y*16,x*16+16,y*16+16))); q=None
         if x==22 and TI[y,x]!='suelo' and y>ALTO[0][0] and dentro(21,y+1) and not ab: ab=True
@@ -141,7 +142,7 @@ for y,a,b in SALTO:
         m.p(pieza(0 if x==a and VS!=1 else 1 if x<b or VS in(1,3,5,7) and b==22 else 2),x,y); REP.add((x,y))
         if VS and VS!=6 and x==22:                                   # it dies against the rim of the pond
             q=antes.astype(int); k=(q[...,0]>q[...,1])|(q[...,2]>q[...,1]); k&=np.arange(16)[None]>=int(np.argmax(k.any(0))); antes[~k]=0; m.p(Image.fromarray(antes),x,y)
-esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4) else []; LADO=[(15,12),(15,13)] if TERR else []
+esc=set(ESC); PINO=[(19,14),(19,15)] if VS in(2,4) else [(16,13)] if VS==11 else []; LADO=[(15,12),(15,13)] if TERR else []
 if VS==5: cu=np.array(q_(1)); cu[8:]=cu[:8]; cu[:,8:]=0; lado2=Image.fromarray(cu)
 elif VS==7: lado2=lado; pu=np.array(T(39,76)); pu[:,9:]=0; lado=Image.fromarray(pu)
 elif TERR: lado2=lado
@@ -244,6 +245,8 @@ for x,y,_ in ARB: m.cosa((ROMF if fresco(x,y) else ROMT)['grande'],x-2,y+1-3,pie
 FL=[T(103,83),T(104,83),T(103,84),T(104,84),T(105,84),T(106,83),T(106,84),T(105,83)]; r=np.random.default_rng(11); puesto=set(REP) if VS else set()
 def suelto(x,y,b):
     if sirve(x,y) and (x,y) not in AR and (x,y+1) not in AR|OCU and (x,y) not in puesto: m.p(b,x,y); puesto.add((x,y))
+if VS==11:                                              # what gathers at a bank: flowers in the shelter of the bends, stones fallen at the foot, tufts on the edge
+    for x,y,b in ((17,15,FL[0]),(18,15,FL[5]),(21,14,FL[0]),(21,15,T(81,71)),(14,16,FL[6]),(15,16,T(82,71)),(17,13,FL[7]),(20,12,T(81,71))): suelto(x,y,b)
 base_=nd.binary_dilation(~libre|P2|PC,np.ones((3,3)))
 for _ in range(200):
     x,y=int(r.integers(1,W-1)),int(r.integers(1,H-1))

@@ -24,8 +24,11 @@
 #include "strings.h"
 #include "task.h"
 #include "text.h"
+#include "trainer_hill.h"
 #include "trig.h"
 #include "window.h"
+#include "constants/map_groups.h"
+#include "constants/map_types.h"
 #include "constants/songs.h"
 #include "constants/weather.h"
 
@@ -676,6 +679,35 @@ static bool32 BuildCard(void)
     return TRUE;
 }
 
+// SELECT opens the PC's boxes, under the last generations' rules: from the Pokédex on and almost anywhere, but not
+// where changing the team would be cheating, that is Gyms, the League's rooms and a challenge under way. (What is
+// stored is not healed there either: OW_PC_HEAL.)
+enum { BOXES_NONE, BOXES_BLOCKED, BOXES_OPEN };
+
+static u32 BoxesHere(void)
+{
+    if (!FlagGet(FLAG_SYS_POKEDEX_GET) || !FlagGet(FLAG_SYS_POKEMON_GET))
+        return BOXES_NONE;
+    if (gMapHeader.battleType == MAP_BATTLE_SCENE_GYM || gSaveBlock2Ptr->frontier.challengeStatus != 0 || InTrainerHillChallenge())
+        return BOXES_BLOCKED;
+    switch ((gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum)
+    {
+    case MAP_EVER_GRANDE_CITY_SIDNEYS_ROOM:
+    case MAP_EVER_GRANDE_CITY_PHOEBES_ROOM:
+    case MAP_EVER_GRANDE_CITY_GLACIAS_ROOM:
+    case MAP_EVER_GRANDE_CITY_DRAKES_ROOM:
+    case MAP_EVER_GRANDE_CITY_CHAMPIONS_ROOM:
+    case MAP_EVER_GRANDE_CITY_HALL_OF_FAME:
+    case MAP_EVER_GRANDE_CITY_HALL1:
+    case MAP_EVER_GRANDE_CITY_HALL2:
+    case MAP_EVER_GRANDE_CITY_HALL3:
+    case MAP_EVER_GRANDE_CITY_HALL4:
+    case MAP_EVER_GRANDE_CITY_HALL5:
+        return BOXES_BLOCKED;
+    }
+    return BOXES_OPEN;
+}
+
 static void DrawBar(void)
 {
     static const u8 sText_Select[] = _("SELECT");
@@ -687,16 +719,18 @@ static void DrawBar(void)
     FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
     KuroniaFillRect(win, C_ACCENT, 0, 0, 240, 1);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
-    // The shortcut to the boxes at the right end: a key and what it opens.
-    if (FlagGet(FLAG_SYS_POKEMON_GET))
+    // The shortcut to the boxes at the right end: a key and what it opens, dim where they stay shut.
+    if (BoxesHere() != BOXES_NONE)
     {
+        bool32 open = BoxesHere() == BOXES_OPEN;
+
         w = GetStringWidth(FONT_SMALL_NARROW, sText_Select, 0) + 6;
         right = 240 - 5 - GetStringWidth(FONT_SMALL_NARROW, sText_PC, 0) - 4 - w;
-        KuroniaFillRect(win, C_EDGE, right + 1, 2, w - 2, 12);
-        KuroniaFillRect(win, C_EDGE, right, 3, w, 10);
-        KuroniaFillRect(win, C_KEY, right + 1, 3, w - 2, 10);
-        Print(win, FONT_SMALL_NARROW, right + 3, 0, C_WHITE, 0, sText_Select);
-        Print(win, FONT_SMALL_NARROW, right + w + 4, 0, C_EXP, 0, sText_PC);
+        KuroniaFillRect(win, open ? C_EDGE : C_KEY, right + 1, 2, w - 2, 12);
+        KuroniaFillRect(win, open ? C_EDGE : C_KEY, right, 3, w, 10);
+        KuroniaFillRect(win, open ? C_KEY : C_DARK, right + 1, 3, w - 2, 10);
+        Print(win, FONT_SMALL_NARROW, right + 3, 0, open ? C_WHITE : C_EDGE, 0, sText_Select);
+        Print(win, FONT_SMALL_NARROW, right + w + 4, 0, open ? C_EXP : C_EDGE, 0, sText_PC);
     }
     // The place's name in the middle, or as near to it as the shortcut lets it.
     w = GetStringWidth(FONT_NARROW, text, 0);
@@ -1219,8 +1253,17 @@ u32 KuroniaPause_Input(void)
         return KPAUSE_INPUT_CHOSE;
     if (JOY_NEW(B_BUTTON | START_BUTTON))
         return KPAUSE_INPUT_CLOSE;
-    if (JOY_NEW(SELECT_BUTTON) && FlagGet(FLAG_SYS_POKEMON_GET))
-        return KPAUSE_INPUT_BOXES;
+    if (JOY_NEW(SELECT_BUTTON))
+    {
+        switch (BoxesHere())
+        {
+        case BOXES_OPEN:
+            return KPAUSE_INPUT_BOXES;
+        case BOXES_BLOCKED:
+            PlaySE(SE_FAILURE);
+            break;
+        }
+    }
     return KPAUSE_INPUT_NONE;
 }
 

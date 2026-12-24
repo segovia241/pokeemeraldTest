@@ -17,7 +17,16 @@ OldaleTown_PokemonCenter_1F_EventScript_Nurse::
 	end
 
 OldaleTown_PokemonCenter_1F_EventScript_Gentleman::
-	msgbox OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC, MSGBOX_NPC
+	lock
+	faceplayer
+	goto_if_set FLAG_SYS_POKEDEX_GET, OldaleTown_PokemonCenter_1F_EventScript_GentlemanBoxes
+	msgbox OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex, MSGBOX_DEFAULT
+	release
+	end
+
+OldaleTown_PokemonCenter_1F_EventScript_GentlemanBoxes::
+	msgbox OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC, MSGBOX_DEFAULT
+	release
 	end
 
 OldaleTown_PokemonCenter_1F_EventScript_Boy::
@@ -37,11 +46,18 @@ OldaleTown_PokemonCenter_1F_EventScript_WirelessClubAvailable::
 	release
 	end
 
+OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex:
+	.string "Centers don't need a PC any more.\p"
+	.string "Once PROF. BIRCH gives you a POKéDEX,\n"
+	.string "you'll carry your BOXES with you.$"
+
 OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC:
 	.string "Centers don't need a PC any more.\n"
 	.string "You carry yours with you!\p"
 	.string "Open your menu and press SELECT\n"
-	.string "to get to your POKéMON BOXES.$"
+	.string "to get to your POKéMON BOXES.\p"
+	.string "But not in GYMS or in the LEAGUE.\n"
+	.string "And only a CENTER heals POKéMON!$"
 
 OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat:
 	.string "POKéMON CENTERS are great!\p"

@@ -147,7 +147,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 |---|---|---|
 | Título, menú principal, idioma | hecho | `kuronia_main_menu.c`, `kuronia_lang.c` |
 | Combate (barras, estados) | hecho | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
-| Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
+| Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú. Reglas de las últimas generaciones: desde la Pokédex, cerrado en gimnasios, salas de la Liga y desafíos del Frente (`BoxesHere`), y guardar no cura | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
 | Menú de equipo (diagonal) | hecho | `kuronia_party.c` + `party_menu.c` |

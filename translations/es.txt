@@ -588,7 +588,13 @@ podrás llegar más lejos.
 Los CENTROS ya no necesitan un PC.\n
 ¡Ahora lo llevas contigo!\p
 Abre tu menú y pulsa SELECT para ver\n
-tus CAJAS POKéMON.
+tus CAJAS POKéMON.\p
+Pero no en los GIMNASIOS ni en la LIGA.\n
+¡Y solo un CENTRO cura a tus POKéMON!
+[OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex]
+Los CENTROS ya no necesitan un PC.\p
+Cuando el PROF. ABEDUL te dé una\n
+POKéDEX, llevarás tus CAJAS contigo.
 [OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat]
 ¡Los CENTROS POKéMON son geniales!\p
 Puedes venir cuanto quieras y todo es\n

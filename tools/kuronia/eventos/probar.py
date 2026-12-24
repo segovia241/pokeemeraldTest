@@ -4,7 +4,7 @@ import os, sys, time, traceback
 from multiprocessing import Pool
 from juego import *
 from eventos import Mapa, D as DIR
-INTRO, PUEBLO, R101, CASA_A, CASA_B, RIVAL = 0x92, 0x50, 0x60, 0x82, 0x8C, 0x8D; RESCATE, AVENTURA = 0x52, 0x74
+INTRO, PUEBLO, R101, CASA_A, CASA_B, RIVAL = 0x92, 0x50, 0x60, 0x82, 0x8C, 0x8D; RESCATE, AVENTURA = 0x52, 0x74; DEX = 0x861
 SIN_CAMION = {0x51: 1, 0x2F0: 1, 0x2F2: 1, 0x2F3: 1, 0x2F9: 1, 0x2FA: 1}
 MAMA, GEMELA = 4, 1; L = Mapa('LittlerootTown'); E = L.E; R1 = Mapa('Route101'); SUR, NOR = R1.E['union sur'], R1.E['union norte']; G = None; BASE = open(AQUI + '/base.sav', 'rb').read()
 LADO = dict(up='U', down='D', left='L', right='R')
@@ -181,9 +181,15 @@ for i, (m, c) in enumerate(((H1, ((5, 8), (6, 8))), (H2, ((3, 8), (4, 8))), (C1,
     for x, y in c: T[f'escaso interior salir {m[11:]} {x}'] = (salir, m, x, y, i)
 def cajas(m, x, y):
     """SELECT on the pause menu opens the boxes; B goes back to the menu and to the map"""
-    pon(m, x, y); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), False, 'sigue en el mapa'); G.run(4, K['B']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'de vuelta en el menu')
-    G.run(4, K['B']); G.run(60); es((G.libre(), G.donde()[1]), (True, (x, y)), 'de vuelta en el mapa'); G.paso('U'); es(G.donde()[1], (x, y - 1), 'camina')
+    pon(m, x, y, fs={DEX: 1}); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es(G.en_mapa(), False, 'sigue en el mapa'); G.run(4, K['B']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'de vuelta en el menu')
+    G.run(4, K['B']); G.run(60); es((G.libre(), G.donde()[1]), (True, (x, y)), 'de vuelta en el mapa'); es(any(G.paso(d) and G.donde()[1] != (x, y) for d in 'UDLR'), True, 'camina')
 for n, q in (('pueblo', ('OldaleTown', 18, 23)), ('ruta', ('Route101', 18, 4)), ('centro', ('OldaleTown_PokemonCenter_1F', 7, 6)), ('casa', ('LittlerootTown_BrendansHouse_1F', 8, 6))): T['cajas desde ' + n] = (cajas, *q)
+def cajas_no(m, x, y, dex=1):
+    """there SELECT does nothing: the menu stays"""
+    pon(m, x, y, fs={DEX: dex}); G.run(4, K['START']); G.run(90); G.run(4, K['SEL']); G.run(200); es((G.en_mapa(), G.libre()), (True, False), 'el menu sigue'); G.foto().save(f'/tmp/ref/cajas_no_{m}_{dex}.png')
+    G.run(4, K['B']); G.run(60); es(G.libre(), True, 'control')
+for n, q in (('gimnasio', ('RustboroCity_Gym', 5, 18)), ('alto mando', ('EverGrandeCity_Hall1', 5, 8)), ('pueblo sin pokedex', ('OldaleTown', 18, 23, 0))): T['cajas cerradas en ' + n] = (cajas_no, *q)
+for n, q in (('cueva', ('GraniteCave_1F', 38, 11)), ('vestibulo de la liga', ('EverGrandeCity_PokemonLeague_1F', 9, 9))): T['cajas desde ' + n] = (cajas, *q)
 def corre(n):
     global G
     t = time.time(); m = ''

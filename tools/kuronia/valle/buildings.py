@@ -15,6 +15,8 @@ E|=dict(m_domo_v=limpio(0,126,9,13),m_domo_v2=limpio(10,130,7,9),m_domo_a=limpio
 E|=dict(l_centro=luna(40,60,129,142),l_centro2=luna(128,56,212,142),l_tienda=luna(40,170,112,242),l_lab=luna(226,48,364,154),l_verde=luna(0,240,96,356),l_tarta=luna(106,262,192,390),l_azul=luna(230,188,328,301),l_alta=luna(329,170,398,301),l_verdech=luna(198,328,274,412),l_azulch=luna(368,322,444,406),l_mansion=luna(400,5,764,186))
 C=lambda n:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/houses/{n}.png').convert('RGBA')
 E|={'p_'+n:C(n) for n in('casa1','casa2','casa3','centro','labc')}|{'v_lab':C('lab')}
+import glob
+E|={'i_'+f.split('/i_')[1][:-4]:Image.open(f) for f in sorted(glob.glob('/tmp/kt/mg/edif/i_*.png'))}      # i_*: Ikarus and GS Chronicles, from k5.py
 if __name__=='__main__':
     f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',16); 
     for j,L in enumerate((['h00','h04','h06','h08','h12','h13','h14','h15','h16','h18','h19','h21','h32','h38','h39','h40','h41','h47','h48','h49','h50','h51','h25','h26','h43','h52'],['h55','h56','h57','h59','h62','h63','h64','h79','h77','h46','h45','h27','h29','h37','h61','m_domo_v2','m_domo_a2','m_inv','m_mad9','m_mad7','m_mad5','m_roj9','m_roj7','m_roj5','l_centro','l_centro2','l_tienda','l_tarta','m_domo_v'])):

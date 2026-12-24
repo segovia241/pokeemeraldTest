@@ -26,7 +26,7 @@ y las fuentes: `GUIA_MAPEO_HISTORIAL.md`. El proceso (permisos, bocetos, paso a 
 
 **Pueblo o ruta.** Lo que sigue es para rutas y zonas naturales. En un pueblo cambia esto: sin hierba alta ni matas parecidas; el camino sí es continuo y
 une puertas; casas desalineadas 1-2 casillas, con bosque o cerca a la espalda; una altura es una pared de roca, no un salto; tamaño del original.
-Pasar `revisar(globals(), pueblo=True)`. Además: **el agua une las casas** (cae entre ellas y las junta un puente), cada casa cuenta quién vive ahí (leña, huerto,
+Pasar `revisar(globals(), pueblo=True)`. Además: **una plaza de camino une las casas**, no un río que las separe (Noom lo quitó: «quita río y puentes»); el agua, si hay, es un estanque con el hito dentro, cada casa cuenta quién vive ahí (leña, huerto,
 muestras de hierba cercadas) y el camino da una vuelta completa. Puertas, salidas y activadores del mapa original se fijan primero y todo se dibuja alrededor.
 El camino no pisa las esquinas de una orilla: rompe la pieza.
 

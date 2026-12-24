@@ -317,10 +317,10 @@ convertir en plano (una letra por casilla) cualquier imagen pintada con la hoja 
 
 | | Referencia | Boceto 3 | Boceto 4 |
 |---|---|---|---|
-| Árboles | 37,5 % | 26,4 % | 32,2 % |
+| Árboles | 37,5 % | 26,4 % | 31,6 % |
 | Agua | 17,9 % | 24,3 % | 16,4 % |
-| Hierba alta | 6,2 % | 3,5 % | 8,0 % |
-| Mancha de camino más grande (casillas llenas) | 16 | 69 | 14 |
+| Hierba alta | 6,2 % | 3,5 % | 8,4 % |
+| Mancha de camino más grande (casillas llenas) | 16 | 69 | 12 |
 | Borde recto más largo del camino | 4 | 11 | 6 |
 
 **Caminos**
@@ -344,7 +344,7 @@ convertir en plano (una letra por casilla) cualquier imagen pintada con la hoja 
 - El bosque llega hasta el borde: copas encima de la orilla y de la pared. En la fila de delante alternan árbol grande y pequeño; sueltos, en grupos de 3 a 5.
 - Adornos solo en las juntas: farol en la curva, roca al pie de la esquina, setas junto a un tronco. Nunca en medio de la arena.
 
-**Pendiente en el boceto 4:** el bosque aún es 5 puntos más ralo, y al este le faltan paredes paralelas.
+**Pendiente en el boceto 4:** el bosque aún es 6 puntos más ralo, su borde sureste es recto y al este le faltan paredes paralelas.
 
 Errores del motor que salieron al dibujar: un escalón de orilla de 1 fila rompe la pared (mínimo 2), y ni la arena ni la hierba deben pintarse sobre las
 esquinas cóncavas de la roca (`tipo == 'esq'`).

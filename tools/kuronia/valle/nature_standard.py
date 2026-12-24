@@ -70,9 +70,9 @@ def senda(M,puede,minimo=6):
         if z.sum()<minimo and not(z[0].any() or z[-1].any() or z[:,0].any() or z[:,-1].any()): M[z]=0
     return M
 class Mundo(Mapa):
-    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True):
+    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=()):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
-            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),sigue=sigue,flores=flores); s.mal=[]
+            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),sigue=sigue,firme=set(firme),flores=flores); s.mal=[]
     def hazlo(s):
         W,H=s.W,s.H; Y_,X_=np.mgrid[0:H,0:W]; WA=s.WA=~s.tierra
         for y in range(H):
@@ -83,6 +83,7 @@ class Mundo(Mapa):
             tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
             if k==0: s.orilla={q for q,t in tip.items() if t in('lado','canto')}      # the thin rim of the water can be stepped on: one lands there
             else: s.orilla-={(x,y) for x,y in s.orilla if M[y,x]}
+        s.orilla-=s.firme                                                # rims one cannot step on, where the grass must be crossed
         TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); s.libre=TI=='suelo'; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
         for x,y,w in s.escaleras:                                        # steps: x,y the top left corner, w cells wide, three rows
             for i in range(w):

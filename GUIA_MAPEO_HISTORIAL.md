@@ -455,7 +455,7 @@ Sustituye al arroyo de los cerezos.
 - La prueba de recorrido pilló un salto que tapaba el paso entero: nadie podía subir por el este. Un salto siempre necesita hierba al lado.
 - Lección para el revisor: pasar los números no basta. Si un mapa rechazado los pasa, faltan números.
 
-## 21. Santuario de los pétalos (24 dic 2026)
+## 21. Santuario de los pétalos (24 dic 2026, aprobado: «perfecto»)
 
 «Ahora uno de cerezos, y no tan verde sino más sakura». Boceto `previews/mapa/santuario_petalos_boceto_1.png`, guion `tools/kuronia/valle/petal_shrine_sketch_1.py`.
 
@@ -465,3 +465,16 @@ Sustituye al arroyo de los cerezos.
 - Fallos corregidos: una precedencia de operadores cambió los cerezos por pinos (`x and a or b`: poner paréntesis); un puente encima de la cascada; una escalera
   que bajaba al agua; hierba pajiza que parecía tierra; anillos verdes bajo los árboles porque su verde es otro en cada fila de la hoja.
 - El suelo, la roca y la hierba son las piezas de la hoja recoloreadas; los pétalos sueltos son nuestros.
+
+## 22. La caleta del faro y los concursos (24 dic 2026)
+
+Boceto `previews/mapa/caleta_faro_boceto_1.png`, guion `tools/kuronia/valle/lighthouse_cove_sketch_1.py`. Primera costa.
+
+- Estudiados: «Fruit Island Reedited» de SailorVicious (la arena serpentea entre agua y roca; el bosque es una sola masa grande) y «Beach Route» de PeekyChew
+  (acantilado claro pegado a la playa, fondo marino a la vista, puentes que salvan el agua).
+- Concursos leídos: scans 2025 de Whack a Hack (whackahack.com/noticia/resultados-del-concurso-oficial-de-scans-de-2025 y el hilo de votos 68974), 5.º torneo de scans
+  (hilo 11937), Iron Mapper, temporada 6 (eeveeexpo.com/ironmapper/season-6/trial-3 y trial-4) y el Map-Off de PokéCommunity (hilo 454913).
+- **Vistos con imagen:** solo scans de Whack a Hack. Los mapas ganadores de Iron Mapper y PokéCommunity no se pudieron abrir; de ellos se usaron las críticas o los criterios.
+- PokéCommunity y Eevee Expo **no admiten contenido hecho con IA**: estos mapas no se pueden presentar ahí.
+- Fallos corregidos: dos playas inaccesibles (el nombre «orilla» se cortaba a 5 letras en la matriz), tendedero tapado por árboles, barril al filo de la roca.
+- Pendiente: el revisor pide roca u orilla en el 80 % de las pantallas y aquí falta un poco, por el bosque del oeste.

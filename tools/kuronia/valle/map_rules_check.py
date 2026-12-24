@@ -22,7 +22,7 @@ def copas(g):
     for x,y,k in g['ARB']:
         a=np.array(g['S'][k])[...,3]>200; X,Y=(x-2)*16,(y+1)*16-a.shape[0]; y0,x0=max(Y,0),max(X,0); s=a[y0-Y:H*16-Y,x0-X:W*16-X]; t[y0:y0+s.shape[0],x0:x0+s.shape[1]]|=s
     return t
-def revisar(g,ordenado=None):
+def revisar(g,ordenado=None,costa=False):
     """ordenado: mask of the one place that is regular on purpose (a ring, a plaza); it is left out of the sand rules"""
     W,H=g['W'],g['H']; P,G,WA,libre=g['P2'].copy(),g['HI'],g['WA'],g['libre']
     if ordenado is not None: P&=~ordenado
@@ -33,7 +33,7 @@ def revisar(g,ordenado=None):
         if 0<=x<W and 0<=y<H: occ[y,x]=1
     for x,y in g.get('puesto',()): occ[y,x]=1
     for x,y in g.get('AD',()): occ[y,x]=1
-    vacio=libre&~g['P2']&~G&~g['PV2']&~occ&~tc; lado,donde=_hueco(vacio)
+    vacio=libre&~g['P2']&~G&~g['PV2']&~occ&~tc; vacio&=~g.get('ARENA',np.zeros((H,W),bool)); lado,donde=_hueco(vacio)        # open sand is what a beach is
     alto=np.zeros((H,W),int)
     for k,(M,_) in enumerate(g['NIV']): alto[M]=k+1
     liso=100*vacio.sum()/libre.sum(); caras=[M&~np.roll(M,-1,0) for M,_ in g['NIV'][1:]]; fr0=0
@@ -48,7 +48,8 @@ def revisar(g,ordenado=None):
     toca=0
     for k in range(1,ng+1):
         q=nd.binary_dilation(lg==k)&~(lg==k); toca+=bool((q&(~libre|tc|g['P2'])).any())
-    filas=[('árboles (copas, % del mapa)',round(t.mean()*100,1),32,40),('agua o hielo %',round(WA.mean()*100,1),10,20),('hierba alta %',round(G.mean()*100,1),5,9),('mancha de camino más grande',max(z),0,30),
+    tierra_=~WA; k_=1/tierra_.mean() if costa else 1        # on a coast, trees and grass are counted over the land
+    filas=[('árboles (copas, % del mapa)',round(t.mean()*100*k_,1),32,40),('agua o hielo %',round(WA.mean()*100,1),*((24,45) if costa else (10,20))),('hierba alta %',round(G.mean()*100*k_,1),5,9),('mancha de camino más grande',max(z),0,30),
            ('manchas de camino',sum(v>3 for v in z),8,20),('borde recto más largo del camino',_recta(P),0,7),('mayor cuadrado de suelo vacío (lado)',lado,0,5),('suelo liso, % de lo pisable',round(liso,1),0,35),('pared recta más larga (casillas)',fr0,0,14),('pantallas de 15x10 con roca u orilla %',round(100*np.mean(pant)),80,100),('alturas distintas',len(np.unique(alto))-1,2,5),('manchas de hierba que tocan pared, árbol o camino %',round(100*toca/max(ng,1)),90,100)]
     for a,v,lo,hi in filas: print(('bien ' if lo<=v<=hi else 'MAL  ')+f'{a}: {v}  (entre {lo} y {hi})'+(f'  en {donde}' if 'vacío' in a else ''))
     return {a:v for a,v,_,_ in filas}

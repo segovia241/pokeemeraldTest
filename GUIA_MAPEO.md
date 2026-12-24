@@ -142,18 +142,27 @@ La estructura no cambia con la estación; cambia la piel.
 **Sakura** (cerezos sin verde): domina el rosado en dos tonos y uno mezclado sobre suelo rosa empolvado; contrasta el agua azul; el acento contado es el
 rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos en cuatro tiles: muchos bajo la copa, ninguno a 4 casillas. En el agua se juntan en la orilla.
 
-## 12. Límites de la GBA
+## 12. Costa
+
+- **Tres bandas:** acantilado, arena y mar. La arena sigue la pared y cambia de ancho entre 3 y 9 casillas; en algún tramo desaparece y la roca cae al agua.
+- **El fondo se ve:** dos escalones sumergidos, a unas 2 y 5 casillas de la costa, que copian su contorno. Es lo que da profundidad; sin ellos el mar es una mancha lisa.
+- Una bahía grande con entrante, un cabo con el hito y una cala pequeña al otro lado. El muelle nace en la arena y apunta al centro.
+- El mar ocupa 24-45 %. Árboles y hierba se cuentan sobre la tierra; la arena libre no cuenta como vacío, pero lleva una escena cada 10 casillas.
+- En verano el bosque necesita tres verdes (base, cálido y frío): con uno solo queda plano.
+
+## 13. Límites de la GBA
 
 - La pantalla son 15 × 10 casillas: cada una debe tener algo que ver, y se juzga a ese tamaño.
 - 1.024 tiles de 8 × 8 por mapa (512 + 512) y 13 paletas de 16 colores. Los bocetos se pasan (el de otoño, cerca de 1.300 contando suelo y objetos por separado).
 - Ahorra: bosque con patrón que se repite cada 4 casillas, todo sobre la cuadrícula de 16, formas que dependan solo de las ocho casillas vecinas.
 - Al pasar a la ROM: puertas, escenas y disparadores (historial §11).
 
-## 13. Lista final
+## 14. Lista final
 
 - [ ] `revisar()` sin ningún «MAL», o el motivo escrito.
 - [ ] Se llega a pie a cada zona y cada salto pasa sus tres pruebas.
 - [ ] `MAL` puesto vacío: ningún objeto sobre roca, hierba, camino u otro objeto.
+- [ ] Tres recortes de 15 × 10 al azar: ¿se entiende qué pasa en cada uno?
 - [ ] Hito visible, con aire, y nada que lo tape.
 - [ ] Ninguna puerta, escalera, cerca ni camino tapado por copas.
 - [ ] Ninguna cascada sin su pared, ningún camino sin destino, ningún objeto sin motivo.
@@ -162,7 +171,7 @@ rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos e
 - [ ] Mirado al lado de la referencia y del mapa anterior: ¿es distinto?, ¿qué hace mejor el otro?
 - [ ] Lo nuevo que se aprendió, escrito aquí en su sección, y el caso en el historial.
 
-## 14. Cuando un mapa no convence
+## 15. Cuando un mapa no convence
 
 Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»). No se parcha: se diagnostica y se vuelve a empezar por el plano.
 
@@ -176,8 +185,20 @@ Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»
 8. **Enseñarle al revisor lo que no vio.** Si el rechazado pasaba, falta una medida: se busca un número que lo separe del aprobado.
 9. Apuntar en el historial la tabla «qué fallaba → qué se hizo».
 
-## 15. Lo que aún no sabemos hacer bien
+## 16. Lo que premian los concursos
+
+De los jurados y votantes de Whack a Hack, PokéCommunity y Eevee Expo (enlaces en el historial §22).
+
+- **Una situación por pantalla.** Al recortar cualquier trozo de 15 × 10 debe entenderse qué pasa ahí: alguien colgó una alfombra, la carga espera al barco.
+- **Se nota por dónde se pisa y por dónde no.** Dos aguas o dos suelos parecidos con distinto uso es la queja más repetida.
+- **Nada sin función:** un lago que no se usa, una cascada que no lleva a nada o un rincón sin premio restan. Pocos focos: uno grande y dos menores.
+- **Tamaño justo.** A muchos les pidieron recortar el mapa. Entradas largas y vacías, fuera.
+- Restan: mapa vacío o monótono, trazado cuadrado o simétrico, tiles sin tocar, piezas de otro estilo, luz incoherente, adornos de relleno.
+- Suman: idea propia, armonía de paletas, tiles editados, hierba con forma natural, desnivel bien usado, y enseñar algo al jugador sin decírselo.
+
+## 17. Lo que aún no sabemos hacer bien
 
 - Las orillas del hielo, que salen rectas.
-- Verano, noche, playa, cueva y ciudad: sin estudiar.
+- Noche, cueva y ciudad: sin estudiar.
+- Premios fuera de la ruta: hay desvíos, pero todavía no decidimos qué se encuentra en cada uno.
 - Pasar uno de estos mapas a la ROM dentro del límite de tiles.

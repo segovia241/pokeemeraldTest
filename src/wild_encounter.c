@@ -659,6 +659,10 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
     enum TimeOfDay timeOfDay;
     struct Roamer *roamer;
 
+    // Birch is rescued beside tall grass, before the player has anything to fight with
+    if (!FlagGet(FLAG_SYS_POKEMON_GET))
+        return FALSE;
+
     if (sWildEncountersDisabled == TRUE)
         return FALSE;
 

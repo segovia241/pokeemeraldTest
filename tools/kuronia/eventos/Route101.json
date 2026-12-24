@@ -1,0 +1,77 @@
+{
+ "objetos": {
+  "chico de la gorra": [20, 9],
+  "Abedul en apuros": [13, 21],
+  "mochila": [14, 22],
+  "Zigzagoon que persigue": [13, 20],
+  "Abedul de paseo": [17, 12],
+  "chico del lago": [20, 20],
+  "Taillow 1": [14, 14],
+  "Taillow 2": [21, 7],
+  "Wurmple": [25, 19],
+  "Lotad": [22, 16],
+  "Zigzagoon": [10, 17],
+  "Poochyena": [23, 23]
+ },
+ "puertas": {
+  "sur izq": [15, 27],
+  "sur der": [16, 27],
+  "norte izq": [18, 6],
+  "norte der": [19, 6]
+ },
+ "disparadores": {
+  "rescate 0": [15, 27],
+  "rescate 1": [16, 27],
+  "no salir al sur 2": [14, 26],
+  "no salir al sur 3": [15, 26],
+  "no salir al sur 4": [16, 26],
+  "no salir al sur 5": [17, 26],
+  "no salir al norte 6": [9, 21],
+  "no salir al norte 7": [10, 21],
+  "no salir al norte 8": [11, 21],
+  "no salir al norte 9": [12, 21],
+  "no salir al norte 10": [13, 21],
+  "no salir al norte 11": [14, 21],
+  "no salir al norte 12": [15, 21],
+  "no salir al norte 13": [16, 21],
+  "no salir al norte 14": [17, 21],
+  "no salir al norte 15": [18, 21],
+  "no salir al norte 16": [19, 21],
+  "no salir al norte 17": [20, 21],
+  "no salir al norte 18": [21, 21],
+  "no salir al norte 19": [22, 21],
+  "no salir al norte 20": [23, 21],
+  "no salir al norte 21": [25, 21]
+ },
+ "letreros": {
+  "ruta": [16, 9],
+  "consejos": [12, 20]
+ },
+ "guion": [
+  {
+   "guion": "Route101_EventScript_StartBirchRescue",
+   "orden": "setobjectxy LOCALID_ROUTE101_BIRCH",
+   "en": [13, 21]
+  },
+  {
+   "guion": "Route101_EventScript_StartBirchRescue",
+   "orden": "setobjectxy LOCALID_ROUTE101_ZIGZAGOON",
+   "en": [13, 20]
+  },
+  {
+   "guion": "Route101_EventScript_BirchsBag",
+   "orden": "setobjectxy LOCALID_PLAYER",
+   "en": [12, 23]
+  }
+ ],
+ "repisa": [16, 17],
+ "rescate": {
+  "claro": [
+   [10, 21],
+   [13, 23]
+  ],
+  "Abedul acaba en": [10, 23],
+  "Zigzagoon acaba en": [11, 23],
+  "nota": "baja 2 y va 3 a la izquierda; vueltas de 3 x 2; el jugador sube 4 desde la entrada"
+ }
+}

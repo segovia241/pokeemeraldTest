@@ -22,8 +22,8 @@ Route101_EventScript_StartBirchRescue::
 	playbgm MUS_HELP, TRUE
 	msgbox Route101_Text_HelpMe, MSGBOX_DEFAULT
 	closemessage
-	setobjectxy LOCALID_ROUTE101_BIRCH, 12, 31
-	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 12, 32
+	setobjectxy LOCALID_ROUTE101_BIRCH, 13, 21
+	setobjectxy LOCALID_ROUTE101_ZIGZAGOON, 13, 20
 	applymovement LOCALID_PLAYER, Route101_Movement_EnterScene
 	applymovement LOCALID_ROUTE101_BIRCH, Route101_Movement_BirchRunAway1
 	applymovement LOCALID_ROUTE101_ZIGZAGOON, Route101_Movement_ZigzagoonChase1
@@ -38,6 +38,8 @@ Route101_EventScript_StartBirchRescue::
 	waitmovement 0
 	msgbox Route101_Text_PleaseHelp, MSGBOX_DEFAULT
 	closemessage
+	copyobjectxytoperm LOCALID_ROUTE101_BIRCH
+	copyobjectxytoperm LOCALID_ROUTE101_ZIGZAGOON
 	setvar VAR_ROUTE101_STATE, 2
 	releaseall
 	end
@@ -69,7 +71,7 @@ Route101_Movement_PreventExitNorth:
 	step_end
 
 Route101_Movement_ZigzagoonChaseInCircles:
-	walk_fast_up
+	walk_fast_left
 	walk_fast_up
 	walk_fast_up
 	walk_fast_right
@@ -102,12 +104,11 @@ Route101_Movement_ZigzagoonChaseInCircles:
 	step_end
 
 Route101_Movement_ZigzagoonChase1:
-	walk_fast_up
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_up
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
 	step_end
 
 @ Leftover data? This command is unused.
@@ -162,12 +163,11 @@ Route101_Movement_BirchRunInCircles:
 	step_end
 
 Route101_Movement_BirchRunAway1:
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_up
-	walk_fast_up
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
 	step_end
 
 @ Leftover data? This command is unused.
@@ -264,7 +264,7 @@ Route101_EventScript_BirchsBag::
 	setflag FLAG_RESCUED_BIRCH
 	fadescreen FADE_TO_BLACK
 	removeobject LOCALID_ROUTE101_ZIGZAGOON
-	setobjectxy LOCALID_PLAYER, 18, 29
+	setobjectxy LOCALID_PLAYER, 12, 23
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	special ChooseStarter

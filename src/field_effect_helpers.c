@@ -442,7 +442,7 @@ u32 FldEff_TallGrass(void)
     s16 y = gFieldEffectArguments[1];
     const struct SpriteTemplate *template = gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS];
 
-    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral)
+    if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101)
     {
         template = &gFieldEffectObjectTemplate_TallGrassBw2;
         if (IndexOfSpritePaletteTag(FLDEFF_PAL_TAG_TALL_GRASS_BW2) == 0xFF)

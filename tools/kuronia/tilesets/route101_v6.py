@@ -4,7 +4,7 @@ import ruta5 as Z5; from ruta5 import *; import ruta as Q, villa as V
 from scipy.ndimage import gaussian_filter
 Q.sandR={p for p in Q.sandR if not(p[0]>=9 and p[1] in (13,14,15))}|R_({13:[(12,14)],14:[(9,14)],15:[(9,12)]})
 Q.sandR-={(4,7),(4,8),(7,8),(8,12)}; Q.sandR|={(5,8),(6,8)}
-Q.STUMP=[(16,14)]; Q.BUR=[b for b in Q.BUR if b!=(13,13)]; Q.FLR['b']=[p for p in Q.FLR['b'] if p not in ((12,13),)]+[(15,13)]
+Q.STUMP=[(16,14)]; Q.BUR=[(10,12) if b==(10,11) else b for b in Q.BUR if b!=(13,13)]; Q.FLR['b']=[p for p in Q.FLR['b'] if p not in ((12,13),)]+[(15,13)]
 TRAIL=[(6.3,12.3),(6.2,11.2),(5.8,10.2),(5.8,9.3),(6.1,8.4)]                 # through the grass, in cells
 EXTRA=[]    # where the sand just fades
 Q.GRASS|={(5,9),(6,9),(5,10),(6,10),(5,11),(6,11)}; Q.GRASS-=Q.sandR|set(Q.STUMP)

@@ -23,7 +23,8 @@ Q.kz=lambda *b:warm(kz0(*b)) if b[:2] in ((81,209),(97,193)) else kz0(*b)
 def plant():
     """the same plant, lighter, with the lawn showing round it"""
     a=np.array(tall(.6)).astype(float); a[...,:3]=np.clip(a[...,:3]*np.array([1.12,1.06,1.05])+np.array([14,14,6]),0,255); return Image.fromarray(a.astype(np.uint8))
-def groundC(im): return cesped.detail(G0(im),2,avoid=Q.used_()|set(V.SL)|set(V.BUSH)|set(V.ROCK)|set(Q.STUMP)|{(x+a,y) for x,y in Q.LOG for a in (0,1)}|{(x,y) for l in V.BD.values() for x,y in l},gold=[],lean=True,calm=True)
+STAMPS=dict(on=True)
+def groundC(im): return cesped.detail(G0(im),2,avoid=Q.used_()|set(V.SL)|set(V.BUSH)|set(V.ROCK)|set(Q.STUMP)|{(x+a,y) for x,y in Q.LOG for a in (0,1)}|{(x,y) for l in V.BD.values() for x,y in l},gold=[],lean=True,calm=True,stamps=STAMPS['on'])
 def setup3(people=()):
     V.TONE['ground']=groundC; W=setupR(plant(),people); return W
 GENTE=[(who('nate'),9,18),(who('youngster'),13,3),(who('lass'),12,16)]; MONS=[('taillow','R',7,7),('taillow','L',14,2),('wurmple','R',18,14),('lotad','D',17,10),('zigzagoon','R',5,8),('poochyena','L',6,14)]

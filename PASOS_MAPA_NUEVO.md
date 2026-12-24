@@ -108,7 +108,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Mapa | Estado | Falta |
 |---|---|---|
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
-| Ruta 101 | En la ROM | Más hierba; unión sin corte con Pueblo Escaso |
+| Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | Unión sin corte con los dos pueblos |
 | Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Interiores; flores animadas; uniones sin corte; césped de Villa Raíz y Ruta 101 distinto |
 | Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
 
@@ -129,7 +129,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | aprobadas: «nos quedamos con el 3, aplica a la rom» |
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
-| El mismo tileset | repisa baja (recoloreada como la orilla del lago), tronco claro y tocón | en el boceto de la Ruta 101, **sin aprobar** |
+| El mismo tileset | repisa baja (recoloreada como la orilla del lago), tronco claro y tocón | aprobados: «la 2 y aplica a rom» |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 

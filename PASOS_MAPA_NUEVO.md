@@ -154,7 +154,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | acantilado marrón de dos filas, mar azul con zona profunda, tierra de bayas, rocas de mar en gris azulado | aprobados con el boceto de la Ruta 103 |
 | El mismo tileset | rocas de mar rosadas; meseta grande de roca como mirador del rival | **rechazadas**: «eso queda mal» y «las rocas en el río no combinan bien». Las rocas se recolorean: ver `ruta103_rocas_boceto.png` |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
-| Dibujadas por Claude (`tools/kuronia/valle/seaside_pieces.py`) | sombrillas, toallas, bote, boya, castillo, cubo, cangrejo, conchas, estrella, ondas, huellas, algas, piedritas | **por aprobar** (isla del faro, boceto 3) |
+| Dibujadas por Claude (`tools/kuronia/valle/seaside_pieces.py`) | sombrillas, toallas, bote, boya, castillo, cubo, cangrejo, conchas, estrella, ondas, huellas, algas, piedritas | aprobadas con el mapa: «perfecto» (24 dic 2026) |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 
 Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

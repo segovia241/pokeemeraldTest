@@ -498,3 +498,9 @@ Boceto `previews/mapa/caleta_faro_boceto_1.png`, guion `tools/kuronia/valle/ligh
 «Mejor, aunque necesitamos más tiles de detalles» y «detalles en la arena de costa». `previews/mapa/isla_faro_boceto_3.png`, guion `lighthouse_island_sketch_3.py`.
 De la hoja se usaron por primera vez: cueva, columnas en el agua, postes, maderos, poza, matas, setas, tocón, leña y columnas finas. Lo que la hoja no
 trae se dibujó en `seaside_pieces.py`. Fallos corregidos: matas en rejilla, y dos pasos cerrados por una estatuilla y una roca.
+
+## 24. Villa Raíz otra vez (24 dic 2026, por aprobar)
+
+`previews/mapa/villa_raiz_v3_boceto_1.png`, guion `littleroot_v3_sketch_1.py`. Mismo tamaño (39 × 34) y mismas puertas, salida norte y activadores que en la ROM.
+Resuelve lo que faltaba en la sección 13: ya hay desnivel (tres alturas) y el estanque tiene rocas y fondo. Las dos casas siguen siendo el mismo modelo.
+Usa la hoja de Magiscarf en un mapa de Hoenn: falta el permiso. Pasarlo a la ROM obliga a decidir qué se hace con la Ruta 101, que tiene otro césped y otros árboles.

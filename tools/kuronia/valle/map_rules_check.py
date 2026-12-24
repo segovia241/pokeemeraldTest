@@ -22,7 +22,7 @@ def copas(g):
     for x,y,k in g['ARB']:
         a=np.array(g['S'][k])[...,3]>200; X,Y=(x-2)*16,(y+1)*16-a.shape[0]; y0,x0=max(Y,0),max(X,0); s=a[y0-Y:H*16-Y,x0-X:W*16-X]; t[y0:y0+s.shape[0],x0:x0+s.shape[1]]|=s
     return t
-def revisar(g,ordenado=None,costa=False):
+def revisar(g,ordenado=None,costa=False,pueblo=False):
     """ordenado: mask of the one place that is regular on purpose (a ring, a plaza); it is left out of the sand rules"""
     W,H=g['W'],g['H']; P,G,WA,libre=g['P2'].copy(),g['HI'],g['WA'],g['libre']
     if ordenado is not None: P&=~ordenado
@@ -51,5 +51,8 @@ def revisar(g,ordenado=None,costa=False):
     tierra_=~WA; k_=1/tierra_.mean() if costa else 1        # on a coast, trees and grass are counted over the land
     filas=[('árboles (copas, % del mapa)',round(t.mean()*100*k_,1),32,40),('agua o hielo %',round(WA.mean()*100,1),*((24,45) if costa else (10,20))),('hierba alta %',round(G.mean()*100*k_,1),5,9),('mancha de camino más grande',max(z),0,30),
            ('manchas de camino',sum(v>3 for v in z),8,20),('borde recto más largo del camino',_recta(P),0,7),('mayor cuadrado de suelo vacío (lado)',lado,0,5),('suelo liso, % de lo pisable',round(liso,1),0,35),('pared recta más larga (casillas)',fr0,0,14),('pantallas de 15x10 con roca u orilla %',round(100*np.mean(pant)),80,100),('alturas distintas',len(np.unique(alto))-1,2,5),('manchas de hierba que tocan pared, árbol o camino %',round(100*toca/max(ng,1)),90,100)]
+    if pueblo:         # a town has no tall grass and its path is one street that joins the doors
+        fuera=('hierba alta %','mancha de camino más grande','manchas de camino','manchas de hierba que tocan pared, árbol o camino %')
+        filas=[(a,v,lo,10 if a.startswith('borde recto') else hi) for a,v,lo,hi in filas if a not in fuera]
     for a,v,lo,hi in filas: print(('bien ' if lo<=v<=hi else 'MAL  ')+f'{a}: {v}  (entre {lo} y {hi})'+(f'  en {donde}' if 'vacío' in a else ''))
     return {a:v for a,v,_,_ in filas}

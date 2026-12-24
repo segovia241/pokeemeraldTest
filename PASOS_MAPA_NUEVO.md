@@ -116,7 +116,8 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
 | Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
 | Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`) | Segundo piso del Centro; unión con las Rutas 102 y 103, que aún va con fundido |
-| Ruta 103, Ruta 102, Ciudad Petalia | Pendientes | — |
+| Ruta 103 | Boceto enviado (`ruta103_boceto.png`, 67 casillas de ancho útil en vez de 80) | Aprobación; luego ROM, unión sin corte con Pueblo Escaso, cueva del postjuego |
+| Ruta 102, Ciudad Petalia | Pendientes | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
@@ -136,6 +137,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
 | El mismo tileset | muro de roca en anillo, el rojizo | aprobado |
 | El mismo tileset | repisa baja (recoloreada como la orilla del lago), tronco claro y tocón | aprobados: «la 2 y aplica a rom» |
+| El mismo tileset | acantilado marrón de dos filas, mar azul con zona profunda, rocas de mar grandes y chicas, tierra de bayas | **esperan aprobación** (boceto de la Ruta 103) |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 

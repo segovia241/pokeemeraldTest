@@ -21,7 +21,7 @@ def backdrop():
             if mark[y, x] and px < 240 and py < 160 and a[py, px] != ss.SLANT: a[py, px] = ss.MARK_B if a[py, px] == ss.BACK2 else ss.MARK_A
     out = Image.fromarray(a, 'P'); d = ImageDraw.Draw(out)
     ss.box(d, 5, 27, 230, 17, ss.BOX, ss.SLANT); ss.box(d, 5, 46, 230, 80, ss.PANEL, ss.EDGE)
-    d.rectangle((0, 143, 239, 159), fill=SHADOW); d.line((0, 143, 239, 143), fill=ss.SLANT)
+    d.rectangle((0, 144, 239, 159), fill=SHADOW); d.line((0, 144, 239, 144), fill=ss.SLANT)      # the bar (include/kuronia_gfx.h)
     cols = [tuple(v * 255 // 31 for v in c) for c in ss.PAL5]
     out.putpalette([v for c in cols for v in c]); out.save(OUT + 'backdrop.png')
 

@@ -978,7 +978,7 @@ void HandleInputChooseMove(enum BattlerId battler)
             MoveSelectionDisplayMoveType(battler);
         }
     }
-    else if (JOY_NEW(B_MOVE_DESCRIPTION_BUTTON) &&
+    else if (B_SHOW_MOVE_DESCRIPTION && JOY_NEW(B_MOVE_DESCRIPTION_BUTTON) &&     // Kuronia: without it, L opened it unseen
         !(B_MOVE_DESCRIPTION_BUTTON == L_BUTTON && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A))
     {
         gBattleStruct->descriptionSubmenu = TRUE;

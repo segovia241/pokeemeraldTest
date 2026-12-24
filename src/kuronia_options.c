@@ -277,7 +277,7 @@ static void DrawBody(void)
     DrawRows();
     Card(0, gKOptionsText_Save);
     Card(1, gKOptionsText_Discard);
-    KuroniaKey(0, 10, 147, &sColors, gKKeyText_B, gKKeyText_Back);
+    KuroniaKeyRight(0, KBAR_RIGHT, 144 + KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
 }
 
 static void DrawAll(void)
@@ -427,6 +427,7 @@ void CB2_KuroniaOptions(void)
     InitWindows(sWindows);
     DeactivateAllTextPrinters();
     LoadPalette(sBackdropPal, BG_PLTT_ID(PAL_SCREEN), PLTT_SIZE_4BPP);
+    gPlttBufferUnfaded[BG_PLTT_ID(PAL_SCREEN) + C_SHADOW] = gPlttBufferFaded[BG_PLTT_ID(PAL_SCREEN) + C_SHADOW] = KBAR_BACK;    // the bar's
     PutWindowTilemap(0);
     ScheduleBgCopyTilemapToVram(0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);

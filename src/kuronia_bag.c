@@ -201,19 +201,19 @@ void KBag_DrawFoot(u8 windowId, u8 pocket, bool8 canMove)
     u8 *money = gStringVar4;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(C_NONE));
-    Print(windowId, FONT_NORMAL, x, 0, C_INK, name);
-    Bit(windowId, BIT_LEFT, x - 13, 4, 9, 9);
-    Bit(windowId, BIT_RIGHT, x + width + 4, 4, 9, 9);
+    Print(windowId, FONT_NORMAL, x, 1, C_INK, name);
+    Bit(windowId, BIT_LEFT, x - 13, 5, 9, 9);
+    Bit(windowId, BIT_RIGHT, x + width + 4, 5, 9, 9);
     if (canMove)
     {
         static const struct KuroniaKeyColors sColors = {C_SOFT, C_WHITE, C_NONE};
 
-        KuroniaKey(windowId, 110, 2, &sColors, gKKeyText_Select, gKKeyText_Move);
+        KuroniaKeyRight(windowId, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_Select, gKKeyText_Move);
     }
     ConvertIntToDecimalStringN(money, GetMoney(&gSaveBlock1Ptr->money), STR_CONV_MODE_LEFT_ALIGN, MAX_MONEY_DIGITS);
-    x = 234 - GetStringWidth(FONT_SMALL, money, 0);
-    Print(windowId, FONT_SMALL, x, 1, C_INK, money);
-    Bit(windowId, BIT_COIN, x - 11, 4, 9, 9);
+    x = KBAR_RIGHT - KuroniaKeyWidth(gKKeyText_Select, gKKeyText_Move) - 10 - GetStringWidth(FONT_SMALL, money, 0);     // it stays there without the key too
+    Print(windowId, FONT_SMALL, x, 2, C_INK, money);
+    Bit(windowId, BIT_COIN, x - 11, 5, 9, 9);
     PutWindowTilemap(windowId);
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }

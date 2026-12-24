@@ -47,7 +47,7 @@ def backdrop():
     im.alpha_composite(Image.open(T + 'save/k_ball_slot.png').convert('RGBA'), (11, 46)); d = ImageDraw.Draw(im)
     d.line((11, 79, 86, 79), fill=SLANT_C)
     d.rounded_rectangle((96, 32, 234, 140), 5, fill=PANEL, outline=EDGE_C)
-    d.rectangle((0, 143, 240, 160), fill=FOOT); d.line((0, 143, 240, 143), fill=SLANT_C)
+    d.rectangle((0, 144, 240, 160), fill=FOOT); d.line((0, 144, 240, 144), fill=SLANT_C)      # the bar (include/kuronia_gfx.h)
     return im.convert('RGB')
 
 def pack(im):

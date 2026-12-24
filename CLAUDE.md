@@ -39,6 +39,8 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    Antes de dibujar un elemento, buscar si ya existe en otra interfaz nuestra y reusar la misma función, no copiarla.
    - **Botones:** solo con `KuroniaKey()` (`src/kuronia_gfx.c`): la tecla entre corchetes en gris y la acción en blanco con la letra
      normal. B siempre es «Atrás», SELECT se escribe entero, y solo se anuncian B y los atajos que no se adivinan.
+   - **Barra de abajo:** la misma en todas (`KuroniaBar()` y las constantes `KBAR_` de `include/kuronia_gfx.h`): línea azul en y = 144, fondo casi
+     negro hasta 159, sin adornos. Las acciones van a la **derecha**, con B la última; a la izquierda, solo lo que la pantalla informa.
    - **Tipos:** las etiquetas de `type_chips.png`. **Estado, vida y nivel:** los de la placa del equipo.
    - Al terminar una interfaz: captura junto a las demás para comparar (`tools/title_mock/keys_mock.py` lo hace con los pies).
 

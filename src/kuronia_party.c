@@ -29,7 +29,7 @@ enum { F_LIGHT, F_BASE, F_DEEP, F_DEEPER, F_TONES };
 enum { F_GAP = 9, F_LINE, F_LINE_ON, F_ACCENT, F_SHEEN };
 
 // The foot's palette
-enum { FT_WHITE = 5, FT_SHADE, FT_CANCEL, FT_CONFIRM = 11 };
+enum { FT_BACK = 1, FT_LINE, FT_WHITE = 5, FT_SHADE, FT_CANCEL, FT_CONFIRM = 11 };
 
 static const u16 sPlatePal[] = INCBIN_U16("graphics/kuronia/party/plate.gbapal");
 static const u8 sPlateGfx[] ALIGNED(4) = INCBIN_U8("graphics/kuronia/party/plate.4bpp");
@@ -37,7 +37,6 @@ static const u8 sBitsGfx[] = INCBIN_U8("graphics/kuronia/party/bits.4bpp");
 static const u16 sStripPal[] = INCBIN_U16("graphics/kuronia/party/strip.gbapal");
 static const u8 sStripGfx[] = INCBIN_U8("graphics/kuronia/party/strip.4bpp");
 static const u16 sFootPal[] = INCBIN_U16("graphics/kuronia/party/foot.gbapal");
-static const u8 sFootGfx[] = INCBIN_U8("graphics/kuronia/party/foot.4bpp");
 static const u8 sButtonsGfx[] = INCBIN_U8("graphics/kuronia/party/buttons.4bpp");
 static const u16 sTypeIconsPal[] = INCBIN_U16("graphics/kuronia/party/type_icons.gbapal");
 static const u32 sTypeIconsGfx[] = INCBIN_U32("graphics/kuronia/party/type_icons.4bpp");
@@ -937,8 +936,8 @@ void KParty_Init(u16 *fieldTilemap)
     BlitBitmapToWindow(KPARTY_WIN_STRIP, sStripGfx, 0, 0, 240, 32);
     PutWindowTilemap(KPARTY_WIN_STRIP);
     CopyWindowToVram(KPARTY_WIN_STRIP, COPYWIN_FULL);
-    LoadPalette(sFootPal, BG_PLTT_ID(KPARTY_PAL_FOOT), PLTT_SIZE_4BPP);
-    KParty_DrawFoot(FALSE, FALSE, NULL, NULL);
+    LoadPalette(sFootPal, BG_PLTT_ID(KPARTY_PAL_FOOT), PLTT_SIZE_4BPP);        // its first two are the bar's
+    KParty_DrawFoot(FALSE, FALSE, NULL);
 
     // Sprites. The shadow under the chosen picture is half see-through over the field: black gives 5/16 of the
     // field's color, and its ring's color (set with the field's) adds to that.
@@ -1254,18 +1253,16 @@ static void Button(const u8 *text, u32 cell, s32 x, u32 width)
         AddTextPrinterParameterized3(KPARTY_WIN_FOOT, FONT_SMALL, x + ((s32)width - GetStringWidth(FONT_SMALL, text, 0)) / 2, 1, sColors, TEXT_SKIP_DRAW, text);
 }
 
-void KParty_DrawFoot(bool32 cancel, bool32 confirm, const u8 *cancelText, const u8 *confirmText)
+void KParty_DrawFoot(bool32 cancel, bool32 confirm, const u8 *confirmText)
 {
-    BlitBitmapToWindow(KPARTY_WIN_FOOT, sFootGfx, 0, 0, 240, 16);
+    static const struct KuroniaKeyColors sColors = {FT_CANCEL, FT_CANCEL + 1, FT_SHADE};
+    s32 right = KBAR_RIGHT;
+
+    KuroniaBar(KPARTY_WIN_FOOT, FT_BACK, FT_LINE);
+    if (cancel)         // the cursor can stand on it: it lights then
+        right = KuroniaKeyRight(KPARTY_WIN_FOOT, right, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
     if (cancel && confirm)
-    {
-        Button(confirmText, 2, 146, 44);
-        Button(cancelText, 1, 193, 44);
-    }
-    else if (cancel)
-    {
-        Button(cancelText, 0, 178, 58);
-    }
+        Button(confirmText, 2, right + 4 - 44, 44);
     KParty_LightButton(FALSE, FALSE);
     KParty_LightButton(TRUE, FALSE);
     PutWindowTilemap(KPARTY_WIN_FOOT);
@@ -1274,7 +1271,12 @@ void KParty_DrawFoot(bool32 cancel, bool32 confirm, const u8 *cancelText, const 
 
 void KParty_LightButton(bool32 confirm, bool32 on)
 {
-    LoadPalette(sButtonColors[on ? 1 : 0], BG_PLTT_ID(KPARTY_PAL_FOOT) + (confirm ? FT_CONFIRM : FT_CANCEL), sizeof(sButtonColors[0]));
+    static const u16 sBackColors[2][2] = {{KBAR_GREY, RGB(30, 30, 31)}, {RGB(9, 27, 30), RGB(9, 27, 30)}};
+
+    if (confirm)
+        LoadPalette(sButtonColors[on ? 1 : 0], BG_PLTT_ID(KPARTY_PAL_FOOT) + FT_CONFIRM, sizeof(sButtonColors[0]));
+    else
+        LoadPalette(sBackColors[on ? 1 : 0], BG_PLTT_ID(KPARTY_PAL_FOOT) + FT_CANCEL, sizeof(sBackColors[0]));
 }
 
 // The boxes the game draws by itself (messages, what to do with a Pokemon, yes or no) take their frame from
@@ -1282,6 +1284,7 @@ void KParty_LightButton(bool32 confirm, bool32 on)
 // the inside as the foot's ground, where the short messages stand without a frame.
 void KParty_LoadBoxes(u8 bg, u16 frameTile, u8 framePalette, u8 textPalette1, u8 textPalette2)
 {
+    static const u16 sLine[] = { KBAR_LINE };
     static const u16 sBoxColors[] = { RGB(1, 1, 2), RGB(29, 30, 31), RGB(6, 8, 12) };       // inside, letters, their shadow
 
     LoadBgTiles(bg, sFrameGfx, sizeof(sFrameGfx), frameTile);
@@ -1290,4 +1293,6 @@ void KParty_LoadBoxes(u8 bg, u16 frameTile, u8 framePalette, u8 textPalette1, u8
     LoadPalette(sBoxColors, BG_PLTT_ID(textPalette1) + 1, sizeof(sBoxColors));
     LoadPalette(gStandardMenuPalette, BG_PLTT_ID(textPalette2), PLTT_SIZE_4BPP);
     LoadPalette(sBoxColors, BG_PLTT_ID(textPalette2) + 1, sizeof(sBoxColors));
+    LoadPalette(sLine, BG_PLTT_ID(textPalette1) + KPARTY_BAR_LINE, sizeof(sLine));
+    LoadPalette(sLine, BG_PLTT_ID(textPalette2) + KPARTY_BAR_LINE, sizeof(sLine));
 }

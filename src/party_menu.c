@@ -34,6 +34,7 @@
 #include "item.h"
 #include "item_menu.h"
 #include "item_use.h"
+#include "kuronia_gfx.h"
 #include "kuronia_party.h"
 #include "caps.h"
 #include "link.h"
@@ -1244,7 +1245,7 @@ static void CreateCancelConfirmPokeballSprites(void)
      || gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
     {
         // The showcase has no Cancel/Confirm buttons
-        KParty_DrawFoot(FALSE, FALSE, NULL, NULL);
+        KParty_DrawFoot(FALSE, FALSE, NULL);
     }
     else
     {
@@ -1252,7 +1253,7 @@ static void CreateCancelConfirmPokeballSprites(void)
         if (sPartyMenuInternal->chooseNumber)
             sPartyMenuInternal->spriteIdConfirmPokeball = CreateSmallPokeballButtonSprite(0xBF, 0x88);
         sPartyMenuInternal->spriteIdCancelPokeball = CreatePokeballButtonSprite(198, 148);
-        KParty_DrawFoot(TRUE, sPartyMenuInternal->chooseNumber, gPartyMenu.menuType == PARTY_MENU_TYPE_SPIN_TRADE ? gText_Cancel2 : gText_Cancel, gMenuText_Confirm);
+        KParty_DrawFoot(TRUE, sPartyMenuInternal->chooseNumber, gMenuText_Confirm);
         AnimatePartySlot(gPartyMenu.slotId, 1);
     }
 }
@@ -2465,6 +2466,7 @@ void DisplayPartyMenuStdMessage(u32 stringId)
         {
             // Kuronia: one line, in the foot, without a frame
             FillWindowPixelBuffer(*windowPtr, PIXEL_FILL(1));
+            KuroniaFillRect(*windowPtr, KPARTY_BAR_LINE, 0, 0, GetWindowAttribute(*windowPtr, WINDOW_WIDTH) * 8, 1);
             AddTextPrinterParameterized(*windowPtr, GetFontIdToFit(gStringVar4, FONT_NORMAL, 0, GetWindowAttribute(*windowPtr, WINDOW_WIDTH) * 8), gStringVar4, 0, 1, 0, 0);
             PutWindowTilemap(*windowPtr);
             CopyWindowToVram(*windowPtr, COPYWIN_GFX);

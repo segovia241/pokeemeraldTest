@@ -73,9 +73,9 @@ enum { H_WHITE = 13, H_GOLD = 14, H_EDGE = 15 };
 static const u16 sBodyPalette[16] =
 {
     [C_NONE] = RGB(0, 31, 0), [C_CARD] = RGB(2, 3, 4), [C_EDGE] = RGB(12, 14, 19), [C_WHITE] = RGB(30, 30, 31),
-    [C_SOFT] = RGB(19, 20, 23), [C_GREEN_D] = RGB(0, 17, 5), [C_GREEN] = RGB(0, 31, 9), [C_YELLOW] = RGB(30, 22, 0),
-    [C_RED] = RGB(31, 6, 8), [C_DARK] = RGB(1, 1, 2), [C_EXP] = RGB(10, 24, 31), [C_PURPLE] = RGB(22, 11, 26),
-    [C_ACCENT] = RGB(7, 19, 29), [C_KEY] = RGB(7, 8, 12), [C_YELLOW_D] = RGB(19, 12, 2), [C_RED_D] = RGB(18, 4, 6),
+    [C_SOFT] = KBAR_GREY, [C_GREEN_D] = RGB(0, 17, 5), [C_GREEN] = RGB(0, 31, 9), [C_YELLOW] = RGB(30, 22, 0),
+    [C_RED] = RGB(31, 6, 8), [C_DARK] = KBAR_BACK, [C_EXP] = RGB(10, 24, 31), [C_PURPLE] = RGB(22, 11, 26),
+    [C_ACCENT] = KBAR_LINE, [C_KEY] = RGB(7, 8, 12), [C_YELLOW_D] = RGB(19, 12, 2), [C_RED_D] = RGB(18, 4, 6),
 };
 
 static const u16 sTypeColors[NUMBER_OF_MON_TYPES] =
@@ -715,14 +715,13 @@ static void DrawBar(void)
     s32 x, w, right = 240;
     u8 text[32];
 
-    FillWindowPixelBuffer(win, PIXEL_FILL(C_DARK));
-    KuroniaFillRect(win, C_ACCENT, 0, 0, 240, 1);
+    KuroniaBar(win, C_DARK, C_ACCENT);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     // The shortcut to the boxes at the right end: a key and what it opens, dim where they stay shut.
     if (BoxesHere() != BOXES_NONE)
     {
-        right = 240 - 6 - KuroniaKeyWidth(gKKeyText_Select, gKKeyText_PC);
-        KuroniaKey(win, right, 2, BoxesHere() == BOXES_OPEN ? &sColors : &sShut, gKKeyText_Select, gKKeyText_PC);
+        right = KBAR_RIGHT - KuroniaKeyWidth(gKKeyText_Select, gKKeyText_PC);
+        KuroniaKey(win, right, KBAR_KEY_Y, BoxesHere() == BOXES_OPEN ? &sColors : &sShut, gKKeyText_Select, gKKeyText_PC);
     }
     // The place's name in the middle, or as near to it as the shortcut lets it.
     w = GetStringWidth(FONT_NARROW, text, 0);

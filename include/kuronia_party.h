@@ -68,7 +68,9 @@ void KParty_DrawGender(u8 windowId, u8 gender);
 void KParty_DrawState(u8 windowId, u8 ailment);
 
 // The foot
-void KParty_DrawFoot(bool32 cancel, bool32 confirm, const u8 *cancelText, const u8 *confirmText);
+#define KPARTY_BAR_LINE 14      // in the text palettes: the bar's line, over the short messages
+
+void KParty_DrawFoot(bool32 cancel, bool32 confirm, const u8 *confirmText);
 void KParty_LightButton(bool32 confirm, bool32 on);
 
 void KParty_LoadBoxes(u8 bg, u16 frameTile, u8 framePalette, u8 textPalette1, u8 textPalette2);  // the game's own boxes, dark

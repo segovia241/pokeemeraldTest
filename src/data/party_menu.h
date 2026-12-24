@@ -174,7 +174,7 @@ static const struct WindowTemplate sKuroniaPartyMenuWindowTemplate[] =
 static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 3,
+    .tilemapLeft = 1,
     .tilemapTop = 18,
     .width = 19,
     .height = 2,
@@ -185,7 +185,7 @@ static const struct WindowTemplate sDefaultPartyMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 3,
+    .tilemapLeft = 1,
     .tilemapTop = 18,
     .width = 16,
     .height = 2,
@@ -196,7 +196,7 @@ static const struct WindowTemplate sDoWhatWithMonMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 3,
+    .tilemapLeft = 1,
     .tilemapTop = 18,
     .width = 19,
     .height = 2,
@@ -207,7 +207,7 @@ static const struct WindowTemplate sDoWhatWithItemMsgWindowTemplate =
 static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 3,
+    .tilemapLeft = 1,
     .tilemapTop = 18,
     .width = 18,
     .height = 2,
@@ -218,7 +218,7 @@ static const struct WindowTemplate sDoWhatWithMailMsgWindowTemplate =
 static const struct WindowTemplate sWhichMoveMsgWindowTemplate =
 {
     .bg = 2,
-    .tilemapLeft = 3,
+    .tilemapLeft = 1,
     .tilemapTop = 18,
     .width = 16,
     .height = 2,

@@ -3841,7 +3841,10 @@ void KuroniaBattleFrame(void)
     for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
     {
         if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
+        {
             gSprites[sKuroniaEdgeSprites[i]].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;
+            gSprites[sKuroniaEdgeSprites[i]].invisible = gKuroniaStatusOpen;        // the status menu has the bar of the other screens
+        }
     }
     if (gKuroniaStatusOpen && gKuroniaStatusIconSprite < MAX_SPRITES)        // the status menu's icon stays bright too
         gSprites[gKuroniaStatusIconSprite].oam.objMode = sKuroniaDimmed ? ST_OAM_OBJ_BLEND : ST_OAM_OBJ_NORMAL;

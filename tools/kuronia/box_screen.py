@@ -24,9 +24,9 @@ LEFT = [(255, 0, 255), (44, 44, 50), (50, 50, 57), (32, 32, 38), (40, 40, 47), (
         (26, 26, 31), (96, 96, 108), (238, 238, 242), (156, 156, 168), (44, 44, 52), (70, 78, 104), (240, 96, 96), (104, 160, 248)]
 T, BACK, DOT, PANEL, SHADE, HEAD, WELL, WELL2, GROUND, EDGE, INK, SOFT, CELL, CELL_ON, RED_F, BLUE_M = range(16)
 # the frame's and the foot's
-FOOT = [(255, 0, 255), (44, 44, 50), (50, 50, 57), (22, 22, 26), (96, 96, 108), (20, 20, 24), (78, 78, 90), (255, 255, 255),
-        (228, 228, 236), (200, 0, 0), (0, 96, 216), (83, 20, 22), (20, 47, 91), (128, 20, 22), (20, 66, 139), (150, 156, 170)]
-F_BACK, F_DOT, F_FRAME, F_EDGE, F_FOOT, F_KEY, F_WHITE, F_TEXT, F_RED, F_BLUE, F_RED_OFF, F_BLUE_OFF, F_RED_RIM, F_BLUE_RIM = range(1, 15)
+FOOT = [(255, 0, 255), (44, 44, 50), (50, 50, 57), (22, 22, 26), (96, 96, 108), (8, 8, 16), (57, 148, 231), (255, 255, 255),
+        (228, 228, 236), (200, 0, 0), (0, 96, 216), (83, 20, 22), (20, 47, 91), (128, 20, 22), (20, 66, 139), (140, 156, 180)]
+F_BACK, F_DOT, F_FRAME, F_EDGE, F_FOOT, F_LINE, F_WHITE, F_TEXT, F_RED, F_BLUE, F_RED_OFF, F_BLUE_OFF, F_RED_RIM, F_BLUE_RIM = range(1, 15)
 
 
 def write_pal(path, colors):
@@ -68,8 +68,7 @@ def left():
 def foot():
     im = Image.new('P', (240, 32), F_FOOT); d = ImageDraw.Draw(im)
     for m in range(2):
-        top = m * 16; dots(d, (0, top, 239, top + 1), F_BACK, F_DOT); d.line((65, top, 238, top), fill=F_FRAME); d.line((65, top + 1, 238, top + 1), fill=F_EDGE)
-        d.point((65, top), fill=F_EDGE); d.point((238, top), fill=F_EDGE); d.rectangle((0, top + 2, 239, top + 15), fill=F_FOOT); d.line((0, top + 2, 239, top + 2), fill=F_EDGE)
+        top = m * 16; d.line((0, top, 239, top), fill=F_LINE)                  # the bar (include/kuronia_gfx.h)
         for i, (on, off, rim) in enumerate(((F_RED, F_RED_OFF, F_RED_RIM), (F_BLUE, F_BLUE_OFF, F_BLUE_RIM))):
             x = 4 + i * 15; rounded(d, (x, top + 5, x + 12, top + 14), 2, on if i == m else off, F_WHITE if i == m else rim)
     save(im, OUT + 'foot.png', FOOT); write_pal(OUT + 'foot.pal', FOOT)

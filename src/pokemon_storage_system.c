@@ -4167,12 +4167,12 @@ static void KDrawLeft(void)
 static void KDrawFoot(void)
 {
     static const struct KuroniaKeyColors sColors = {KF_GREY, KF_WHITE, TEXT_COLOR_TRANSPARENT};
-    s32 x = 38;
+    s32 x;
 
     BlitBitmapRectToWindow(WIN_K_FOOT, (const u8 *)sKFootGfx, 0, sAutoActionOn ? 16 : 0, 240, 32, 0, 0, 240, 16);
-    x = KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_Select, gKKeyText_Mode);
-    x = KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_Start, gKKeyText_Party);
-    KuroniaKey(WIN_K_FOOT, x, 4, &sColors, gKKeyText_B, gKKeyText_Back);
+    x = KuroniaKeyRight(WIN_K_FOOT, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+    x = KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Start, gKKeyText_Party);
+    KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Select, gKKeyText_Mode);
     PutWindowTilemap(WIN_K_FOOT);
     CopyWindowToVram(WIN_K_FOOT, COPYWIN_FULL);
 }

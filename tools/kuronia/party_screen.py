@@ -10,7 +10,7 @@ the last in the lower right one; the chosen one's region is wider, and a plate o
   graphics/kuronia/party/plate.pal       the plate's palette
   graphics/kuronia/party/strip.png       the strip at the head: six leaning plates, each with a fill and an edge
                                          of its own in the palette
-  graphics/kuronia/party/foot.png        the foot's ground
+  graphics/kuronia/party/foot.pal        the bar's colors and the buttons'
   graphics/kuronia/party/buttons.png     Cancel (58 wide), and Cancel and Confirm (44 wide) for when both stand
   graphics/kuronia/party/type_icons.png  Kuronia's type icons, 16x16, one under another by the game's type numbers
   graphics/kuronia/party/marks.png       sprites: the mark under the chosen icon and the shadow under the chosen picture
@@ -111,12 +111,9 @@ def strip():
 
 F_BG, F_LINE, F_BLOCK1, F_BLOCK2, F_WHITE, F_SHADE, F_A, F_B = 1, 2, 3, 4, 5, 6, 7, 11      # a button's base, band, edge, inner edge from F_A (Cancel) or F_B (Confirm)
 BUTTON = [(0, 40, 64), (0, 24, 44), (72, 216, 240), (0, 16, 32)]; BUTTON_ON = [(0, 136, 224), (8, 104, 152), (200, 255, 255), (0, 176, 248)]
-FOOT_PAL = [(0, 255, 0), (8, 10, 18), (60, 150, 230), (60, 150, 230), (30, 80, 130), (255, 255, 255), (0, 16, 32)] + BUTTON + BUTTON
+FOOT_PAL = [(0, 255, 0), (8, 8, 16), (57, 148, 231), (60, 150, 230), (30, 80, 130), (255, 255, 255), (0, 16, 32)] + BUTTON + BUTTON
 
-def foot():
-    im = indexed(240, 16, FOOT_PAL); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 15), fill=F_BG); d.line((0, 0, 239, 0), fill=F_LINE)
-    d.polygon([(0, 1), (12, 1), (5, 15), (0, 15)], fill=F_BLOCK1); d.polygon([(15, 1), (18, 1), (11, 15), (8, 15)], fill=F_BLOCK2)
-    im.save(OUT + 'foot.png'); write_pal(OUT + 'foot.pal', FOOT_PAL)
+def foot(): write_pal(OUT + 'foot.pal', FOOT_PAL)          # its ground is drawn by KuroniaBar (src/kuronia_gfx.c)
 
 def button(im, x, y, w, h, first, cut=4):
     """A plate with cut corners and one slanted band, as Black 2's."""

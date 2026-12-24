@@ -85,3 +85,18 @@ s32 KuroniaKey(u8 windowId, s32 x, s32 y, const struct KuroniaKeyColors *colors,
     AddTextPrinterParameterized4(windowId, FONT_NORMAL, x + width + KEY_GAP, y - 2, 0, 0, word, TEXT_SKIP_DRAW, what);
     return x + KuroniaKeyWidth(key, what) + KEY_APART;
 }
+
+s32 KuroniaKeyRight(u8 windowId, s32 right, s32 y, const struct KuroniaKeyColors *colors, const u8 *key, const u8 *what)
+{
+    s32 x = right - KuroniaKeyWidth(key, what);
+
+    KuroniaKey(windowId, x, y, colors, key, what);
+    return x - KEY_APART;
+}
+
+// The bar's ground, on a window of 30x2 tiles.
+void KuroniaBar(u8 windowId, u32 back, u32 line)
+{
+    KuroniaFillRect(windowId, back, 0, 1, 240, 15);
+    KuroniaFillRect(windowId, line, 0, 0, 240, 1);
+}

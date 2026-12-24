@@ -34,17 +34,17 @@
 #define PAGE_ROW        40                  // the page's first tile row on the text layer
 #define PAGE_Y          320
 #define PANEL_PAL       10
-#define EDGE_TILE       0x3F0               // two tiles: the panel's upper and lower line
+#define EDGE_TILE       0x3F0               // four tiles: the panel's upper line, the panel, the bar's line and the bar
 
 #define HEAD_TOP        8                   // the head's window: tile rows 1 to 5
-#define BODY_TOP        48                  // the body's window: tile rows 6 to 14
-#define ROWS_TOP        49                  // the five rows of 14 pixels start here
+#define BODY_TOP        56                  // the body's window: tile rows 7 to 15
+#define ROWS_TOP        57                  // the five rows of 14 pixels start here
 
 enum { C_NONE, C_WHITE, C_INK, C_PANEL, C_ROW, C_YELLOW, C_GREY, C_RED, C_BLUE, C_HP, C_HP_EMPTY, C_TYPE1, C_TYPE1_DARK, C_TYPE2, C_TYPE2_DARK, C_STATUS };
 
 static const struct WindowTemplate sHeadWindow = {.bg = 0, .tilemapLeft = 0, .tilemapTop = PAGE_ROW + 1, .width = 30, .height = 5, .paletteNum = PANEL_PAL, .baseBlock = 0x10C};
-static const struct WindowTemplate sBodyWindow = {.bg = 0, .tilemapLeft = 0, .tilemapTop = PAGE_ROW + 6, .width = 30, .height = 9, .paletteNum = PANEL_PAL, .baseBlock = 0x23C};
-static const struct WindowTemplate sKeysWindow = {.bg = 0, .tilemapLeft = 1, .tilemapTop = PAGE_ROW + 17, .width = 28, .height = 2, .paletteNum = 5, .baseBlock = 0x34A};
+static const struct WindowTemplate sBodyWindow = {.bg = 0, .tilemapLeft = 0, .tilemapTop = PAGE_ROW + 7, .width = 30, .height = 9, .paletteNum = PANEL_PAL, .baseBlock = 0x23C};
+static const struct WindowTemplate sKeysWindow = {.bg = 0, .tilemapLeft = 2, .tilemapTop = PAGE_ROW + 18, .width = 28, .height = 2, .paletteNum = PANEL_PAL, .baseBlock = 0x34A};
 
 static const u8 sWhite[] = {0, C_WHITE, C_INK};
 static const u8 sYellow[] = {0, C_YELLOW, C_INK};
@@ -195,10 +195,12 @@ static void DestroyIcon(void)
 
 static void DrawKeys(void)
 {
-    static const struct KuroniaKeyColors sColors = {11, 13, 15};
+    static const struct KuroniaKeyColors sColors = {C_GREY, C_WHITE, TEXT_COLOR_TRANSPARENT};
+    s32 right = KBAR_RIGHT - 16;        // the window begins at x 16
 
-    FillWindowPixelBuffer(sKeys, PIXEL_FILL(14));
-    KuroniaKey(sKeys, KuroniaKey(sKeys, 4, 2, &sColors, gKKeyText_A, sEffects ? gKKeyText_Stats : gKKeyText_Effects), 2, &sColors, gKKeyText_B, gKKeyText_Back);
+    KuroniaBar(sKeys, C_INK, C_BLUE);
+    right = KuroniaKeyRight(sKeys, right, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+    KuroniaKeyRight(sKeys, right, KBAR_KEY_Y, &sColors, gKKeyText_A, sEffects ? gKKeyText_Stats : gKKeyText_Effects);
     CopyWindowToVram(sKeys, COPYWIN_FULL);
 }
 
@@ -229,13 +231,13 @@ static void DrawBattler(void)
 
     // the palette
     colors[C_WHITE] = RGB(31, 31, 31);
-    colors[C_INK] = RGB(1, 1, 1);
+    colors[C_INK] = KBAR_BACK;
     colors[C_PANEL] = RGB(2, 2, 3);
     colors[C_ROW] = RGB(4, 4, 5);
     colors[C_YELLOW] = RGB(31, 29, 6);
-    colors[C_GREY] = RGB(13, 13, 14);
+    colors[C_GREY] = KBAR_GREY;
     colors[C_RED] = RGB(29, 6, 14);
-    colors[C_BLUE] = RGB(7, 19, 30);
+    colors[C_BLUE] = KBAR_LINE;
     colors[C_HP] = hp * 2 > maxHp ? RGB(0, 31, 9) : hp * 5 > maxHp ? RGB(30, 22, 0) : RGB(31, 6, 8);
     colors[C_HP_EMPTY] = RGB(5, 5, 5);
     colors[C_TYPE1] = sKuroniaTypeLabelColors[types[0]][0];
@@ -375,14 +377,14 @@ static void DrawBattler(void)
 
 bool32 KuroniaStatus_Open(enum BattlerId battler)
 {
-    static const u32 sEdgeTiles[2][8] =
+    static const u32 sEdgeTiles[4][8] =
     {
-        {0, 0, 0, 0, 0, 0, 0x11111111, 0x33333333},          // the panel's upper line (white, then the panel)
-        {0x33333333, 0x11111111, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0x11111111, 0x33333333},
+        {0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333},
+        {0x88888888, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222},
+        {0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222, 0x22222222},
     };
-    u16 *map = GetBgTilemapBuffer(0);
     enum BattlerId i;
-    u32 row, column;
 
     sCount = 0;
     sIndex = 0;
@@ -394,7 +396,7 @@ bool32 KuroniaStatus_Open(enum BattlerId battler)
             sIndex = sCount;
         sBattlers[sCount++] = i;
     }
-    if (sCount == 0 || map == NULL)
+    if (sCount == 0 || GetBgTilemapBuffer(0) == NULL)
         return FALSE;
 
     sHead = AddWindow(&sHeadWindow);
@@ -411,16 +413,13 @@ bool32 KuroniaStatus_Open(enum BattlerId battler)
         return FALSE;
     }
 
-    // the page: nothing, then the panel's two lines, and the band as it is on the message page
+    // the page: the panel's upper line, the panel, and the bar all the screens have (include/kuronia_gfx.h)
     FillBgTilemapBufferRect(0, 0, 0, PAGE_ROW, 30, 16, PANEL_PAL);
     LoadBgTiles(0, sEdgeTiles, sizeof(sEdgeTiles), EDGE_TILE);
     FillBgTilemapBufferRect(0, EDGE_TILE, 0, PAGE_ROW, 30, 1, PANEL_PAL);
-    FillBgTilemapBufferRect(0, EDGE_TILE + 1, 0, PAGE_ROW + 15, 30, 1, PANEL_PAL);
-    for (row = 0; row < 4; row++)
-    {
-        for (column = 0; column < 32; column++)
-            map[(PAGE_ROW + 16 + row) * 32 + column] = map[(16 + row) * 32 + column];
-    }
+    FillBgTilemapBufferRect(0, EDGE_TILE + 1, 0, PAGE_ROW + 1, 30, 17, PANEL_PAL);
+    FillBgTilemapBufferRect(0, EDGE_TILE + 2, 0, PAGE_ROW + 18, 30, 1, PANEL_PAL);
+    FillBgTilemapBufferRect(0, EDGE_TILE + 3, 0, PAGE_ROW + 19, 30, 1, PANEL_PAL);
     PutWindowTilemap(sHead);
     PutWindowTilemap(sBody);
     PutWindowTilemap(sKeys);
@@ -437,6 +436,9 @@ bool32 KuroniaStatus_Open(enum BattlerId battler)
 
 static void Close(void)
 {
+    u16 *map = GetBgTilemapBuffer(0);
+    u32 i;
+
     DestroyIcon();
     ClearWindowTilemap(sHead);
     ClearWindowTilemap(sBody);
@@ -445,6 +447,8 @@ static void Close(void)
     RemoveWindow(sBody);
     RemoveWindow(sKeys);
     FillBgTilemapBufferRect(0, 0, 0, PAGE_ROW, 30, 16, PANEL_PAL);
+    for (i = 0; i < 4 * 32; i++)            // the move menu's band, as on the message page
+        map[(PAGE_ROW + 16) * 32 + i] = map[16 * 32 + i];
     CopyBgTilemapBufferToVram(0);
     gKuroniaStatusOpen = FALSE;
 }

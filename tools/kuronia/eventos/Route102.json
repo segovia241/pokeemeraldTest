@@ -1,0 +1,44 @@
+{
+ "objetos": {
+  "nino": [30, 18],
+  "Calvin": [44, 17],
+  "Rick": [24, 11],
+  "Tiana": [16, 10],
+  "chico": [48, 18],
+  "Pocion": [16, 17],
+  "baya 1": [31, 7],
+  "baya 2": [32, 7],
+  "Allen": [34, 10],
+  "Surskit": [35, 14],
+  "Lotad": [31, 14],
+  "Zigzagoon": [33, 19],
+  "Taillow": [51, 16],
+  "Wurmple": [45, 18],
+  "Poochyena": [19, 12]
+ },
+ "puertas": {
+  "petalia 1": [7, 11],
+  "petalia 2": [7, 12],
+  "petalia 3": [7, 13]
+ },
+ "disparadores": {},
+ "letreros": {
+  "petalia": [11, 11],
+  "escaso": [46, 15]
+ },
+ "guion": [],
+ "repisa": [
+  [15, 15],
+  [16, 15],
+  [17, 15],
+  [18, 15],
+  [20, 16],
+  [21, 16],
+  [22, 16],
+  [23, 16]
+ ],
+ "union este": [
+  [60, 15],
+  [60, 16]
+ ]
+}

@@ -208,9 +208,9 @@ LB ScottAboardSSTidalCall|… … … … … … ¡Bip!|SCOTT: ¡Hola, hola, {P
 = Text_PokemonCenterBookShelf|¡Son revistas POKéMON!^AMIGO POKéMON…|MANUAL POKéMON…^POKéMON ADORABLES…
 = Text_EmptyTrashCan|Está vacío.
 = Text_ShopShelf|Los estantes están llenos de artículos POKéMON de todo tipo.
-= gText_ShopBuy|COMPRAR
-= gText_ShopSell|VENDER
-= gText_ShopQuit|SALIR
+= gText_ShopBuy|Comprar
+= gText_ShopSell|Vender
+= gText_ShopQuit|Salir
 = gText_InBagVar1|TIENES: {STR_VAR_1}
 = gText_QuitShopping|Salir de la tienda.
 = gText_Var1CertainlyHowMany|¿{STR_VAR_1}? Claro.^¿Cuántas unidades quieres?
@@ -281,3 +281,33 @@ R3 RhettPostBattle|¿A ti también te gustan los sitios estrechos?
 R3 MarcosIntro|¿Te atrajo el lamento de mi guitarra?
 R3 MarcosDefeated|Mi concierto en solitario, arruinado…
 R3 MarcosPostBattle|Tocaba la guitarra donde no hay casi nadie, pero se juntaron muchos fans.|Je, quizá debería hacerme profesional.
+R2 CalvinIntro|¡Si llevas POKéMON contigo, eres ENTRENADOR POKéMON de verdad!|¡No puedes rechazar mi desafío!
+R2 CalvinDefeated|Aj, perdí… Tendría que haber entrenado más a los míos…
+R2 CalvinPostBattle|Oye, tú. Si eres tan fuerte, ¡haberlo dicho antes!
+R2 CalvinRegister|He entrenado mucho desde la última vez que te vi.|Quiero volver a luchar contra ti. ¿Me registras en tu POKéNAV?
+R2 CalvinRegisterShort|Quiero volver a luchar contra ti. ¿Me registras en tu POKéNAV?
+R2 CalvinRematchIntro|Desde que perdí contra ti, he entrenado sin parar a mis POKéMON.|¡No puedes rechazar mi desafío!
+R2 CalvinRematchDefeated|Aj, perdí… ¿Será que entreno mal?
+R2 CalvinRematchPostBattle|Si tú te haces más fuerte, yo también.
+R2 AllenIntro|¿Acabas de empezar como ENTRENADOR? ¡Yo también soy principiante!
+R2 AllenDefeated|Te llamé porque creía que podía ganarte…
+R2 AllenPostBattle|Aún no he ganado ni una vez… A ver si gano pronto…
+R2 RickIntro|¡Jajá! ¡Nuestras miradas se cruzaron! ¡Mis POKéMON BICHO se encargan de ti!
+R2 RickDefeated|¡Ay! ¡Por los suelos!
+R2 RickPostBattle|Si cruzas la mirada con un ENTRENADOR, tienes que luchar. ¡Es la regla!
+R2 TianaIntro|Voy a seguir ganando hasta ser la mejor ENTRENADORA.|¡Ayúdame a subir!
+R2 TianaDefeated|Al final te ayudé yo a ti…
+R2 TianaPostBattle|Para seguir subiendo tengo que atrapar más POKéMON.
+R2 WatchMeCatchPokemon|BLASCO: {PLAYER}…^Los POKéMON se esconden en la hierba alta, ¿verdad?|Mira a ver si consigo atrapar uno como es debido.|… ¡Anda!
+R2 WallyIDidIt|BLASCO: Lo conseguí… Es mi…^¡Mi POKéMON!
+R2 LetsGoBack|¡Gracias, {PLAYER}! ¡Volvamos al GIMNASIO!
+R2 ImNotVeryTall|No soy… muy alto, así que me hundo en la hierba alta.|La hierba se me mete en la nariz y…^Fua, fua, fua, fua…|¡Achííís!
+R2 CatchWholeBunchOfPokemon|¡Voy a atrapar un montón de POKéMON!
+R2 RouteSignOldale|RUTA 102^{RIGHT_ARROW} PUEBLO ESCASO
+R2 RouteSignPetalburg|RUTA 102^{LEFT_ARROW} CIUDAD PETALIA
+R2 Surskit|Surskit: ¡Surr… skit!
+R2 Lotad|Lotad: Lo-lo-lotad.
+R2 Zigzagoon|Zigzagoon: ¡Zigzaag!
+R2 Taillow|Taillow: ¡Taii, taillow!
+R2 Wurmple|Wurmple: Wuur… wurmple.
+R2 Poochyena|Poochyena: Grrr… ¡Pooch!

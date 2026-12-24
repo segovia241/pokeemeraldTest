@@ -35,7 +35,7 @@ def costura(m0, xy, d, m1):
     """after crossing, tiles and palettes are what the map loads by itself"""
     leer = lambda: (bytes(G.e.emu_r8(0x06000000 + i) for i in range(0x8000)), [G.e.emu_r16(0x05000000 + 2 * i) for i in range(13 * 16)])
     pon(m0, *xy); cruza(d, m1); G.run(200); p = G.donde()[1]; a = leer(); pon(m1, *p); G.run(200); b = leer()
-    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale', 'Route103': 'route103'}[m1]; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
+    d_ = {'LittlerootTown': 'littleroot', 'Route101': 'route101', 'OldaleTown': 'oldale', 'Route103': 'route103', 'Route102': 'route102'}[m1]; usa = {v & 1023 for q in ('primary', 'secondary') for v in np.fromfile(f'{RAIZ}/data/tilesets/{q}/kuronia_{d_}/metatiles.bin', '<u2').tolist()}
     t = {i // 32 for i in range(0x8000) if a[0][i] != b[0][i]} & usa; q = [i for i in range(208) if i % 16 and max(abs((a[1][i] >> k & 31) - (b[1][i] >> k & 31)) for k in (0, 5, 10)) > 2]
     if len(t) > 45 or q: raise Fallo(f'{len(t)} tiles distintos {sorted(t)[:8]}, colores {q[:8]}')
 def vista(m0, xy, d, m1):
@@ -209,10 +209,11 @@ T['cajas cerradas en la Colina Entrenador'] = (cajas_colina,)
 R3 = Mapa('Route103'); HR, HB, LIGA = 0x2D3, 0x382, 0x864; O3 = R3.E['objetos']; REP = {(x, 17) for x in range(21, 26)}
 for n, q in (('escaso a 103', ('OldaleTown', O1.E['union norte'][0], 'U', 'Route103')), ('103 a escaso', ('Route103', R3.E['union sur'][1], 'D', 'OldaleTown'))): T['union ' + n] = (costura, *q); T['vista ' + n] = (vista, *q)
 def combate(cada=None, tope=70000, entero=True):
-    """A until the battle and its talk are over"""
-    n = 0; hubo = False
+    """A until the battle and its talk are over. In the "set" style, so that nobody asks to change the Pokemon"""
+    n = 0; hubo = False; o = G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 0x15; G.e.emu_w8(o, G.e.emu_r8(o) | 2)
     for i in range(tope):
-        G.run(1, K['A'] if i % 14 < 2 and not (hubo and G.en_mapa() and G.libre()) else 0); cada and cada(); hubo |= not G.en_mapa()
+        G.run(1, K['A'] if i % 14 < 2 and not (hubo and G.en_mapa() and G.libre()) else 0)
+        cada and cada(); hubo |= not G.en_mapa()
         if hubo and not entero: return
         n = n + 1 if hubo and G.libre() else 0
         if n > 30: return
@@ -232,13 +233,13 @@ for d in 'LRDU':
         for c in (0, 1): T[f'ruta 103 rival {d} {"chica" if c else "chico"}'] = (rival, d, c)
 def cerca(k, m=R3, agua=False):
     x, y = m.E['objetos'][k]; return next(((x - a, y - b), d) for d, (a, b) in VEC.items() if (x - a, y - b) in m.libre)
-def gente(k, fs={}, vs={}):
-    (x, y), d = cerca(k); pon('Route103', x, y, vs=vs, fs=fs); G.run(30); n = list(O3).index(k) + 1; m = G.objeto(n)[0]; dd = next((q for q, (a, b) in VEC.items() if (x + a, y + b) == m), None)
-    if dd is None: return ir_y_hablar(n)
+def gente(k, fs={}, vs={}, R3=R3):
+    (x, y), d = cerca(k, R3); pon(R3.n, x, y, vs=vs, fs=fs); G.run(30); n = list(R3.E['objetos']).index(k) + 1; m = G.objeto(n)[0]; dd = next((q for q, (a, b) in VEC.items() if (x + a, y + b) == m), None)
+    if dd is None: return ir_y_hablar(n, R3)
     G.run(4, K[dd]); G.run(20); G.run(3, K['A']); G.run(10)
     if G.libre(): raise Fallo('no contesta')
     G.habla()
-def ir_y_hablar(n):
+def ir_y_hablar(n, R3=R3):
     for _ in range(40):
         m = G.objeto(n)[0]; p = G.donde()[1]; d = next((q for q, (a, b) in VEC.items() if (p[0] + a, p[1] + b) == m), None)
         if d: G.run(4, K[d]); G.run(12); G.run(3, K['A']); G.run(10)
@@ -251,9 +252,9 @@ for k in ('hombre del atajo', 'chico', 'Taillow', 'Zigzagoon', 'Wingull', 'Pooch
 def pasea(k, fs, vs):
     x, y = O3[k]; pon('Route103', x, y + 1, vs=vs, fs=fs); ir_y_hablar(list(O3).index(k) + 1)
 T['ruta 103 habla Abedul'] = (pasea, 'Abedul', {HB: 0}, {0x4049: 4, 0x4085: 2}); T['ruta 103 habla chico'] = (pasea, 'chico', {}, {})
-def entrenador(k, x, y, ruta):
+def entrenador(k, x, y, ruta, m='Route103'):
     """walks into the sight of a trainer: the battle starts and ends"""
-    pon('Route103', x, y)
+    pon(m, x, y, fs={i: 1 for i in range(0x867, 0x86F)})                     # with the badges the first of the party obeys and does not fall asleep
     for d in ruta:
         if not G.libre(): break
         G.paso(d)
@@ -263,11 +264,11 @@ def entrenador(k, x, y, ruta):
     else: raise Fallo('no lo ve')
     combate(entero=k not in ('Daisy', 'Andrew'))                             # theirs can faint the first of the party, and nobody chooses another here
 for k, dx, dy, ruta in (('Daisy', 1, -1, 'L'), ('Amy', -1, -1, 'R'), ('Miguel', 1, -3, 'L'), ('Rhett', -3, 1, 'U'), ('Marcos', 1, 2, 'L'), ('Andrew', 0, -1, '')): T['ruta 103 combate ' + k] = (entrenador, k, O3[k][0] + dx, O3[k][1] + dy, ruta)
-def objeto_103(k, f):
-    (x, y), d = cerca(k); pon('Route103', x, y, fs={f: 0}); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10); G.habla(); es(G.objeto(list(O3).index(k) + 1), None, 'recogido')
+def objeto_103(k, f, m=R3):
+    (x, y), d = cerca(k, m); pon(m.n, x, y, fs={f: 0}); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10); G.habla(); es(G.objeto(list(m.E['objetos']).index(k) + 1), None, 'recogido')
 T['ruta 103 objeto Especial X'] = (objeto_103, 'Especial X', 0x45A); T['ruta 103 objeto Mas PP'] = (objeto_103, 'Mas PP', 0x471)
-def bayas(k):
-    (x, y), d = cerca(k); pon('Route103', x, y); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
+def bayas(k, m=R3):
+    (x, y), d = cerca(k, m); pon(m.n, x, y); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
     if G.libre(): raise Fallo('no contesta')
     G.habla()
 for k in ('baya 1', 'baya 2', 'baya 3'): T['ruta 103 ' + k] = (bayas, k)
@@ -280,6 +281,21 @@ def ruta_110(i):
 for i in (1, 2, 3, 4): T[f'ruta 103 a ruta 110 {i}'] = (ruta_110, i)
 def desde_67(): pon('Route110', 7, 67, vs={REPEL: 250}); cambia_mapa('L', 'Route103'); es(G.donde()[1], tuple(R3.E['puertas']['ruta 110 1']), 'llega a')
 T['ruta 110 fila 67'] = (desde_67,)
+# --- Route 102: the lily pond
+R2 = Mapa('Route102'); O2 = R2.E['objetos']
+for n, q in (('escaso a 102', ('OldaleTown', O1.E['union oeste'][0], 'L', 'Route102')), ('102 a escaso', ('Route102', R2.E['union este'][1], 'R', 'OldaleTown'))): T['union ' + n] = (costura, *q); T['vista ' + n] = (vista, *q)
+for k in ('nino', 'chico', 'Zigzagoon', 'Taillow', 'Wurmple', 'Poochyena'): T['ruta 102 habla ' + k] = (gente, k, {}, {}, R2)
+for k, dx, dy, ruta in (('Calvin', 2, -1, 'D'), ('Rick', 2, 1, 'U'), ('Tiana', 0, 3, 'U'), ('Allen', -2, -1, 'D')): T['ruta 102 combate ' + k] = (entrenador, k, O2[k][0] + dx, O2[k][1] + dy, ruta, 'Route102')
+T['ruta 102 objeto Pocion'] = (objeto_103, 'Pocion', 0x3E8, R2)
+for k in ('baya 1', 'baya 2'): T['ruta 102 ' + k] = (bayas, k, R2)
+for k, (x, y) in R2.E['letreros'].items(): T['ruta 102 letrero ' + k] = (habla_con, 'Route102', x, y + 1, 'U')
+def repisa_102(i):
+    x, y = R2.E['repisa'][i]; pon('Route102', x, y - 1, vs={REPEL: 250}); G.paso('D'); G.run(60); es(G.donde()[1], (x, y + 1), 'salta a'); G.paso('U'); G.run(20); es(G.donde()[1], (x, y + 1), 'no se sube')
+T['ruta 102 repisa 1'] = (repisa_102, 1); T['ruta 102 repisa 2'] = (repisa_102, -2)
+def petalia(i):
+    """to Petalburg and back, by each row of the way"""
+    x, y = R2.E['puertas'][f'petalia {i}']; pon('Route102', x + 1, y, vs={REPEL: 250}); G.paso('L'); cambia_mapa('L', 'PetalburgCity'); G.run(60); G.foto().save(f'/tmp/ref/petalia_{i}.png'); a = G.donde()[1]; es(a[0], 30, 'llega a la columna'); G.paso('L'); es(G.donde()[1], (29, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'Route102'); es(G.donde()[1], (x, y), 'vuelve a')
+for i in (1, 2, 3): T[f'ruta 102 a petalia {i}'] = (petalia, i)
 def ensena(mov):
     """the first of the party knows this move"""
     a = G.S['gParties']; r32 = lambda o: G.e.emu_r32(a + o); k = r32(0) ^ r32(4); q = list(itertools.permutations(range(4)))[r32(0) % 24].index(1) * 12 + 32

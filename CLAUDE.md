@@ -42,6 +42,9 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
    - **Barra de abajo:** la misma en todas (`KuroniaBar()` y las constantes `KBAR_` de `include/kuronia_gfx.h`): línea azul en y = 144, fondo casi
      negro hasta 159, sin adornos. Las acciones van a la **derecha**, con B la última; a la izquierda, solo lo que la pantalla informa.
    - **Tipos:** las etiquetas de `type_chips.png`. **Estado, vida y nivel:** los de la placa del equipo.
+   - **Menús de acciones, Sí/No y confirmaciones:** el botón hexagonal de Blanco y Negro 2 («el de blanco y negro 2, verifica el resto de pantallas»).
+     Sale solo en todo menú que empiece con `InitMenu*` o `CreateYesNoMenu` sobre una paleta de texto (`KuroniaButtons_*`, enganchado en `menu.c`); los de
+     acciones van con `KuroniaButtonMenu()` abajo a la derecha y `KuroniaDim()` detrás. Nunca un recuadro con flecha. En combate, `BattleCreateYesNoCursorAt`.
    - Al terminar una interfaz: captura junto a las demás para comparar (`tools/title_mock/keys_mock.py` lo hace con los pies).
 
 ## Flujo de una interfaz, paso a paso
@@ -159,7 +162,7 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú. Reglas de las últimas generaciones: desde la Pokédex, cerrado en gimnasios, salas de la Liga y desafíos del Frente (`BoxesHere`), y guardar no cura | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
-| Menú de equipo (diagonal) | hecho | `kuronia_party.c` + `party_menu.c` |
+| Menú de equipo (diagonal) | hecho; placa y etiquetas como las del resumen, menú de Blanco y Negro 2 | `kuronia_party.c` + `party_menu.c` |
 | Resumen (INFO / STATS / MOVS.) | hecho; etiquetas de tipo de Joaquin (`tools/kuronia/type_chips.py`, español e inglés). Sin atajos: la barra dice B y, en STATS y MOVS., la acción de esa pestaña | `kuronia_summary.c` |
 | Opciones | hecho | `kuronia_options.c` |
 | Entrada de texto (nombres) | hecho; falta página QWERTY | `kuronia_naming.c` |
@@ -171,6 +174,8 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
 | Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
+| Ruta 102 | en la ROM, unida sin corte a Pueblo Escaso y con fundido a Petalia; la lección de Blasco se da dentro de Petalia | `tools/kuronia/tilesets/ruta102_write.py` |
+| Movimientos, habilidades y objetos | nombres y textos en español, `translations/dex_es.tsv` (tablas de PokeAPI); quien muestra una descripción la parte con `KuroniaFitText()` | `kuronia_dex.c`, `tools/kuronia/dex_es.py` |
 | Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |
 
 ### Cajas del PC (en pausa)

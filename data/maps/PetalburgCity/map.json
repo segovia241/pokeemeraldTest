@@ -18,11 +18,6 @@
       "map": "MAP_ROUTE104",
       "offset": -50,
       "direction": "left"
-    },
-    {
-      "map": "MAP_ROUTE102",
-      "offset": 10,
-      "direction": "right"
     }
   ],
   "object_events": [
@@ -191,6 +186,27 @@
       "elevation": 0,
       "dest_map": "MAP_PETALBURG_CITY_MART",
       "dest_warp_id": "0"
+    },
+    {
+      "x": 30,
+      "y": 16,
+      "elevation": 0,
+      "dest_map": "MAP_ROUTE102",
+      "dest_warp_id": "0"
+    },
+    {
+      "x": 30,
+      "y": 17,
+      "elevation": 0,
+      "dest_map": "MAP_ROUTE102",
+      "dest_warp_id": "1"
+    },
+    {
+      "x": 30,
+      "y": 18,
+      "elevation": 0,
+      "dest_map": "MAP_ROUTE102",
+      "dest_warp_id": "2"
     }
   ],
   "coord_events": [

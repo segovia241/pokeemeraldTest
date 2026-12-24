@@ -443,6 +443,7 @@ u32 FldEff_TallGrass(void)
     const struct SpriteTemplate *template = gFieldEffectObjectTemplatePointers[FLDEFFOBJ_TALL_GRASS];
 
     if (gMapHeader.mapLayout->primaryTileset == &gTileset_RemasterGeneral || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute101
+     || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute102
      || gMapHeader.mapLayout->primaryTileset == &gTileset_KuroniaRoute103)
     {
         template = &gFieldEffectObjectTemplate_TallGrassBw2;

@@ -489,3 +489,9 @@ const u16 gMetatileAttributes_KuroniaRoute103[] = INCBIN_U16("data/tilesets/prim
 
 const u16 gMetatiles_KuroniaRoute103Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route103/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaRoute103Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route103/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaRoute102[] = INCBIN_U16("data/tilesets/primary/kuronia_route102/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute102[] = INCBIN_U16("data/tilesets/primary/kuronia_route102/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaRoute102Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route102/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute102Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route102/metatile_attributes.bin");

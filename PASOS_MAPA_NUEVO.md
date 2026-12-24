@@ -117,7 +117,8 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
 | Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`); unido sin fundido con las Rutas 101 y 103 | Segundo piso del Centro; unión con la Ruta 102, que aún va con fundido |
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
-| Ruta 102, Ciudad Petalia | Pendientes | — |
+| Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |
+| Ciudad Petalia | Pendiente | — |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
@@ -128,6 +129,11 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
   - El agua se anima tile a tile, solo los de azul liso con ondas. Hacerlo por casillas dejaba dientes donde se juntan el agua clara y la honda.
   - Para rehacerla: `route103_all.sh`; volver los datos del juego a `4f86c943af` (antes de la 103) y pasar `ruta103_write.py`, que se usa una sola vez.
   - El agua va a la altura 1 y la tierra a la 3. Comprobarlo con el Surf de `probar.py`, que cruza de orilla a orilla.
+
+- **Ruta 102** (24 dic 2026): estanque de nenúfares en medio, orilla norte con hierba a la ida y orilla sur sin ella a la vuelta, bajando dos repisas.
+  - Unión de lado: las 8 columnas a cada lado usan solo piezas comunes (`route102_seam.py`), y el bosque sigue la misma cuadrícula que el del pueblo.
+  - Petalia se alargó 8 columnas al este para que su borde no corte el camino. Su salida son las filas 16 a 18.
+  - La lección de Blasco cruzaba a la ruta por la conexión: ahora se queda en Petalia, nueve pasos antes.
 
 ## Tiles permitidos
 

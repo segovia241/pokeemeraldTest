@@ -11,6 +11,7 @@ void InitTilesetAnim_RemasterGeneral(void);
 void InitTilesetAnim_KuroniaOldale(void);
 void InitTilesetAnim_KuroniaLittleroot(void);
 void InitTilesetAnim_KuroniaRoute101(void);
+void InitTilesetAnim_KuroniaRoute102(void);
 void InitTilesetAnim_KuroniaRoute103(void);
 void InitTilesetAnim_Petalburg(void);
 void InitTilesetAnim_Rustboro(void);

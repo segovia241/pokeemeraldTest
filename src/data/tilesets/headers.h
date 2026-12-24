@@ -1838,3 +1838,25 @@ const struct Tileset gTileset_KuroniaRoute103Secondary =
     .metatileAttributes = gMetatileAttributes_KuroniaRoute103Secondary,
     .callback = NULL,
 };
+
+const struct Tileset gTileset_KuroniaRoute102 =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaRoute102,
+    .palettes = gTilesetPalettes_KuroniaRoute102,
+    .metatiles = gMetatiles_KuroniaRoute102,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute102,
+    .callback = InitTilesetAnim_KuroniaRoute102,
+};
+
+const struct Tileset gTileset_KuroniaRoute102Secondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaRoute102Secondary,
+    .palettes = gTilesetPalettes_KuroniaRoute102Secondary,
+    .metatiles = gMetatiles_KuroniaRoute102Secondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute102Secondary,
+    .callback = NULL,
+};

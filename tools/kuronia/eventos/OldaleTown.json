@@ -12,9 +12,7 @@
   "OLDALE_TOWN_HOUSE1 0": [25, 13],
   "OLDALE_TOWN_HOUSE2 0": [12, 24],
   "OLDALE_TOWN_POKEMON_CENTER_1F 0": [25, 22],
-  "OLDALE_TOWN_MART 0": [15, 13],
-  "ROUTE102 0": [7, 18],
-  "ROUTE102 1": [7, 19]
+  "OLDALE_TOWN_MART 0": [15, 13]
  },
  "disparadores": {
   "BlockedPath": [11, 18],
@@ -36,5 +34,9 @@
  "union norte": [
   [21, 0],
   [22, 0]
+ ],
+ "union oeste": [
+  [0, 18],
+  [0, 19]
  ]
 }

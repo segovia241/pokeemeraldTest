@@ -13,6 +13,66 @@ Route102_EventScript_RouteSignPetalburg::
 	msgbox Route102_Text_RouteSignPetalburg, MSGBOX_SIGN
 	end
 
+Route102_EventScript_Surskit::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_SURSKIT, CRY_MODE_NORMAL
+	msgbox Route102_Text_Surskit, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route102_EventScript_Lotad::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_LOTAD, CRY_MODE_NORMAL
+	msgbox Route102_Text_Lotad, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route102_EventScript_Zigzagoon::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_ZIGZAGOON, CRY_MODE_NORMAL
+	msgbox Route102_Text_Zigzagoon, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route102_EventScript_Taillow::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_TAILLOW, CRY_MODE_NORMAL
+	msgbox Route102_Text_Taillow, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route102_EventScript_Wurmple::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_WURMPLE, CRY_MODE_NORMAL
+	msgbox Route102_Text_Wurmple, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
+Route102_EventScript_Poochyena::
+	lock
+	faceplayer
+	waitse
+	playmoncry SPECIES_POOCHYENA, CRY_MODE_NORMAL
+	msgbox Route102_Text_Poochyena, MSGBOX_DEFAULT
+	waitmoncry
+	release
+	end
+
 Route102_EventScript_Boy::
 	msgbox Route102_Text_CatchWholeBunchOfPokemon, MSGBOX_NPC
 	end
@@ -75,7 +135,7 @@ Route102_EventScript_Allen::
 
 Route102_Text_WatchMeCatchPokemon:
 	.string "WALLY: {PLAYER}…\n"
-	.string "POKéMON hide in tall grass like this,\l"
+	.string "POKéMON hide in tall grass,\l"
 	.string "don't they?\p"
 	.string "Please watch me and see if I can\n"
 	.string "catch one properly.\p"
@@ -107,3 +167,21 @@ Route102_Text_RouteSignOldale:
 Route102_Text_RouteSignPetalburg:
 	.string "ROUTE 102\n"
 	.string "{LEFT_ARROW} PETALBURG CITY$"
+
+Route102_Text_Surskit:
+	.string "Surskit: Surr… skit!$"
+
+Route102_Text_Lotad:
+	.string "Lotad: Lo-lo-lotad.$"
+
+Route102_Text_Zigzagoon:
+	.string "Zigzagoon: Zigzaag!$"
+
+Route102_Text_Taillow:
+	.string "Taillow: Taii, taillow!$"
+
+Route102_Text_Wurmple:
+	.string "Wurmple: Wuur… wurmple.$"
+
+Route102_Text_Poochyena:
+	.string "Poochyena: Grrr… Pooch!$"

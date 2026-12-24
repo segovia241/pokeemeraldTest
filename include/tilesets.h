@@ -17,6 +17,8 @@ extern const struct Tileset gTileset_RemasterLittleroot;
 extern const struct Tileset gTileset_RemasterWoods;
 extern const struct Tileset gTileset_KuroniaRoute101;
 extern const struct Tileset gTileset_KuroniaRoute101Secondary;
+extern const struct Tileset gTileset_KuroniaRoute102;
+extern const struct Tileset gTileset_KuroniaRoute102Secondary;
 extern const struct Tileset gTileset_KuroniaRoute103;
 extern const struct Tileset gTileset_KuroniaRoute103Secondary;
 extern const struct Tileset gTileset_KuroniaLittleroot;

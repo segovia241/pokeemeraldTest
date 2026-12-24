@@ -9,11 +9,7 @@ def tinte(a,m):
     for k,v in m.items(): o[(a[...,:3]==k).all(-1)&(a[...,3]>0),:3]=v
     return o
 # family: warm grey-brown stone, fresh green, deep green wood, clear water; accents: the two roofs and the old golden tree
-PIEDRA={'A':[(236,216,172),(214,184,136),(172,138,98),(136,102,74),(190,158,114),(246,234,204)],      # the path's own earth
- 'B':[(207,184,138),(183,157,109),(146,116,78),(107,84,58),(165,137,88),(226,210,170)],              # the fallen trunks
- 'C':[(226,178,132),(204,146,100),(164,108,72),(126,76,56),(184,126,84),(242,208,168)],              # the ledge and lake rim of Route 102, softened
- 'D':[(216,206,184),(186,172,150),(146,130,114),(118,102,92),(158,142,124),(232,226,208)]}.get(os.environ.get('PIEDRA',''))      # the rock of the sandy cove
-if PIEDRA: P_[:]=tinte(P_,dict(zip([(153,148,134),(125,119,106),(96,90,77),(80,74,61),(106,100,87),(195,190,176)],PIEDRA)))
+piedra()
 P_[:]=tinte(P_,{(153,148,134):(196,176,148),(125,119,106):(164,142,116),(96,90,77):(126,104,84),(80,74,61):(100,80,66),(106,100,87):(140,118,96),
  (131,200,126):(142,204,120),(149,216,145):(160,218,134),(124,186,119):(128,188,108),(73,184,85):(96,176,84),(137,136,82):(88,128,70),(182,199,131):(150,186,104),(161,176,106):(116,158,84),
  (59,159,198):(70,166,208),(86,175,209):(104,190,220)})
@@ -39,6 +35,7 @@ IS=np.zeros((H,W),bool)
 TIERRA=~MAR&~RIO|IS; PLAYA=np.zeros((H,W),bool); WA=~TIERRA
 NA=F([((0,6),[(0,34)]),((7,8),[(0,27),(33,34)]),((9,10),[(0,23),(32,34)]),((11,12),[(0,11),(31,34)]),((13,14),[(0,6),(31,34)]),((15,18),[(0,5),(31,34)]),((19,20),[(0,6),(31,34)]),((21,24),[(0,8),(27,34)]),((25,27),[(0,9),(25,34)])])
 NB=F([((0,2),[(0,12),(24,34)]),((3,4),[(0,9),(27,34)]),((5,6),[(0,6),(30,34)]),((7,10),[(0,4),(33,34)]),((11,14),[(0,3)]),((21,27),[(0,6),(30,34)])])
+for M_ in (NA,NB): M_[7:,25:]=False          # no high ground hidden in the eastern wood: its edge broke the rim of the pond
 SA=np.zeros((H,W),bool)
 NIV=[(TIERRA,True),((NA|SA)&TIERRA,0),(NB&TIERRA,0)]
 FO=F([((-1,3),[(0,11),(26,34)]),((3,6),[(0,8),(29,34)]),((6,10),[(0,6),(31,34)]),((10,16),[(0,5)]),((14,20),[(0,4),(32,34)]),((19,24),[(0,6),(31,34)]),((22,30),[(0,8),(28,34)]),((24,30),[(0,12),(24,34)]),((-1,1),[(13,14),(21,25)])])
@@ -165,10 +162,11 @@ ROMT={k:abre(k,'c') for k in('grande','debajo','fino')}; ROMF={k:abre(k,{'2':'f'
 def fresco(x,y):                                       # drifts of the cool green, the same on both sides of the seam
     X,Y=x//2,(y+DY_)//2; return CL in('2','3','4') and np.sin(X*1.1+Y*.7+1)+np.sin(Y*1.3-X*.6+2)+np.sin(X*2.3+Y*2.9)>.1
 TAL=set(); S['r']=ROMT['grande']; S['zz']=ROMT['fino']
+TRAS={(a,d) for a,ds in((30,range(3,8)),(5,(13,14))) for d in ds}      # where a wall ends its rock goes on behind the first tree
 def arbol(t,x,y):
     q={(x-1,y),(x,y),(x-1,y-1),(x,y-1)}; AR.update(q); TAL.update(q); ARB.append((x,y,'r'))
     for a,d in q:                                      # a rock wall that enters the wood is lost in it
-        if 0<=a<W and 0<=d<H and TI[d,a]!='suelo': m.p(T(72,88),a,d)
+        if 0<=a<W and 0<=d<H and TI[d,a]!='suelo' and (a,d) not in TRAS: m.p(T(72,88),a,d)      # but it goes in behind the first tree
 limpio=lambda a,d:(a,d) not in OCU|esc|PUERTA|TAL and not P2[d,a] and not HI[d,a] and not WA[d,a]
 def cabe(x,y,todo=True):
     cs=[(min(max(a,0),W-1),min(max(d,0),H-1)) for a in(x-1,x) for d in(y-1,y)]
@@ -258,4 +256,6 @@ if __name__=='__main__':
     print('salida norte',[x for x in range(W) if (x,0) in v],'sur',[x for x in range(W) if (x,27) in v])
     im=m.im.convert('RGB'); im.resize((W*48,H*48),0).save('/tmp/m/n2.png')
     im.save('/tmp/m/n2x1.png')
-    from map_rules_check import revisar; revisar(globals(),ruta=True)
+    from map_rules_check import revisar; TV=TI.copy()
+    for x_,y_ in REP|set(LADO): TV[y_,x_]='pie'                # the bank of the jump is rock too
+    revisar(dict(globals(),TI=TV),ruta=True)

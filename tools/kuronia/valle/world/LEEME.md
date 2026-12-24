@@ -17,4 +17,4 @@ Los guiones trabajan en `/tmp/rz` con los bocetos de `/tmp/kt/mg` (`raiz9.py` = 
   lo que hay en pantalla está en las dos. Si se mueve algo, respetar las filas de `T_()` en `compila.py`.
 - En una unión solo tienen que coincidir las casillas que caben en pantalla (5 o 6 filas, 8 columnas).
 
-Salto de la Ruta 101: Noom eligió el **7** (terraza con la roca del muro, 24 dic 2026). `PIEDRA=A…D` elige el tono de la piedra (`ruta101_piedra_tonos.png`, `stone_tones.py`), pendiente de elegir.
+Salto de la Ruta 101: Noom eligió el **7** y la piedra **C** «más natural» (24 dic 2026). `PIEDRA=C1|C2|C3` son las tres versiones (`ruta101_piedra_natural.png`), pendiente de elegir; los tonos están en `PIEDRAS` de `magiscarf_painter.py`. Terreno alto escondido en el bosque junto al agua rompe la orilla: no dejarlo.

@@ -82,3 +82,17 @@ def filas(d,W,H):
         a,b=(k if isinstance(k,tuple) else (k,k))
         for x0,x1 in l: M[max(a,0):b+1,max(x0,0):x1+1]=1
     return M
+
+# the tones of the rock: light, middle, dark, darkest, soft line, top of a boulder, and the three greys of the steps
+PIEDRAS={'A':[(236,216,172),(214,184,136),(172,138,98),(136,102,74),(190,158,114),(246,234,204)],      # the path's own earth
+ 'B':[(207,184,138),(183,157,109),(146,116,78),(107,84,58),(165,137,88),(226,210,170)],              # the fallen trunks
+ 'C':[(226,178,132),(204,146,100),(164,108,72),(126,76,56),(184,126,84),(242,208,168)],              # the ledge and lake rim of Route 102, softened
+ 'D':[(216,206,184),(186,172,150),(146,130,114),(118,102,92),(158,142,124),(232,226,208)],           # the rock of the sandy cove
+ 'C1':[(214,180,142),(188,148,112),(148,110,84),(112,80,66),(168,130,98),(230,206,172)],             # C with less orange
+ 'C2':[(222,190,146),(192,150,112),(146,106,86),(104,76,72),(170,130,100),(238,216,176)],            # and with warm light and cool shade
+ 'C3':[(204,166,128),(176,134,100),(136,98,76),(100,72,60),(156,118,88),(222,194,158)]}              # and darker, wet clay
+def piedra():
+    p=PIEDRAS.get(os.environ.get('PIEDRA',''))
+    if not p: return
+    o=P_.copy(); q=lambda a,b,f:tuple(int(a[i]*(1-f)+b[i]*f) for i in range(3)); esc=[(p[5],(178,173,159)),(q(p[5],p[0],.35),(190,185,171)),(q(p[5],p[0],.8),(168,163,149)),(q(p[5],p[0],.9),(165,160,146))] if len(os.environ['PIEDRA'])>1 else []
+    for b,a in list(zip(p,[(153,148,134),(125,119,106),(96,90,77),(80,74,61),(106,100,87),(195,190,176)]))+esc: P_[(o[...,:3]==a).all(-1)&(o[...,3]>0),:3]=b

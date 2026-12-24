@@ -301,3 +301,11 @@ Joaquin: «el de Adventures se sigue viendo mejor». No faltaban objetos: fallab
 8. **La hierba alta llena el hueco** entre dos paredes en vez de flotar en un claro.
 
 Aplicado en `ruta102_v3.png`: 1, 3, 4, 5 y 8. Pendiente: 2 (contraste), 6 y 7.
+
+### Alturas con roca (lo que más le separaba, según Joaquin)
+
+- **Primero un mapa de alturas**, después la pared: `tools/kuronia/valle/heights.py`. Cada nivel mide dos unidades y su agua queda una por debajo;
+  la cara de roca, la orilla y la cascada salen solas de la diferencia. Una pared dibujada encima de un suelo plano se nota.
+- La cara mide 26 px por nivel (casi dos casillas), con luz arriba y sombra al pie. Los lados enseñan 8-10 px de roca; el borde del fondo, solo 3.
+- El contorno baja en diagonal, 1 fila cada 1 o 2 columnas, y hace **dedos, entrantes, pasillos y mesetas sueltas**. Dos o tres paredes en paralelo dan montaña.
+- **Toda orilla es roca** que se hunde: franja oscura bajo el agua y espuma. Los islotes son mesetas.

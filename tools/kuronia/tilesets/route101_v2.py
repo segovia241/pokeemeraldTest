@@ -30,13 +30,14 @@ def ledge_():
     q=np.array(KZ.crop((16,594,80,610)).convert('RGBA')); a=q[...,3]>200; rgb=q[...,:3].astype(float); l=rgb.mean(-1,keepdims=True)
     ramp=np.array([[52,34,30],[104,64,48],[150,98,68],[196,150,104],[226,190,140]],float); t=np.clip((l-40)/130,0,1)*4; i=np.clip(t.astype(int),0,3); f=t-i; c=ramp[i[...,0]]*(1-f)+ramp[i[...,0]+1]*f
     o=np.zeros_like(q); o[a,:3]=c[a]; o[a,3]=255; o=Image.fromarray(o); g=lambda x:o.crop((x,0,x+16,16)); return g(0),[g(16),g(32)],g(48)
+GOLD=[(19,21),(1,7)]
 LILYR={(16,11):39,(18,13):40,(17,10):41,(16,14):39}
 def setupR(grass,people=()):
     V.SANDV,V.LAKE,V.TV,V.TC=sandR,lakeR,TR,tcR; V.DV=[]; occ=lakeR|tcR|GRASS|set(LEDGE)|set(SIGNS)|{(x+a,y) for x,y in LOG for a in (0,1)}|set(STUMP)
     V.SL=[p for p in SLR if p not in occ|sandR]; V.BUSH=[p for p in BUR if p not in occ|sandR|set(V.SL)]; V.ROCK=[p for p in ROR if p not in occ|sandR|set(V.SL)|set(V.BUSH)]
     V.LILY={p:k for p,k in LILYR.items() if p in lakeR}; busy=occ|sandR|set(V.SL)|set(V.BUSH)|set(V.ROCK); V.BD={k:[p for p in l if p not in busy] for k,l in FLR.items()}
     V.setup('A'); W=M.OVR; M.DOOR=[]; M.town.__globals__['DOOR']=[]; M.family=lambda f:[]
-    W['tree']={k:g48 for k in [min(TR,key=lambda t:abs(t[0]-19)+abs(t[1]-21)),min(TR,key=lambda t:abs(t[0]-1)+abs(t[1]-7))]}; W['signs']=list(SIGNS)
+    W['tree']={k:g48 for k in [min(TR,key=lambda t:abs(t[0]-g[0])+abs(t[1]-g[1])) for g in GOLD]}; W['signs']=list(SIGNS)
     a,m,b=ledge_(); keep=len(lakeR)+len(V.LILY)+len(V.ROCK); W['props']=W['props'][:keep]+[(a if (x-1,y) not in LEDGE else b if (x+1,y) not in LEDGE else m[x%2],x,y) for x,y in LEDGE]+[(kz(81,209,31,16),x,y) for x,y in LOG]+[(kz(97,193,16,16),x,y) for x,y in STUMP]+[(grass,x,y) for x,y in sorted(GRASS)]
     M.EXTRA[:]=list(people); return W
 used_=lambda:sandR|lakeR|tcR|GRASS|set(LEDGE)

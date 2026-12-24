@@ -60,6 +60,8 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 - Ancho siempre cambiante: un río de 8-14 casillas o un arroyo de 4, con remansos de 10-14. La orilla entra o sale 1-3 casillas cada 2-4 filas.
 - Escalón mínimo de orilla: **2 filas**. Con 1 no hay pieza y la pared se rompe.
 - **La cascada va en las mismas filas que la cara de la pared** que tiene al lado. Es lo que más vende la altura. Mide 4 filas: borde, dos de caída y espuma.
+- **Escalera de agua:** el arroyo cae una vez en cada terraza y se corre de lado en cada caída. El agua y la subida cuentan lo mismo.
+- El puente nunca va encima de la caída: al menos 2 filas de agua entre los dos.
 - Recorrido completo: nace, cae, se remansa, cae otra vez y sale del mapa.
 - **El agua rodea algo.** Un río que abraza una loma da hito, eje y dos orillas de una vez; un estanque suelto no da nada.
 - 1 o 2 islas de 3 × 4 o más; una puede llevar un árbol solo. Rocas al pie de la cascada y donde el cauce se ensancha, en pareja grande y pequeña.
@@ -74,6 +76,7 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 - El hito, arriba: 2 o 3 anillos de roca, escaleras en línea y el árbol o la torre en el último.
 - Los contornos se siguen unos a otros, como curvas de nivel, y se aprietan hacia la cima.
 - Las escaleras se alternan de lado: subir es ir y volver. Arriba siempre hay algo: cueva, fuente, vista.
+- Al pie de una escalera, 2 filas de suelo o más. Junto al agua hay que contar además las 2 de la cara de roca.
 - La escalera cae directo a hierba o camino, mejor encajonada entre dos paredes.
 - Ni camino ni hierba se pintan sobre las esquinas cóncavas de la roca.
 
@@ -109,6 +112,8 @@ No se decora nada hasta que las pruebas de recorrido pasan: mover una pared desp
 ## 10. Hito y objetos
 
 - Un hito grande (torre, árbol viejo, puente) con **sitio alrededor** y lo único simétrico del mapa: anillo, faroles en pareja, flores en las esquinas.
+- **Repetir una pieza grande para marcar un recorrido:** un torii por cada escalera dice «sigue subiendo» sin camino pintado. Tres o cuatro, a distancias
+  distintas, y el último el más grande.
 - Uno o dos lugares menores, lejos del hito y entre sí: ruina, huerto, fuente seca, mirador.
 - Los objetos cuentan una costumbre: leña y barril junto a la casa, brotes en unas camas y tierra en otras, banco de cara al agua, faroles donde el camino dobla.
 - Un objeto puede trabajar: la cerca del huerto también cierra el lado del salto.
@@ -125,11 +130,17 @@ La estructura no cambia con la estación; cambia la piel.
 | Invierno | blanco del suelo | roca y tierra oscuras | torii y dos o tres árboles rojos | la tierra grita: charcos de 6-12 casillas |
 | Primavera | rosados, en dos tonos y uno mezclado | césped cálido y agua celeste | pinos grises y verdes solo en la roca alta | el verde y la hierba, si son vivos, gritan más que las flores |
 
+- **Cambiar de ambiente es cambiar el suelo.** Es lo que más superficie ocupa: con césped, un bosque de cerezos sigue siendo «primavera verde»; con suelo de
+  pétalos, es sakura. Se recolorean a la vez suelo, borde de la roca, borde del camino, sombra de los árboles y hierba; si uno queda verde, canta.
+- La hierba alta no puede parecerse al camino: en suelo rosado, el pajizo se leía como tierra. Malva apagado, un punto más oscuro que el suelo.
 - **La estación manda en el bosque entero.** Un árbol de color aquí y otro allá sobre un bosque verde no es primavera: es verano con adornos.
 - El bosque necesita dos tonos del mismo color y uno mezclado, alternados. Con uno solo queda plano.
 - **Comprobar en grises:** bosque oscuro, suelo medio, camino claro. Contraste de luz entre 0,11 y 0,15; en la nieve sube a 0,22.
 - Un árbol de otro color suelto en una masa parece un error, no un detalle.
 - Hielo en tres capas: rayado en la orilla (1 casilla como mínimo), celeste y agua abierta.
+
+**Sakura** (cerezos sin verde): domina el rosado en dos tonos y uno mezclado sobre suelo rosa empolvado; contrasta el agua azul; el acento contado es el
+rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos en cuatro tiles: muchos bajo la copa, ninguno a 4 casillas. En el agua se juntan en la orilla.
 
 ## 12. Límites de la GBA
 
@@ -151,7 +162,21 @@ La estructura no cambia con la estación; cambia la piel.
 - [ ] Mirado al lado de la referencia y del mapa anterior: ¿es distinto?, ¿qué hace mejor el otro?
 - [ ] Lo nuevo que se aprendió, escrito aquí en su sección, y el caso en el historial.
 
-## 14. Lo que aún no sabemos hacer bien
+## 14. Cuando un mapa no convence
+
+Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»). No se parcha: se diagnostica y se vuelve a empezar por el plano.
+
+1. **Ponerlo al lado de la referencia, en pequeño.** A ese tamaño no se ven los detalles, solo las masas: cuánto bosque, cuánto vacío, dónde cae el ojo.
+2. **Decir en una frase qué falla.** «Es un césped con cosas encima». Si la frase habla de un objeto, no es la causa; si habla de masas, sí.
+3. **Decidir si se arregla o se rehace.** Color, bordes y adornos se arreglan. Composición, relieve y proporción de bosque se rehacen.
+4. **Elegir un solo protagonista** y un plano que lo enmarque. En la isla, el río rodea la loma y todo mira al árbol.
+5. **Cambiar las masas en este orden:** cerrar con bosque → dar relieve a casi todas las pantallas → quitar rectas → colores.
+6. **Bajar el volumen de lo que no importa.** Lo vivo se reserva para el protagonista: el césped, la hierba y la roca se apagan un punto.
+7. **Pasar las pruebas** y mirar cada fallo de recorrido antes de decorar.
+8. **Enseñarle al revisor lo que no vio.** Si el rechazado pasaba, falta una medida: se busca un número que lo separe del aprobado.
+9. Apuntar en el historial la tabla «qué fallaba → qué se hizo».
+
+## 15. Lo que aún no sabemos hacer bien
 
 - Las orillas del hielo, que salen rectas.
 - Verano, noche, playa, cueva y ciudad: sin estudiar.

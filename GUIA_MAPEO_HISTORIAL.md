@@ -437,7 +437,7 @@ Solo se miraron en su página para aprender; no hay copia ni piezas suyas en el 
 - `revisar()` también encontró en el otoño 4 una mancha de camino de 46 casillas. Sigue pendiente.
 - La tabla de la sección 16 cuenta casillas llenas por color; `revisar()` cuenta la máscara entera. Por eso los números de camino no coinciden.
 
-## 20. La isla del cerezo (24 dic 2026)
+## 20. La isla del cerezo (24 dic 2026, aprobada: «me gustó»)
 
 «No me convence el de primavera, rehazlo y mejora». Boceto `previews/mapa/isla_cerezo_boceto_2.png`, guion `tools/kuronia/valle/cherry_island_sketch_2.py`.
 Sustituye al arroyo de los cerezos.
@@ -454,3 +454,14 @@ Sustituye al arroyo de los cerezos.
 - Los tonos pálidos y el mezclado son árboles de la misma hoja recoloreados (`ROSA`, `MIX`), no piezas nuevas.
 - La prueba de recorrido pilló un salto que tapaba el paso entero: nadie podía subir por el este. Un salto siempre necesita hierba al lado.
 - Lección para el revisor: pasar los números no basta. Si un mapa rechazado los pasa, faltan números.
+
+## 21. Santuario de los pétalos (24 dic 2026)
+
+«Ahora uno de cerezos, y no tan verde sino más sakura». Boceto `previews/mapa/santuario_petalos_boceto_1.png`, guion `tools/kuronia/valle/petal_shrine_sketch_1.py`.
+
+- Plano nuevo: cuatro terrazas en diagonal, el arroyo cae una vez en cada una y acaba en un lago con el cerezo viejo en un islote. Se sube por la izquierda, con
+  un torii en cada escalera, o por la derecha, sin torii y con hierba.
+- Pasa todas las medidas: copas 34 %, agua 14 %, 99 de cada 100 pantallas con roca u orilla, pared recta de 8 como máximo.
+- Fallos corregidos: una precedencia de operadores cambió los cerezos por pinos (`x and a or b`: poner paréntesis); un puente encima de la cascada; una escalera
+  que bajaba al agua; hierba pajiza que parecía tierra; anillos verdes bajo los árboles porque su verde es otro en cada fila de la hoja.
+- El suelo, la roca y la hierba son las piezas de la hoja recoloreadas; los pétalos sueltos son nuestros.

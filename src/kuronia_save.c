@@ -120,30 +120,14 @@ static void Row(s32 x, s32 valueX, s32 y, const u8 *caption, const u8 *value)
     Print(FONT_SMALL, valueX, y, C_WHITE, value);
 }
 
-// One of the two choices: a card with its upper right corner cut off, lit when it is the chosen one.
+// One of the two choices, on Black 2 and White 2's button.
 static void Card(u32 index, const u8 *text)
 {
-    u32 win = sSave.window;
     bool32 chosen = index == sSave.chosen;
-    s32 x = 4 + index * 118, y = 138, w = 114, h = 19, row;
-    u32 fill = chosen ? C_LIT : C_BOX, edge = chosen ? C_LIT_EDGE : C_EDGE;
+    s32 x = 4 + index * 118, w = 114;
 
-    for (row = 0; row < h; row++)
-    {
-        s32 right = x + w - 1 - (row < 6 ? 6 - row : 0);
-
-        if (row == 0 || row == h - 1)
-            KuroniaFillRect(win, edge, x, y + row, right - x + 1, 1);
-        else
-        {
-            KuroniaFillRect(win, chosen && row < 6 ? C_LIT_BAND : fill, x, y + row, right - x + 1, 1);
-            Px(x, y + row, edge);
-            Px(right, y + row, edge);
-            if (row < 6)
-                Px(right - 1, y + row, edge);
-        }
-    }
-    Print(FONT_SMALL_NARROW, x + (w - GetStringWidth(FONT_SMALL_NARROW, text, 0)) / 2, y + 2, chosen ? C_WHITE : C_SOFT, text);
+    KuroniaButton(sSave.window, x, 138, w, 20, chosen ? C_LIT_EDGE : C_SHADOW, chosen ? C_WHITE : C_SOFT, chosen ? C_LIT : C_BOX);
+    Print(FONT_SMALL_NARROW, x + (w - GetStringWidth(FONT_SMALL_NARROW, text, 0)) / 2, 140, chosen ? C_WHITE : C_SOFT, text);
 }
 
 // The window's pixels from tile row `first` on, `count` rows of them, as the backdrop has them.

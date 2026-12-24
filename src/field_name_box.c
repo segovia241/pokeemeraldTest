@@ -48,7 +48,7 @@ void PrepareNamebox(u32 tileNum)
 
     if (OW_NAME_BOX_USE_DYNAMIC_WIDTH)
     {
-        winWidth = ConvertPixelWidthToTileWidth(GetStringWidth(fontId, strbuf, -1));
+        winWidth = ConvertPixelWidthToTileWidth(GetStringWidth(fontId, strbuf, -1) - 6);
         if (winWidth > OW_NAME_BOX_DEFAULT_WIDTH)
             winWidth = OW_NAME_BOX_DEFAULT_WIDTH;
     }

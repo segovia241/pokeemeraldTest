@@ -168,30 +168,40 @@ static EWRAM_DATA u8 sTopMenuNumOptions = 0;
 EWRAM_DATA struct PlayerPCItemPageStruct gPlayerPCItemPageInfo = {};
 static EWRAM_DATA struct ItemStorageMenu *sItemStorageMenu = NULL;
 
-static const u8 sText_WithdrawItem[] = _("WITHDRAW ITEM");
-static const u8 sText_DepositItem[] = _("DEPOSIT ITEM");
-static const u8 sText_TossItem[] = _("TOSS ITEM");
-static const u8 sText_Mailbox[] = _("MAILBOX");
+// Global so that the translations' tables can name them (translations/*.txt).
+const u8 gKPcText_WithdrawDesc[] = _("Take out items from the PC.");
+const u8 gKPcText_DepositDesc[] = _("Store items in the PC.");
+const u8 gKPcText_TossDesc[] = _("Throw away items stored in the PC.");
+const u8 gKPcText_ItemStorage[] = _("ITEM STORAGE");
+const u8 gKPcText_Decoration[] = _("DECORATION");
+const u8 gKPcText_TurnOff[] = _("TURN OFF");
+const u8 gKPcText_Read[] = _("READ");
+const u8 gKPcText_MoveToBag[] = _("MOVE TO BAG");
+const u8 gKPcText_Give[] = _("GIVE");
+const u8 gKPcText_WithdrawItem[] = _("WITHDRAW ITEM");
+const u8 gKPcText_DepositItem[] = _("DEPOSIT ITEM");
+const u8 gKPcText_TossItem[] = _("TOSS ITEM");
+const u8 gKPcText_Mailbox[] = _("MAILBOX");
 
-static const u8 sText_WithdrawHowManyItems[] = _("Withdraw how many\n{STR_VAR_1}?");
-static const u8 sText_WithdrawXItems[] = _("Withdrew {STR_VAR_2}\n{STR_VAR_1}.");
-static const u8 sText_NoRoomInBag[] = _("There is no more\nroom in the BAG.");
-static const u8 sText_TooImportantToToss[] = _("That's much too\nimportant to toss\nout!");
+const u8 gKPcText_WithdrawHowManyItems[] = _("Withdraw how many\n{STR_VAR_1}?");
+const u8 gKPcText_WithdrawXItems[] = _("Withdrew {STR_VAR_2}\n{STR_VAR_1}.");
+const u8 gKPcText_NoRoomInBag[] = _("There is no more\nroom in the BAG.");
+const u8 gKPcText_TooImportantToToss[] = _("That's much too\nimportant to toss\nout!");
 
 static const u8 *const sItemStorage_OptionDescriptions[] =
 {
-    [MENU_WITHDRAW] = COMPOUND_STRING("Take out items from the PC."),
-    [MENU_DEPOSIT]  = COMPOUND_STRING("Store items in the PC."),
-    [MENU_TOSS]     = COMPOUND_STRING("Throw away items stored in the PC."),
+    [MENU_WITHDRAW] = gKPcText_WithdrawDesc,
+    [MENU_DEPOSIT]  = gKPcText_DepositDesc,
+    [MENU_TOSS]     = gKPcText_TossDesc,
     [MENU_EXIT]     = gText_GoBackPrevMenu,
 };
 
 static const struct MenuAction sPlayerPCMenuActions[] =
 {
-    [MENU_ITEMSTORAGE] = { COMPOUND_STRING("ITEM STORAGE"), {PlayerPC_ItemStorage} },
-    [MENU_MAILBOX]     = { sText_Mailbox,                   {PlayerPC_Mailbox} },
-    [MENU_DECORATION]  = { COMPOUND_STRING("DECORATION"),   {PlayerPC_Decoration} },
-    [MENU_TURNOFF]     = { COMPOUND_STRING("TURN OFF"),     {PlayerPC_TurnOff} }
+    [MENU_ITEMSTORAGE] = { gKPcText_ItemStorage, {PlayerPC_ItemStorage} },
+    [MENU_MAILBOX]     = { gKPcText_Mailbox,                   {PlayerPC_Mailbox} },
+    [MENU_DECORATION]  = { gKPcText_Decoration,   {PlayerPC_Decoration} },
+    [MENU_TURNOFF]     = { gKPcText_TurnOff,     {PlayerPC_TurnOff} }
 };
 
 static const u8 sBedroomPC_OptionOrder[] =
@@ -213,9 +223,9 @@ static const u8 sPlayerPC_OptionOrder[] =
 
 static const struct MenuAction sItemStorage_MenuActions[] =
 {
-    [MENU_WITHDRAW] = { sText_WithdrawItem, {ItemStorage_Withdraw} },
-    [MENU_DEPOSIT]  = { sText_DepositItem,  {ItemStorage_Deposit} },
-    [MENU_TOSS]     = { sText_TossItem,     {ItemStorage_Toss} },
+    [MENU_WITHDRAW] = { gKPcText_WithdrawItem, {ItemStorage_Withdraw} },
+    [MENU_DEPOSIT]  = { gKPcText_DepositItem,  {ItemStorage_Deposit} },
+    [MENU_TOSS]     = { gKPcText_TossItem,     {ItemStorage_Toss} },
     [MENU_EXIT]     = { gText_Cancel,       {ItemStorage_Exit} }
 };
 
@@ -227,9 +237,9 @@ static const u16 sNewGamePCItems[][2] =
 
 const struct MenuAction gMailboxMailOptions[] =
 {
-    { COMPOUND_STRING("READ"),        {Mailbox_DoMailRead} },
-    { COMPOUND_STRING("MOVE TO BAG"), {Mailbox_MoveToBag} },
-    { COMPOUND_STRING("GIVE"),        {Mailbox_Give} },
+    { gKPcText_Read,        {Mailbox_DoMailRead} },
+    { gKPcText_MoveToBag, {Mailbox_MoveToBag} },
+    { gKPcText_Give,        {Mailbox_Give} },
     { gText_Cancel2,                  {Mailbox_Cancel} }
 };
 
@@ -696,7 +706,7 @@ static void Mailbox_DrawMailboxMenu(u8 taskId)
 {
     u8 windowId = MailboxMenu_AddWindow(MAILBOXWIN_TITLE);
     MailboxMenu_AddWindow(MAILBOXWIN_LIST);
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, sText_Mailbox, GetStringCenterAlignXOffset(FONT_NORMAL, sText_Mailbox, 0x40), 1, 0, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, gKPcText_Mailbox, GetStringCenterAlignXOffset(FONT_NORMAL, gKPcText_Mailbox, 0x40), 1, 0, NULL);
     ScheduleBgCopyTilemapToVram(0);
     gTasks[taskId].tListTaskId = MailboxMenu_CreateList(&gPlayerPCItemPageInfo);
     MailboxMenu_AddScrollArrows(&gPlayerPCItemPageInfo);
@@ -1147,9 +1157,9 @@ static void ItemStorage_CreateListMenu(u8 taskId)
     for (i = 0; i <= ITEMPC_WIN_LIST_END; i++)
         ItemStorage_AddWindow(i);
     toss = tInTossMenu;
-    text = sText_TossItem;
+    text = gKPcText_TossItem;
     if (!toss)
-        text = sText_WithdrawItem;
+        text = gKPcText_WithdrawItem;
     x = GetStringCenterAlignXOffset(FONT_NORMAL, text, 104);
     AddTextPrinterParameterized(sItemStorageMenu->windowIds[ITEMPC_WIN_TITLE], FONT_NORMAL, text, x, 1, 0, NULL);
     CopyWindowToVram(sItemStorageMenu->windowIds[ITEMPC_WIN_ICON], COPYWIN_GFX);
@@ -1330,7 +1340,7 @@ static void ItemStorage_DoItemAction(u8 taskId)
         // Withdrawing multiple items, show "how many" message
         end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, 2);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
-        ItemStorage_PrintMessage(sText_WithdrawHowManyItems);
+        ItemStorage_PrintMessage(gKPcText_WithdrawHowManyItems);
     }
     else
     {
@@ -1395,14 +1405,14 @@ static void ItemStorage_DoItemWithdraw(u8 taskId)
         u8 *end = CopyItemNameHandlePlural(gSaveBlock1Ptr->pcItems[pos].itemId, gStringVar1, tQuantity);
         WrapFontIdToFit(gStringVar1, end, FONT_NORMAL, WindowWidthPx(ITEMPC_WIN_MESSAGE) - 6);
         ConvertIntToDecimalStringN(gStringVar2, tQuantity, STR_CONV_MODE_LEFT_ALIGN, 3);
-        ItemStorage_PrintMessage(sText_WithdrawXItems);
+        ItemStorage_PrintMessage(gKPcText_WithdrawXItems);
         gTasks[taskId].func = ItemStorage_HandleRemoveItem;
     }
     else
     {
         // No room to withdraw items
         tQuantity = 0;
-        ItemStorage_PrintMessage(sText_NoRoomInBag);
+        ItemStorage_PrintMessage(gKPcText_NoRoomInBag);
         gTasks[taskId].func = ItemStorage_HandleErrorMessageInput;
     }
 }
@@ -1425,7 +1435,7 @@ static void ItemStorage_DoItemToss(u8 taskId)
     {
         // Can't toss important items
         tQuantity = 0;
-        ItemStorage_PrintMessage(sText_TooImportantToToss);
+        ItemStorage_PrintMessage(gKPcText_TooImportantToToss);
         gTasks[taskId].func = ItemStorage_HandleErrorMessageInput;
     }
 }

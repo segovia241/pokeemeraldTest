@@ -113,6 +113,7 @@ void KuroniaBar(u8 windowId, u32 back, u32 line)
 
 #define KBTN_PULSE  64      // frames
 
+static EWRAM_DATA bool8 sNoBox = FALSE;      // the window has none around it to take away
 static EWRAM_DATA struct
 {
     bool8 on;
@@ -132,19 +133,26 @@ static void SetColor(u32 index, u16 color)
         gPlttBufferFaded[index] = color;
 }
 
+void KuroniaButtons_Colors(u32 paletteNum, u32 fill, u32 edge, u32 fillOn, u32 glow, u32 frame)
+{
+    u32 index = BG_PLTT_ID(paletteNum);
+    s32 lit = 128 + (gSineTable[(frame * 256 / KBTN_PULSE + 64) & 0xFF] / 2);        // 0 to 256
+
+    SetColor(index + fill, RGB(7, 7, 10));
+    SetColor(index + edge, RGB(18, 18, 20));
+    SetColor(index + fillOn, RGB(1, 11, 17));
+    SetColor(index + glow, RGB(12 * lit / 256, 7 + 18 * lit / 256, 11 + 20 * lit / 256));
+}
+
 static void SetButtonColors(void)
 {
-    u32 index = BG_PLTT_ID(GetWindowAttribute(sButtons.windowId, WINDOW_PALETTE_NUM));
-    s32 lit = 128 + (gSineTable[(sButtons.timer * 256 / KBTN_PULSE + 64) & 0xFF] / 2);        // 0 to 256
+    u32 paletteNum = GetWindowAttribute(sButtons.windowId, WINDOW_PALETTE_NUM);
 
-    SetColor(index + KBTN_FILL, RGB(7, 7, 10));
-    SetColor(index + KBTN_EDGE, RGB(18, 18, 20));
-    SetColor(index + KBTN_FILL_ON, RGB(1, 11, 17));
-    SetColor(index + KBTN_GLOW, RGB(12 * lit / 256, 7 + 18 * lit / 256, 11 + 20 * lit / 256));
+    KuroniaButtons_Colors(paletteNum, KBTN_FILL, KBTN_EDGE, KBTN_FILL_ON, KBTN_GLOW, sButtons.timer);
     if (sButtons.white == KBTN_WHITE)
     {
-        SetColor(index + KBTN_WHITE, RGB(31, 31, 31));
-        SetColor(index + KBTN_DARK, RGB(3, 3, 4));
+        SetColor(BG_PLTT_ID(paletteNum) + KBTN_WHITE, RGB(31, 31, 31));
+        SetColor(BG_PLTT_ID(paletteNum) + KBTN_DARK, RGB(3, 3, 4));
     }
 }
 
@@ -241,7 +249,7 @@ bool32 KuroniaButtons_Begin(u8 windowId, s32 x, s32 y, s32 width, s32 height, u3
         if (x > 0)
             KuroniaFillRect(windowId, 0, 0, 0, x, window->height * 8);
         KuroniaFillRect(windowId, 0, x + (s32)columns * width, 0, window->width * 8, window->height * 8);
-        if (window->tilemapLeft > 0 && window->tilemapTop > 0)
+        if (!sNoBox && window->tilemapLeft > 0 && window->tilemapTop > 0)
         {
             FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft - 1, window->tilemapTop - 1, window->width + 2, 1);
             FillBgTilemapBufferRect_Palette0(window->bg, 0, window->tilemapLeft - 1, window->tilemapTop + window->height, window->width + 2, 1);
@@ -275,6 +283,22 @@ void KuroniaButtons_Update(void)
     if (++sButtons.timer >= KBTN_PULSE)
         sButtons.timer = 0;
     SetButtonColors();
+}
+
+void KuroniaButton(u8 windowId, s32 x, s32 y, s32 width, s32 height, u32 outer, u32 line, u32 fill)
+{
+    s32 cut = min(6, height / 2 - 1), row;
+
+    for (row = 0; row < height; row++)
+    {
+        s32 edge = min(row, height - 1 - row), inset = max(0, cut - edge);
+
+        KuroniaFillRect(windowId, outer, x + inset, y + row, width - 2 * inset, 1);
+        if (edge >= 1)
+            KuroniaFillRect(windowId, line, x + inset + 1, y + row, width - 2 * inset - 2, 1);
+        if (edge >= 2)
+            KuroniaFillRect(windowId, fill, x + inset + 2, y + row, width - 2 * inset - 4, 1);
+    }
 }
 
 static EWRAM_DATA bool8 sDimmed = FALSE;
@@ -320,10 +344,12 @@ u8 KuroniaButtonMenu(u32 bg, u32 paletteNum, u32 baseBlock, const u8 *const *tex
     PutWindowTilemap(windowId);
     for (i = 0; i < count; i++)
         AddTextPrinterParameterized4(windowId, GetFontIdToFit(texts[i], font, 0, tilesAcross * 8 - 14), 8, top + i * height + (height - 16) / 2, 0, 0, colors != NULL ? colors[i] : sPlain, TEXT_SKIP_DRAW, texts[i]);
+    sNoBox = TRUE;
     if (muteAPress)
         InitMenuMuted(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
     else
         InitMenuNormal(windowId, FONT_NORMAL, 0, top + 1, height, count, 0);
+    sNoBox = FALSE;
     ScheduleBgCopyTilemapToVram(bg);
     return windowId;
 }

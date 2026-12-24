@@ -49,6 +49,12 @@ void KuroniaButtons_Update(void);       // every frame that the menu is open: th
 bool32 KuroniaButtons_On(u8 windowId);
 void KuroniaButtons_End(void);
 
+// One such button without letters, in the colors of any window.
+void KuroniaButton(u8 windowId, s32 x, s32 y, s32 width, s32 height, u32 outer, u32 line, u32 fill);
+
+// The buttons' four colors into these places of a background palette, `frame` frames into the pulse.
+void KuroniaButtons_Colors(u32 paletteNum, u32 fill, u32 edge, u32 fillOn, u32 glow, u32 frame);
+
 // All between two lines of the screen darker by half, behind an open menu. `targets` are the backgrounds and sprites that darken
 // (BLDCNT_TGT1_*): not the menu's own background. It uses window 0; what BLDCNT had comes back when it is taken off.
 void KuroniaDim(u32 targets, u32 top, u32 bottom);

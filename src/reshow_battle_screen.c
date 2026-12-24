@@ -153,7 +153,7 @@ static void CB2_ReshowBattleScreenAfterMenu(void)
                 SetBattlerShadowSpriteCallback(opponentBattler, species);
             }
 
-            ActionSelectionCreateCursorAt(gActionSelectionCursor[gBattlerInMenuId], 0);
+            // Kuronia: no cursor here; the commands are drawn with theirs when the player is asked again
 
             if (gWirelessCommType != 0 && gReceivedRemoteLinkPlayers)
             {

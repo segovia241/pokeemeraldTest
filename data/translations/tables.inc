@@ -603,6 +603,109 @@ KTr_es_Start:
 	.4byte gText_NotPkmnOtherTrainerWants, KTr_es_595
 	.4byte gText_ThatIsntAnEgg, KTr_es_596
 	.4byte gText_YourPartysFull, KTr_es_597
+	.4byte gKBoxMsg_ExitBox, KTr_es_598
+	.4byte gKBoxMsg_WhatYouDo, KTr_es_599
+	.4byte gKBoxMsg_PickATheme, KTr_es_600
+	.4byte gKBoxMsg_PickAWallpaper, KTr_es_601
+	.4byte gKBoxMsg_JumpToWhichBox, KTr_es_602
+	.4byte gKBoxMsg_DepositInWhichBox, KTr_es_603
+	.4byte gKBoxMsg_WasDeposited, KTr_es_604
+	.4byte gKBoxMsg_BoxIsFull, KTr_es_605
+	.4byte gKBoxMsg_ReleasePoke, KTr_es_606
+	.4byte gKBoxMsg_WasReleased, KTr_es_607
+	.4byte gKBoxMsg_ByeBye, KTr_es_608
+	.4byte gKBoxMsg_MarkPoke, KTr_es_609
+	.4byte gKBoxMsg_LastPoke, KTr_es_610
+	.4byte gKBoxMsg_HoldingPoke, KTr_es_611
+	.4byte gKBoxMsg_WhichOneWillTake, KTr_es_612
+	.4byte gKBoxMsg_CantReleaseEgg, KTr_es_613
+	.4byte gKBoxMsg_CantReleaseFusedMon, KTr_es_614
+	.4byte gKBoxMsg_ContinueBox, KTr_es_615
+	.4byte gKBoxMsg_CameBack, KTr_es_616
+	.4byte gKBoxMsg_Worried, KTr_es_617
+	.4byte gKBoxMsg_PleaseRemoveMail, KTr_es_618
+	.4byte gKBoxMsg_GiveToMon, KTr_es_619
+	.4byte gKBoxMsg_PlacedInBag, KTr_es_620
+	.4byte gKBoxMsg_BagFull, KTr_es_621
+	.4byte gKBoxMsg_PutInBag, KTr_es_622
+	.4byte gKBoxMsg_ItemIsHeld, KTr_es_623
+	.4byte gKBoxMsg_ChangedToItem, KTr_es_624
+	.4byte gKBoxMsg_CantStoreMail, KTr_es_625
+	.4byte gText_PkmnIsSelected, KTr_es_626
+	.4byte gKBoxMenu_Cancel, KTr_es_627
+	.4byte gKBoxMenu_Store, KTr_es_628
+	.4byte gKBoxMenu_Withdraw, KTr_es_629
+	.4byte gKBoxMenu_Move, KTr_es_630
+	.4byte gKBoxMenu_Shift, KTr_es_631
+	.4byte gKBoxMenu_Place, KTr_es_632
+	.4byte gKBoxMenu_Summary, KTr_es_633
+	.4byte gKBoxMenu_Release, KTr_es_634
+	.4byte gKBoxMenu_Mark, KTr_es_635
+	.4byte gKBoxMenu_Jump, KTr_es_636
+	.4byte gKBoxMenu_Wallpaper, KTr_es_637
+	.4byte gKBoxMenu_Name, KTr_es_638
+	.4byte gKBoxMenu_Take, KTr_es_639
+	.4byte gKBoxMenu_Give, KTr_es_640
+	.4byte gKBoxMenu_Switch, KTr_es_641
+	.4byte gKBoxMenu_Bag, KTr_es_642
+	.4byte gKBoxMenu_Info, KTr_es_643
+	.4byte gKBoxMenu_Scenery1, KTr_es_644
+	.4byte gKBoxMenu_Scenery2, KTr_es_645
+	.4byte gKBoxMenu_Scenery3, KTr_es_646
+	.4byte gKBoxMenu_Etcetera, KTr_es_647
+	.4byte gKBoxMenu_Friends, KTr_es_648
+	.4byte gKBoxMenu_Forest, KTr_es_649
+	.4byte gKBoxMenu_City, KTr_es_650
+	.4byte gKBoxMenu_Desert, KTr_es_651
+	.4byte gKBoxMenu_Savanna, KTr_es_652
+	.4byte gKBoxMenu_Crag, KTr_es_653
+	.4byte gKBoxMenu_Volcano, KTr_es_654
+	.4byte gKBoxMenu_Snow, KTr_es_655
+	.4byte gKBoxMenu_Cave, KTr_es_656
+	.4byte gKBoxMenu_Beach, KTr_es_657
+	.4byte gKBoxMenu_Seafloor, KTr_es_658
+	.4byte gKBoxMenu_River, KTr_es_659
+	.4byte gKBoxMenu_Sky, KTr_es_660
+	.4byte gKBoxMenu_Polkadot, KTr_es_661
+	.4byte gKBoxMenu_Pokecenter, KTr_es_662
+	.4byte gKBoxMenu_Machine, KTr_es_663
+	.4byte gKBoxMenu_Simple, KTr_es_664
+	.4byte gKBoxMenu_Select, KTr_es_665
+	.4byte gText_Cancel, KTr_es_666
+	.4byte gText_Cancel2, KTr_es_667
+	.4byte gText_GoBackPrevMenu, KTr_es_668
+	.4byte gText_WhatWouldYouLike, KTr_es_669
+	.4byte gText_NoPokemon, KTr_es_670
+	.4byte gText_ThatItemIsSoldOut, KTr_es_671
+	.4byte gText_SoldOut, KTr_es_672
+	.4byte gText_Var1IsItThatllBeVar2, KTr_es_673
+	.4byte gText_YouWantedVar1ThatllBeVar2, KTr_es_674
+	.4byte gText_ThankYouIllSendItHome, KTr_es_675
+	.4byte gText_ThanksIllSendItHome, KTr_es_676
+	.4byte gText_SpaceForVar1Full, KTr_es_677
+	.4byte gText_NoItems, KTr_es_678
+	.4byte gText_NoMailHere, KTr_es_679
+	.4byte gText_WhatToDoWithVar1sMail, KTr_es_680
+	.4byte gText_MessageWillBeLost, KTr_es_681
+	.4byte gText_BagIsFull, KTr_es_682
+	.4byte gText_MailToBagMessageErased, KTr_es_683
+	.4byte gKPcText_WithdrawDesc, KTr_es_684
+	.4byte gKPcText_DepositDesc, KTr_es_685
+	.4byte gKPcText_TossDesc, KTr_es_686
+	.4byte gKPcText_ItemStorage, KTr_es_687
+	.4byte gKPcText_Decoration, KTr_es_688
+	.4byte gKPcText_TurnOff, KTr_es_689
+	.4byte gKPcText_Read, KTr_es_690
+	.4byte gKPcText_MoveToBag, KTr_es_691
+	.4byte gKPcText_Give, KTr_es_692
+	.4byte gKPcText_WithdrawItem, KTr_es_693
+	.4byte gKPcText_DepositItem, KTr_es_694
+	.4byte gKPcText_TossItem, KTr_es_695
+	.4byte gKPcText_Mailbox, KTr_es_696
+	.4byte gKPcText_WithdrawHowManyItems, KTr_es_697
+	.4byte gKPcText_WithdrawXItems, KTr_es_698
+	.4byte gKPcText_NoRoomInBag, KTr_es_699
+	.4byte gKPcText_TooImportantToToss, KTr_es_700
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -1341,11 +1444,11 @@ KTr_es_363: @ Text_EmptyTrashCan
 KTr_es_364: @ Text_ShopShelf
 	.string "Los estantes están llenos de artículos\nPOKéMON de todo tipo.$"
 KTr_es_365: @ gText_ShopBuy
-	.string "COMPRAR$"
+	.string "Comprar$"
 KTr_es_366: @ gText_ShopSell
-	.string "VENDER$"
+	.string "Vender$"
 KTr_es_367: @ gText_ShopQuit
-	.string "SALIR$"
+	.string "Salir$"
 KTr_es_368: @ gText_InBagVar1
 	.string "TIENES: {STR_VAR_1}$"
 KTr_es_369: @ gText_QuitShopping
@@ -1806,4 +1909,210 @@ KTr_es_596: @ gText_ThatIsntAnEgg
 	.string "Eso no es un Huevo.$"
 KTr_es_597: @ gText_YourPartysFull
 	.string "¡Tu equipo está completo!{PAUSE_UNTIL_PRESS}$"
+KTr_es_598: @ gKBoxMsg_ExitBox
+	.string "¿Sales de las Cajas?$"
+KTr_es_599: @ gKBoxMsg_WhatYouDo
+	.string "¿Qué quieres hacer?$"
+KTr_es_600: @ gKBoxMsg_PickATheme
+	.string "Elige un tema.$"
+KTr_es_601: @ gKBoxMsg_PickAWallpaper
+	.string "Elige el fondo.$"
+KTr_es_602: @ gKBoxMsg_JumpToWhichBox
+	.string "¿A qué Caja vas?$"
+KTr_es_603: @ gKBoxMsg_DepositInWhichBox
+	.string "¿En qué Caja lo dejas?$"
+KTr_es_604: @ gKBoxMsg_WasDeposited
+	.string "{DYNAMIC 0} está en la Caja.$"
+KTr_es_605: @ gKBoxMsg_BoxIsFull
+	.string "La Caja está llena.$"
+KTr_es_606: @ gKBoxMsg_ReleasePoke
+	.string "¿Sueltas a este Pokémon?$"
+KTr_es_607: @ gKBoxMsg_WasReleased
+	.string "Soltaste a {DYNAMIC 0}.$"
+KTr_es_608: @ gKBoxMsg_ByeBye
+	.string "¡Adiós, {DYNAMIC 0}!$"
+KTr_es_609: @ gKBoxMsg_MarkPoke
+	.string "Marca a tu Pokémon.$"
+KTr_es_610: @ gKBoxMsg_LastPoke
+	.string "¡Es tu último Pokémon!$"
+KTr_es_611: @ gKBoxMsg_HoldingPoke
+	.string "¡Llevas un Pokémon!$"
+KTr_es_612: @ gKBoxMsg_WhichOneWillTake
+	.string "¿Cuál te llevas?$"
+KTr_es_613: @ gKBoxMsg_CantReleaseEgg
+	.string "No puedes soltar un Huevo.$"
+KTr_es_614: @ gKBoxMsg_CantReleaseFusedMon
+	.string "No puedes soltarlo fusionado.$"
+KTr_es_615: @ gKBoxMsg_ContinueBox
+	.string "¿Sigues con las Cajas?$"
+KTr_es_616: @ gKBoxMsg_CameBack
+	.string "¡{DYNAMIC 0} ha vuelto!$"
+KTr_es_617: @ gKBoxMsg_Worried
+	.string "¿Se preocupaba por ti?$"
+KTr_es_618: @ gKBoxMsg_PleaseRemoveMail
+	.string "Quítale antes la carta.$"
+KTr_es_619: @ gKBoxMsg_GiveToMon
+	.string "¿Se lo das a un Pokémon?$"
+KTr_es_620: @ gKBoxMsg_PlacedInBag
+	.string "Guardado en la Mochila.$"
+KTr_es_621: @ gKBoxMsg_BagFull
+	.string "La Mochila está llena.$"
+KTr_es_622: @ gKBoxMsg_PutInBag
+	.string "¿Lo guardas en la Mochila?$"
+KTr_es_623: @ gKBoxMsg_ItemIsHeld
+	.string "Ahora lleva {DYNAMIC 0}.$"
+KTr_es_624: @ gKBoxMsg_ChangedToItem
+	.string "Cambiado por {DYNAMIC 0}.$"
+KTr_es_625: @ gKBoxMsg_CantStoreMail
+	.string "¡No puedes guardar cartas!$"
+KTr_es_626: @ gText_PkmnIsSelected
+	.string "¿Qué hacer con {DYNAMIC 0}?$"
+KTr_es_627: @ gKBoxMenu_Cancel
+	.string "Cancelar$"
+KTr_es_628: @ gKBoxMenu_Store
+	.string "Guardar$"
+KTr_es_629: @ gKBoxMenu_Withdraw
+	.string "Sacar$"
+KTr_es_630: @ gKBoxMenu_Move
+	.string "Mover$"
+KTr_es_631: @ gKBoxMenu_Shift
+	.string "Cambiar$"
+KTr_es_632: @ gKBoxMenu_Place
+	.string "Poner$"
+KTr_es_633: @ gKBoxMenu_Summary
+	.string "Resumen$"
+KTr_es_634: @ gKBoxMenu_Release
+	.string "Soltar$"
+KTr_es_635: @ gKBoxMenu_Mark
+	.string "Marcar$"
+KTr_es_636: @ gKBoxMenu_Jump
+	.string "Ir a$"
+KTr_es_637: @ gKBoxMenu_Wallpaper
+	.string "Fondo$"
+KTr_es_638: @ gKBoxMenu_Name
+	.string "Nombre$"
+KTr_es_639: @ gKBoxMenu_Take
+	.string "Quitar$"
+KTr_es_640: @ gKBoxMenu_Give
+	.string "Dar$"
+KTr_es_641: @ gKBoxMenu_Switch
+	.string "Cambiar$"
+KTr_es_642: @ gKBoxMenu_Bag
+	.string "Mochila$"
+KTr_es_643: @ gKBoxMenu_Info
+	.string "Ver$"
+KTr_es_644: @ gKBoxMenu_Scenery1
+	.string "Paisaje 1$"
+KTr_es_645: @ gKBoxMenu_Scenery2
+	.string "Paisaje 2$"
+KTr_es_646: @ gKBoxMenu_Scenery3
+	.string "Paisaje 3$"
+KTr_es_647: @ gKBoxMenu_Etcetera
+	.string "Otros$"
+KTr_es_648: @ gKBoxMenu_Friends
+	.string "Amigos$"
+KTr_es_649: @ gKBoxMenu_Forest
+	.string "Bosque$"
+KTr_es_650: @ gKBoxMenu_City
+	.string "Ciudad$"
+KTr_es_651: @ gKBoxMenu_Desert
+	.string "Desierto$"
+KTr_es_652: @ gKBoxMenu_Savanna
+	.string "Sabana$"
+KTr_es_653: @ gKBoxMenu_Crag
+	.string "Peñasco$"
+KTr_es_654: @ gKBoxMenu_Volcano
+	.string "Volcán$"
+KTr_es_655: @ gKBoxMenu_Snow
+	.string "Nieve$"
+KTr_es_656: @ gKBoxMenu_Cave
+	.string "Cueva$"
+KTr_es_657: @ gKBoxMenu_Beach
+	.string "Playa$"
+KTr_es_658: @ gKBoxMenu_Seafloor
+	.string "Fondo del mar$"
+KTr_es_659: @ gKBoxMenu_River
+	.string "Río$"
+KTr_es_660: @ gKBoxMenu_Sky
+	.string "Cielo$"
+KTr_es_661: @ gKBoxMenu_Polkadot
+	.string "Lunares$"
+KTr_es_662: @ gKBoxMenu_Pokecenter
+	.string "Centro$"
+KTr_es_663: @ gKBoxMenu_Machine
+	.string "Máquina$"
+KTr_es_664: @ gKBoxMenu_Simple
+	.string "Sencillo$"
+KTr_es_665: @ gKBoxMenu_Select
+	.string "Elegir$"
+KTr_es_666: @ gText_Cancel
+	.string "Cancelar$"
+KTr_es_667: @ gText_Cancel2
+	.string "Cancelar$"
+KTr_es_668: @ gText_GoBackPrevMenu
+	.string "Volver al menú\nanterior.$"
+KTr_es_669: @ gText_WhatWouldYouLike
+	.string "¿Qué quieres hacer?$"
+KTr_es_670: @ gText_NoPokemon
+	.string "No hay ningún\nPokémon.$"
+KTr_es_671: @ gText_ThatItemIsSoldOut
+	.string "Lo siento, pero ese artículo se ha agotado.{PAUSE_UNTIL_PRESS}$"
+KTr_es_672: @ gText_SoldOut
+	.string "AGOTADO$"
+KTr_es_673: @ gText_Var1IsItThatllBeVar2
+	.string "¿{STR_VAR_1}?\nSon {STR_VAR_2}¥. ¿Lo quieres?$"
+KTr_es_674: @ gText_YouWantedVar1ThatllBeVar2
+	.string "¿Quieres {STR_VAR_1}?\nSon {STR_VAR_2}¥. ¿Te parece bien?$"
+KTr_es_675: @ gText_ThankYouIllSendItHome
+	.string "¡Gracias!\nLo enviaré al PC de tu casa.$"
+KTr_es_676: @ gText_ThanksIllSendItHome
+	.string "¡Gracias!\nLo enviaré al PC de tu casa.$"
+KTr_es_677: @ gText_SpaceForVar1Full
+	.string "No queda sitio para {STR_VAR_1}.{PAUSE_UNTIL_PRESS}$"
+KTr_es_678: @ gText_NoItems
+	.string "No hay objetos.{PAUSE_UNTIL_PRESS}$"
+KTr_es_679: @ gText_NoMailHere
+	.string "No hay cartas.{PAUSE_UNTIL_PRESS}$"
+KTr_es_680: @ gText_WhatToDoWithVar1sMail
+	.string "¿Qué quieres hacer con la carta\nde {STR_VAR_1}?$"
+KTr_es_681: @ gText_MessageWillBeLost
+	.string "Se perderá el mensaje.\n¿Te parece bien?$"
+KTr_es_682: @ gText_BagIsFull
+	.string "La Mochila está llena.{PAUSE_UNTIL_PRESS}$"
+KTr_es_683: @ gText_MailToBagMessageErased
+	.string "La carta volvió a la Mochila\ncon el mensaje borrado.{PAUSE_UNTIL_PRESS}$"
+KTr_es_684: @ gKPcText_WithdrawDesc
+	.string "Saca objetos del PC.$"
+KTr_es_685: @ gKPcText_DepositDesc
+	.string "Guarda objetos en el PC.$"
+KTr_es_686: @ gKPcText_TossDesc
+	.string "Tira objetos guardados en el PC.$"
+KTr_es_687: @ gKPcText_ItemStorage
+	.string "Objetos$"
+KTr_es_688: @ gKPcText_Decoration
+	.string "Decoración$"
+KTr_es_689: @ gKPcText_TurnOff
+	.string "Apagar$"
+KTr_es_690: @ gKPcText_Read
+	.string "Leer$"
+KTr_es_691: @ gKPcText_MoveToBag
+	.string "A la Mochila$"
+KTr_es_692: @ gKPcText_Give
+	.string "Dar$"
+KTr_es_693: @ gKPcText_WithdrawItem
+	.string "Sacar objeto$"
+KTr_es_694: @ gKPcText_DepositItem
+	.string "Guardar objeto$"
+KTr_es_695: @ gKPcText_TossItem
+	.string "Tirar objeto$"
+KTr_es_696: @ gKPcText_Mailbox
+	.string "Buzón$"
+KTr_es_697: @ gKPcText_WithdrawHowManyItems
+	.string "¿Cuántos sacas?\n{STR_VAR_1}$"
+KTr_es_698: @ gKPcText_WithdrawXItems
+	.string "Sacaste {STR_VAR_2}:\n{STR_VAR_1}.$"
+KTr_es_699: @ gKPcText_NoRoomInBag
+	.string "No queda sitio\nen la Mochila.$"
+KTr_es_700: @ gKPcText_TooImportantToToss
+	.string "¡Es demasiado\nimportante para\ntirarlo!$"
 

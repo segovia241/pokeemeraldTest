@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_gfx.h"
+#include "kuronia_lang.h"
 #include "malloc.h"
 #include "bg.h"
 #include "data.h"
@@ -984,7 +985,6 @@ static const u32 sKBackdropTile[]            = {0x12121212, 0x11111111, 0x212121
 static const u8 sKNoShadow[0x80]             = {0};
 static const u32 UNUSED sWaveform_Gfx[] = INCGFX_U32("graphics/pokemon_storage/waveform.png", ".4bpp");
 static const u16 sUnused_Pal[]               = INCGFX_U16("graphics/pokemon_storage/unused.pal", ".gbapal");
-static const u16 sTextWindows_Pal[]          = INCGFX_U16("graphics/pokemon_storage/text_windows.pal", ".gbapal");
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -1000,9 +1000,9 @@ static const struct WindowTemplate sWindowTemplates[] =
     },
     [WIN_MESSAGE] = {
         .bg = 0,
-        .tilemapLeft = 11,
-        .tilemapTop = 17,
-        .width = 18,
+        .tilemapLeft = 0,       // Kuronia: the bar at the screen's foot
+        .tilemapTop = 18,
+        .width = 30,
         .height = 2,
         .paletteNum = 15,
         .baseBlock = 0x14,
@@ -1086,53 +1086,86 @@ static const struct SpriteTemplate sSpriteTemplate_DisplayMon =
     .oam = &sOamData_DisplayMon,
 };
 
-static const u8 gText_PkmnIsSelected[] = _("{DYNAMIC 0} is selected.");
+const u8 gText_PkmnIsSelected[] = _("{DYNAMIC 0} is selected.");
+
+// Global so that the translations' tables can name them (translations/*.txt).
+const u8 gKBoxMsg_ExitBox[] = _("Exit from the BOX?");
+const u8 gKBoxMsg_WhatYouDo[] = _("What do you want to do?");
+const u8 gKBoxMsg_PickATheme[] = _("Please pick a theme.");
+const u8 gKBoxMsg_PickAWallpaper[] = _("Pick the wallpaper.");
+const u8 gKBoxMsg_JumpToWhichBox[] = _("Jump to which BOX?");
+const u8 gKBoxMsg_DepositInWhichBox[] = _("Deposit in which BOX?");
+const u8 gKBoxMsg_WasDeposited[] = _("{DYNAMIC 0} was deposited.");
+const u8 gKBoxMsg_BoxIsFull[] = _("The BOX is full.");
+const u8 gKBoxMsg_ReleasePoke[] = _("Release this POKéMON?");
+const u8 gKBoxMsg_WasReleased[] = _("{DYNAMIC 0} was released.");
+const u8 gKBoxMsg_ByeBye[] = _("Bye-bye, {DYNAMIC 0}!");
+const u8 gKBoxMsg_MarkPoke[] = _("Mark your POKéMON.");
+const u8 gKBoxMsg_LastPoke[] = _("That's your last POKéMON!");
+const u8 gKBoxMsg_HoldingPoke[] = _("You're holding a POKéMON!");
+const u8 gKBoxMsg_WhichOneWillTake[] = _("Which one will you take?");
+const u8 gKBoxMsg_CantReleaseEgg[] = _("You can't release an EGG.");
+const u8 gKBoxMsg_CantReleaseFusedMon[] = _("Can't release a fused POKéMON.");
+const u8 gKBoxMsg_ContinueBox[] = _("Continue BOX operations?");
+const u8 gKBoxMsg_CameBack[] = _("{DYNAMIC 0} came back!");
+const u8 gKBoxMsg_Worried[] = _("Was it worried about you?");
+const u8 gKBoxMsg_Surprise[] = _("… … … … !");
+const u8 gKBoxMsg_PleaseRemoveMail[] = _("Please remove the MAIL.");
+const u8 gKBoxMsg_GiveToMon[] = _("GIVE to a POKéMON?");
+const u8 gKBoxMsg_PlacedInBag[] = _("Placed item in the BAG.");
+const u8 gKBoxMsg_BagFull[] = _("The BAG is full.");
+const u8 gKBoxMsg_PutInBag[] = _("Put this item in the BAG?");
+const u8 gKBoxMsg_ItemIsHeld[] = _("{DYNAMIC 0} is now held.");
+const u8 gKBoxMsg_ChangedToItem[] = _("Changed to {DYNAMIC 0}.");
+const u8 gKBoxMsg_CantStoreMail[] = _("MAIL can't be stored!");
 
 static const struct StorageMessage sMessages[] =
 {
-    [MSG_EXIT_BOX]               = {COMPOUND_STRING("Exit from the BOX?"),             MSG_VAR_NONE},
-    [MSG_WHAT_YOU_DO]            = {COMPOUND_STRING("What do you want to do?"),        MSG_VAR_NONE},
-    [MSG_PICK_A_THEME]           = {COMPOUND_STRING("Please pick a theme."),           MSG_VAR_NONE},
-    [MSG_PICK_A_WALLPAPER]       = {COMPOUND_STRING("Pick the wallpaper."),            MSG_VAR_NONE},
+    [MSG_EXIT_BOX]               = {gKBoxMsg_ExitBox,             MSG_VAR_NONE},
+    [MSG_WHAT_YOU_DO]            = {gKBoxMsg_WhatYouDo,        MSG_VAR_NONE},
+    [MSG_PICK_A_THEME]           = {gKBoxMsg_PickATheme,           MSG_VAR_NONE},
+    [MSG_PICK_A_WALLPAPER]       = {gKBoxMsg_PickAWallpaper,            MSG_VAR_NONE},
     [MSG_IS_SELECTED]            = {gText_PkmnIsSelected,                              MSG_VAR_MON_NAME_1},
-    [MSG_JUMP_TO_WHICH_BOX]      = {COMPOUND_STRING("Jump to which BOX?"),             MSG_VAR_NONE},
-    [MSG_DEPOSIT_IN_WHICH_BOX]   = {COMPOUND_STRING("Deposit in which BOX?"),          MSG_VAR_NONE},
-    [MSG_WAS_DEPOSITED]          = {COMPOUND_STRING("{DYNAMIC 0} was deposited."),     MSG_VAR_MON_NAME_1},
-    [MSG_BOX_IS_FULL]            = {COMPOUND_STRING("The BOX is full."),               MSG_VAR_NONE},
-    [MSG_RELEASE_POKE]           = {COMPOUND_STRING("Release this POKéMON?"),          MSG_VAR_NONE},
-    [MSG_WAS_RELEASED]           = {COMPOUND_STRING("{DYNAMIC 0} was released."),      MSG_VAR_RELEASE_MON_1},
-    [MSG_BYE_BYE]                = {COMPOUND_STRING("Bye-bye, {DYNAMIC 0}!"),          MSG_VAR_RELEASE_MON_3},
-    [MSG_MARK_POKE]              = {COMPOUND_STRING("Mark your POKéMON."),             MSG_VAR_NONE},
-    [MSG_LAST_POKE]              = {COMPOUND_STRING("That's your last POKéMON!"),      MSG_VAR_NONE},
+    [MSG_JUMP_TO_WHICH_BOX]      = {gKBoxMsg_JumpToWhichBox,             MSG_VAR_NONE},
+    [MSG_DEPOSIT_IN_WHICH_BOX]   = {gKBoxMsg_DepositInWhichBox,          MSG_VAR_NONE},
+    [MSG_WAS_DEPOSITED]          = {gKBoxMsg_WasDeposited,     MSG_VAR_MON_NAME_1},
+    [MSG_BOX_IS_FULL]            = {gKBoxMsg_BoxIsFull,               MSG_VAR_NONE},
+    [MSG_RELEASE_POKE]           = {gKBoxMsg_ReleasePoke,          MSG_VAR_NONE},
+    [MSG_WAS_RELEASED]           = {gKBoxMsg_WasReleased,      MSG_VAR_RELEASE_MON_1},
+    [MSG_BYE_BYE]                = {gKBoxMsg_ByeBye,          MSG_VAR_RELEASE_MON_3},
+    [MSG_MARK_POKE]              = {gKBoxMsg_MarkPoke,             MSG_VAR_NONE},
+    [MSG_LAST_POKE]              = {gKBoxMsg_LastPoke,      MSG_VAR_NONE},
     [MSG_PARTY_FULL]             = {gText_YourPartysFull,                              MSG_VAR_NONE},
-    [MSG_HOLDING_POKE]           = {COMPOUND_STRING("You're holding a POKéMON!"),      MSG_VAR_NONE},
-    [MSG_WHICH_ONE_WILL_TAKE]    = {COMPOUND_STRING("Which one will you take?"),       MSG_VAR_NONE},
-    [MSG_CANT_RELEASE_EGG]       = {COMPOUND_STRING("You can't release an EGG."),      MSG_VAR_NONE},
-    [MSG_CANT_RELEASE_FUSED_MON] = {COMPOUND_STRING("Can't release a fused POKéMON."), MSG_VAR_NONE},
-    [MSG_CONTINUE_BOX]           = {COMPOUND_STRING("Continue BOX operations?"),       MSG_VAR_NONE},
-    [MSG_CAME_BACK]              = {COMPOUND_STRING("{DYNAMIC 0} came back!"),         MSG_VAR_MON_NAME_1},
-    [MSG_WORRIED]                = {COMPOUND_STRING("Was it worried about you?"),      MSG_VAR_NONE},
-    [MSG_SURPRISE]               = {COMPOUND_STRING("… … … … !"),                      MSG_VAR_NONE},
-    [MSG_PLEASE_REMOVE_MAIL]     = {COMPOUND_STRING("Please remove the MAIL."),        MSG_VAR_NONE},
+    [MSG_HOLDING_POKE]           = {gKBoxMsg_HoldingPoke,      MSG_VAR_NONE},
+    [MSG_WHICH_ONE_WILL_TAKE]    = {gKBoxMsg_WhichOneWillTake,       MSG_VAR_NONE},
+    [MSG_CANT_RELEASE_EGG]       = {gKBoxMsg_CantReleaseEgg,      MSG_VAR_NONE},
+    [MSG_CANT_RELEASE_FUSED_MON] = {gKBoxMsg_CantReleaseFusedMon, MSG_VAR_NONE},
+    [MSG_CONTINUE_BOX]           = {gKBoxMsg_ContinueBox,       MSG_VAR_NONE},
+    [MSG_CAME_BACK]              = {gKBoxMsg_CameBack,         MSG_VAR_MON_NAME_1},
+    [MSG_WORRIED]                = {gKBoxMsg_Worried,      MSG_VAR_NONE},
+    [MSG_SURPRISE]               = {gKBoxMsg_Surprise,                      MSG_VAR_NONE},
+    [MSG_PLEASE_REMOVE_MAIL]     = {gKBoxMsg_PleaseRemoveMail,        MSG_VAR_NONE},
     [MSG_IS_SELECTED2]           = {gText_PkmnIsSelected,                              MSG_VAR_ITEM_NAME},
-    [MSG_GIVE_TO_MON]            = {COMPOUND_STRING("GIVE to a POKéMON?"),             MSG_VAR_NONE},
-    [MSG_PLACED_IN_BAG]          = {COMPOUND_STRING("Placed item in the BAG."),        MSG_VAR_ITEM_NAME},
-    [MSG_BAG_FULL]               = {COMPOUND_STRING("The BAG is full."),               MSG_VAR_NONE},
-    [MSG_PUT_IN_BAG]             = {COMPOUND_STRING("Put this item in the BAG?"),      MSG_VAR_NONE},
-    [MSG_ITEM_IS_HELD]           = {COMPOUND_STRING("{DYNAMIC 0} is now held."),       MSG_VAR_ITEM_NAME},
-    [MSG_CHANGED_TO_ITEM]        = {COMPOUND_STRING("Changed to {DYNAMIC 0}."),        MSG_VAR_ITEM_NAME},
-    [MSG_CANT_STORE_MAIL]        = {COMPOUND_STRING("MAIL can't be stored!"),          MSG_VAR_NONE},
+    [MSG_GIVE_TO_MON]            = {gKBoxMsg_GiveToMon,             MSG_VAR_NONE},
+    [MSG_PLACED_IN_BAG]          = {gKBoxMsg_PlacedInBag,        MSG_VAR_ITEM_NAME},
+    [MSG_BAG_FULL]               = {gKBoxMsg_BagFull,               MSG_VAR_NONE},
+    [MSG_PUT_IN_BAG]             = {gKBoxMsg_PutInBag,      MSG_VAR_NONE},
+    [MSG_ITEM_IS_HELD]           = {gKBoxMsg_ItemIsHeld,       MSG_VAR_ITEM_NAME},
+    [MSG_CHANGED_TO_ITEM]        = {gKBoxMsg_ChangedToItem,        MSG_VAR_ITEM_NAME},
+    [MSG_CANT_STORE_MAIL]        = {gKBoxMsg_CantStoreMail,          MSG_VAR_NONE},
 };
+
+#define K_MENU_TILES 0x5C      // after the message's
 
 static const struct WindowTemplate sYesNoWindowTemplate =
 {
     .bg = 0,
     .tilemapLeft = 24,
-    .tilemapTop = 11,
+    .tilemapTop = 13,
     .width = 5,
     .height = 4,
     .paletteNum = 15,
-    .baseBlock = 0x5C,
+    .baseBlock = K_MENU_TILES,
 };
 
 static const struct OamData sOamData_DisplayMon =
@@ -3958,11 +3991,21 @@ static void LoadWaveformSpritePalette(void)
     LoadSpritePalette(&sWaveformSpritePalette);
 }
 
+// In the text palette, beside what the buttons take (KBTN_FILL)
+#define K_TEXT_GREY     11
+#define K_TEXT_LINE     12
+
 static void InitPalettesAndSprites(void)
 {
+    static const u16 sTextColors[] = {KBAR_BACK, RGB(29, 30, 31), RGB(6, 8, 12)};
+    static const u16 sBarColors[] = {KBAR_GREY, KBAR_LINE};
+
     LoadPalette(sKLeftPal, BG_PLTT_ID(0), PLTT_SIZE_4BPP);
     LoadPalette(sKFootPal, BG_PLTT_ID(1), PLTT_SIZE_4BPP);
-    LoadPalette(sTextWindows_Pal, BG_PLTT_ID(15), sizeof(sTextWindows_Pal));
+    // Kuronia: the game's own boxes and the bar's messages, dark with white letters
+    LoadPalette(gStandardMenuPalette, BG_PLTT_ID(15), PLTT_SIZE_4BPP);
+    LoadPalette(sTextColors, BG_PLTT_ID(15) + 1, sizeof(sTextColors));
+    LoadPalette(sBarColors, BG_PLTT_ID(15) + K_TEXT_GREY, sizeof(sBarColors));
 
     SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(1) | BGCNT_16COLOR | BGCNT_SCREENBASE(30));
     CreateDisplayMonSprite();
@@ -4331,6 +4374,7 @@ static void InitPokeStorageBg0(void)
 
 static void PrintMessage(u8 id)
 {
+    static const struct KuroniaKeyColors sKeyColors = {K_TEXT_GREY, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
     u8 *txtPtr;
 
     DynamicPlaceholderTextUtil_Reset();
@@ -4362,10 +4406,11 @@ static void PrintMessage(u8 id)
         break;
     }
 
-    DynamicPlaceholderTextUtil_ExpandPlaceholders(sStorage->messageText, sMessages[id].text);
-    FillWindowPixelBuffer(WIN_MESSAGE, PIXEL_FILL(1));
-    AddTextPrinterParameterized(WIN_MESSAGE, FONT_NORMAL, sStorage->messageText, 0, 1, TEXT_SKIP_DRAW, NULL);
-    DrawTextBorderOuter(WIN_MESSAGE, 2, 14);
+    DynamicPlaceholderTextUtil_ExpandPlaceholders(sStorage->messageText, Tr(sMessages[id].text));
+    // Kuronia: on the bar, as every other screen's
+    KuroniaBar(WIN_MESSAGE, 1, K_TEXT_LINE);
+    AddTextPrinterParameterized(WIN_MESSAGE, GetFontIdToFit(sStorage->messageText, FONT_NORMAL, 0, 170), sStorage->messageText, 8, 1, TEXT_SKIP_DRAW, NULL);
+    KuroniaKeyRight(WIN_MESSAGE, KBAR_RIGHT, KBAR_KEY_Y, &sKeyColors, gKKeyText_B, gKKeyText_Back);
     PutWindowTilemap(WIN_MESSAGE);
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_GFX);
     ScheduleBgCopyTilemapToVram(0);
@@ -8103,50 +8148,88 @@ static void InitMenu(void)
     sStorage->menuWindow.baseBlock = 92;
 }
 
-static const u8 gPCText_Give[] = _("GIVE");
+const u8 gKBoxMenu_Cancel[] = _("CANCEL");
+const u8 gKBoxMenu_Store[] = _("STORE");
+const u8 gKBoxMenu_Withdraw[] = _("WITHDRAW");
+const u8 gKBoxMenu_Move[] = _("MOVE");
+const u8 gKBoxMenu_Shift[] = _("SHIFT");
+const u8 gKBoxMenu_Place[] = _("PLACE");
+const u8 gKBoxMenu_Summary[] = _("SUMMARY");
+const u8 gKBoxMenu_Release[] = _("RELEASE");
+const u8 gKBoxMenu_Mark[] = _("MARK");
+const u8 gKBoxMenu_Jump[] = _("JUMP");
+const u8 gKBoxMenu_Wallpaper[] = _("WALLPAPER");
+const u8 gKBoxMenu_Name[] = _("NAME");
+const u8 gKBoxMenu_Take[] = _("TAKE");
+const u8 gKBoxMenu_Switch[] = _("SWITCH");
+const u8 gKBoxMenu_Bag[] = _("BAG");
+const u8 gKBoxMenu_Info[] = _("INFO");
+const u8 gKBoxMenu_Scenery1[] = _("SCENERY 1");
+const u8 gKBoxMenu_Scenery2[] = _("SCENERY 2");
+const u8 gKBoxMenu_Scenery3[] = _("SCENERY 3");
+const u8 gKBoxMenu_Etcetera[] = _("ETCETERA");
+const u8 gKBoxMenu_Friends[] = _("FRIENDS");
+const u8 gKBoxMenu_Forest[] = _("FOREST");
+const u8 gKBoxMenu_City[] = _("CITY");
+const u8 gKBoxMenu_Desert[] = _("DESERT");
+const u8 gKBoxMenu_Savanna[] = _("SAVANNA");
+const u8 gKBoxMenu_Crag[] = _("CRAG");
+const u8 gKBoxMenu_Volcano[] = _("VOLCANO");
+const u8 gKBoxMenu_Snow[] = _("SNOW");
+const u8 gKBoxMenu_Cave[] = _("CAVE");
+const u8 gKBoxMenu_Beach[] = _("BEACH");
+const u8 gKBoxMenu_Seafloor[] = _("SEAFLOOR");
+const u8 gKBoxMenu_River[] = _("RIVER");
+const u8 gKBoxMenu_Sky[] = _("SKY");
+const u8 gKBoxMenu_Polkadot[] = _("POLKA-DOT");
+const u8 gKBoxMenu_Pokecenter[] = _("POKéCENTER");
+const u8 gKBoxMenu_Machine[] = _("MACHINE");
+const u8 gKBoxMenu_Simple[] = _("SIMPLE");
+const u8 gKBoxMenu_Select[] = _("SELECT");
+const u8 gKBoxMenu_Give[] = _("GIVE");
 
 static const u8 *const sMenuTexts[] =
 {
-    [MENU_CANCEL]     = COMPOUND_STRING("CANCEL"),
-    [MENU_STORE]      = COMPOUND_STRING("STORE"),
-    [MENU_WITHDRAW]   = COMPOUND_STRING("WITHDRAW"),
-    [MENU_MOVE]       = COMPOUND_STRING("MOVE"),
-    [MENU_SHIFT]      = COMPOUND_STRING("SHIFT"),
-    [MENU_PLACE]      = COMPOUND_STRING("PLACE"),
-    [MENU_SUMMARY]    = COMPOUND_STRING("SUMMARY"),
-    [MENU_RELEASE]    = COMPOUND_STRING("RELEASE"),
-    [MENU_MARK]       = COMPOUND_STRING("MARK"),
-    [MENU_JUMP]       = COMPOUND_STRING("JUMP"),
-    [MENU_WALLPAPER]  = COMPOUND_STRING("WALLPAPER"),
-    [MENU_NAME]       = COMPOUND_STRING("NAME"),
-    [MENU_TAKE]       = COMPOUND_STRING("TAKE"),
-    [MENU_GIVE]       = gPCText_Give,
-    [MENU_GIVE_2]     = gPCText_Give,
-    [MENU_SWITCH]     = COMPOUND_STRING("SWITCH"),
-    [MENU_BAG]        = COMPOUND_STRING("BAG"),
-    [MENU_INFO]       = COMPOUND_STRING("INFO"),
-    [MENU_SCENERY_1]  = COMPOUND_STRING("SCENERY 1"),
-    [MENU_SCENERY_2]  = COMPOUND_STRING("SCENERY 2"),
-    [MENU_SCENERY_3]  = COMPOUND_STRING("SCENERY 3"),
-    [MENU_ETCETERA]   = COMPOUND_STRING("ETCETERA"),
-    [MENU_FRIENDS]    = COMPOUND_STRING("FRIENDS"),
-    [MENU_FOREST]     = COMPOUND_STRING("FOREST"),
-    [MENU_CITY]       = COMPOUND_STRING("CITY"),
-    [MENU_DESERT]     = COMPOUND_STRING("DESERT"),
-    [MENU_SAVANNA]    = COMPOUND_STRING("SAVANNA"),
-    [MENU_CRAG]       = COMPOUND_STRING("CRAG"),
-    [MENU_VOLCANO]    = COMPOUND_STRING("VOLCANO"),
-    [MENU_SNOW]       = COMPOUND_STRING("SNOW"),
-    [MENU_CAVE]       = COMPOUND_STRING("CAVE"),
-    [MENU_BEACH]      = COMPOUND_STRING("BEACH"),
-    [MENU_SEAFLOOR]   = COMPOUND_STRING("SEAFLOOR"),
-    [MENU_RIVER]      = COMPOUND_STRING("RIVER"),
-    [MENU_SKY]        = COMPOUND_STRING("SKY"),
-    [MENU_POLKADOT]   = COMPOUND_STRING("POLKA-DOT"),
-    [MENU_POKECENTER] = COMPOUND_STRING("POKéCENTER"),
-    [MENU_MACHINE]    = COMPOUND_STRING("MACHINE"),
-    [MENU_SIMPLE]     = COMPOUND_STRING("SIMPLE"),
-    [MENU_SELECT]     = COMPOUND_STRING("SELECT"),
+    [MENU_CANCEL]     = gKBoxMenu_Cancel,
+    [MENU_STORE]      = gKBoxMenu_Store,
+    [MENU_WITHDRAW]   = gKBoxMenu_Withdraw,
+    [MENU_MOVE]       = gKBoxMenu_Move,
+    [MENU_SHIFT]      = gKBoxMenu_Shift,
+    [MENU_PLACE]      = gKBoxMenu_Place,
+    [MENU_SUMMARY]    = gKBoxMenu_Summary,
+    [MENU_RELEASE]    = gKBoxMenu_Release,
+    [MENU_MARK]       = gKBoxMenu_Mark,
+    [MENU_JUMP]       = gKBoxMenu_Jump,
+    [MENU_WALLPAPER]  = gKBoxMenu_Wallpaper,
+    [MENU_NAME]       = gKBoxMenu_Name,
+    [MENU_TAKE]       = gKBoxMenu_Take,
+    [MENU_GIVE]       = gKBoxMenu_Give,
+    [MENU_GIVE_2]     = gKBoxMenu_Give,
+    [MENU_SWITCH]     = gKBoxMenu_Switch,
+    [MENU_BAG]        = gKBoxMenu_Bag,
+    [MENU_INFO]       = gKBoxMenu_Info,
+    [MENU_SCENERY_1]  = gKBoxMenu_Scenery1,
+    [MENU_SCENERY_2]  = gKBoxMenu_Scenery2,
+    [MENU_SCENERY_3]  = gKBoxMenu_Scenery3,
+    [MENU_ETCETERA]   = gKBoxMenu_Etcetera,
+    [MENU_FRIENDS]    = gKBoxMenu_Friends,
+    [MENU_FOREST]     = gKBoxMenu_Forest,
+    [MENU_CITY]       = gKBoxMenu_City,
+    [MENU_DESERT]     = gKBoxMenu_Desert,
+    [MENU_SAVANNA]    = gKBoxMenu_Savanna,
+    [MENU_CRAG]       = gKBoxMenu_Crag,
+    [MENU_VOLCANO]    = gKBoxMenu_Volcano,
+    [MENU_SNOW]       = gKBoxMenu_Snow,
+    [MENU_CAVE]       = gKBoxMenu_Cave,
+    [MENU_BEACH]      = gKBoxMenu_Beach,
+    [MENU_SEAFLOOR]   = gKBoxMenu_Seafloor,
+    [MENU_RIVER]      = gKBoxMenu_River,
+    [MENU_SKY]        = gKBoxMenu_Sky,
+    [MENU_POLKADOT]   = gKBoxMenu_Polkadot,
+    [MENU_POKECENTER] = gKBoxMenu_Pokecenter,
+    [MENU_MACHINE]    = gKBoxMenu_Machine,
+    [MENU_SIMPLE]     = gKBoxMenu_Simple,
+    [MENU_SELECT]     = gKBoxMenu_Select,
 };
 
 static void SetMenuText(u8 textId)
@@ -8174,18 +8257,16 @@ static s8 GetMenuItemTextId(u8 menuIdx)
         return sStorage->menuItems[menuIdx].textId;
 }
 
+// Kuronia: Black 2 and White 2's menu, over the dimmed boxes
 static void AddMenu(void)
 {
-    sStorage->menuWindow.width = sStorage->menuWidth + 2;
-    sStorage->menuWindow.height = 2 * sStorage->menuItemsCount;
-    sStorage->menuWindow.tilemapLeft = 29 - sStorage->menuWindow.width;
-    sStorage->menuWindow.tilemapTop = 15 - sStorage->menuWindow.height;
-    sStorage->menuWindowId = AddWindow(&sStorage->menuWindow);
-    ClearWindowTilemap(sStorage->menuWindowId);
-    DrawStdFrameWithCustomTileAndPalette(sStorage->menuWindowId, FALSE, 11, 14);
-    PrintMenuTable(sStorage->menuWindowId, sStorage->menuItemsCount, (void *)sStorage->menuItems);
-    InitMenuInUpperLeftCornerNormal(sStorage->menuWindowId, sStorage->menuItemsCount, 0);
-    ScheduleBgCopyTilemapToVram(0);
+    const u8 *texts[ARRAY_COUNT(sStorage->menuItems)];
+    u32 i;
+
+    for (i = 0; i < sStorage->menuItemsCount; i++)
+        texts[i] = sStorage->menuItems[i].text;
+    sStorage->menuWindowId = KuroniaButtonMenu(0, 15, K_MENU_TILES, texts, NULL, sStorage->menuItemsCount, TRUE);
+    KuroniaDim(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ, 0, 144);
 }
 
 // Called after AddMenu to determine whether or not the handler callback should
@@ -8198,36 +8279,12 @@ static bool8 IsMenuLoading(void)
 
 static s16 HandleMenuInput(void)
 {
-    s32 input = MENU_NOTHING_CHOSEN;
+    s32 input = Menu_ProcessInput();
 
-    do
-    {
-        if (JOY_NEW(A_BUTTON))
-        {
-            input = Menu_GetCursorPos();
-            break;
-        }
-        else if (JOY_NEW(B_BUTTON))
-        {
-            PlaySE(SE_SELECT);
-            input = MENU_B_PRESSED;
-        }
-
-        if (JOY_NEW(DPAD_UP))
-        {
-            PlaySE(SE_SELECT);
-            Menu_MoveCursor(-1);
-        }
-        else if (JOY_NEW(DPAD_DOWN))
-        {
-            PlaySE(SE_SELECT);
-            Menu_MoveCursor(1);
-        }
-    } while (0);
-
+    if (input == MENU_B_PRESSED)
+        PlaySE(SE_SELECT);
     if (input != MENU_NOTHING_CHOSEN)
         RemoveMenu();
-
     if (input >= 0)
         input = sStorage->menuItems[input].textId;
 
@@ -8236,6 +8293,7 @@ static s16 HandleMenuInput(void)
 
 static void RemoveMenu(void)
 {
+    KuroniaDim_Off();
     ClearStdWindowAndFrameToTransparent(sStorage->menuWindowId, TRUE);
     RemoveWindow(sStorage->menuWindowId);
 }

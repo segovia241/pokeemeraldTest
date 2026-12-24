@@ -14,6 +14,7 @@
 #include "battle_stat_change.h"
 #include "battle_move_resolution.h"
 #include "item.h"
+#include "kuronia_gfx.h"
 #include "item_menu.h"
 #include "util.h"
 #include "pokemon.h"
@@ -33,6 +34,7 @@
 #include "bg.h"
 #include "safari_zone.h"
 #include "string_util.h"
+#include "strings.h"
 #include "pokemon_icon.h"
 #include "caps.h"
 #include "m4a.h"
@@ -6160,11 +6162,23 @@ static void Cmd_displaydexinfo(void)
     }
 }
 
+// Kuronia: Black 2 and White 2's buttons (kuronia_gfx.h). These places of the battle's text palette are not used by any text here.
+enum { BTN_FILL = 1, BTN_EDGE, BTN_FILL_ON, BTN_GLOW, BTN_WHITE = 13, BTN_DARK = 15 };
+
+static void Task_YesNoButtonsPulse(u8 taskId)
+{
+    KuroniaButtons_Colors(5, BTN_FILL, BTN_EDGE, BTN_FILL_ON, BTN_GLOW, gTasks[taskId].data[0]++);
+}
+
 void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
 {
+    static const u8 sYesNoBox[] = {YESNOBOX_X_Y};
     s32 destY, destX, bgId;
     u16 var = 0;
+    bool32 isYesNo = (xStart == sYesNoBox[0] && yStart == sYesNoBox[1] && xEnd == sYesNoBox[2] && yEnd == sYesNoBox[3]);    // Kuronia: on buttons, without a box
 
+    if (isYesNo && (flags & WINDOW_CLEAR) && FuncIsActiveTask(Task_YesNoButtonsPulse))
+        DestroyTask(FindTaskIdByFunc(Task_YesNoButtonsPulse));
     for (destY = yStart; destY <= yEnd; destY++)
     {
         for (destX = xStart; destX <= xEnd; destX++)
@@ -6197,7 +6211,7 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
                     var = 0x1026;
             }
 
-            if (flags & WINDOW_CLEAR)
+            if ((flags & WINDOW_CLEAR) || isYesNo)
                 var = 0;
 
             bgId = (flags & WINDOW_BG1) ? 1 : 0;
@@ -6208,22 +6222,27 @@ void HandleBattleWindow(u8 xStart, u8 yStart, u8 xEnd, u8 yEnd, u8 flags)
 
 void BattleCreateYesNoCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 1;
-    src[1] = 2;
+    static const u8 sColors[] = {TEXT_COLOR_TRANSPARENT, BTN_WHITE, BTN_DARK};
+    u32 i;
 
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    if (!FuncIsActiveTask(Task_YesNoButtonsPulse))
+        CreateTask(Task_YesNoButtonsPulse, 0);
+    gTasks[FindTaskIdByFunc(Task_YesNoButtonsPulse)].data[0] = 0;
+    KuroniaButtons_Colors(5, BTN_FILL, BTN_EDGE, BTN_FILL_ON, BTN_GLOW, 0);
+    FillWindowPixelBuffer(B_WIN_YESNO, PIXEL_FILL(0));
+    for (i = 0; i < 2; i++)
+    {
+        bool32 on = (i == cursorPosition);
+
+        KuroniaButton(B_WIN_YESNO, 0, i * 16, 40, 16, on ? BTN_GLOW : BTN_DARK, on ? BTN_WHITE : BTN_EDGE, on ? BTN_FILL_ON : BTN_FILL);
+        AddTextPrinterParameterized3(B_WIN_YESNO, FONT_NORMAL, 8, i * 16 + 1, sColors, TEXT_SKIP_DRAW, i == 0 ? gText_Yes : gText_No);
+    }
+    CopyWindowToVram(B_WIN_YESNO, COPYWIN_FULL);
 }
 
 void BattleDestroyYesNoCursorAt(u8 cursorPosition)
 {
-    u16 src[2];
-    src[0] = 0x1016;
-    src[1] = 0x1016;
-
-    CopyToBgTilemapBufferRect_ChangePalette(0, src, 0x19, 9 + (2 * cursorPosition), 1, 2, 0x11);
-    CopyBgTilemapBufferToVram(0);
+    // Kuronia: the two are drawn anew together
 }
 
 static void Cmd_trygivecaughtmonnick(void)

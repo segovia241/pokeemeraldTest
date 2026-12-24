@@ -1154,7 +1154,8 @@ int DisplayTextAndGetWidth(const u8 *str, int prevWidth)
 
 int ConvertPixelWidthToTileWidth(int width)
 {
-    return (((width + 9) / 8) + 1) > MAX_MULTICHOICE_WIDTH ? MAX_MULTICHOICE_WIDTH : (((width + 9) / 8) + 1);
+    // Kuronia: the words stand on buttons with pointed ends (kuronia_gfx.h): 8 pixels at each side
+    return min((width + 16 + 7) / 8, MAX_MULTICHOICE_WIDTH);
 }
 
 int ScriptMenu_AdjustLeftCoordFromWidth(int left, int width)

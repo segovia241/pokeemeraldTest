@@ -3,7 +3,7 @@ import numpy as np,pickle,json,os,re,struct,subprocess,sys
 sys.path[:0]=['/tmp/rz']
 from pals import *; from PIL import Image
 R='/home/claude/pokeemeraldTest/'; J=lambda *p:os.path.join(R,*p); BASE=sys.argv[1] if len(sys.argv)>1 else 'HEAD'
-subprocess.run(['git','checkout','-q',BASE,'--','data','src','include','graphics','tools/kuronia/eventos'],cwd=R,check=True)
+subprocess.run(['git','restore','-q','--worktree','--source='+BASE,'--','data','src','include','graphics','tools/kuronia/eventos'],cwd=R,check=True)
 def sub(p,a,b,n=1):
     s=open(J(p)).read(); assert s.count(a)==n,(p,s.count(a),a[:90]); open(J(p),'w').write(s.replace(a,b))
 dump=lambda p,j:open(J(p),'w').write(json.dumps(j,indent=2,ensure_ascii=False)+'\n')

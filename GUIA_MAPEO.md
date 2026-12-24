@@ -384,3 +384,41 @@ guion `tools/kuronia/valle/frozen_lake_sketch_1.py`. Las reglas de la sección 1
 | Agua y hielo | 18 % | 16 % | 15 % |
 | Hierba alta | 6 % | 8 % | 6 % |
 | Charco más grande | 16 | 12 | 21 (la que cruza el salto del sur) |
+
+## 18. Tres mapas ajenos estudiados (24 dic 2026)
+
+Solo se miraron en su página para aprender; no hay copia ni piezas suyas en el repositorio. Aplicado en `previews/mapa/lago_helado_boceto_2.png`
+(`tools/kuronia/valle/frozen_lake_sketch_2.py`).
+
+**«Keltios Map - Lake of Time», de Anarlaurendil** (https://www.deviantart.com/anarlaurendil/art/Keltios-Map-Lake-of-Time-827168188)
+- La montaña son **curvas de nivel**: anillos uno dentro de otro, más apretados hacia la cima. Dos o tres paredes juntas, con 1-3 casillas entre ellas,
+  hacen «ladera»; separadas, hacen «terrazas» por las que se camina. Hay que decidir cuál es cuál.
+- La pared baja en **diagonal cerrada**: avanza 1 columna cada 1-2 filas durante 6-10 pasos. Solo se endereza donde hay una escalera.
+- **La vegetación cuenta la altura:** bosque verde abajo, tierra con pinos en medio, una fila de árboles a medio nevar en el límite y nieve casi vacía arriba.
+- El bosque va en **racimos de una especie** que siguen la pared, con algún árbol fino suelto entre uno y otro.
+- El agua tiene recorrido completo: sale de una cueva, cae, se remansa, vuelve a caer y llega al lago.
+- Un claro redondo y ordenado (las piedras en círculo) destaca porque todo lo demás es irregular.
+
+**«Winter Retreat», de PeekyChew** (https://www.deviantart.com/peekychew/art/Winter-Retreat-828357008)
+- La nieve **aumenta poco a poco** hacia el centro alto; no hay una línea donde empieza el invierno.
+- Un hito cálido (la cabaña con humo, las pozas) en medio del frío.
+- Una crítica que le dejaron: la hierba se puede bordear. Es lo mismo que aquí se comprueba con los saltos.
+
+**«Frost», de SimplyPixelizing** (https://www.deviantart.com/simplypixelizing/art/Frost-December-2016-Winter-Map-653126761)
+- Mapa pequeño lleno de vida: gente, Pokémon y flores de color en cada esquina. A nuestros dos bocetos les falta esa vida.
+
+**De los tutoriales** (daily.pokecommunity.com «Mapping Routes», eeveeexpo.com/resources/675)
+- Un solo estilo de árboles por mapa: en filas o natural, no mezclados. El ancho del paso, parejo.
+- Lo construido, solo donde alguien lo habría puesto. El espacio vacío se acepta sobre la roca, no en el suelo por el que se camina.
+
+**Aplicado al lago (boceto 1 → 2)**
+- Paredes en diagonal cerrada. Se dibujan cambiando el borde 1 columna cada 2 filas en la máscara de altura.
+- Nieve por altura: el guion elige el árbol según nivel y fila. Un reparto a cuadros de verde y blanco se ve artificial; mejor 1 verde de cada 7.
+- Tierra redondeada: la forma sale de desenfocar las casillas y cortar. Cada tile depende solo de sus ocho vecinos, así que sigue siendo un autotile.
+
+| | Referencia | Boceto 1 | Boceto 2 |
+|---|---|---|---|
+| Árboles | 37 % | 30 % | 34 % |
+| Charco más grande | 16 | 21 | 12 |
+
+**Pendiente:** 3 puntos de bosque, vida (gente y Pokémon) y el hielo, que aún tiene bordes rectos.

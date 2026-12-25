@@ -19,9 +19,11 @@ def hoja(n, L, cols=2):
     F = ImageFont.load_default(20); o = Image.new('RGB', (cols * 728 - 8, -(-len(L) // cols) * 520), '#14161c'); d = ImageDraw.Draw(o)
     for i, (t, im) in enumerate(L): x, y = i % cols * 728, i // cols * 520; d.text((x + 8, y + 8), t, font=F, fill='#7fe3b0'); o.paste(im.resize((720, 480), 0), (x, y + 38))
     o.save(f'{RAIZ}/previews/menu/{n}_real.png'); print(n, len(L), 'fotos')
+def abre(m, x, y, d='U', idioma=2, plata=90000): pon(m, x, y, idioma); dinero(plata); G.run(4, K[d]); G.run(20); [toca('A', 60) for _ in range(3)]; G.run(90)
+CENTRO = 'OldaleTown_PokemonCenter_1F', 13, 4      # the clerk stands inside since 24 Dec 2026
 def tienda():
-    pon('OldaleTown_Mart', 1, 4); L = []; dinero(3000); f = lambda t: L.append((t, G.foto()))
-    G.run(4, K['U']); G.run(20); toca('A', 60); [toca('A', 60) for _ in range(2)]; G.run(60); f('menu sobre el mapa'); toca('A', 120); f('lista'); toca('D'); f('siguiente'); a = dinero(); toca('A'); [toca('U', 10) for _ in range(4)]; f('cuantos'); toca('A'); f('confirmar'); toca('A', 40); f('comprado'); print('dinero', a, '->', dinero()); toca('A'); f('de vuelta'); dinero(50); toca('A'); f('sin dinero'); toca('B'); toca('D', 14); toca('D', 14); toca('D', 14); toca('D', 14); toca('D', 14); toca('D', 14); f('final'); toca('B', 200); f('al salir'); hoja('tienda', L)
+    L = []; f = lambda t: L.append((t, G.foto())); abre(*CENTRO, plata=3000); f('menu sobre el mapa'); toca('A', 120); f('al abrir'); toca('R'); f('siguiente'); a = dinero(); toca('A'); [toca('U', 10) for _ in range(4)]; f('cuantos'); toca('A'); f('confirmar'); toca('A', 40); f('comprado'); print('dinero', a, '->', dinero()); toca('A'); f('de vuelta')
+    toca('A'); toca('B'); toca('R'); toca('R'); toca('R'); toca('R'); toca('U'); toca('D'); f('final'); toca('B', 200); f('al salir'); hoja('tienda', L)
 def inicial():
     pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); llama('CB2_ChooseStarter'); f('al abrir'); toca('L', 3); f('a mitad del cambio'); G.run(20); f('izquierda'); toca('R'); toca('R'); f('derecha'); toca('A', 40); f('confirmar'); toca('B'); f('cancelado'); toca('L'); toca('A', 40); f('confirmar en el centro'); toca('A', 120); print('elegido', G.e.emu_r16(NM['gSpecialVar_Result'])); f('vuelve al mapa'); hoja('inicial', L)
 def reloj():
@@ -29,11 +31,13 @@ def reloj():
 def tienda_mas():
     """what the first sheet does not reach: the gift, a long list with TMs, decorations, the English"""
     L = []; f = lambda t: L.append((t, G.foto()))
-    def abre(m, x, y, d='U', idioma=2): pon(m, x, y, idioma); dinero(90000); G.run(4, K[d]); G.run(20); [toca('A', 60) for _ in range(3)]; G.run(90); toca('A', 120)
-    abre('OldaleTown_Mart', 1, 4); toca('A'); toca('R', 10); toca('A'); f('11 Poke Balls'); toca('A', 40); toca('A'); f('regalo'); toca('A'); f('despues')
-    abre('LilycoveCity_DepartmentStore_4F', *TIENDAS['mt']); f('lista de MT'); [toca('D', 8) for _ in range(3)]; f('una MT'); toca('A', 30); f('MT: cuantas')
-    abre('LilycoveCity_DepartmentStore_5F', *TIENDAS['decoracion']); f('decoracion'); [toca('D', 8) for _ in range(9)]; f('decoracion, mas abajo'); toca('A', 30); f('confirmar'); toca('A', 40); f('comprada')
-    abre('OldaleTown_Mart', 1, 4, idioma=1); toca('A'); f('en ingles'); hoja('tienda_mas', L)
+    abre(*CENTRO); toca('A', 120); toca('A'); toca('R', 10); toca('A'); f('11 Poke Balls'); toca('A', 40); toca('A'); f('regalo'); toca('A'); f('despues')
+    abre(*GRANDES['Malvalona']); toca('A', 120); f('Malvalona'); [toca('D', 12) for _ in range(3)]; f('Malvalona, abajo'); toca('R'); toca('U'); toca('U'); toca('U'); f('Malvalona, arriba otra vez')
+    abre(*GRANDES['Ferrica'], plata=650); toca('A', 120); toca('R'); toca('R'); toca('A'); f('sin dinero'); toca('A'); toca('L'); toca('L'); toca('D'); f('Ferrica, la cuerda'); toca('A'); toca('A', 40); f('conseguida'); toca('A'); toca('A'); f('agotada')
+    abre('LilycoveCity_DepartmentStore_4F', *TIENDAS['mt']); toca('A', 120); f('lista de MT'); toca('R'); f('una MT'); toca('A', 30); f('MT: cuantas')
+    abre('LilycoveCity_DepartmentStore_5F', *TIENDAS['decoracion']); toca('A', 120); f('decoracion'); [toca('D', 8) for _ in range(9)]; f('decoracion, mas abajo'); toca('A', 30); f('confirmar'); toca('A', 40); f('comprada')
+    abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
+GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
 if __name__ == '__main__':
     G = Juego()

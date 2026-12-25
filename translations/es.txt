@@ -2400,3 +2400,11 @@ Geco Bosque
 Polluelo
 [gKStarterText_Category3]
 Pez Lodo
+
+# --- Tienda: las baldas
+[gKShopText_Left]
+Te queda
+[gKShopText_Free]
+Gratis
+[gKShopText_BuyIt]
+¿Lo compras?

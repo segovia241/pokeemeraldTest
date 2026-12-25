@@ -85,11 +85,12 @@ def shop(G, k, cash=3000, have=0, top=0, sold=(), foot=None, left=None, col=W, a
 def lit(im, G, k, top, one):
     """The shelves go dark and the thing being bought stays lit."""
     o = np.array(dim(im, 28, 104)); r, c_ = (0, k) if one else ((k // 5) - top, k % 5); w = len(G) <= 10; x = 7 + w + c_ * (44 + w); y0, y1 = (45, 103) if one else (28 + r * 38, 66 + r * 38); a = np.array(im); o[y0:y1, x + 4:x + 40] = a[y0:y1, x + 4:x + 40]; return Image.fromarray(o)
-ALL = [a for a in re.findall(r'ITEM_\w+', ' '.join(re.findall(r'\.2byte (ITEM_\w+)', ' '.join(open(f).read() for f in glob.glob('data/maps/*/scripts.inc'))))) if a in DEX and DEX[a][1]]
-over = {a: len(wrap(DEX[a][1], 216)) for a in ALL if len(wrap(DEX[a][1], 216)) > 2}; print(len(set(ALL)), 'items sold; more than two lines:', over)
-print('widest name', max((m.width(DEX[a][0], 'normal'), DEX[a][0]) for a in ALL))
-A = shop(SMALL, 1, have=3)
-Q = shop(BIG, 3, have=2, cash=5200, foot=(5,), left='¿Cuántas?', asking=True)
-Y = shop(BIG, 3, have=2, cash=5200, foot=(5,), left='¿Lo compras?', asking=True, sure=True)
-sheet('tienda_estanteria', [('1. Hasta cinco cosas: una balda con toldo', A), ('2. Hasta diez: dos baldas', shop(BIG[:10], 3, have=2, cash=5200)), ('3. Más de diez: baja de balda en balda', shop(BIG, 11, have=0, top=1, cash=5200)), ('4. Cuántas: lo demás se apaga', Q), ('5. Confirmar', Y), ('6. Comprado', shop(BIG, 3, have=7, cash=1700, left='¡Muchas gracias!')), ('7. Sin dinero: el precio en rojo', shop(BIG, 1, have=0, cash=350, left='No tienes suficiente dinero.', col=(255, 150, 150))), ('8. Máquinas, y una agotada', shop(TMS, 1, have=1, cash=9000, sold=(TMS[1][0],), left='Ese objeto está agotado.', col=(255, 150, 150)))])
-if MISSING: print(MISSING)
+if __name__ == '__main__':
+    ALL = [a for a in re.findall(r'ITEM_\w+', ' '.join(re.findall(r'\.2byte (ITEM_\w+)', ' '.join(open(f).read() for f in glob.glob('data/maps/*/scripts.inc'))))) if a in DEX and DEX[a][1]]
+    over = {a: len(wrap(DEX[a][1], 216)) for a in ALL if len(wrap(DEX[a][1], 216)) > 2}; print(len(set(ALL)), 'items sold; more than two lines:', over)
+    print('widest name', max((m.width(DEX[a][0], 'normal'), DEX[a][0]) for a in ALL))
+    A = shop(SMALL, 1, have=3)
+    Q = shop(BIG, 3, have=2, cash=5200, foot=(5,), left='¿Cuántas?', asking=True)
+    Y = shop(BIG, 3, have=2, cash=5200, foot=(5,), left='¿Lo compras?', asking=True, sure=True)
+    sheet('tienda_estanteria', [('1. Hasta cinco cosas: una balda con toldo', A), ('2. Hasta diez: dos baldas', shop(BIG[:10], 3, have=2, cash=5200)), ('3. Más de diez: baja de balda en balda', shop(BIG, 11, have=0, top=1, cash=5200)), ('4. Cuántas: lo demás se apaga', Q), ('5. Confirmar', Y), ('6. Comprado', shop(BIG, 3, have=7, cash=1700, left='¡Muchas gracias!')), ('7. Sin dinero: el precio en rojo', shop(BIG, 1, have=0, cash=350, left='No tienes suficiente dinero.', col=(255, 150, 150))), ('8. Máquinas, y una agotada', shop(TMS, 1, have=1, cash=9000, sold=(TMS[1][0],), left='Ese objeto está agotado.', col=(255, 150, 150)))])
+    if MISSING: print(MISSING)

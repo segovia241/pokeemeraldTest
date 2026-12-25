@@ -810,6 +810,9 @@ KTr_es_Start:
 	.4byte gKStarterText_Category1, KTr_es_802
 	.4byte gKStarterText_Category2, KTr_es_803
 	.4byte gKStarterText_Category3, KTr_es_804
+	.4byte gKShopText_Left, KTr_es_805
+	.4byte gKShopText_Free, KTr_es_806
+	.4byte gKShopText_BuyIt, KTr_es_807
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2427,4 +2430,10 @@ KTr_es_803: @ gKStarterText_Category2
 	.string "Polluelo$"
 KTr_es_804: @ gKStarterText_Category3
 	.string "Pez Lodo$"
+KTr_es_805: @ gKShopText_Left
+	.string "Te queda$"
+KTr_es_806: @ gKShopText_Free
+	.string "Gratis$"
+KTr_es_807: @ gKShopText_BuyIt
+	.string "¿Lo compras?$"
 

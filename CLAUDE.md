@@ -181,7 +181,7 @@ con `git add -f`.
 | Elección de género | hecho | `kuronia_gender.c`, `tools/kuronia/gender_screen.py` |
 | Cajas del PC | **en pausa, sin diseño aprobado** | ver abajo |
 | Cuadros de diálogo | hecho en el mapa; revisar otras pantallas | `tools/kuronia/dialog_box.py`, `menu.c`, `text_window.c` |
-| Tienda (comprar, también decoración) | hecho | `kuronia_shop.c`; el menú sobre el mapa sigue en `shop.c` |
+| Tienda (comprar) | hecho: estantería, cinco cosas por balda; hasta cinco, una balda con toldo. Las decoraciones siguen en lista | `kuronia_shop.c`, `tools/kuronia/shop_screen.py`, boceto `shop_shelf_mock.py`; el menú sobre el mapa sigue en `shop.c` |
 | Elección del inicial | hecho | `kuronia_starter.c`, `tools/kuronia/starter_screen.py` |
 | Reloj de pared (ponerlo y verlo) | hecho | `kuronia_clock.c`, `tools/kuronia/clock_screen.py` |
 | Todas las demás (30 hojas) | **boceto; a Noom le gustan y quedan guardadas para revisarlas luego.** Primero, las de la historia: orden en `docs/inventario_ui.md` | lista completa por archivo en `docs/inventario_ui.md`; `tools/title_mock/ui_mocks.py` y `ui_mocks2.py` |

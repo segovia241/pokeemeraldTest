@@ -77,9 +77,10 @@ class Mundo(Mapa):
         W,H=s.W,s.H; Y_,X_=np.mgrid[0:H,0:W]; PL=s.playa; WA=s.WA=~s.tierra&~PL
         for y in range(H):
             for x in range(W): s.p(T(89,51),x,y)
-        if s.fondo is not None: s.nivel(s.fondo,False,0,119,lambda x,y:92)
-        if WA.any(): s.nivel(nd.binary_dilation(s.tierra|PL,np.ones((3,3)),2 if PL.any() else 1)|s.llano,False,0,119,lambda x,y:88)
+        if s.fondo is not None and not s.MAR: s.nivel(s.fondo,False,0,119,lambda x,y:92)
+        if WA.any() and (not s.MAR or s.llano.any()): s.nivel((s.llano|nd.binary_dilation(s.tierra&nd.binary_dilation(s.llano,np.ones((3,3)),2),np.ones((3,3)))) if s.MAR else nd.binary_dilation(s.tierra|PL,np.ones((3,3)),2 if PL.any() else 1)|s.llano,False,0,119,lambda x,y:88)
         if PL.any(): s.arena()
+        if s.MAR=='claro': s.bajo()
         cerca=nd.binary_dilation(WA,np.ones((3,3)))&~nd.binary_dilation(PL,np.ones((3,3))); tip={}; s.orilla=set()
         for k,M in enumerate([s.tierra,*s.alturas]):
             tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
@@ -159,6 +160,12 @@ class Mundo(Mapa):
                 n+=pon(x,y,L[int(r.integers(len(L)))])
                 if n>=n_*k_: break
         s.base=s.im.copy(); s.hojas=[(pie,i,np.array(b),x,y) for pie,i,b,x,y in s.sp]; s.pinta(); return s
+    MAR=None                                                             # None: the drowned step; 'liso': one blue; 'claro': lighter water by the shore
+    def bajo(s):
+        """clear shallow water along the beach, with a soft wavy edge"""
+        g=np.array(s.im); H,W=g.shape[:2]; d=nd.distance_transform_edt(~np.kron(s.playa,np.ones((16,16),bool))); yy,xx=np.mgrid[0:H,0:W]
+        q=d+2.2*np.sin(xx*np.pi/8)+2.2*np.sin(yy*np.pi/8+1); m=((q<27)|((q<32)&((xx+yy)%2==0)&(yy%2==0)))&np.isin(g[...,:3].astype(int)@(65536,256,1),np.unique(np.array(T(89,51))[...,:3].astype(int).reshape(-1,3)@(65536,256,1))); a=g[...,:3].astype(float)
+        c=a*.62+np.array((132,218,214))*.38; g[m,:3]=c[m].astype(np.uint8); s.im=Image.fromarray(g)
     def arena(s):
         """the beach: sand under the foot of the cliffs too, and a darker wet band along the water"""
         S=s.playa|(s.tierra&nd.binary_dilation(s.playa,np.ones((3,3)),2)); s.anillo(S,lambda x,y:T(73,51),72,50,75,50,False)

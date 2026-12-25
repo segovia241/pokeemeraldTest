@@ -11,7 +11,7 @@ rehecha o bocetada · *no se usa* = está en el código, pero el juego no llega 
 Noom (24 dic 2026): los bocetos le gustan y se guardan para revisarlos luego; antes van las que más se usan y hacen avanzar la historia.
 
 1. Hechas: `reloj`, `inicial`, `tienda` (comprar).
-   La tienda se vuelve a proponer: seis alternativas en `tienda_opciones_boceto.png` (`tools/title_mock/shop_mock.py`), a la espera de que Noom elija número. La primera es la de Tessera.
+   La tienda se rehace: de las seis de `tienda_opciones_boceto.png` Noom eligió la 3, la estantería. Pulida en `tienda_estanteria_boceto.png` (`tools/title_mock/shop_shelf_mock.py`), a la espera de su visto bueno para pasarla a la ROM.
 2. Siguen: `evolucion`, `pokedex` (lista, ficha y registro nuevo), `mapa` y Volar, `cartel_zona` (falta que elija número),
    `cajas_inclinadas` (falta que elija forma), `ventanas_mapa` (dinero), `combate_mas` (subir de nivel), `ficha`, `hall_fama`.
 3. Después, el resto.

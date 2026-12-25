@@ -1850,9 +1850,9 @@ KTr_es_514: @ OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex
 KTr_es_515: @ OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat
 	.string "¡Los CENTROS POKéMON son geniales!\pPuedes venir cuanto quieras y todo es\ngratis. ¡No hay de qué preocuparse!$"
 KTr_es_516: @ OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable
-	.string "Hace poco abrieron el CLUB INALÁMBRICO\nPOKéMON en el piso de arriba.\pPero dicen que aún lo están ajustando.$"
+	.string "¡Ahora el CENTRO tiene tienda!\pPero dicen que de momento no les\nquedan POKé BALLS.$"
 KTr_es_517: @ OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub
-	.string "Hace poco abrieron el CLUB INALÁMBRICO\nPOKéMON en el piso de arriba.\pYo ya intercambié POKéMON allí.$"
+	.string "¡Ahora el CENTRO tiene tienda!\pCuras a tus POKéMON y compras POKé\nBALLS en la misma visita.$"
 KTr_es_518: @ OldaleTown_Mart_Text_PokeBallsAreSoldOut
 	.string "El dependiente dice que no queda\nninguna. No puedo comprar POKé BALLS.$"
 KTr_es_519: @ OldaleTown_Mart_Text_ImGoingToBuyPokeBalls

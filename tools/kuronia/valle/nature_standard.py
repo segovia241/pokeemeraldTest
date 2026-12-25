@@ -85,6 +85,7 @@ class Mundo(Mapa):
             tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
             if k==0: s.orilla={q for q,t in tip.items() if t in('lado','canto')}      # the thin rim of the water can be stepped on: one lands there
             else: s.orilla-={(x,y) for x,y in s.orilla if M[y,x]}
+        if PL.any(): cp=nd.binary_dilation(PL,np.ones((3,3))); s.orilla={(x,y) for x,y in s.orilla if not cp[y,x]}      # a cliff over the sand is not a step
         s.orilla-=s.firme                                                # rims one cannot step on, where the grass must be crossed
         TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); seco=nd.binary_erosion(PL|s.tierra,np.ones((3,3)),border_value=1); TI[PL&(TI=='agua')&seco]='suelo'; TI[PL&(TI=='agua')]='orilla'; s.libre=TI=='suelo'; s.ARENA=PL&s.libre; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
         for x,y,w in s.escaleras:                                        # steps: x,y the top left corner, w cells wide, three rows

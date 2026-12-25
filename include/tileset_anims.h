@@ -12,6 +12,8 @@ void InitTilesetAnim_KuroniaOldale(void);
 void InitTilesetAnim_KuroniaLittleroot(void);
 void InitTilesetAnim_KuroniaRoute101(void);
 void InitTilesetAnim_KuroniaRoute102(void);
+void InitTilesetAnim_KuroniaRoute104Lake(void);
+void InitTilesetAnim_KuroniaRoute104Beach(void);
 void InitTilesetAnim_KuroniaPetalburg(void);
 void InitTilesetAnim_KuroniaRoute103(void);
 void InitTilesetAnim_Petalburg(void);

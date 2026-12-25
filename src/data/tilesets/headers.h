@@ -1927,6 +1927,50 @@ const struct Tileset gTileset_KuroniaRoute102Secondary =
     .callback = NULL,
 };
 
+const struct Tileset gTileset_KuroniaRoute104Lake =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaRoute104Lake,
+    .palettes = gTilesetPalettes_KuroniaRoute104Lake,
+    .metatiles = gMetatiles_KuroniaRoute104Lake,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute104Lake,
+    .callback = InitTilesetAnim_KuroniaRoute104Lake,
+};
+
+const struct Tileset gTileset_KuroniaRoute104LakeSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaRoute104LakeSecondary,
+    .palettes = gTilesetPalettes_KuroniaRoute104LakeSecondary,
+    .metatiles = gMetatiles_KuroniaRoute104LakeSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute104LakeSecondary,
+    .callback = NULL,
+};
+
+const struct Tileset gTileset_KuroniaRoute104Beach =
+{
+    .isCompressed = TRUE,
+    .isSecondary = FALSE,
+    .tiles = gTilesetTiles_KuroniaRoute104Beach,
+    .palettes = gTilesetPalettes_KuroniaRoute104Beach,
+    .metatiles = gMetatiles_KuroniaRoute104Beach,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute104Beach,
+    .callback = InitTilesetAnim_KuroniaRoute104Beach,
+};
+
+const struct Tileset gTileset_KuroniaRoute104BeachSecondary =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_KuroniaRoute104BeachSecondary,
+    .palettes = gTilesetPalettes_KuroniaRoute104BeachSecondary,
+    .metatiles = gMetatiles_KuroniaRoute104BeachSecondary,
+    .metatileAttributes = gMetatileAttributes_KuroniaRoute104BeachSecondary,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_KuroniaPetalburg =
 {
     .isCompressed = TRUE,

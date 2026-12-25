@@ -54,3 +54,11 @@ El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`rut
 
 - `escribe2.py` devuelve al commit de partida **solo** los archivos de `map_files.txt`; antes devolvía carpetas enteras y borraba el trabajo del otro agente. Un mapa nuevo añade ahí los archivos que escriba.
 - Tras `todo.sh`, `git status` no debe mostrar nada fuera de la zona de mapas de `COORDINACION.md`.
+
+## Ruta 104 (24 dic 2026)
+
+- `r104.sh` (boceto → `route104_rom.py` → `compile_route104.py`) y después `todo.sh`, que llama a `write_route104.py` tras Petalia. Capturas: `captures_route104.py`.
+- **Un mapa, dos layouts**, cada uno con sus tilesets: no cabía en 1008 tiles. `ChooseMapLayoutPart()` (`src/overworld.c`) elige el del norte por encima de la fila 42. Las mitades solo se unen por el bosque, así que el cambio nunca se ve.
+- La Ruta 105 sigue unida por mar y es de Emerald: el tileset del sur guarda en los números de metatile que ella usa nuestros dibujos, y nuestras filas 80 en adelante van del 907 en adelante, añadidos también al tileset de Azuliza. El color del mar cambia al cruzar.
+- Férrica creció de 60 a 68 filas (las de la Ruta 104 antigua) y pasa con fundido: (14-17,60) ↔ (14-17,6).
+- Las bayas eligen paleta por posición en `sObjectEventSpritePalettes`: al poner gente nueva delante salían con colores ajenos. Ahora se busca la primera por su etiqueta.

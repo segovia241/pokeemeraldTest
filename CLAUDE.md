@@ -193,6 +193,7 @@ con `git add -f`.
 | Ruta 102 | en la ROM, unida sin corte a Pueblo Escaso y con fundido a Petalia; la lección de Blasco se da dentro de Petalia | `tools/kuronia/tilesets/ruta102_write.py` |
 | Arranque y ajustes de partida | sin la pantalla PRET × RHH (`EXPANSION_INTRO`), se corre desde el inicio sin zapatillas (`field_player_avatar.c`), texto rápido por defecto (`new_game.c`) | `src/` |
 | Ciudad Petalia | en la ROM, unida sin corte a la Ruta 102 y con fundido a la 104 | `tools/kuronia/valle/world/` |
+| Ruta 104 | en la ROM: un mapa con dos layouts (lago y playa) que `ChooseMapLayoutPart()` elige según la fila; fundido con Férrica, Petalia y el bosque, por mar unida a la 105 | `tools/kuronia/valle/world/` |
 | Movimientos, habilidades y objetos | nombres y textos en español, `translations/dex_es.tsv` (tablas de PokeAPI); quien muestra una descripción la parte con `KuroniaFitText()` | `kuronia_dex.c`, `tools/kuronia/dex_es.py` |
 | Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |
 

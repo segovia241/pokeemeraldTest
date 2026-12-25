@@ -11,6 +11,7 @@
 #include "data/remaster_doors.h"
 #include "data/oldale_doors.h"
 #include "data/littleroot_doors.h"
+#include "data/route104_doors.h"
 #include "data/petalburg_doors.h"
 
 #define DOOR_SOUND_NORMAL  0
@@ -427,6 +428,22 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_KPetalburgHouse2,
         .palettes = sDoorAnimPalettes_KPetalburgHouse2
+    },
+    {
+        .metatileNum = METATILE_KuroniaRoute104_Door_Briney,
+        .tileset = &gTileset_KuroniaRoute104Beach,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KRoute104Briney,
+        .palettes = sDoorAnimPalettes_KRoute104Briney
+    },
+    {
+        .metatileNum = METATILE_KuroniaRoute104_Door_FlowerShop,
+        .tileset = &gTileset_KuroniaRoute104Lake,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KRoute104FlowerShop,
+        .palettes = sDoorAnimPalettes_KRoute104FlowerShop
     },
     {
         .metatileNum = METATILE_KuroniaLittleroot_Door_HouseRed,

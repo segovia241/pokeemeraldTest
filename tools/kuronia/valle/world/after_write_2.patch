@@ -236,9 +236,17 @@ index 6a0f336250..3148b7ebc6 100644
  unsigned emu_r8(unsigned a) { return c->busRead8(c, a); }
  unsigned emu_r16(unsigned a) { return c->busRead16(c, a); }
 diff --git a/tools/kuronia/eventos/probar.py b/tools/kuronia/eventos/probar.py
-index 96c4589a81..408a8d077b 100644
+index 96c4589a81..d4dbd7a61f 100644
 --- a/tools/kuronia/eventos/probar.py
 +++ b/tools/kuronia/eventos/probar.py
+@@ -1,6 +1,6 @@
+ """probar.py [words] : plays every scene of the remade maps in seconds, without a window. With words, only the scenes whose name holds one.
+ Photos of what fails go to /tmp/ref/fallo_*.png; --fotos keeps one of every scene."""
+-import itertools, os, sys, time, traceback
++import itertools, json, os, sys, time, traceback
+ from multiprocessing import Pool
+ from juego import *
+ from eventos import Mapa, D as DIR
 @@ -35,14 +35,19 @@ def costura(m0, xy, d, m1):
      """after crossing, tiles and palettes are what the map loads by itself"""
      leer = lambda: (bytes(G.e.emu_r8(0x06000000 + i) for i in range(0x8000)), [G.e.emu_r16(0x05000000 + 2 * i) for i in range(13 * 16)])
@@ -419,7 +427,7 @@ index 96c4589a81..408a8d077b 100644
 +for k, d in (('casa 1', 'House1'), ('casa de Blasco', 'WallysHouse'), ('gimnasio', 'Gym'), ('centro', 'PokemonCenter_1F'), ('casa 2', 'House2')): T['petalia puerta ' + k] = (puerta_petalia, k, d)
 +def ruta_104(i):
 +    """to Route 104 and back, by each row of the way"""
-+    x, y = P1.E['puertas'][f'ruta 104 {i}']; pon('PetalburgCity', x + 1, y, vs=VP); cambia_mapa('L', 'Route104'); G.run(60); G.foto().save(f'/tmp/ref/r104_{i}.png'); a = G.donde()[1]; es(a, (40, 61 + max(i - 2, 0)), 'llega a'); G.paso('L'); es(G.donde()[1], (39, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'PetalburgCity'); es(G.donde()[1], (7, 11 + max(i - 2, 0)), 'vuelve a')
++    x, y = P1.E['puertas'][f'ruta 104 {i}']; pon('PetalburgCity', x + 1, y, vs=VP); cambia_mapa('L', 'Route104'); G.run(60); G.foto().save(f'/tmp/ref/r104_{i}.png'); a = G.donde()[1]; es(a, (40, 69 + max(i - 2, 0)), 'llega a'); G.paso('L'); es(G.donde()[1], (39, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'PetalburgCity'); es(G.donde()[1], (7, 11 + max(i - 2, 0)), 'vuelve a')
 +for i in (1, 2, 3, 4): T[f'petalia a ruta 104 {i}'] = (ruta_104, i)
 +for k in ('chico del lago', 'chico del gimnasio', 'caballero', 'mama de Blasco'): T['petalia habla ' + k] = (gente, k, {}, VP, P1)
 +for k, (x, y) in P1.E['letreros'].items():
@@ -474,7 +482,7 @@ index 96c4589a81..408a8d077b 100644
      for _ in range(400):
          p = G.donde()[1]
          if p == este: break
-@@ -353,6 +454,15 @@ def resumen(lugar):
+@@ -353,6 +454,113 @@ def resumen(lugar):
          if G.en_mapa() and G.libre(): return
      raise Fallo('no vuelve al mapa')
  for q in ('equipo', 'cajas'): T['resumen desde ' + q] = (resumen, q)
@@ -487,6 +495,104 @@ index 96c4589a81..408a8d077b 100644
 +        r.append(t[1] - t[0])
 +    es(r, [16, 8], 'cuadros por casilla')
 +T['correr en el pueblo'] = (correr, 'LittlerootTown', 14, 13); T['correr en casa'] = (correr, 'LittlerootTown_BrendansHouse_1F', 8, 8)
++# ---- Route 104: one map with two layouts, the lake (north) and the beach (south)
++R4 = Mapa('Route104'); O4 = R4.E['objetos']; V4 = {REPEL: 250, 0x4063: 2}; PLANO = json.load(open(RAIZ + '/data/layouts/layouts.json'))['layouts']
++def plano(y):
++    """the layout that is loaded is the one of the player's half"""
++    i = [l.get('id') for l in PLANO].index('LAYOUT_ROUTE104_NORTH' if y < 42 else 'LAYOUT_ROUTE104') + 1; b = G.e.emu_r32(G.S['gSaveBlock1Ptr']); es(G.e.emu_r16(b + 0x32), i, 'plano')
++def ida_vuelta(k, d, otro, vuelta):
++    x, y = R4.E['puertas'][k]; a, b = VEC[d]; pon('Route104', x - a, y - b, vs=V4); plano(y); cambia_mapa(d, otro); cambia_mapa(vuelta, 'Route104'); G.run(20); plano(y); es(G.donde()[1][1] in range(y - 1, y + 2) and abs(G.donde()[1][0] - x) < 2, True, f'vuelve a {G.donde()[1]}'); G.foto().save(f'/tmp/ref/r104_{k.replace(" ", "_")}.png')
++for k, d, o_, v in (('casa de Arenque', 'U', 'Route104_MrBrineysHouse', 'D'), ('floristeria', 'U', 'Route104_PrettyPetalFlowerShop', 'D'), ('bosque norte 1', 'D', 'PetalburgWoods', 'U'), ('bosque norte 2', 'D', 'PetalburgWoods', 'U'), ('bosque sur 1', 'U', 'PetalburgWoods', 'D'), ('bosque sur 2', 'U', 'PetalburgWoods', 'D'), ('bosque claro 1', 'U', 'PetalburgWoods', 'D'), ('bosque claro 2', 'U', 'PetalburgWoods', 'D'), *((f'Ferrica {i}', 'U', 'RustboroCity', 'D') for i in (1, 2, 3, 4))): T['ruta 104 ' + k] = (ida_vuelta, k, d, o_, v)
++def mar_105(vuelve):
++    """surfing over the seam with Route 105, that is still Emerald's: no fade, and the water goes on"""
++    pon('Route104', 25, 87, vs=V4, fs={0x86B: 1}) if 0 else pon('Route104', 17, 80, vs=V4, fs={0x86B: 1}); ensena(57); m = R4
++    while G.paso('L') and (G.donde()[1][0] - 1, G.donde()[1][1]) in m.libre: pass
++    G.run(3, K['A']); G.run(10)
++    if G.libre(): raise Fallo('no ofrece surf')
++    for i in range(900):
++        G.run(1, K['A'] if i % 16 < 2 else 0)
++        if G.donde()[1] in m.agua and G.libre(): break
++    else: raise Fallo('no se sube')
++    while G.donde()[1][1] < 87: G.paso('D')
++    G.run(20); G.foto().save('/tmp/ref/mar_104.png'); x = G.donde()[1][0]; cruza('D', 'Route105'); G.run(30); G.foto().save('/tmp/ref/mar_105.png'); es(G.donde()[1], (x, 0), 'sigue')
++    for _ in range(3): G.paso('D')
++    for _ in range(3): G.paso('U')
++    G.run(20); G.foto().save('/tmp/ref/mar_105b.png'); cruza('U', 'Route104'); G.run(60); plano(87); es(G.donde()[1], (x, 87), 'vuelve'); G.foto().save('/tmp/ref/mar_104b.png')
++T['ruta 104 mar'] = (mar_105, 1)
++def barco():
++    """Mr. Briney's boat from his jetty to Dewford, through two seams"""
++    pon('Route104', 13, 59, vs={**V4, 0x408E: 1, 0x4096: 1}, fs={0x2E2: 0, 0x2E6: 0, 0x132: 1}); G.run(60); G.foto().save('/tmp/ref/barco_0.png'); y = set()
++    for i in range(9000):
++        G.run(1, K['A'] if i % 16 < 2 else 0); y.add(G.donde()[0])
++        if i in (200, 330, 420, 470): G.foto().save(f'/tmp/ref/barco_{i}.png')
++        if G.donde()[0] == mapa('DewfordTown') and G.libre(): break
++    else: raise Fallo(f'no llega {G.donde()}')
++    G.run(30); G.foto().save('/tmp/ref/barco_fin.png'); es(mapa('Route105') in y, True, 'pasa por la 105')
++T['ruta 104 barco'] = (barco,)
++def rival_104(chica):
++    """outside the cottage, on the way back from the woods: the talk, and the battle"""
++    x, y = R4.E['disparadores']['rival']; pon('Route104', x, y + 1, chica, vs={**V4, 0x4063: 1}, fs={0x2CF: 1, 0x7C: 0}); G.paso('U'); vistos = set()
++    def mira():
++        m = G.objeto(34)
++        if m and G.en_mapa(): vistos.add(m[0]); G.foto().save(f'/tmp/ref/rival104_{chica}.png') if len(vistos) == 3 else None
++    combate(mira); es(vistos - R4.libre - {(x, y - 1)}, set(), 'pisa'); es(G.var(0x4063), 2, 'estado')
++for c in (0, 1): T[f'ruta 104 rival {"chica" if c else "chico"}'] = (rival_104, c)
++for k in ('chica', 'chico', 'mujer', 'chica de la playa', 'experta', 'chico Semilladora'): T['ruta 104 habla ' + k] = (gente, k, {}, V4, R4)
++T['ruta 104 habla acuario'] = (gente, 'acuario', {}, V4, R4)
++def gemelas(x):
++    """from the north bridge to the south one there is no way round the twins"""
++    pon('Route104', x, 20, vs=V4, fs={i: 1 for i in range(0x867, 0x86F)}); m = R4
++    for q in ('DDD' + 'R' * 6):
++        if not G.libre(): break
++        G.paso(q)
++    if G.libre(): G.run(60)
++    if G.libre(): raise Fallo(f'pasa sin combatir {G.donde()[1]}')
++    combate(entero=False)
++for x in (23, 24, 25): T[f'ruta 104 gemelas {x}'] = (gemelas, x)
++for k, x, y, r_ in (('Haley', 29, 30, 'D'), ('Winston', 21, 32, ''), ('Cindy', 13, 51, '')): T['ruta 104 combate ' + k] = (entrenador, k, x, y, r_, 'Route104')
++for k, (x, y) in R4.E['letreros'].items():
++    if k in ('casa de Arenque', 'hacia Petalia', 'hacia Ferrica', 'floristeria', 'consejos'): T['ruta 104 letrero ' + k] = (habla_con, 'Route104', x, y + 1, 'U')
++def objeto_104(k, f):
++    (a, b), d = cerca(k, R4); pon('Route104', a, b, vs=V4, fs={f: 0}); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10); G.habla(); es(G.objeto(list(O4).index(k) + 1), None, 'sigue ahi')
++for k, f in (('Poke Ball', 0x421), ('Precision X', 0x45B), ('Pocion', 0x46F), ('Mas PP', 0x3EA)): T['ruta 104 objeto ' + k] = (objeto_104, k, f)
++def corte_104():
++    x, y = O4['arbol de Corte']; pon('Route104', x, y + 1, vs=V4, fs={0x867: 1, 0x45B: 0}); ensena(15); n = list(O4).index('arbol de Corte') + 1; G.run(4, K['U']); G.run(20); G.run(3, K['A']); G.run(10)
++    if G.libre(): raise Fallo('no contesta')
++    for i in range(1200):
++        G.run(1, K['A'] if i % 16 < 2 and G.objeto(n) else 0)
++        if not G.objeto(n) and G.libre(): break
++    else: raise Fallo('no lo corta')
++    G.paso('U'); es(G.donde()[1], (x, y), 'pasa')
++T['ruta 104 corte'] = (corte_104,)
++def caminos_104():
++    """what the plan promises: grass on the meadow and none on the beach; the clearing, the islet and Cut's corner cannot be walked into"""
++    b = np.fromfile(RAIZ + '/data/layouts/Route104/map.bin', '<u2').reshape(88, 48); at = {q: v for q, v in ((p_, np.fromfile(f'{RAIZ}/data/tilesets/{p_}/kuronia_route104_beach/metatile_attributes.bin', '<u2')) for p_ in ('primary', 'secondary'))}; be = lambda x, y: int((at['primary'] if b[y, x] & 1023 < 512 else at['secondary'])[b[y, x] & 511]) & 255
++    def llega(a, malo=lambda p: False):
++        v = {a}; pl = [a]
++        while pl:
++            x, y = pl.pop()
++            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
++                if q in v or q not in R4.libre or malo(q): continue
++                v.add(q); pl.append(q)
++        return v
++    a = (38, 70); casa = (17, 59); es(casa in llega(a, lambda p: be(*p) == 2), True, 'por la playa sin hierba'); es(casa in llega(a, lambda p: be(*p) in (2, 33)), False, 'por el prado sin hierba'); es(casa in llega(a, lambda p: be(*p) == 33), True, 'por el prado')
++    v = llega(a); es([k for k in ('Poke Ball', 'Mas PP') if any((O4[k][0] + i, O4[k][1] + j) in v for i, j in VEC.values())], [], 'sin saltos ni surf')
++    n = llega((15, 10)); es((14, 22) in n, True, 'al arbol'); es(tuple(O4['Precision X']) in llega((15, 10), lambda p: p == tuple(O4['arbol de Corte'])), False, 'sin cortar'); isla = {(x, 23) for x in range(18, 34)}; es((10, 37) in llega((15, 10), lambda p: p in isla), False, 'sin pasar por la isla')
++def reta(k):
++    """a trainer who fights when spoken to, or who walks about"""
++    (a, b), d = cerca(k, R4); pon('Route104', a, b, vs=V4, fs={i: 1 for i in range(0x867, 0x86F)}); G.run(30); n = list(O4).index(k) + 1
++    for _ in range(60):
++        m = G.objeto(n)[0]; p = G.donde()[1]; d = next((q for q, (i, j) in VEC.items() if (p[0] + i, p[1] + j) == m), None)
++        if d: G.run(4, K[d]); G.run(12); G.run(3, K['A']); G.run(10)
++        if not G.libre(): return combate(entero=k == 'Billy')
++        w = R4.camino(p, {(m[0] - i, m[1] - j) for i, j in VEC.values()} & R4.libre, {m}); G.paso(LADO[w[0]]) if w else G.run(20)
++    raise Fallo('no lo alcanza')
++for k in ('Ivan', 'Darian', 'Billy'): T['ruta 104 combate ' + k] = (reta, k)
++T['ruta 104 caminos'] = (caminos_104,)
++def pasa_ferrica():
++    """down through Rustboro's south, by the four cells"""
++    pon('RustboroCity', 15, 56, vs=V4); cambia_mapa('D', 'Route104', 6); plano(6); es(G.donde()[1][1], 6, 'fila')
++T['ferrica a ruta 104'] = (pasa_ferrica,)
  def corre(n):
      global G
      t = time.time(); m = ''

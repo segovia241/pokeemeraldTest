@@ -1,0 +1,81 @@
+{
+ "objetos": {
+  "acuario": [18, 65],
+  "chica": [26, 58],
+  "Haley": [33, 31],
+  "chico": [27, 73],
+  "mujer": [26, 55],
+  "chica de la playa": [29, 84],
+  "barco": [12, 62],
+  "Arenque": [12, 59],
+  "Ivan": [20, 15],
+  "baya 1": [35, 11],
+  "baya 2": [36, 11],
+  "baya 3": [37, 11],
+  "baya 4": [22, 49],
+  "baya 5": [23, 49],
+  "baya 6": [24, 49],
+  "experta": [36, 13],
+  "baya 7": [3, 29],
+  "baya 8": [3, 30],
+  "baya 9": [3, 31],
+  "baya 10": [3, 32],
+  "Mas PP": [5, 68],
+  "florista": [8, 26],
+  "Gina": [26, 25],
+  "Mia": [27, 25],
+  "Winston": [20, 32],
+  "Cindy": [12, 51],
+  "Poke Ball": [33, 55],
+  "Billy": [21, 79],
+  "Precision X": [14, 20],
+  "arbol de Corte": [14, 21],
+  "Pocion": [3, 13],
+  "chico Semilladora": [4, 33],
+  "Darian": [15, 68],
+  "rival": [17, 58]
+ },
+ "puertas": {
+  "casa de Arenque": [17, 58],
+  "floristeria": [5, 26],
+  "bosque norte 1": [10, 38],
+  "bosque norte 2": [11, 38],
+  "bosque sur 1": [10, 45],
+  "bosque sur 2": [11, 45],
+  "bosque claro 1": [32, 45],
+  "bosque claro 2": [33, 45],
+  "Petalia 1": [40, 69],
+  "Petalia 2": [40, 70],
+  "Petalia 3": [40, 71],
+  "Ferrica 1": [14, 6],
+  "Ferrica 2": [15, 6],
+  "Ferrica 3": [16, 6],
+  "Ferrica 4": [17, 6]
+ },
+ "disparadores": {
+  "rival": [17, 59]
+ },
+ "letreros": {
+  "casa de Arenque": [25, 59],
+  "hacia Petalia": [33, 72],
+  "hacia Ferrica": [14, 13],
+  "floristeria": [8, 28],
+  "consejos": [20, 31],
+  "Superpocion": [22, 15],
+  "Poke Ball oculta": [22, 31],
+  "Pocion oculta": [17, 66],
+  "Antidoto": [28, 83],
+  "Escama Corazon": [17, 72]
+ },
+ "guion": [
+  {
+   "guion": "Route104_EventScript_TrySetRivalPos",
+   "orden": "setobjectxyperm LOCALID_ROUTE104_RIVAL",
+   "en": [17, 60]
+  }
+ ],
+ "union sur": [
+  [11, 87],
+  [12, 87]
+ ]
+}

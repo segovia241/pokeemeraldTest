@@ -79,7 +79,7 @@ Route104_MrBrineysHouse_EventScript_SailToDewford::
 	setvar VAR_ROUTE104_STATE, 2
 	setflag FLAG_HIDE_RUSTBORO_CITY_RIVAL
 	setflag FLAG_HIDE_ROUTE_104_RIVAL
-	warp MAP_ROUTE104, 13, 51
+	warp MAP_ROUTE104, 13, 59
 	waitstate
 	releaseall
 	end

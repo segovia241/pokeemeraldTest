@@ -514,6 +514,18 @@ const u16 gMetatileAttributes_KuroniaRoute102[] = INCBIN_U16("data/tilesets/prim
 const u16 gMetatiles_KuroniaRoute102Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route102/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaRoute102Secondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route102/metatile_attributes.bin");
 
+const u16 gMetatiles_KuroniaRoute104Lake[] = INCBIN_U16("data/tilesets/primary/kuronia_route104_lake/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute104Lake[] = INCBIN_U16("data/tilesets/primary/kuronia_route104_lake/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaRoute104LakeSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route104_lake/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute104LakeSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route104_lake/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaRoute104Beach[] = INCBIN_U16("data/tilesets/primary/kuronia_route104_beach/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute104Beach[] = INCBIN_U16("data/tilesets/primary/kuronia_route104_beach/metatile_attributes.bin");
+
+const u16 gMetatiles_KuroniaRoute104BeachSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route104_beach/metatiles.bin");
+const u16 gMetatileAttributes_KuroniaRoute104BeachSecondary[] = INCBIN_U16("data/tilesets/secondary/kuronia_route104_beach/metatile_attributes.bin");
+
 const u16 gMetatiles_KuroniaPetalburg[] = INCBIN_U16("data/tilesets/primary/kuronia_petalburg/metatiles.bin");
 const u16 gMetatileAttributes_KuroniaPetalburg[] = INCBIN_U16("data/tilesets/primary/kuronia_petalburg/metatile_attributes.bin");
 

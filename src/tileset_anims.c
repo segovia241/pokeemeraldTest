@@ -661,6 +661,8 @@ struct RemasterAnim
 #include "data/tilesets/kuronia_littleroot_anims.h"
 #include "data/tilesets/kuronia_route101_anims.h"
 #include "data/tilesets/kuronia_route102_anims.h"
+#include "data/tilesets/kuronia_route104_lake_anims.h"
+#include "data/tilesets/kuronia_route104_beach_anims.h"
 #include "data/tilesets/kuronia_petalburg_anims.h"
 #include "data/tilesets/kuronia_route103_anims.h"
 #include "data/tilesets/kuronia_oldale_anims.h"
@@ -740,6 +742,44 @@ void InitTilesetAnim_KuroniaRoute102(void)
     sPrimaryTilesetAnimCounter = 0;
     sPrimaryTilesetAnimCounterMax = 256;
     sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaRoute102;
+}
+
+static void TilesetAnim_KuroniaRoute104Lake(u16 timer)
+{
+    u32 i = timer % 16;
+
+    if (i < ARRAY_COUNT(sKuroniaRoute104LakeAnims))
+    {
+        const struct RemasterAnim *anim = &sKuroniaRoute104LakeAnims[i];
+
+        AppendTilesetAnimToBuffer(anim->frames[(timer / (i == 0 ? 32 : 16)) % anim->count], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(anim->firstTile)), anim->numTiles * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_KuroniaRoute104Lake(void)
+{
+    sPrimaryTilesetAnimCounter = 0;
+    sPrimaryTilesetAnimCounterMax = 256;
+    sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaRoute104Lake;
+}
+
+static void TilesetAnim_KuroniaRoute104Beach(u16 timer)
+{
+    u32 i = timer % 16;
+
+    if (i < ARRAY_COUNT(sKuroniaRoute104BeachAnims))
+    {
+        const struct RemasterAnim *anim = &sKuroniaRoute104BeachAnims[i];
+
+        AppendTilesetAnimToBuffer(anim->frames[(timer / (i == 0 ? 32 : 16)) % anim->count], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(anim->firstTile)), anim->numTiles * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_KuroniaRoute104Beach(void)
+{
+    sPrimaryTilesetAnimCounter = 0;
+    sPrimaryTilesetAnimCounterMax = 256;
+    sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaRoute104Beach;
 }
 
 static void TilesetAnim_KuroniaPetalburg(u16 timer)

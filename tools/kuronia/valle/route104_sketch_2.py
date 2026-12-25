@@ -57,7 +57,8 @@ class Ruta(p.Mundo):
     def pinta(s):
         if not getattr(s,'_hecho',0): s._hecho=1; arena_(s); muelle(s,10,14,51); muelle(s,30,34,2); cascada(s,31,33,5); s.base=s.im.copy(); s.cosa(PR.BOTE,11,54.6,pie=56.2); s.hojas=[(pie,i,np.array(b),x,y) for pie,i,b,x,y in s.sp]
         super().pinta()
-def ruta104():
+CASAS=[en('h47',15,17,50),en('m_domo_v2',72,5,18)]
+def ruta104(casas=None):
     G=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(BOS[d,a] for a in(x-1,x) for d in(y-1,y) if a<W and d<H)]
     mar=[('mar1',5,48),('mar_r',7,49),('mar_a',3,52),('mar_r2',8,59),('mar_a2',1,60),('mar_a',9,63),('mar2',5,67),('mar_r',7,68),('mar_a',3,69),('mar3',7,75),('mar_r2',8,79),('mar_a2',9,72),('mar_a',18,77),('mar_r',19,78),('mar2',22,79) if 0 else ('mar_r2',22,78),('boya',9,56),('boya',9,66),('boya',7,45),('poste',10,55),('poste2',14,58) if 0 else ('poste2',9,53),('mar_r',14,64),('mar_a',13,65) if 0 else ('mar_r2',14,68),
          *[('nenufar',x,y) for x,y in((17,14),(18,14),(18,15),(17,17),(34,19),(35,19),(33,20),(35,13),(21,20),(22,20),(30,12) if 0 else (20,13),(26,21))],('mar_a2',33,15),('mar_r',34,15),('mar2',20,12) if 0 else ('mar_r2',30,11),('mar_a',29,11),('mar_r',35,11)]
@@ -70,7 +71,7 @@ def ruta104():
       ('rosas',9,19),('violetas',12,19),('amarillas',9,21),('rosas',12,21),('violetas',9,23),('amarillas',12,23),('valla3',9,24),('valla3',12,24),('maceta',3,19),('maceta_a',7,19),
       ('banca',16,23),('rosa',24,15) if 0 else ('rosa',28,14),('violeta',29,16),('rosas',20,25) if 0 else ('mata_r',19,8),('amarilla',15,7),('tocon',14,4) if 0 else ('roca',13,4),('mata',35,26) if 0 else ('mata_v',35,26),('tocon',3,7),('roca2',14,7),('jardin',28,24) if 0 else ('rosa',31,24),('amarilla',38,5) if 0 else ('mata_r',37,5),('violeta',28,4),('roca',35,5)]
     pin=[(18,40),(27,41),(26,40),(15,42),(24,44),(27,49),(27,53),(33,68),(33,69),(32,65),(35,62) if 0 else (35,65),(12,4),(12,5),(17,6),(29,5),(28,0),(29,0),(35,4) if 0 else (34,5),(37,6),(15,17) if 0 else (14,16),(14,17),(36,22),(37,20) if 0 else (17,22),(32,42),(35,41) if 0 else (32,44),(35,46),(34,54) if 0 else (35,54),(4,60),(4,61),(2,76),(22,17),(16,44)]
-    casas=[en('h47',15,17,50),en('m_domo_v2',72,5,18)]
+    casas=casas or CASAS
     f=nd.binary_dilation(TI_|PLA,np.ones((3,3)),5); f=nd.gaussian_filter(f.astype(float),1.3)>.45; f[:36]=1
     m=Ruta(W,H,tierra=TI_,alturas=[A1,A2,A3],camino=CAM,hierba=HIE,casas=casas,arboles=G,pinos=pin,cosas=cos,mar=mar,escaleras=[(16,53,3),(29,70,3),(23,42,3),(24,1,3),(6,5,2)],saltos=[(55,30,35)],huerto=BAYAS,tono=TONO,libre=set(GENTE.values()),playa=PLA,fondo=f,llano=LAGO,puentes=[(23,8,14),(28,18,24)],flores=1.).hazlo(); return m
 BOLA=np.zeros((16,16,4),np.uint8); _y,_x=np.mgrid[0:16,0:16]; _d=(_x-7.5)**2+(_y-8.5)**2; BOLA[_d<27]=(50,40,44,255); BOLA[(_d<18)&(_y<8)]=(214,66,60,255); BOLA[(_d<18)&(_y>9)]=(244,240,232,255); BOLA[8:10,7:9]=(244,240,232,255)

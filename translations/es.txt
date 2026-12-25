@@ -1305,13 +1305,13 @@ POKéDEX, llevarás tus CAJAS contigo.
 Puedes venir cuanto quieras y todo es\n
 gratis. ¡No hay de qué preocuparse!
 [OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable]
-Hace poco abrieron el CLUB INALÁMBRICO\n
-POKéMON en el piso de arriba.\p
-Pero dicen que aún lo están ajustando.
+¡Ahora el CENTRO tiene tienda!\p
+Pero dicen que de momento no les\n
+quedan POKé BALLS.
 [OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub]
-Hace poco abrieron el CLUB INALÁMBRICO\n
-POKéMON en el piso de arriba.\p
-Yo ya intercambié POKéMON allí.
+¡Ahora el CENTRO tiene tienda!\p
+Curas a tus POKéMON y compras POKé\n
+BALLS en la misma visita.
 [OldaleTown_Mart_Text_PokeBallsAreSoldOut]
 El dependiente dice que no queda\n
 ninguna. No puedo comprar POKé BALLS.

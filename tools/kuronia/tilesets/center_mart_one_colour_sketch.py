@@ -4,6 +4,9 @@ from center_mart_sketch import *
 def muro(a,b,L,Ch):
     q=nivel(tinta(SB[112:144,32:48],a,b),k=.7,tinte=.5,L=L,Ch=Ch); q[-7:]=WC[-7:]; return q
 T=[('1  Cálido, como el Centro de ahora',WC,baldosa(8,12)),('2  Crema, más claro',muro(3,14,84,11),baldosa(3,12,L=82,Ch=7)),('3  Gris azulado, más moderno',muro(-1,-9,80,8),baldosa(-1,-9,L=79,Ch=6))]
+def final():
+    """the one in the game: tone 3, without the stairs"""
+    return v1(T[2][1],T[2][2],escalera=False)
 if __name__=='__main__':
     F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26); s=3; o=Image.new('RGB',(1000,1600),'#15171c'); d=ImageDraw.Draw(o); y=14
     for t,p,q in T:

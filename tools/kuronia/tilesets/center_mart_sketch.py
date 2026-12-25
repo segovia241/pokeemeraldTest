@@ -18,23 +18,23 @@ def zona(z,x0,x1,pared,suelo,y1=None):
     if x1==z.w: o[z.top[-1]*16:z.bot[-1]*16,-1]=TIN
     for y in range(z.h):
         if z.top[-1]<=y<z.bot[-1] and y==z.bot[-1]-1 and not y1: o[y*16+15,x0*16:]=TIN
-def comun(z,logo=True,cajon=(4,10)):
+def comun(z,logo=True,cajon=(4,10),escalera=True):
     if logo: put(z.o,LOGO,5*16,5*16-4)
-    z.cuelga(X['mapita'],3.1,.2); z.cuelga(Y['pantalla'],7,.35); z.pon(Y['sube'],0,2,3); z.pon(Y['cura'],5,2,2,1,dy=-3)
+    z.cuelga(X['mapita'],3.1,.2); z.cuelga(Y['pantalla'],7,.35); escalera and z.pon(Y['sube'],0,2,3); z.pon(Y['cura'],5,2,2,1,dy=-3)
     for x in cajon: z.pon(L_['cajon'],x,2)
     z.pon(C['planta'],3,2); z.pon(C['felpudo'],6,8,2,choca=False); z.pon(C['planta'],0,8)
 def balls(z,x,y,n=2,s=8):
     for i in range(n): z.encima(C['ball'],x*16+3+i*(16+s-8),y*16-5)
 def sofa(z,x,y):
     z.alf(C['alfroja'],x,y,4,3); z.pon(Y['rojo_i'],x,y+2,1,2); z.pon(Y['rojo_d'],x+3,y+2,1,2); z.pon(D['mesita'],x+1,y,2); z.pon(X['libro'],x+1,y,2,dy=-9,choca=False)
-def v1(pared=None,suelo=None):
+def v1(pared=None,suelo=None,escalera=True):
     """20 x 9: the shop on the right of the entrance, its counter in line with the nurse's"""
     z=Sala([0]*20,[9]*20,pared if pared is not None else WC,suelo or baldosa(8,12),TIN)
     if pared is None: zona(z,12,20,WM,ajedrez(-4,-12))
-    comun(z); z.pon(larga(7),4,3,7); z.pon(X['flor'],4,3,dy=-11,choca=False); z.pon(Y['caja'],9,3,dy=-9,choca=False)
+    comun(z,escalera=escalera); z.pon(larga(7),4,3,7); z.pon(X['flor'],4,3,dy=-11,choca=False); z.pon(Y['caja'],9,3,dy=-9,choca=False)
     z.cuelga(Y['anuncio'],14.0,.3); z.pon(larga(5),12,3,5); z.pon(Y['caja'],12,3,dy=-9,choca=False); z.pon(Y['caja'],14,3,dy=-9,choca=False); z.pon(N['vitrina'],17,3,3)
     z.pon(Y['estanteV'],14,6,2); z.pon(Y['estanteO'],17,6,2); z.pon(EXP,14,8,2); balls(z,14,8); z.pon(Y['vende'],19,8); z.pon(C['planta'],18,8)
-    z.pon(L_['lib1'],0,5); z.pon(L_['lib2'],1,5); z.pon(Y['rojo'],9,7,2); z.pon(C['planta'],11,8); return z,[('kuronia/nurse',7,2),('kuronia/clerk_m',13,2),('kuronia/clerk_f',15,2),('kuronia/gentleman',3,5),('kuronia/lass',13,4,1),('kuronia/youngster',17,8,2),('kuronia/nate',7,4,1)]
+    e=5 if escalera else 2; z.pon(L_['lib1'],0,e); z.pon(L_['lib2'],1,e); z.pon(Y['rojo'],9,7,2); z.pon(C['planta'],11,8); return z,[('kuronia/nurse',7,2),('kuronia/clerk_m',13,2),('kuronia/clerk_f',15,2),('kuronia/gentleman',3,5),('kuronia/lass',13,4,1),('kuronia/youngster',17,8,2),('kuronia/nate',7,4,1)]
 def v2():
     """20 x 10: the shop in its own nook, a step lower, with an L-shaped counter and the goods along the wall"""
     z=Sala([0]*12+[1]*8,[9]*12+[10]*8,WC,baldosa(8,12),TIN); zona(z,12,20,WM,ajedrez(-4,-12)); comun(z)

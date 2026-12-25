@@ -176,7 +176,8 @@ sus animaciones. Sirven de plantilla. El proyecto trata los avisos como errores:
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
-| Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
+| Centro Pokémon con tienda | en la ROM para todos los pueblos hechos (`LAYOUT_KURONIA_POKEMON_CENTER_1F`, 20×9): tienda a la derecha con dos vendedores, un solo tono gris azulado, sin escalera ni segundo piso | `center_mart_one_colour_sketch.py`, `valle/world/write_center.py` |
+| Pueblo Escaso | en la ROM con sus interiores; conserva su edificio de Tienda | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
 | Ruta 102 | en la ROM, unida sin corte a Pueblo Escaso y con fundido a Petalia; la lección de Blasco se da dentro de Petalia | `tools/kuronia/tilesets/ruta102_write.py` |
 | Arranque y ajustes de partida | sin la pantalla PRET × RHH (`EXPANSION_INTRO`), se corre desde el inicio sin zapatillas (`field_player_avatar.c`), texto rápido por defecto (`new_game.c`) | `src/` |
 | Ciudad Petalia | en la ROM, unida sin corte a la Ruta 102 y con fundido a la 104 | `tools/kuronia/valle/world/` |

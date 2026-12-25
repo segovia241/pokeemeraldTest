@@ -9360,7 +9360,7 @@
     {
       "id": "LAYOUT_KURONIA_POKEMON_CENTER_1F",
       "name": "KuroniaPokemonCenter_1F_Layout",
-      "width": 14,
+      "width": 20,
       "height": 9,
       "primary_tileset": "gTileset_KuroniaPokemonCenter",
       "secondary_tileset": "gTileset_KuroniaPokemonCenterSecondary",

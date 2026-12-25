@@ -88,6 +88,7 @@ en 25 s. Villa Raíz se probó al principio a mano y costó casi una hora; no re
 
 Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la historia, sin jugar el principio.
 
+- [ ] Centro Pokémon: siempre el de la tienda dentro (sin edificio de Tienda en el pueblo nuevo); añadir el pueblo a la lista de `world/write_center.py`, con el guion de su vendedor.
 - [ ] Interiores: tileset y diseño propios por cuarto (`tools/kuronia/tilesets/oldale_interiors_rom.py`). La enfermera va en (7,2) y el jugador en (7,4): las
       bolas de la cura salen en un punto fijo de la pantalla. Las tiendas dejan libre la paleta 12. Los Centros rehechos no llevan PC. Curar y comprar hasta el final en cada uno.
 - [ ] Entrar y salir por **todas** las puertas y todas las uniones, en los dos sentidos.

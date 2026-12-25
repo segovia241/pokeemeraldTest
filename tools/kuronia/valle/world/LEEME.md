@@ -42,3 +42,10 @@ El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`rut
 - Donde tejado y árbol comparten tile, dos capas (`dos`); en Petalia dos tiles que no se distinguen se juntan (`UM1`, `UM2`).
 - En la unión, cada mapa dibuja también los primeros árboles del otro, el de la derecha encima.
 - **Todo cambio a mano en `src`, `data` o las pruebas tiene que estar en `after_write_2.patch`** (`patch_files.txt` dice de qué archivos): `todo.sh` los devuelve al commit de partida. Hacerlo con `parche.sh` nada más tocarlos.
+
+## Centro con tienda (24 dic 2026)
+
+- `write_center.py` es el último paso de `todo.sh`: tileset, sala y eventos de los Centros de Pueblo Escaso y Petalia. Enfermera en (7,2), vendedores en (13,2) y (15,2), salidas (6,8) y (7,8). 12 paletas: la última es del menú de compra.
+- Los segundos pisos siguen en la ROM, pero nada lleva a ellos (intercambio y combate por cable).
+- Los sprites `_FRLG`, `OBJ_EVENT_GFX_CLERK` incluido, no existen en esta versión: apuntan a nada y reinician el juego al volver al mapa. La vendedora es `OBJ_EVENT_GFX_KURONIA_CLERK_F`.
+- `src/new_game.c` no puede ir en el parche, porque `escribe2.py` también lo cambia: el texto rápido lo pone un `sed` de `todo.sh`.

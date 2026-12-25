@@ -70,24 +70,30 @@ def senda(M,puede,minimo=6):
         if z.sum()<minimo and not(z[0].any() or z[-1].any() or z[:,0].any() or z[:,-1].any()): M[z]=0
     return M
 class Mundo(Mapa):
-    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=()):
+    def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=(),playa=None,fondo=None,puentes=(),llano=None):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
-            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),sigue=sigue,firme=set(firme),flores=flores); s.mal=[]
+            arboles=list(arboles),pinos=list(pinos),cosas=cosas,mar=mar,cuevas=cuevas,huerto=huerto,tono=tono or (lambda x,y:False),flojo=set(libre),sigue=sigue,firme=set(firme),flores=flores); s.mal=[]; s.playa=Z if playa is None else playa&~s.tierra; s.fondo=fondo; s.puentes=puentes; s.llano=Z if llano is None else llano
     def hazlo(s):
-        W,H=s.W,s.H; Y_,X_=np.mgrid[0:H,0:W]; WA=s.WA=~s.tierra
+        W,H=s.W,s.H; Y_,X_=np.mgrid[0:H,0:W]; PL=s.playa; WA=s.WA=~s.tierra&~PL
         for y in range(H):
             for x in range(W): s.p(T(89,51),x,y)
-        if WA.any(): s.nivel(nd.binary_dilation(s.tierra,np.ones((3,3))),False,0,119,lambda x,y:88)
-        cerca=nd.binary_dilation(WA,np.ones((3,3))); tip={}; s.orilla=set()
+        if s.fondo is not None: s.nivel(s.fondo,False,0,119,lambda x,y:92)
+        if WA.any(): s.nivel(nd.binary_dilation(s.tierra|PL,np.ones((3,3)),2 if PL.any() else 1)|s.llano,False,0,119,lambda x,y:88)
+        if PL.any(): s.arena()
+        cerca=nd.binary_dilation(WA,np.ones((3,3)))&~nd.binary_dilation(PL,np.ones((3,3))); tip={}; s.orilla=set()
         for k,M in enumerate([s.tierra,*s.alturas]):
             tip.update(s.nivel(M,False,39,72,(lambda x,y:84 if cerca[y,x] else 76) if k==0 else None))
             if k==0: s.orilla={q for q,t in tip.items() if t in('lado','canto')}      # the thin rim of the water can be stepped on: one lands there
             else: s.orilla-={(x,y) for x,y in s.orilla if M[y,x]}
         s.orilla-=s.firme                                                # rims one cannot step on, where the grass must be crossed
-        TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); s.libre=TI=='suelo'; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
+        TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); seco=nd.binary_erosion(PL|s.tierra,np.ones((3,3)),border_value=1); TI[PL&(TI=='agua')&seco]='suelo'; TI[PL&(TI=='agua')]='orilla'; s.libre=TI=='suelo'; s.ARENA=PL&s.libre; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
         for x,y,w in s.escaleras:                                        # steps: x,y the top left corner, w cells wide, three rows
             for i in range(w):
                 s.p(T(60 if i==0 else 62 if i==w-1 else 61,71,1,3),x+i,y); esc.update((x+i,y+j) for j in range(3))
+        s.PU=set()
+        for x,y0,y1 in s.puentes:                                        # wooden bridge, three wide, rows y0 to y1
+            for y in range(y0,y1+1): s.p(T(114,126 if y==y0 else 128 if y==y1 else 127,3,1),x,y); s.PU.update((x+i,y) for i in range(3))
+        esc|=s.PU
         for x,y in s.cuevas: s.p(T(39,70,3,2),x-1,y-1)
         for b,px,py in s.casas:
             a=np.array(b)[...,3]>0; arco=b.size==(64,50)                      # one walks under an arch: only its feet are solid
@@ -132,7 +138,7 @@ class Mundo(Mapa):
             s.cosa(b,x,y+1-b.height/16,pie=y+1); OCU.update({(x+i,y) for i in range(b.width//16)})
         # flowers, tufts, pebbles and mushrooms: loose, in small families, never on a path, a door or somebody's place
         r=np.random.default_rng(s_:=11); s.puesto=puesto=set(s.REP)
-        sirve=lambda x,y:0<=x<W and 0<=y<H-1 and s.libre[y,x] and not s.P2[y,x] and not s.HI[y,x] and not {(x,y),(x,y+1)}&(AR|OCU|PARED) and not {(x,y),(x,y-1),(x,y-2)}&esc and (x,y) not in puesto|s.flojo
+        sirve=lambda x,y:0<=x<W and 0<=y<H-1 and s.libre[y,x] and not s.P2[y,x] and not s.HI[y,x] and not s.ARENA[y,x] and not {(x,y),(x,y+1)}&(AR|OCU|PARED) and not {(x,y),(x,y-1),(x,y-2)}&esc and (x,y) not in puesto|s.flojo
         def pon(x,y,b):
             if sirve(x,y): s.p(b,x,y); puesto.add((x,y)); return 1
             return 0
@@ -152,7 +158,14 @@ class Mundo(Mapa):
                 n+=pon(x,y,L[int(r.integers(len(L)))])
                 if n>=n_*k_: break
         s.base=s.im.copy(); s.hojas=[(pie,i,np.array(b),x,y) for pie,i,b,x,y in s.sp]; s.pinta(); return s
-    def pasa(s,x,y): return 0<=x<s.W and 0<=y<s.H and ((x,y) in s.esc or s.TI[y,x] in('suelo','esq') or (x,y) in s.orilla) and (x,y) not in s.OCU|s.AR|s.PARED
+    def arena(s):
+        """the beach: sand under the foot of the cliffs too, and a darker wet band along the water"""
+        S=s.playa|(s.tierra&nd.binary_dilation(s.playa,np.ones((3,3)),2)); s.anillo(S,lambda x,y:T(73,51),72,50,75,50,False)
+        g=np.array(s.im); sc=np.unique(np.array(T(73,51))[...,:3].reshape(-1,3),axis=0); es=np.zeros(g.shape[:2],bool)
+        for q in sc: es|=(g[...,:3]==q).all(-1)
+        es&=np.kron(s.playa,np.ones((16,16),bool)); d=nd.distance_transform_edt(~np.kron(s.WA,np.ones((16,16),bool)))
+        b=es&(d<19); g[b,:3]=(g[b,:3]*np.array((.91,.89,.83))).astype(np.uint8); l=es&(d>=19)&(d<22); g[l,:3]=(g[l,:3]*np.array((.96,.95,.92))).astype(np.uint8); s.im=Image.fromarray(g)
+    def pasa(s,x,y): return 0<=x<s.W and 0<=y<s.H and ((x,y) in s.esc or s.TI[y,x] in('suelo','esq','orilla') or (x,y) in s.orilla) and (x,y) not in s.OCU|s.AR|s.PARED
 def huerto_():
     a=np.zeros((16,16,4),np.uint8); yy,xx=np.mgrid[0:16,0:16]; d=((xx-7.5)/7.6)**2+((yy-8)/6.4)**2; a[d<1]=LIP; a[d<.78]=(204,160,112,255); a[(d<.6)&((xx+yy*2)%5==0)]=(170,124,84,255); return Image.fromarray(a)
 

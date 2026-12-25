@@ -120,6 +120,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |
 | Ciudad Petalia | **En la ROM** (plano B de `petalburg_layouts.py`, `world/petalburg_rom.py` y `world/write_petalburg.py`), 38×30: 8 columnas más al oeste que el boceto; 966 tiles, 555 metatiles; `petalia_en_rom.png`. Gimnasio 2, Centro 40, casas 83, 75 y 131 del catálogo; sin Tienda, el vendedor está en el Centro | Interiores de las casas y del gimnasio, aún de Emerald; la Ruta 104 entra con fundido |
+| Ruta 104 | **Boceto 1, por aprobar** (`route104_sketch_1.py`, `ruta104_boceto.png`), 40×80. Piezas por aprobar en Hoenn: arena de Magiscarf, puente de madera, casa de paja 79, cúpula 100, y las de playa de `seaside_pieces.py` | La unión con Férrica y la Ruta 105, aún de Emerald; el árbol de Corte del este |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.

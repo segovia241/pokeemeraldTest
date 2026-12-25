@@ -1,7 +1,7 @@
 {
   "id": "MAP_PETALBURG_CITY_POKEMON_CENTER_1F",
   "name": "PetalburgCity_PokemonCenter_1F",
-  "layout": "LAYOUT_POKEMON_CENTER_1F",
+  "layout": "LAYOUT_KURONIA_POKEMON_CENTER_1F",
   "music": "MUS_POKE_CENTER",
   "region": "REGION_HOENN",
   "region_map_section": "MAPSEC_PETALBURG_CITY",
@@ -31,8 +31,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_MAN_4",
-      "x": 11,
-      "y": 2,
+      "x": 12,
+      "y": 6,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
@@ -44,8 +44,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_FAT_MAN",
-      "x": 2,
-      "y": 3,
+      "x": 3,
+      "y": 5,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
       "movement_range_x": 0,
@@ -57,8 +57,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_YOUNGSTER",
-      "x": 9,
-      "y": 6,
+      "x": 3,
+      "y": 7,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
@@ -70,8 +70,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_WOMAN_5",
-      "x": 5,
-      "y": 4,
+      "x": 10,
+      "y": 5,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 1,
@@ -80,29 +80,50 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "PetalburgCity_PokemonCenter_1F_EventScript_Woman",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_CENTER_CLERK",
+      "graphics_id": "OBJ_EVENT_GFX_MART_EMPLOYEE",
+      "x": 13,
+      "y": 2,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgCity_Mart_EventScript_Clerk",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_PETALBURG_CENTER_CLERK_2",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_CLERK_F",
+      "x": 15,
+      "y": 2,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "PetalburgCity_Mart_EventScript_Clerk",
+      "flag": "0"
     }
   ],
   "warp_events": [
     {
       "x": 7,
       "y": 8,
-      "elevation": 3,
+      "elevation": 0,
       "dest_map": "MAP_PETALBURG_CITY",
       "dest_warp_id": "3"
     },
     {
       "x": 6,
       "y": 8,
-      "elevation": 3,
+      "elevation": 0,
       "dest_map": "MAP_PETALBURG_CITY",
       "dest_warp_id": "3"
-    },
-    {
-      "x": 1,
-      "y": 6,
-      "elevation": 4,
-      "dest_map": "MAP_PETALBURG_CITY_POKEMON_CENTER_2F",
-      "dest_warp_id": "0"
     }
   ],
   "coord_events": [],

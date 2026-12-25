@@ -153,6 +153,22 @@ const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassBw2 = {
     .callback = UpdateTallGrassFieldEffect,
 };
 
+// Littleroot and Route 101 have a lighter one
+const struct SpritePalette gSpritePalette_TallGrassLight = {gFieldEffectObjectPalette_TallGrassLight, FLDEFF_PAL_TAG_TALL_GRASS_LIGHT};
+
+static const struct SpriteFrameImage sPicTable_TallGrassLight[] = {
+    overworld_ascending_frames(gFieldEffectObjectPic_TallGrassLight, 2, 2),
+};
+
+const struct SpriteTemplate gFieldEffectObjectTemplate_TallGrassLight = {
+    .tileTag = TAG_NONE,
+    .paletteTag = FLDEFF_PAL_TAG_TALL_GRASS_LIGHT,
+    .oam = &gObjectEventBaseOam_16x16,
+    .anims = sAnimTable_TallGrass,
+    .images = sPicTable_TallGrassLight,
+    .callback = UpdateTallGrassFieldEffect,
+};
+
 static const struct SpriteFrameImage sPicTable_Ripple[] = {
     overworld_ascending_frames(gFieldEffectObjectPic_Ripple, 2, 2),
 };

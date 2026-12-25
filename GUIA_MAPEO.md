@@ -1,288 +1,235 @@
-# Guía de mapeo natural
+# Guía de mapeo
 
-Para cada mapa que rehagamos. Sale de tres sitios: guías y críticas de PokéCommunity y Whack a Hack, mediciones
-propias sobre 50 mapas (16 pueblos y 34 rutas) de Hoenn Adventures y de Esmeralda, y lo que Joaquin aprobó o rechazó.
-Cada regla indica de dónde viene: [n] = fuente al final, [M] = medido, [J] = Joaquin.
+El manual para cada mapa nuevo. Se lee entero antes de empezar y se comprueba con la lista del final. De dónde sale cada regla, los casos
+y las fuentes: `GUIA_MAPEO_HISTORIAL.md`. El proceso (permisos, bocetos, paso a la ROM): `PASOS_MAPA_NUEVO.md`.
 
-![Antes y después](previews/mapa/guia_antes_despues.png)
+![Las reglas en imágenes](previews/mapa/guia_reglas.png)
 
-## 1. La idea en cinco líneas
+## 1. Las ocho ideas
 
-1. Natural = **asimétrico y variado**, no borroso. Se conservan los bordes nítidos de las piezas [J].
-2. El **orden** lo da el camino; el **desorden**, lo que lo rodea.
-3. Nada se repite a la misma distancia ni en espejo.
-4. Cada cosa está donde podría crecer o donde alguien la pondría [5].
-5. Si se ve bonito entero pero mal en la pantalla de la GBA, está mal: se juzga a 15 x 10 casillas.
+1. **La piedra y el agua mandan; lo demás obedece.** Se dibujan primero y el bosque, el camino y la hierba se acomodan a ellas.
+2. **Todo tiene un porqué que se ve.** El agua cae porque ahí hay una pared; el lago no se heló porque cae la cascada; hay leña porque hay casa.
+3. **Irregular alrededor, ordenado en un solo sitio.** El único lugar simétrico del mapa es su hito, y destaca justo por eso.
+4. **El camino se insinúa.** Se ve por dónde ir sin una cinta que lo una todo.
+5. **Subir cuesta, bajar es rápido.** La hierba obliga y el salto recompensa.
+6. **Un color domina y otro contrasta.** El acento es poco y está contado.
+7. **Cerrado, no abierto.** El bosque y la roca llenan; lo que se pisa es lo que queda entre ellos, no al revés.
+8. **La vida la ponen las piezas**, no los personajes: huerto, leña, banco que mira al agua, cerca, farol, ruina.
 
-## 2. Lo que dicen los números [M]
+## 2. Antes de dibujar: cinco respuestas
 
-| Media por mapa | Adventures, pueblos | Esmeralda, pueblos | Villa Raíz anterior | Villa Raíz actual |
+- ¿Qué lugar es, en una frase? («Un arroyo baja a saltos por una colina y junto a él alguien cuida cerezos».)
+- ¿Cuál es el hito? Uno solo, visible desde lejos, cerca del centro o al final de la subida.
+- ¿Cuál es el eje? Un río, un lago o una ladera que cruce el mapa en **diagonal**, no paralelo al borde.
+- ¿Por dónde se entra y se sale, y qué premio hay fuera de la ruta?
+- ¿Qué lo hace distinto del mapa anterior? No repetir composición: valle con río, lago con isla, arroyo en saltos…
+
+**Pueblo o ruta.** Lo que sigue es para rutas y zonas naturales. En un pueblo cambia esto: sin hierba alta ni matas parecidas; el camino sí es continuo y
+une puertas; casas desalineadas 1-2 casillas, con bosque o cerca a la espalda; una altura es una pared de roca, no un salto; tamaño del original.
+Pasar `revisar(globals(), pueblo=True)`. Además: **el mapa mide lo que piden sus casas**: tres edificios caben en 32 × 28; si sobra sitio se recorta el mapa, no se rellena con adornos ni con casas de más; **una plaza de camino une las casas**, no un río que las separe (Noom lo quitó: «quita río y puentes»); el agua, si hay, es un estanque con el hito dentro, cada casa cuenta quién vive ahí (leña, huerto,
+muestras de hierba cercadas) y el camino da una vuelta completa. Puertas, salidas y activadores del mapa original se fijan primero y todo se dibuja alrededor.
+El camino no pisa las esquinas de una orilla: rompe la pieza.
+
+**El camino de un pueblo es suelo pisado, no una tubería** (Noom: «nuestros caminos son muy poco naturales»):
+
+- El ancho cambia sin parar: 2 casillas en la entrada, 5 o más donde se cruza gente. Nunca un pasillo de ancho fijo.
+- Cambia de dirección en diagonal, con escalones de 1-2 casillas en los dos bordes a la vez. Nada de esquinas en L.
+- No se cierra en anillo alrededor de algo. Empieza en la entrada y termina en una puerta.
+- Se ensancha delante de cada puerta y el césped lo muerde entre una y otra.
+- Lo empuja el agua: si el estanque baja en diagonal, el camino baja con él.
+- Borde oscuro y camino claro. El bosque va mucho más oscuro que el césped (cerca de 110 frente a 180, de 0 a 255): mirar siempre en grises.
+
+## 3. Medidas
+
+Las mide `revisar()` (`tools/kuronia/valle/map_rules_check.py`) y dice «bien» o «MAL». Son para mapas de unas 55 × 54 casillas.
+
+| | Debe estar | Otoño 4 | Invierno 2 | Primavera 1 (rechazada) | Primavera 2 |
+|---|---|---|---|---|---|
+| Copas de árbol | 32-40 % (meta 35-37) | **30,5** | 33,9 | **30,2** | 35,3 |
+| Agua o hielo | 10-20 % | 18,5 | 15,4 | 11,4 | 19,8 |
+| Pantallas de 15 × 10 con roca u orilla | 80 % o más | **77** | 85 | **62** | 92 |
+| Pared recta más larga (casillas) | 14 o menos | 11 | 13 | **16** | 12 |
+| Suelo liso, de lo que se pisa | 35 % o menos | 18 | 33 | 26 | 19 |
+| Hierba alta | 5-9 % | 8,9 | 6,2 | 8,6 | 7 |
+| Mancha de camino más grande (casillas) | 30 o menos | **46** | 12 | 28 | 23 |
+| Borde recto más largo del camino | 7 o menos | 7 | 5 | 6 | 5 |
+
+También mide el mayor cuadrado vacío (5 × 5 o menos), las alturas (2-5), cuántas manchas de camino hay (8-20) y si la hierba toca pared, árbol o camino.
+En **negrita**, lo que falla. La primavera 1 pasaba el revisor antiguo y no gustó: de ahí salieron las filas de pantallas y pared recta.
+
+El porcentaje de hierba es sobre el mapa entero; sobre el suelo que se pisa, equivale al 18-19 % de las rutas de Adventures y Esmeralda.
+**Los números encuentran fallos, no aprueban mapas.** Después se mira.
+
+## 4. El orden de trabajo
+
+1. **Agua.** 2. **Alturas.** 3. **Escaleras y puentes.** 4. **Hierba y saltos**, probando que cierran. 5. **Camino** en los huecos que quedan.
+6. **Bosque.** 7. **Hito y objetos.** 8. **Flores, hojas, piedritas.** 9. `revisar()`, recorrido y mirar.
+
+No se decora nada hasta que las pruebas de recorrido pasan: mover una pared después obliga a rehacer el resto.
+
+## 5. Agua
+
+- Ancho siempre cambiante: un río de 8-14 casillas o un arroyo de 4, con remansos de 10-14. La orilla entra o sale 1-3 casillas cada 2-4 filas.
+- Escalón mínimo de orilla: **2 filas**. Con 1 no hay pieza y la pared se rompe.
+- **La cascada va en las mismas filas que la cara de la pared** que tiene al lado. Es lo que más vende la altura. Mide 4 filas: borde, dos de caída y espuma.
+- **Escalera de agua:** el arroyo cae una vez en cada terraza y se corre de lado en cada caída. El agua y la subida cuentan lo mismo.
+- El puente nunca va encima de la caída: al menos 2 filas de agua entre los dos.
+- Recorrido completo: nace, cae, se remansa, cae otra vez y sale del mapa.
+- **El agua rodea algo.** Un río que abraza una loma da hito, eje y dos orillas de una vez; un estanque suelto no da nada.
+- 1 o 2 islas de 3 × 4 o más; una puede llevar un árbol solo. Rocas al pie de la cascada y donde el cauce se ensancha, en pareja grande y pequeña.
+- Puente donde el cauce es más estrecho y recto. Los pilares apoyan en la orilla y el empedrado sale 2-3 casillas por cada lado, deshilachado.
+
+## 6. Alturas
+
+- Cada altura es una máscara dentro de la anterior. La cara de roca ocupa sus dos últimas filas; el borde del fondo, un filo.
+- **Diagonal cerrada:** el borde avanza 1 columna cada 1-2 filas durante 6-10 pasos. Se endereza solo donde hay escalera.
+- Dos usos, y hay que elegir: **ladera** (paredes a 1-3 casillas, no se pisa entre ellas) o **terrazas** (pasillo de 3 o más, se camina). El de 2 no sirve.
+- **El relieve está en casi todas las pantallas**, no en una esquina: ninguna zona de 15 × 10 toda llana salvo una o dos a propósito.
+- El hito, arriba: 2 o 3 anillos de roca, escaleras en línea y el árbol o la torre en el último.
+- Los contornos se siguen unos a otros, como curvas de nivel, y se aprietan hacia la cima.
+- Las escaleras se alternan de lado: subir es ir y volver. Arriba siempre hay algo: cueva, fuente, vista.
+- Al pie de una escalera, 2 filas de suelo o más. Junto al agua hay que contar además las 2 de la cara de roca.
+- La escalera cae directo a hierba o camino, mejor encajonada entre dos paredes.
+- Ni camino ni hierba se pintan sobre las esquinas cóncavas de la roca.
+
+## 7. Hierba y saltos
+
+- La hierba va **en el paso, de pared a pared**. Si se puede rodear, no sirve. Nunca de adorno en un claro al que no se va.
+- Manchas de 3-8 casillas de lado con contorno en escalones de 1. **Un rectángulo de hierba se nota enseguida:** `rizo()` muerde el borde. Toca la roca y los troncos sin dejar hueco.
+- **Salto = 3-5 casillas que tapan justo lo que la hierba deja libre.** Hierba + salto + pared (o cerca, o bosque) = todo el ancho.
+- La arena pasa por debajo del salto: es la pista de que por ahí se baja.
+- Prueba de cada salto: se baja sin hierba (sí), se sube sin hierba (**no**), se sube con hierba (sí). Los guiones la imprimen.
+- El hueco traidor es el corredor lateral: si sale por debajo del salto, lo rodea. Que salga por encima.
+- El tono debe distinguirse del suelo de un vistazo: pajizo en la nieve, verde más oscuro y apagado sobre el césped.
+
+## 8. Camino
+
+- Cada charco tiene su propia forma. La misma «S» repetida por el mapa parece una calcomanía; `rizo()` también sirve aquí.
+- **Charcos** de 3-5 casillas de ancho, contorno en escalones de 1 y puntas redondas, con 1-3 casillas de suelo entre uno y otro.
+- Un charco termina donde empieza otra cosa: hierba, escalera, empedrado, puerta. Y sigue al otro lado.
+- 1 casilla de suelo entre la tierra y la roca.
+- Cada fila de charcos lleva a algún lado: salida, puerta, escalera, banco. Un arco sin destino es decorado.
+- La excepción es el hito: ahí un anillo o una plaza entera está bien.
+
+## 9. Bosque
+
+- Interior en dos filas alternas: árboles cada 2 casillas y la fila siguiente corrida 1. Se mezclan 2-3 tamaños de la misma especie.
+- El borde entra y sale; en la fila de delante alternan grande y pequeño. Ningún borde recto de más de 8.
+- Fuera de la masa, **racimos de 3 a 6** y algún árbol fino suelto. Los racimos siguen la pared y la orilla y las tapan en parte.
+- **La especie significa algo:** la de color sigue el agua o rodea el hito; la oscura marca la roca; la nevada, la altura. Repartidas al azar o a
+  cuadros, se ven como manchas.
+- El cambio entre especies es gradual: 1 distinta de cada 7 antes de cambiar del todo.
+- Las copas miden 3-4 filas: un bosque tapa lo que tenga 3 filas por encima de su pie. Dejar ese aire delante de puertas, escaleras y cercas.
+
+## 10. Hito y objetos
+
+- Un hito grande (torre, árbol viejo, puente) con **sitio alrededor** y lo único simétrico del mapa: anillo, faroles en pareja, flores en las esquinas.
+- **Repetir una pieza grande para marcar un recorrido:** un torii por cada escalera dice «sigue subiendo» sin camino pintado. Tres o cuatro, a distancias
+  distintas, y el último el más grande.
+- Uno o dos lugares menores, lejos del hito y entre sí: ruina, huerto, fuente seca, mirador.
+- Los objetos cuentan una costumbre: leña y barril junto a la casa, brotes en unas camas y tierra en otras, banco de cara al agua, faroles donde el camino dobla.
+- Un objeto puede trabajar: la cerca del huerto también cierra el lado del salto.
+- Las rocas van en las juntas: pie de la pared, esquina, orilla. Nunca en medio de la arena.
+- Flores en familias diagonales de 2-4 del mismo color, a 5 casillas de la siguiente familia. Pétalos u hojas solo bajo su árbol.
+
+## 11. Color y estación
+
+La estructura no cambia con la estación; cambia la piel.
+
+| | Domina | Contrasta | Acento contado | Cuidado con |
 |---|---|---|---|---|
-| Piezas distintas por pantalla | **60** | 43 | 61 | 70 |
-| Pantalla ocupada por la pieza más repetida | **21 %** | 33 % | 9 % | 10 % |
-| Simetría izquierda-derecha (0 = azar, 100 = espejo) | 40 | 45 | **49** | 36 |
-| Tramo recto medio del borde transitable (casillas) | 2,3 | 2,4 | 2,0 | 1,6 |
-| Tramo recto más largo | 14 | 16 | 9 | 6 |
+| Otoño | naranja y rojo de las copas | agua verde azulada | pinos grises junto a la roca | suelo y camino se parecen: el borde del charco lo salva |
+| Invierno | blanco del suelo | roca y tierra oscuras | torii y dos o tres árboles rojos | la tierra grita: charcos de 6-12 casillas |
+| Primavera | rosados, en dos tonos y uno mezclado | césped cálido y agua celeste | pinos grises y verdes solo en la roca alta | el verde y la hierba, si son vivos, gritan más que las flores |
 
-- Lo que más separa a Adventures de Esmeralda en los pueblos es la **variedad**: 40 % más piezas por pantalla y mucho
-  menos suelo repetido. La diferencia de simetría es pequeña.
-- Nuestra villa ya tenía variedad de sobra; le fallaba la **simetría** (49, más que la media de ambos juegos).
-- En las rutas, Adventures y Esmeralda miden casi igual: ahí no hay número que copiar, manda la composición.
-- La medida solo mira choque y piezas. No mide belleza: sirve para encontrar fallos, no para aprobar un mapa.
+- **Cambiar de ambiente es cambiar el suelo.** Es lo que más superficie ocupa: con césped, un bosque de cerezos sigue siendo «primavera verde»; con suelo de
+  pétalos, es sakura. Se recolorean a la vez suelo, borde de la roca, borde del camino, sombra de los árboles y hierba; si uno queda verde, canta.
+- La hierba alta no puede parecerse al camino: en suelo rosado, el pajizo se leía como tierra. Malva apagado, un punto más oscuro que el suelo.
+- **La estación manda en el bosque entero.** Un árbol de color aquí y otro allá sobre un bosque verde no es primavera: es verano con adornos.
+- El bosque necesita dos tonos del mismo color y uno mezclado, alternados. Con uno solo queda plano.
+- **Comprobar en grises:** bosque oscuro, suelo medio, camino claro. Contraste de luz entre 0,11 y 0,15; en la nieve sube a 0,22.
+- Un árbol de otro color suelto en una masa parece un error, no un detalle.
+- Hielo en tres capas: rayado en la orilla (1 casilla como mínimo), celeste y agua abierta.
 
-## 3. Orden de trabajo
+**Sakura** (cerezos sin verde): domina el rosado en dos tonos y uno mezclado sobre suelo rosa empolvado; contrasta el agua azul; el acento contado es el
+rojo de los torii (cuatro); la piedra gris descansa la vista. Pétalos caídos en cuatro tiles: muchos bajo la copa, ninguno a 4 casillas. En el agua se juntan en la orilla.
 
-1. **Preguntas**: qué lugar es, por qué existe y cuál es su único punto de interés [6].
-2. **Terreno**: bosque, agua y relieve antes que los edificios, para que el sitio no parezca hecho a medida [7].
-3. **Hitos**: edificios y lago. Deja hueco para caminos y adornos: las casas ocupan más de lo que parece [7].
-4. **Camino principal** de entrada a salida; luego los secundarios.
-5. **Bosque** alrededor, en tres pasadas (sección 4).
-6. **Adornos** (sección 7) y al final **vida** (sección 8).
-7. **Medir, boceto, aprobación, ROM.** No se pasa a la ROM sin aprobar la imagen [J].
+- **Una familia de colores por mapa.** Antes de pintar se eligen cinco: piedra, suelo, bosque, agua y acento, y todos se acercan entre sí. En la isla del faro:
+  crema, salvia, verde azulado, turquesa y rosa. Los colores de fábrica de la hoja, juntos y sin tocar, se ven chillones.
 
-## 4. Árboles
+## 12. Costa
 
-**Los foros no están de acuerdo.** El tutorial de Neti pide soltarlos sin plan, con varios tamaños [1]; quienes lo
-critican dicen que así no se distingue por dónde se camina [2]. La guía de rutas acepta ambos estilos si no se mezclan [5].
+- **Tres bandas:** acantilado, arena y mar. La arena sigue la pared y cambia de ancho entre 3 y 9 casillas; en algún tramo desaparece y la roca cae al agua.
+- **El fondo se ve:** dos escalones sumergidos, a unas 2 y 5 casillas de la costa, que copian su contorno. Es lo que da profundidad; sin ellos el mar es una mancha lisa.
+- Una bahía grande con entrante, un cabo con el hito y una cala pequeña al otro lado. El muelle nace en la arena y apunta al centro.
+- El mar ocupa 24-45 %. Árboles y hierba se cuentan sobre la tierra; la arena libre no cuenta como vacío, pero lleva una escena cada 10 casillas.
+- Bosque de dos tonos alternados de un mismo color. Tres verdes salpicados al azar hacen ruido (caleta del faro, rechazada).
+- **El hito manda desde el agua:** faro en una isla de dos o tres anillos, un puente a cada orilla y el muelle enfrente. Tierra firme, solo un marco.
 
-**Nuestro criterio:** filas ordenadas en el **interior** del bosque (como Adventures) e irregularidad en el **borde**,
-que es lo que se mira.
+**La arena (se viste en este orden):**
 
-- Tres pasadas: árbol grande para la forma, mediano de relleno, pequeño para deformar el borde [3].
-- El borde del bosque entra y sale. Máximo 3 o 4 árboles grandes con el pie en la misma línea junto a un claro.
-- Desplaza una casilla **entre grupos**, nunca dentro de un grupo.
-- Setos: grupos de 1, 2, 3 o 5 con huecos distintos y alguno de dos de fondo. Nunca 8 iguales.
-- Uno o dos árboles sueltos dentro del claro, fuera del paso [2].
-- Los árboles se pueden unir en diagonal por la esquina en vez de pegarlos [1][11].
-- Revisar uno por uno: punta, cuerpo, pie y bordes laterales. La copa cortada es el fallo más señalado [8][13].
+1. Arena mojada: franja más oscura de una casilla que sigue la orilla, sin ruido, para que los tiles se repitan.
+2. Ondas del viento en grupos de dos a cuatro casillas, nunca sueltas ni por toda la playa.
+3. Línea de marea a dos casillas del agua: algas, conchas y piedritas.
+4. Matas de duna donde la arena toca la roca.
+5. Huellas que van de la entrada a lo que hay que ver.
+6. Dos o tres escenas pequeñas (sombrilla y toalla, poza, castillo), con arena libre entre ellas.
 
-## 5. Caminos
+En el agua: matas en grupos de dos a cuatro y pocas; muchas y en fila parecen una rejilla. Los restos (postes, maderos, columnas) cuentan qué hubo ahí.
+Tras añadir detalle, volver a pasar `llega()`: una roca o una estatuilla puede cerrar el único paso.
 
-- Útiles: van de una puerta a otra o a algo que ver. Un cuadrado de tierra suelto sobra [13].
-- De 2 a 4 casillas y ancho parecido en todo el mapa [4]. Una casilla solo para un secreto o un borde.
-- Que se tuerza sin volverse laberinto: el jugador debe saber siempre por dónde seguir [5].
-- Se desplaza de casilla en casilla. Dos filas seguidas comparten al menos **2 casillas**; en una esquina en L, 3.
-- La salida no mira de frente al borde contrario: algo corta la vista [3].
-- Sin árboles encima: es una zona hecha por personas [13].
-- Mejor dos rutas que se juntan que una recta con adornos a los lados [11][12].
+## 13. Límites de la GBA
 
-## 6. Agua y relieve
+- La pantalla son 15 × 10 casillas: cada una debe tener algo que ver, y se juzga a ese tamaño.
+- 1.024 tiles de 8 × 8 por mapa (512 + 512) y 13 paletas de 16 colores. Los bocetos se pasan (el de otoño, cerca de 1.300 contando suelo y objetos por separado).
+- Ahorra: bosque con patrón que se repite cada 4 casillas, todo sobre la cuadrícula de 16, formas que dependan solo de las ocho casillas vecinas.
+- Al pasar a la ROM: puertas, escenas y disparadores (historial §11).
 
-- Ni cuadrada ni en cruz: un lado escalonado y el otro más simple. Dos charcos, dos formas y tamaños [9][10].
-- Forma primero, orilla después; la orilla se rehace varias veces [1][2].
-- El agua vacía se critica: nenúfares, rocas o zona profunda [11].
-- Montaña y desniveles: contorno irregular, cada nivel con forma distinta al de abajo [1], no más de 2 zigzags seguidos [9].
-- El desnivel es lo que más elogian en los duelos de mapas [11][12]. **Es lo que todavía no usamos.**
+## 14. Lista final
 
-### Cómo hacer un desnivel
+- [ ] `revisar()` sin ningún «MAL», o el motivo escrito.
+- [ ] Se llega a pie a cada zona y cada salto pasa sus tres pruebas.
+- [ ] `MAL` puesto vacío: ningún objeto sobre roca, hierba, camino u otro objeto.
+- [ ] Tres recortes de 15 × 10 al azar: ¿se entiende qué pasa en cada uno?
+- [ ] Hito visible, con aire, y nada que lo tape.
+- [ ] Ninguna puerta, escalera, cerca ni camino tapado por copas.
+- [ ] Ninguna cascada sin su pared, ningún camino sin destino, ningún objeto sin motivo.
+- [ ] Ninguna pieza cortada: orilla, esquina de roca, copa en el borde.
+- [ ] Contraste en grises correcto.
+- [ ] Mirado al lado de la referencia y del mapa anterior: ¿es distinto?, ¿qué hace mejor el otro?
+- [ ] Lo nuevo que se aprendió, escrito aquí en su sección, y el caso en el historial.
 
-1. Dibuja el relieve **solo**, antes que árboles y hierba, y deja los huecos de las escaleras [14].
-2. De abajo hacia arriba, un nivel cada vez; cada meseta tiene una sola altura en todo su borde [15][16].
-3. Tramos rectos cortos. La pared necesita algo de curva [14][15].
-4. La pared no se corta de golpe: sale del mapa o se une a otra [14]. Dos paredes no se cruzan [14].
-5. Altura habitual de 2 casillas; tope de 3 o 4 [14].
-6. Escaleras y pasos entre paredes de 2 casillas o más: los de 1 agobian [16].
-7. Piedras y escombros **al pie**, como si se hubieran caído, y más planta abajo que arriba [15].
+**No se entrega con nada en rojo.** Si falla el bosque o el relieve, no es un detalle: es el césped abierto otra vez. Se rehace el plano antes de enseñarlo.
 
-8. Las esquinas interiores llevan su pieza propia (en el acantilado marrón, celdas 34-35, 36-37 de la hoja). Dos tramos vecinos
-   difieren 2 filas o más: con 1 sola no hay pieza y el borde queda cortado [J]. `meseta()` en `route103_sketch.py` lo comprueba.
+## 15. Cuando un mapa no convence
 
-### Repisas
+Así se pasó del arroyo rechazado a la isla del cerezo (aprobada: «me gustó»). No se parcha: se diagnostica y se vuelve a empezar por el plano.
 
-- Obligan a cruzar la hierba a la ida y dejan volver rápido [17]. Cierran una zona sin levantar un muro.
-- Una repisa recta y larga corta el mapa en franjas: tramos de 3 a 5 casillas, a distinta altura o con árboles entre medio [J].
-- Medido [M]: una media de 23 casillas de repisa por ruta en Adventures y 30 en Esmeralda. En la Ruta 101, 9 y 13.
+1. **Ponerlo al lado de la referencia, en pequeño.** A ese tamaño no se ven los detalles, solo las masas: cuánto bosque, cuánto vacío, dónde cae el ojo.
+2. **Decir en una frase qué falla.** «Es un césped con cosas encima». Si la frase habla de un objeto, no es la causa; si habla de masas, sí.
+3. **Decidir si se arregla o se rehace.** Color, bordes y adornos se arreglan. Composición, relieve y proporción de bosque se rehacen.
+4. **Elegir un solo protagonista** y un plano que lo enmarque. En la isla, el río rodea la loma y todo mira al árbol.
+5. **Cambiar las masas en este orden:** cerrar con bosque → dar relieve a casi todas las pantallas → quitar rectas → colores.
+6. **Bajar el volumen de lo que no importa.** Lo vivo se reserva para el protagonista: el césped, la hierba y la roca se apagan un punto.
+7. **Pasar las pruebas** y mirar cada fallo de recorrido antes de decorar.
+8. **Enseñarle al revisor lo que no vio.** Si el rechazado pasaba, falta una medida: se busca un número que lo separe del aprobado.
+9. Apuntar en el historial la tabla «qué fallaba → qué se hizo».
 
-## 7. Adornos
+## 16. Lo que premian los concursos
 
-- Flores **en parejas en diagonal** [8], en grupos de 2 a 4 colores junto a casas, agua o cruces. Una suelta, rara vez.
-- Rocas a medio tapar por un árbol o en una curva, no en medio de la nada [8].
-- Objetos hechos por personas con motivo: el banco mira algo, el cartel está donde se decide, el buzón junto a la puerta.
-- Cerca del 60 % de la pantalla con algo que no sea suelo, y ninguna esquina vacía [4].
-- Freno: pasarse cansa. Demasiado adorno, hierba o color saturado es la otra crítica habitual [11][12][13].
-- Hierba alta: en el paso y en manchas irregulares en las rutas [3]; en un pueblo queda rara [8]. Medidas en la sección 10.
+De los jurados y votantes de Whack a Hack, PokéCommunity y Eevee Expo (enlaces en el historial §22).
 
-## 8. Vida
+- Esto se suma **después** de la composición, nunca en su lugar: una alfombra tendida no salva un mapa vacío.
+- **Una situación por pantalla.** Al recortar cualquier trozo de 15 × 10 debe entenderse qué pasa ahí: alguien colgó una alfombra, la carga espera al barco.
+- **Se nota por dónde se pisa y por dónde no.** Dos aguas o dos suelos parecidos con distinto uso es la queja más repetida.
+- **Nada sin función:** un lago que no se usa, una cascada que no lleva a nada o un rincón sin premio restan. Pocos focos: uno grande y dos menores.
+- **Tamaño justo.** A muchos les pidieron recortar el mapa. Entradas largas y vacías, fuera.
+- Restan: mapa vacío o monótono, trazado cuadrado o simétrico, tiles sin tocar, piezas de otro estilo, luz incoherente, adornos de relleno.
+- Suman: idea propia, armonía de paletas, tiles editados, hierba con forma natural, desnivel bien usado, y enseñar algo al jugador sin decírselo.
 
-- Pokémon donde vivirían: los de agua en el agua, los de campo en el césped, pájaros en el suelo picoteando.
-- **Solo en casillas transitables** y con recorrido comprobado contra las colisiones [J]. Nada sobre árboles o techos [J].
-- Movimiento repartido: agua, flores y alguien caminando en cada pantalla, no todo en un punto.
+## 17. Lo que aún no sabemos hacer bien
 
-## 9. Edificios
-
-- Desalineados en pueblos; en cuadrícula solo en ciudades modernas [7][9]. Uno 1 o 2 casillas más abajo ya rompe el espejo.
-- Un estilo por pueblo [4], variando tamaño, techo o anexos [3].
-- Algo detrás de cada casa: árboles, valla o camino [4].
-
-## 10. Pueblo o ruta
-
-| | Pueblo inicial | Ruta |
-|---|---|---|
-| Tamaño | De 25 x 25 a 40 x 40 [10b] | Libre |
-| Foco | Un lago, plaza o edificio | Un rasgo que se recuerde |
-| Paso | Claro, sin combates | Obliga a hierba o entrenadores, con alternativa |
-| Árboles | Cierran y enmarcan | Marcan la dirección |
-| Relieve | Poco | Repisas para volver rápido y desvíos con premio |
-
-### Hierba alta en las rutas [M]
-
-Media de las 15 rutas con hierba en ambos juegos:
-
-| | Adventures | Esmeralda |
-|---|---|---|
-| Hierba sobre el suelo pisable | 18 % | 19 % |
-| Manchas por ruta | **7,2** | 5,5 |
-| Tamaño típico de una mancha (casillas) | **15** | 24 |
-| Cuánto llena su propio rectángulo | **61 %** | 67 % |
-
-Misma cantidad de hierba, repartida en manchas más pequeñas y menos cuadradas. En la Ruta 101 se ve claro: la misma hierba
-(38 %), pero cada mancha llena el 43 % de su rectángulo en vez del 69 %. **Meta: menos del 60 %.**
-
-### Orden para una ruta [17]
-
-Borde de árboles, dos caminos (uno largo con hierba y otro directo para volver), hierba, repisas, carteles donde empieza la
-hierba, y al final tocones, flores y matas en las esquinas vacías. Las flores, en diagonal, de 2 a 4 [14].
-
-## 11. Límites de la GBA
-
-- Pantalla: 7 casillas a cada lado y unas 5 arriba y abajo. Mapear unas 6 más allá de lo alcanzable [9].
-- 512 tiles primarios y 512 secundarios. Reutilizar en espejo da variedad gratis (las 6 variantes de flor no gastan ninguno).
-- Las flores y el agua animadas tienen tiles propios en el primario: no crear copias.
-
-### Al pasar un mapa a la ROM
-
-- Mover una puerta arrastra: evento de entrada, cartel, camión, curación, posiciones en `scripts.inc` y salida del camión.
-- Cada hueco nuevo junto a una salida puede dejar **saltarse un disparador** de la historia: revisar a mano.
-- Ningún Pokémon sobre el recorrido de una escena. El guion mueve a la gente sin mirar choques.
-- Pokémon en el agua: elevación 1 y sin reflejo (`GetGroundEffectFlags_Reflection`), o parecen flotar.
-- El juego admite 16 personajes activos a la vez cerca de la pantalla. Villa Raíz tiene 17 en total, repartidos.
-- `tools/kuronia/emu/scene.py` arranca en cualquier punto y momento de la historia para probar escenas sin jugar el inicio.
-
-## 12. Lista antes de enseñar un boceto
-
-- [ ] `route103_check.py` (copiarlo para cada ruta), las tres cosas que Joaquin encontró a mano en la 103 [J]:
-      cada objeto, baya y persona se alcanza **con la gente puesta en su sitio** (un entrenador detrás de un arbolito de corte lo tapa);
-      ninguna roca de agua toca la orilla; ningún claro de césped de 3 x 3 sin camino, hierba, flores, gente u objeto.
-- [ ] **Medir la simetría por zonas**, no solo del mapa entero: acantilado, agua, cada orilla y pantalla a pantalla (`route103_symmetry.py`). La Ruta 103
-      pasó el ojo con un acantilado de 100 sobre 100 y dos arcos de rocas iguales, y Joaquin lo vio enseguida [J].
-- [ ] Remedios que funcionaron: costa en diagonal, acantilado que baja hacia un solo lado, islote en vez de un segundo arco, bayas fuera del centro.
-- [ ] ¿Hay algo en espejo o repetido a la misma distancia?
-- [ ] ¿Más de 4 árboles o setos iguales en línea junto a un claro?
-- [ ] ¿Cada camino llega a algún sitio?
-- [ ] ¿Cada objeto tiene un porqué donde está?
-- [ ] ¿Alguna pieza cortada: copa, pie, orilla, esquina del camino?
-- [ ] ¿El contorno del pueblo (muro, bosque, plaza) se lee como un rectángulo? Ningún tramo recto de más de 8 sin salida.
-- [ ] ¿Algún personaje sobre una casilla bloqueada?
-- [ ] `map_rules.py`: ninguna casilla por debajo del 60 %, pocas esquinas vacías.
-- [ ] `map_metrics.py`: simetría por debajo de 40, 60 piezas o más por pantalla en pueblos.
-- [ ] Mirarlo a 240 x 160 desde la entrada, cada puerta y el centro.
-
-## 13. Villa Raíz con esta guía
-
-En la ROM desde el 23 de diciembre de 2026. Cumple: simetría 36, 70 piezas por pantalla, mínimo 63 % lleno, caminos
-conectados, casas desalineadas, 8 Pokémon con los que se puede hablar.
-Falta: las dos casas son el mismo modelo, no hay ningún desnivel, el lago no tiene rocas ni fondo, hay varias flores
-sueltas y 17 vistas con una esquina vacía.
-
-### Ruta 101
-
-En la ROM desde el 23 de diciembre de 2026. Cumple: hierba obligatoria a la ida y repisa a la vuelta, mancha principal al
-58 % de su rectángulo, camino que se tuerce, charca de un solo lado escalonado.
-Falta: hierba en el 24 % del suelo (Adventures, 38 %), no hay tronco caído y el cruce central baja al 57 % de relleno.
-
-### Pueblo Escaso
-
-En la ROM desde el 23 de diciembre de 2026. Terraza cerrada por un muro de roca irregular, tres escaleras, arco de entrada y árbol
-dorado en la plaza. Tiene su propio par de tilesets (13 paletas, 975 tiles), así que no toca el primario de Villa Raíz.
-Falta: simetría 44 (meta 40), nada se mueve salvo personajes y Pokémon, y su césped no coincide con el de los mapas vecinos.
-
-## 14. Interiores
-Criterio propio, sacado de aplicar esta guía a las casas y el laboratorio de Villa Raíz (sin fuente externa todavía).
-1. **Primero el núcleo**: las casillas que pisan las escenas (puerta, escalera, tele, mesa) no se tocan. Se crece alrededor.
-2. **Zonas con motivo**: cocina, comedor, sala, lectura. Cada mueble pertenece a una y mira a algo de ella.
-3. **Planta irregular**: paredes a distinta altura y algún hueco o rincón; nada de una sola caja rectangular.
-4. **Dos casas, dos planos**: mismo estilo, pero no una en espejo de la otra.
-5. Paso de 2 casillas en el recorrido principal; 1 solo entre muebles de una misma zona.
-6. Muebles altos contra una pared; en medio, solo mesas, alfombras y cosas bajas. Excepción: la tele, por las escenas.
-7. Ventana sobre fregadero, cama o sofá, no sobre pared vacía.
-8. **Misma intensidad en todos** (Lab): paredes luminosidad 72 y color 17, pisos 61 y 20, sala completa entre 58 y 66 [J].
-- El script `tools/kuronia/tilesets/littleroot_interiors_v6.py` comprueba que ninguna casilla de escena quede bloqueada ni
-  aislada.
-### En la ROM
-Desde el 23 de diciembre de 2026. Probadas en el juego: mudanza, reloj, reportaje de la tele, vecina, rival en sala y cuarto, inicial,
-Pokédex, mesa de iniciales de Johto, PC y puertas. Las escenas conservan sus casillas: solo se les suma el desplazamiento de cada sala
-(Bruno +3,0 en ambos pisos; Aura 0,+2 en la sala; laboratorio +4,0).
-
-## Lo que ya se probó y no gustó
-
-- **Repisa de tierra como muro de una terraza en un pueblo** (Pueblo Escaso): innecesaria. La repisa es solo para saltar en las
-  rutas; una altura de verdad pide otra pieza, pared de roca con cara visible [J].
-- **Césped libre que no lleva a nada** (detrás de una tienda, al costado de una casa, entre un camino y un árbol): se ve vacío aunque
-  la medida de relleno lo apruebe. El bosque llega hasta la espalda y los lados del edificio, y el camino hasta lo que rodea [J].
-- **Agrandar un pueblo sin motivo**: la primera versión medía 28 x 28 y el original 20 x 20. Partir del tamaño original y crecer solo si
-  algo no cabe [J].
-- **Muro de roca en rectángulo** (Pueblo Escaso, «está cuadrado»): rectas de 18 casillas y bosque en cuadrícula hasta el borde. El
-  muro entra y sale siguiendo lo que rodea, con quiebres de 1 casilla cada 3 a 8; el bosque se escalona con él, por grupos, y el
-  muro se pega a la espalda de los edificios en vez de dejar una franja de césped [J].
-- **Helechos sueltos en un pueblo** (Pueblo Escaso): se leen como hierba alta puesta al azar. En los pueblos, ninguna mata parecida a la hierba alta [J].
-- **Césped de un solo tono** («se ve muy plano»): necesita textura visible a tamaño real, manchas de dos tonos, matas de varios
-  tamaños y detalles sueltos (tréboles, setas, piedritas, hojas bajo los árboles dorados). `tools/kuronia/tilesets/lawn_detail.py` [J].
-- **Caminos y lago de curvas suaves**: pierden el acabado de las piezas. "Está feo a comparación de como teníamos" [J].
-- **Pokémon en techos y árboles, o atravesando obstáculos** [J].
-- **La hierba alta de Ikarus**: se ve como un bloque macizo. Se cambió por la de Blanco 2 / Negro 2 [J].
-
-## Ruta 101 frente a Adventures (boceto v2 → v3)
-
-- Hierba alta: 23 % del suelo → 37 % (Adventures, 38 %). Mata clara con césped visible alrededor; oscura se lee como bosque.
-- El césped nivel 3 es para pueblos. En una ruta con hierba alta compite con ella: nivel 2 y la mitad de adornos (`calm=True`).
-- Un grupo de árboles **dentro** del claro y los delgados en filas de 2 o 3, no sueltos por todas partes.
-- «Incómodo subir» [J]: la hierba obligatoria va junto al camino, ancha y corta (2 o 3 filas), no en la orilla del mapa. Ningún paso de 1 casilla. Contar pasos
-  de subida y bajada: 31 y 22 → 23 y 20.
-- Menos césped sin uso: 182 casillas → 128.
-
-## Caminos de tierra: cómo se forman
-
-El pisoteo mata el pasto, compacta la tierra y la lluvia se lleva la capa oscura; queda el subsuelo claro. Para dibujarlos:
-
-- Van por donde es más cómodo y siempre llevan a algo (salida, puerta, orilla). Un ramal que no llega a nada se quita o se lleva a un sitio.
-- Se ensanchan en cruces, carteles y orillas; el borde es irregular.
-- «Poco natural» [J, Ruta 103]: una cinta de 2 casillas de ancho fijo, tramos rectos de más de 8, esquinas en L o en T y puntas cortadas en seco.
-  Va en diagonal de un destino a otro (entrada, hierba, pie de la repisa, orilla, bayas), cambia de ancho entre 2 y 5 y se corre 1 casilla cada pocas filas.
-- Elegido en la 103: el camino a trechos, con 2 o 3 casillas de césped entre manchas enteras de tierra; ninguna punta de 1 casilla.
-- El rastro de tierra rota con matas encogidas «se ve feo» [J]: se resuelve con piezas enteras, nunca con píxeles sueltos ni piezas reducidas.
-
-## Fuentes
-
-1. Neti, Natural Mapping Tutorial: pokecommunity.com/threads/170454
-2. Críticas a ese tutorial: pokecommunity.com/threads/netis-natural-mapping-tutorial.170454/page-2
-3. Neti, tutorial de pueblos y rutas: pokecommunity.com/goto/post?id=3526769
-4. Any Tips for a New Mapper: pokecommunity.com/threads/306292
-5. Mapping Routes: daily.pokecommunity.com/2017/09/14/fangame-tutorials-mapping-routes
-6. Espacio, flujo, profundidad y foco: pokecommunity.com/goto/post?id=7799068
-7. Mapping Cities: daily.pokecommunity.com/2017/10/31/fangame-tutorials-mapping-cities
-8. Overgrown village, need advice: pokecommunity.com/threads/356386
-9. All-natural Mapping tutorial: pokecommunity.com/threads/330246
-10. Kanto Redemption (críticas): whackahack.com/foro/threads/…69092 · 10b. Tutorial de mapping: whackahack.com/foro/threads/tutorial-de-mapping.47749
-11. Duelo de rutas Sutto: whackahack.com/foro/threads/ruta-basica-sutto-vs.54713
-12. Duelo de rutas Fran: whackahack.com/foro/threads/ruta-fran-vs.53229
-13. Duelo de bosques Aarón y Sage: whackahack.com/foro/threads/…48292
-14. Mapping Routes, ejemplo de montaña: daily.pokecommunity.com/2017/09/14/fangame-tutorials-mapping-routes/4
-15. Mapping Cliffs: rpgmakerweb.com/blog/tips-and-tricks-mapping-cliffs
-16. Map Showcase and Review, p. 48: pokecommunity.com/showthread.php?p=9146399
-17. Mapping Routes, ruta inicial (…/2) y How To Make Your Maps Stand Out: daily.pokecommunity.com/2016/12/04/make-maps-stand
-
-Son opiniones de aficionados, no reglas oficiales. Leídas en diciembre de 2026 a través de resúmenes; las imágenes de los
-hilos no se pudieron ver.
-
-## Luz antes que piezas (Pueblo Escaso, v3 → v4)
-
-Joaquin: «el de Adventures se sigue viendo mejor». No faltaban objetos: fallaba la luz. Comprobar siempre el boceto **en grises**:
-
-- Tres escalones claros: bosque oscuro, césped medio, camino claro. En Adventures el césped mide 165 y el camino 209 (0-255);
-  en la v3 eran casi iguales y el pueblo se aplanaba.
-- Borde verde oscuro de 3-4 px alrededor del camino, e irregular.
-- El bosque no compite: puntas menos brillantes. Lo más saturado son tejados, flores y dos o tres árboles de acento.
-- El acento es el mismo árbol en otro color, no otra especie con otro estilo de dibujo.
-- Sombra a la derecha de cada edificio: sin ella parecen pegados encima.
-- Césped de puntos y briznas, sin degradados suaves: no casan con piezas de píxel marcado.
-
+- Las orillas del hielo, que salen rectas.
+- Noche, cueva y ciudad: sin estudiar.
+- Premios fuera de la ruta: hay desvíos, pero todavía no decidimos qué se encuentra en cada uno.
+- Pasar uno de estos mapas a la ROM dentro del límite de tiles.

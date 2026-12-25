@@ -10,35 +10,29 @@
   "baya 2": [32, 7],
   "Allen": [34, 10],
   "Surskit": [35, 14],
-  "Lotad": [31, 14],
+  "Lotad": [31, 15],
   "Zigzagoon": [33, 19],
   "Taillow": [51, 16],
   "Wurmple": [45, 18],
   "Poochyena": [19, 12]
  },
- "puertas": {
-  "petalia 1": [7, 11],
-  "petalia 2": [7, 12],
-  "petalia 3": [7, 13]
- },
+ "puertas": {},
  "disparadores": {},
  "letreros": {
   "petalia": [11, 11],
   "escaso": [46, 15]
  },
  "guion": [],
- "repisa": [
-  [15, 15],
-  [16, 15],
-  [17, 15],
-  [18, 15],
-  [20, 16],
-  [21, 16],
-  [22, 16],
-  [23, 16]
- ],
  "union este": [
   [60, 15],
   [60, 16]
+ ],
+ "escaleras": {
+  "oeste": [21, 11],
+  "norte": [28, 7]
+ },
+ "union oeste": [
+  [0, 12],
+  [0, 13]
  ]
 }

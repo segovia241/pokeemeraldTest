@@ -11,6 +11,7 @@
 #include "data/remaster_doors.h"
 #include "data/oldale_doors.h"
 #include "data/littleroot_doors.h"
+#include "data/petalburg_doors.h"
 
 #define DOOR_SOUND_NORMAL  0
 #define DOOR_SOUND_SLIDING 1
@@ -357,7 +358,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
 #if !IS_FRLG
     {
         .metatileNum = METATILE_KuroniaOldale_Door_HouseRed,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleNorth,
         .sound = DOOR_SOUND_NORMAL,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleHouseRed,
@@ -365,7 +366,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_HouseBlue,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleSouth,
         .sound = DOOR_SOUND_NORMAL,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleHouseBlue,
@@ -373,7 +374,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_Center,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleSouth,
         .sound = DOOR_SOUND_SLIDING,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleCenter,
@@ -381,11 +382,51 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_Mart,
-        .tileset = &gTileset_KuroniaOldale,
+        .tileset = &gTileset_KuroniaOldaleNorth,
         .sound = DOOR_SOUND_SLIDING,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleMart,
         .palettes = sDoorAnimPalettes_OldaleMart
+    },
+    {
+        .metatileNum = METATILE_KuroniaPetalburg_Door_House1,
+        .tileset = &gTileset_KuroniaPetalburg,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KPetalburgHouse1,
+        .palettes = sDoorAnimPalettes_KPetalburgHouse1
+    },
+    {
+        .metatileNum = METATILE_KuroniaPetalburg_Door_Wally,
+        .tileset = &gTileset_KuroniaPetalburg,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KPetalburgWally,
+        .palettes = sDoorAnimPalettes_KPetalburgWally
+    },
+    {
+        .metatileNum = METATILE_KuroniaPetalburg_Door_Gym,
+        .tileset = &gTileset_KuroniaPetalburg,
+        .sound = DOOR_SOUND_SLIDING,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KPetalburgGym,
+        .palettes = sDoorAnimPalettes_KPetalburgGym
+    },
+    {
+        .metatileNum = METATILE_KuroniaPetalburg_Door_Center,
+        .tileset = &gTileset_KuroniaPetalburg,
+        .sound = DOOR_SOUND_SLIDING,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KPetalburgCenter,
+        .palettes = sDoorAnimPalettes_KPetalburgCenter
+    },
+    {
+        .metatileNum = METATILE_KuroniaPetalburg_Door_House2,
+        .tileset = &gTileset_KuroniaPetalburg,
+        .sound = DOOR_SOUND_NORMAL,
+        .size = DOOR_SIZE_1x2,
+        .tiles = sDoorAnimTiles_KPetalburgHouse2,
+        .palettes = sDoorAnimPalettes_KPetalburgHouse2
     },
     {
         .metatileNum = METATILE_KuroniaLittleroot_Door_HouseRed,

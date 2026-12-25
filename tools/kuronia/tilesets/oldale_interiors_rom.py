@@ -14,7 +14,7 @@ MB=dict(roja={**dict.fromkeys(fila(2,8),'MB_BOOKSHELF'),(5,1):'MB_TRASH_CAN'},
 def cocina(k):
     f,_,sal=d.S_[k]; z=f(); c=z.capas(); e=R.Edificio(); fijo={}; B={**MB[k],**dict.fromkeys(sal,'MB_SOUTH_ARROW_WARP')}
     F=[(np.zeros((16,16),int),np.full((16,16),R.T),0)]; e.fijos=1
-    if k=='tienda': e.npal=12
+    if k in('tienda','centro'): e.npal=12                 # both have a shop
     e.cel=F[:]; ref={}
     for y in range(z.h):
         for x in range(z.w):

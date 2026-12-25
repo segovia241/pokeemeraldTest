@@ -18,6 +18,11 @@
       "map": "MAP_OLDALE_TOWN",
       "offset": -3,
       "direction": "right"
+    },
+    {
+      "map": "MAP_PETALBURG_CITY",
+      "offset": -5,
+      "direction": "left"
     }
   ],
   "object_events": [
@@ -154,7 +159,7 @@
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(LOTAD)",
       "x": 31,
-      "y": 14,
+      "y": 15,
       "elevation": 1,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -217,29 +222,7 @@
       "flag": "0"
     }
   ],
-  "warp_events": [
-    {
-      "x": 7,
-      "y": 11,
-      "elevation": 0,
-      "dest_map": "MAP_PETALBURG_CITY",
-      "dest_warp_id": "6"
-    },
-    {
-      "x": 7,
-      "y": 12,
-      "elevation": 0,
-      "dest_map": "MAP_PETALBURG_CITY",
-      "dest_warp_id": "7"
-    },
-    {
-      "x": 7,
-      "y": 13,
-      "elevation": 0,
-      "dest_map": "MAP_PETALBURG_CITY",
-      "dest_warp_id": "8"
-    }
-  ],
+  "warp_events": [],
   "coord_events": [],
   "bg_events": [
     {

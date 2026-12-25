@@ -50,6 +50,9 @@ Remotos: `origin` = segovia241/pokeemeraldTest, `RHH` = expansion, `upstream` = 
      acciones van con `KuroniaButtonMenu()` abajo a la derecha y `KuroniaDim()` detrás. Nunca un recuadro con flecha. En combate, `BattleCreateYesNoCursorAt`.
    - Al terminar una interfaz: captura junto a las demás para comparar, como en `previews/menu/botones_en_rom.png`.
 
+11. **«Debemos tener un estándar de naturaleza».** Césped, tierra, roca, agua, hierba alta, árboles, repisas y detalles son los mismos en todo mapa de Hoenn: `ESTANDAR_NATURALEZA.md`, pintado
+    con `tools/kuronia/valle/nature_standard.py`. No inventar piezas ni tonos por mapa; un cambio al estándar se aprueba y se aplica a todos.
+
 ## Flujo de una interfaz, paso a paso
 
 1. Leer la pantalla equivalente de Tessera (sus escenas, guiones y arte; **no hace falta ejecutarla**) y la del juego
@@ -102,7 +105,7 @@ imperativo o descriptivo corto, p. ej. `Text entry: Tessera Kuronia's, for every
 
 ## Mapas
 
-Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y actualizar su registro). Antes de tocar un mapa, leer `GUIA_MAPEO.md` (composición, medidas y lista de comprobación) y `tools/kuronia/tilesets/README.md` (piezas).
+Cada vez que pida un mapa nuevo, seguir `PASOS_MAPA_NUEVO.md` paso a paso (y actualizar su registro). Antes de tocar un mapa, leer entera `GUIA_MAPEO.md` (el manual; casos y fuentes en `GUIA_MAPEO_HISTORIAL.md`), pasar `revisar()` al boceto y `tools/kuronia/tilesets/README.md` (piezas).
 
 ## Mover y probar eventos (usar esto primero)
 
@@ -185,8 +188,11 @@ con `git add -f`.
 | Tilesets Ikarus + GS Chronicles fusionados | Villa Raíz en la ROM, con animaciones; Ruta 101 también | `tools/kuronia/tilesets/README.md` |
 | Villa Raíz compacta | en la ROM, tilesets propios, césped nivel 3, lago y flores animados | `tools/kuronia/tilesets/littleroot_{rom,tiles,write}.py` |
 | Ruta 101 rehecha | en la ROM, tileset propio, rescate de Abedul probado | `tools/kuronia/tilesets/route101_{rom,tiles,write}.py` |
-| Pueblo Escaso | en la ROM con sus cuatro interiores (el Centro y la Tienda sirven para otros pueblos: `LAYOUT_KURONIA_POKEMON_CENTER_1F`, `LAYOUT_KURONIA_MART`); falta el segundo piso | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
+| Centro Pokémon con tienda | en la ROM para todos los pueblos hechos (`LAYOUT_KURONIA_POKEMON_CENTER_1F`, 20×9): tienda a la derecha con dos vendedores, un solo tono gris azulado, sin escalera ni segundo piso | `center_mart_one_colour_sketch.py`, `valle/world/write_center.py` |
+| Pueblo Escaso | en la ROM con sus interiores; conserva su edificio de Tienda | `tools/kuronia/tilesets/mundo_write.py`, `oldale_interiors_rom.py` |
 | Ruta 102 | en la ROM, unida sin corte a Pueblo Escaso y con fundido a Petalia; la lección de Blasco se da dentro de Petalia | `tools/kuronia/tilesets/ruta102_write.py` |
+| Arranque y ajustes de partida | sin la pantalla PRET × RHH (`EXPANSION_INTRO`), se corre desde el inicio sin zapatillas (`field_player_avatar.c`), texto rápido por defecto (`new_game.c`) | `src/` |
+| Ciudad Petalia | en la ROM, unida sin corte a la Ruta 102 y con fundido a la 104 | `tools/kuronia/valle/world/` |
 | Movimientos, habilidades y objetos | nombres y textos en español, `translations/dex_es.tsv` (tablas de PokeAPI); quien muestra una descripción la parte con `KuroniaFitText()` | `kuronia_dex.c`, `tools/kuronia/dex_es.py` |
 | Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |
 
@@ -238,6 +244,8 @@ paleta de texto y pueden quedar con interior blanco y marco nuevo.
 - Acabar con **una** pregunta concreta de qué sigue o qué aprueba.
 
 ### Mapas unidos sin fundido
+
+**Desde el 24 dic 2026 los seis mapas (Villa Raíz, Rutas 101, 102 y 103, Pueblo Escaso y Ciudad Petalia) se escriben juntos con `tools/kuronia/valle/world/todo.sh`: leer su `LEEME.md`. Lo que sigue es historia.**
 
 Villa Raíz, Ruta 101 y Pueblo Escaso van por conexión. Los tres se escriben juntos con `tools/kuronia/tilesets/mundo_write.py`
 (reemplaza a `littleroot_write.py`, `route101_write.py` y `oldale2_write.py`): no regenerar uno solo, porque comparten

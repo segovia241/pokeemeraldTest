@@ -12,7 +12,7 @@ PetalburgCity_OnTransition:
 	end
 
 PetalburgCity_EventScript_MoveGymBoyToWestEntrance::
-	setobjectxyperm LOCALID_GYM_BOY, 5, 11
+	setobjectxyperm LOCALID_GYM_BOY, 13, 11
 	return
 
 PetalburgCity_EventScript_DisableMapNameAndMusic::
@@ -60,7 +60,7 @@ PetalburgCity_EventScript_WalkToWallyHouse::
 	applymovement LOCALID_PETALBURG_WALLYS_DAD, PetalburgCity_Movement_WalkToWallyHouseWallysDad
 	applymovement LOCALID_PLAYER, PetalburgCity_Movement_WalkToWallyHousePlayer
 	waitmovement 0
-	setvar VAR_0x8004, 7
+	setvar VAR_0x8004, 15
 	setvar VAR_0x8005, 5
 	opendoor VAR_0x8004, VAR_0x8005
 	waitdooranim
@@ -481,7 +481,7 @@ PetalburgCity_EventScript_Scott0::
 	lockall
 	addobject LOCALID_PETALBURG_SCOTT
 	setvar VAR_0x8008, 0
-	setobjectxy LOCALID_PETALBURG_SCOTT, 13, 10
+	setobjectxy LOCALID_PETALBURG_SCOTT, 21, 10
 	goto PetalburgCity_EventScript_Scott
 	end
 
@@ -489,7 +489,7 @@ PetalburgCity_EventScript_Scott1::
 	lockall
 	addobject LOCALID_PETALBURG_SCOTT
 	setvar VAR_0x8008, 1
-	setobjectxy LOCALID_PETALBURG_SCOTT, 13, 11
+	setobjectxy LOCALID_PETALBURG_SCOTT, 21, 11
 	goto PetalburgCity_EventScript_Scott
 	end
 
@@ -497,7 +497,7 @@ PetalburgCity_EventScript_Scott2::
 	lockall
 	addobject LOCALID_PETALBURG_SCOTT
 	setvar VAR_0x8008, 2
-	setobjectxy LOCALID_PETALBURG_SCOTT, 13, 12
+	setobjectxy LOCALID_PETALBURG_SCOTT, 21, 12
 	goto PetalburgCity_EventScript_Scott
 	end
 
@@ -505,7 +505,7 @@ PetalburgCity_EventScript_Scott3::
 	lockall
 	addobject LOCALID_PETALBURG_SCOTT
 	setvar VAR_0x8008, 3
-	setobjectxy LOCALID_PETALBURG_SCOTT, 13, 13
+	setobjectxy LOCALID_PETALBURG_SCOTT, 21, 13
 	goto PetalburgCity_EventScript_Scott
 	end
 

@@ -6,8 +6,8 @@
       "name": "PetalburgCity_Layout",
       "width": 38,
       "height": 30,
-      "primary_tileset": "gTileset_General",
-      "secondary_tileset": "gTileset_Petalburg",
+      "primary_tileset": "gTileset_KuroniaPetalburg",
+      "secondary_tileset": "gTileset_KuroniaPetalburgSecondary",
       "border_filepath": "data/layouts/PetalburgCity/border.bin",
       "blockdata_filepath": "data/layouts/PetalburgCity/map.bin",
       "layout_version": "emerald"
@@ -103,8 +103,8 @@
     {
       "id": "LAYOUT_LITTLEROOT_TOWN",
       "name": "LittlerootTown_Layout",
-      "width": 39,
-      "height": 34,
+      "width": 32,
+      "height": 29,
       "primary_tileset": "gTileset_KuroniaLittleroot",
       "secondary_tileset": "gTileset_KuroniaLittlerootSecondary",
       "border_filepath": "data/layouts/LittlerootTown/border.bin",
@@ -213,7 +213,7 @@
     {
       "id": "LAYOUT_ROUTE104",
       "name": "Route104_Layout",
-      "width": 40,
+      "width": 48,
       "height": 80,
       "primary_tileset": "gTileset_General",
       "secondary_tileset": "gTileset_Rustboro",
@@ -9360,7 +9360,7 @@
     {
       "id": "LAYOUT_KURONIA_POKEMON_CENTER_1F",
       "name": "KuroniaPokemonCenter_1F_Layout",
-      "width": 14,
+      "width": 20,
       "height": 9,
       "primary_tileset": "gTileset_KuroniaPokemonCenter",
       "secondary_tileset": "gTileset_KuroniaPokemonCenterSecondary",
@@ -9377,6 +9377,39 @@
       "secondary_tileset": "gTileset_KuroniaMartSecondary",
       "border_filepath": "data/layouts/KuroniaMart/border.bin",
       "blockdata_filepath": "data/layouts/KuroniaMart/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_OLDALE_TOWN_NORTH",
+      "name": "OldaleTown_North_Layout",
+      "width": 38,
+      "height": 34,
+      "primary_tileset": "gTileset_KuroniaOldaleNorth",
+      "secondary_tileset": "gTileset_KuroniaOldaleNorthSecondary",
+      "border_filepath": "data/layouts/OldaleTown/border.bin",
+      "blockdata_filepath": "data/layouts/OldaleTown/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_OLDALE_TOWN_SOUTH",
+      "name": "OldaleTown_South_Layout",
+      "width": 38,
+      "height": 34,
+      "primary_tileset": "gTileset_KuroniaOldaleSouth",
+      "secondary_tileset": "gTileset_KuroniaOldaleSouthSecondary",
+      "border_filepath": "data/layouts/OldaleTown/border.bin",
+      "blockdata_filepath": "data/layouts/OldaleTown/map.bin",
+      "layout_version": "emerald"
+    },
+    {
+      "id": "LAYOUT_OLDALE_TOWN_GATE",
+      "name": "OldaleTown_Gate_Layout",
+      "width": 38,
+      "height": 34,
+      "primary_tileset": "gTileset_KuroniaOldaleGate",
+      "secondary_tileset": "gTileset_KuroniaOldaleGateSecondary",
+      "border_filepath": "data/layouts/OldaleTown/border.bin",
+      "blockdata_filepath": "data/layouts/OldaleTown/map.bin",
       "layout_version": "emerald"
     }
   ]

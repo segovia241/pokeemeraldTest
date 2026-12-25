@@ -673,18 +673,74 @@ struct MapHeader const *const GetDestinationWarpMapHeader(void)
     return Overworld_GetMapHeaderByGroupAndId(sWarpDestination.mapGroup, sWarpDestination.mapNum);
 }
 
+// Oldale is drawn with four pairs of tilesets, from north to south: the town and the seams with three routes do not fit
+// in one. Each part has every metatile that is on screen while the player is in its rows, and a few rows more, and what
+// two neighbouring parts share has the same tiles and palettes, so the change does not show. Metatile ids and behaviors
+// are the same in all four.
+static const struct { u16 layoutId; s8 firstRow; s8 lastRow; } sOldaleParts[] =
+{
+    {LAYOUT_OLDALE_TOWN_NORTH,  0, 15},
+    {LAYOUT_OLDALE_TOWN,       15, 20},
+    {LAYOUT_OLDALE_TOWN_SOUTH, 20, 27},
+    {LAYOUT_OLDALE_TOWN_GATE,  27, 99},
+};
+
+// Returns TRUE if the player's row asks for other tilesets. A part is kept as long as its rows allow.
+static bool32 ChooseMapLayoutPart(void)
+{
+    u32 i;
+    s32 y = gSaveBlock1Ptr->pos.y;
+
+    if (gMapHeader.mapLayoutId != LAYOUT_OLDALE_TOWN)
+        return FALSE;
+    for (i = 0; i < ARRAY_COUNT(sOldaleParts); i++)
+    {
+        if (gSaveBlock1Ptr->mapLayoutId == sOldaleParts[i].layoutId && y >= sOldaleParts[i].firstRow && y <= sOldaleParts[i].lastRow)
+        {
+            gMapHeader.mapLayout = GetMapLayout(sOldaleParts[i].layoutId);
+            return FALSE;
+        }
+    }
+    for (i = 0; i < ARRAY_COUNT(sOldaleParts) - 1 && y > sOldaleParts[i].lastRow; i++)
+        ;
+    SetCurrentMapLayout(sOldaleParts[i].layoutId);
+    return TRUE;
+}
+
+static void LoadTilesetsOnTheMove(void)
+{
+    CopyPrimaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
+    LoadPrimaryTilesetPaletteSkipFaded(gMapHeader.mapLayout);
+    ApplyWeatherColorMapToPals(0, GetNumPalsInPrimary(gMapHeader.mapLayout));
+    InitTilesetAnimations();
+}
+
+// The player took a step inside the map
+void UpdateMapLayoutPart(void)
+{
+    if (!ChooseMapLayoutPart())
+        return;
+    LoadTilesetsOnTheMove();
+    CopySecondaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
+    LoadSecondaryTilesetPalette(gMapHeader.mapLayout, TRUE);
+    ApplyWeatherColorMapToPals(GetNumPalsInPrimary(gMapHeader.mapLayout), NUM_PALS_TOTAL - GetNumPalsInPrimary(gMapHeader.mapLayout));
+    InitSecondaryTilesetAnimation();
+}
+
 static void LoadCurrentMapData(void)
 {
     sLastMapSectionId = gMapHeader.regionMapSectionId;
     gMapHeader = *Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
     gSaveBlock1Ptr->mapLayoutId = gMapHeader.mapLayoutId;
     gMapHeader.mapLayout = GetMapLayout(gMapHeader.mapLayoutId);
+    ChooseMapLayoutPart();
 }
 
 static void LoadSaveblockMapHeader(void)
 {
     gMapHeader = *Overworld_GetMapHeaderByGroupAndId(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
     gMapHeader.mapLayout = GetMapLayout(gSaveBlock1Ptr->mapLayoutId);
+    ChooseMapLayoutPart();
 }
 
 static void SetPlayerCoordsFromWarp(void)
@@ -715,6 +771,7 @@ void WarpIntoMap(void)
     ApplyCurrentWarp();
     LoadCurrentMapData();
     SetPlayerCoordsFromWarp();
+    ChooseMapLayoutPart();
 }
 
 void SetWarpDestination(s8 mapGroup, s8 mapNum, s8 warpId, s8 x, s8 y)
@@ -919,10 +976,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     {
         // Littleroot, Route 101 and Oldale each have a primary tileset of their own. Their first palettes, tiles and
         // metatiles are the same, and nothing else is drawn within sight of a seam, so the change does not show.
-        CopyPrimaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
-        LoadPrimaryTilesetPaletteSkipFaded(gMapHeader.mapLayout);
-        ApplyWeatherColorMapToPals(0, GetNumPalsInPrimary(gMapHeader.mapLayout));
-        InitTilesetAnimations();
+        LoadTilesetsOnTheMove();
     }
     CopySecondaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
     LoadSecondaryTilesetPalette(gMapHeader.mapLayout, TRUE); // skip copying to Faded, gamma shift will take care of it

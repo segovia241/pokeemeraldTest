@@ -66,13 +66,12 @@ OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat:
 	.string "You never have to worry!$"
 
 OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable:
-	.string "The POKéMON WIRELESS CLUB on\n"
-	.string "the second floor was built recently.\p"
-	.string "But they say they're still making\n"
-	.string "adjustments.$"
+	.string "There's a shop inside the CENTER now!\p"
+	.string "But they say they're sold out of\n"
+	.string "POKé BALLS for the moment.$"
 
 OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub:
-	.string "The POKéMON WIRELESS CLUB on\n"
-	.string "the second floor was built recently.\p"
-	.string "I traded POKéMON right away.$"
+	.string "There's a shop inside the CENTER now!\p"
+	.string "You can heal your POKéMON and stock\n"
+	.string "up on POKé BALLS in one visit.$"
 

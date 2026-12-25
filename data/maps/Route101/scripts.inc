@@ -16,6 +16,48 @@ Route101_EventScript_HideMapNamePopup::
 	setvar VAR_ROUTE101_STATE, 1
 	end
 
+@ The entrance is wider than the scene: from its other cells the player is first drawn to the way that leads up
+Route101_EventScript_StartBirchRescueFromLeft::
+	lockall
+	applymovement LOCALID_PLAYER, Route101_Movement_StepRight
+	waitmovement 0
+	goto Route101_EventScript_StartBirchRescue
+	end
+
+Route101_EventScript_StartBirchRescueFromRight::
+	lockall
+	applymovement LOCALID_PLAYER, Route101_Movement_StepLeft
+	waitmovement 0
+	goto Route101_EventScript_StartBirchRescue
+	end
+
+Route101_EventScript_StartBirchRescueFromFarRight::
+	lockall
+	applymovement LOCALID_PLAYER, Route101_Movement_RoundTheTrees
+	waitmovement 0
+	goto Route101_EventScript_StartBirchRescue
+	end
+
+Route101_Movement_StepRight:
+	walk_right
+	walk_in_place_faster_up
+	step_end
+
+Route101_Movement_StepLeft:
+	walk_left
+	walk_in_place_faster_up
+	step_end
+
+Route101_Movement_RoundTheTrees:
+	walk_down
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_up
+	step_end
+
 Route101_EventScript_StartBirchRescue::
 	lockall
 	playbgm MUS_HELP, TRUE

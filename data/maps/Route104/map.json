@@ -23,11 +23,6 @@
       "map": "MAP_ROUTE105",
       "offset": 0,
       "direction": "down"
-    },
-    {
-      "map": "MAP_PETALBURG_CITY",
-      "offset": 50,
-      "direction": "right"
     }
   ],
   "object_events": [
@@ -533,6 +528,27 @@
       "elevation": 3,
       "dest_map": "MAP_PETALBURG_WOODS",
       "dest_warp_id": "5"
+    },
+    {
+      "x": 40,
+      "y": 61,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBURG_CITY",
+      "dest_warp_id": "6"
+    },
+    {
+      "x": 40,
+      "y": 62,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBURG_CITY",
+      "dest_warp_id": "7"
+    },
+    {
+      "x": 40,
+      "y": 63,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBURG_CITY",
+      "dest_warp_id": "8"
     }
   ],
   "coord_events": [

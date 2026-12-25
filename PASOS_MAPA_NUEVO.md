@@ -51,7 +51,7 @@ Este documento es el **proceso**. Los criterios de composición están en `GUIA_
   - `map_metrics.py`: simetría por debajo de 40; en pueblos, 60 piezas o más por pantalla.
   - `route_metrics.py` en rutas: cantidad y forma de la hierba alta.
   - Alcance a pie: todas las puertas, carteles y salidas; en rutas, qué se puede evitar y qué no.
-- [ ] Repasar la lista de `GUIA_MAPEO.md` §12 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
+- [ ] Repasar la lista de `GUIA_MAPEO.md` §14 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
 - [ ] Buscar **césped sin uso**: por cada claro de 2 x 3 o más, decir para qué sirve; si no hay respuesta, cerrarlo.
 - [ ] Dibujar personajes y Pokémon en su sitio, solo sobre casillas transitables. Sprites solo de Tessera o NoomEngine.
 - [ ] Guardar `previews/mapa/<mapa>_boceto.png` (y `.gif` si hay agua o flores en movimiento).
@@ -88,6 +88,7 @@ en 25 s. Villa Raíz se probó al principio a mano y costó casi una hora; no re
 
 Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la historia, sin jugar el principio.
 
+- [ ] Centro Pokémon: siempre el de la tienda dentro (sin edificio de Tienda en el pueblo nuevo); añadir el pueblo a la lista de `world/write_center.py`, con el guion de su vendedor.
 - [ ] Interiores: tileset y diseño propios por cuarto (`tools/kuronia/tilesets/oldale_interiors_rom.py`). La enfermera va en (7,2) y el jugador en (7,4): las
       bolas de la cura salen en un punto fijo de la pantalla. Las tiendas dejan libre la paleta 12. Los Centros rehechos no llevan PC. Curar y comprar hasta el final en cada uno.
 - [ ] Entrar y salir por **todas** las puertas y todas las uniones, en los dos sentidos.
@@ -102,7 +103,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 ## 6. Entregar
 
 - [ ] Guardar `previews/mapa/<mapa>_en_rom.png`.
-- [ ] Anotar lo aprendido en `GUIA_MAPEO.md` (§13, qué cumple y qué falta) y las piezas nuevas en el README de tilesets, con
+- [ ] Anotar lo aprendido en `GUIA_MAPEO.md` (en su sección) y el caso en `GUIA_MAPEO_HISTORIAL.md` (qué cumple y qué falta) y las piezas nuevas en el README de tilesets, con
   sus créditos.
 - [ ] Commit local, mensaje en inglés.
 - [ ] Enviar ROM y capturas. Decir el hash, qué se probó, **qué no**, y si las partidas guardadas allí pueden cargar en una
@@ -113,12 +114,12 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 
 | Mapa | Estado | Falta |
 |---|---|---|
-| Villa Raíz | En la ROM, con interiores | Relieve; las dos casas son el mismo modelo por fuera |
-| Ruta 101 | En la ROM, rehecha (19 × 19, 448 tiles, `kuronia_route101`), 8 pruebas | — (unida sin corte a los dos pueblos) |
-| Pueblo Escaso | En la ROM, con tilesets propios (`kuronia_oldale`); unido sin fundido con las Rutas 101 y 103 | Segundo piso del Centro; unión con la Ruta 102, que aún va con fundido |
+| Villa Raíz | En la ROM, rehecha (32×29, boceto 9), 982 tiles; captura `mundo_dos_tonos_en_rom.png` | — |
+| Ruta 101 | En la ROM, rehecha (35×28, `ruta101_v7`), piedra C2 (también en Villa Raíz), salto en dos tramos con dos pinos (`ruta101_salto_en_rom.png`) | — |
+| Pueblo Escaso | En la ROM; salida sur nueva y tilesets en cuatro partes (`tools/kuronia/valle/world/LEEME.md`) | Segundo piso del Centro |
 | Ruta 103 | En la ROM (`ruta103_write.py`), 82×28, 889 tiles, 622 metatiles; captura `ruta103_en_rom.png` | La Ruta 110 sigue siendo de Emerald y entra con fundido |
 | Ruta 102 | En la ROM (`ruta102_write.py`), 61×27, 660 tiles, 554 metatiles; `ruta102_en_rom.png`. Joaquin autorizó pasarla sin ver antes el boceto | Que la revise; Petalia sigue siendo de Emerald y entra con fundido |
-| Ciudad Petalia | Pendiente | — |
+| Ciudad Petalia | **En la ROM** (plano B de `petalburg_layouts.py`, `world/petalburg_rom.py` y `world/write_petalburg.py`), 38×30: 8 columnas más al oeste que el boceto; 966 tiles, 555 metatiles; `petalia_en_rom.png`. Gimnasio 2, Centro 40, casas 83, 75 y 131 del catálogo; sin Tienda, el vendedor está en el Centro | Interiores de las casas y del gimnasio, aún de Emerald; la Ruta 104 entra con fundido |
 
 - **Villa Raíz compacta** (23 dic 2026): 39×35, 954 tiles, 375 metatiles. Truco: el suelo en la primera capa y todo lo que se apoya en él (matas, flores,
   árboles, casas) en la segunda, así una mata sirve sobre cualquier césped. El agua no puede ser de las que reflejan: el reflejo saldría sobre el césped.
@@ -137,14 +138,19 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
 
 ## Tiles permitidos
 
+**La naturaleza de los mapas de Hoenn sale solo de `ESTANDAR_NATURALEZA.md`** (24 dic 2026). La tabla de abajo es el historial y vale para edificios y mapas de estaciones.
+
 Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chronicles, Ikarus y lo que él apruebe.
 
 | Fuente | Piezas | Estado |
 |---|---|---|
 | GS Chronicles, Ikarus | todas | permitidas |
+| Magiscarf, «Tileset ver.3» (`tools/kuronia/tilesets/magiscarf/`, CC BY-NC-SA 3.0, con crédito) | toda la hoja | la envió Noom (24 dic 2026) para los mapas de estaciones; en los de Hoenn, preguntar antes |
 | Teselia, de NoomEngine | césped y camino de tierra | aprobadas (Pueblo Escaso) |
 | Tileset que envió Joaquin (`1000292133.png`, autor sin confirmar, no está en el repo) | casa azul con chimenea y su jardín (tronco, letrero, flores, helechos), Centro Pokémon con jardineras, Tienda de techo gris | aprobadas: las marcó en rojo |
 | El mismo tileset | casa roja con chimenea, arco con enredadera | aprobadas (la roca y el árbol ámbar ya no se usan) |
+| Magiscarf | banco, leña, barril, cerca | aprobados con el plano B de Petalia (24 dic 2026) |
+| Hoja grande, Luna Maddalena, Ikarus | gimnasio de cúpula, Centro rojo de ladrillo, casa azul, casa naranja, casa verde con jardineras | aprobados: los marcó en rojo o vienen en el plano B |
 | El mismo tileset | casas grandes azul y roja (Villa Raíz) | aprobadas: las marcó en rojo |
 | El mismo tileset | lago con orilla de roca, nenúfares, buzón rojo y su versión azul | aprobadas: «nos quedamos con el 3, aplica a la rom» |
 | El mismo tileset | edificio marrón con máquinas como laboratorio | descartado: prefiere el laboratorio verde de Ikarus |
@@ -153,6 +159,12 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | El mismo tileset | acantilado marrón de dos filas, mar azul con zona profunda, tierra de bayas, rocas de mar en gris azulado | aprobados con el boceto de la Ruta 103 |
 | El mismo tileset | rocas de mar rosadas; meseta grande de roca como mirador del rival | **rechazadas**: «eso queda mal» y «las rocas en el río no combinan bien». Las rocas se recolorean: ver `ruta103_rocas_boceto.png` |
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
+| Dibujadas por Claude (`tools/kuronia/valle/seaside_pieces.py`) | sombrillas, toallas, bote, boya, castillo, cubo, cangrejo, conchas, estrella, ondas, huellas, algas, piedritas | aprobadas con el mapa: «perfecto» (24 dic 2026) |
+| El mismo tileset | cabaña de tejado verde y casa rosa pequeña | **descartadas** en Villa Raíz («quita las 2 casas») |
+| «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; públicos con créditos |
+| Luna Maddalena (`tools/kuronia/tilesets/lunamaddalena/`) | cabañas, laboratorio turquesa, buzón, Centros, mansión, andén | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 7 |
+| Pablus94 (`tools/kuronia/tilesets/pablus94/`) | ciudad, interiores, laboratorio por dentro, árboles, playa | las envió Noom (24 dic 2026); con créditos |
+| Árboles de las Rutas 102 y 103 (`tools/kuronia/valle/trees/`) | árbol grande y pino fino, en dos tonos: claro y verde profundo (`trees_light/*_c` y `*_p`; «deben ser 2 tonos», «el 1») | **los de todo mapa de Hoenn**: los marcó en rojo (24 dic 2026). Los de Magiscarf, solo en los mapas de estaciones |
 | Emerald, Rojo Fuego | cualquiera | **prohibidas** |
 
 Cada vez que apruebe o rechace una pieza, actualizar esta tabla.

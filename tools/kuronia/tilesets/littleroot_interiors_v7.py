@@ -161,7 +161,7 @@ def lab():
     base(o,C['planta'],49,207); base(o,C['planta'],193,152); base(o,C['felpudo'],99,206)
     who(o,'prof_birch',6,4); who(o,'kuronia/scientist_m',9,8); who(o,'kuronia/nate',6,6,1); return o
 
-# ---------------------------------------------------------------- v6: rooms with a plan (see GUIA_MAPEO.md, interiors)
+# ---------------------------------------------------------------- v6: rooms with a plan (see GUIA_MAPEO_HISTORIAL.md, interiors)
 class Sala:
     """top[x]: first row of the 2-row wall; bot[x]: first row under the floor"""
     def __init__(z,top,bot,wall,floor,ink):

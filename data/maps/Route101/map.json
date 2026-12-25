@@ -16,7 +16,7 @@
   "connections": [
     {
       "map": "MAP_LITTLEROOT_TOWN",
-      "offset": -2,
+      "offset": 2,
       "direction": "down"
     },
     {
@@ -83,7 +83,7 @@
     {
       "graphics_id": "OBJ_EVENT_GFX_PROF_BIRCH",
       "x": 17,
-      "y": 9,
+      "y": 7,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -122,7 +122,7 @@
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(TAILLOW)",
       "x": 21,
-      "y": 4,
+      "y": 5,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -134,8 +134,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(WURMPLE)",
-      "x": 25,
-      "y": 16,
+      "x": 21,
+      "y": 12,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
       "movement_range_x": 1,
@@ -147,8 +147,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(LOTAD)",
-      "x": 22,
-      "y": 13,
+      "x": 25,
+      "y": 15,
       "elevation": 1,
       "movement_type": "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT",
       "movement_range_x": 1,
@@ -173,7 +173,7 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SPECIES(POOCHYENA)",
-      "x": 23,
+      "x": 22,
       "y": 20,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
@@ -208,7 +208,52 @@
     {
       "type": "trigger",
       "x": 14,
-      "y": 23,
+      "y": 24,
+      "elevation": 3,
+      "var": "VAR_ROUTE101_STATE",
+      "var_value": "1",
+      "script": "Route101_EventScript_StartBirchRescue"
+    },
+    {
+      "type": "trigger",
+      "x": 13,
+      "y": 24,
+      "elevation": 3,
+      "var": "VAR_ROUTE101_STATE",
+      "var_value": "1",
+      "script": "Route101_EventScript_StartBirchRescueFromLeft"
+    },
+    {
+      "type": "trigger",
+      "x": 17,
+      "y": 24,
+      "elevation": 3,
+      "var": "VAR_ROUTE101_STATE",
+      "var_value": "1",
+      "script": "Route101_EventScript_StartBirchRescueFromRight"
+    },
+    {
+      "type": "trigger",
+      "x": 21,
+      "y": 24,
+      "elevation": 3,
+      "var": "VAR_ROUTE101_STATE",
+      "var_value": "1",
+      "script": "Route101_EventScript_StartBirchRescueFromFarRight"
+    },
+    {
+      "type": "trigger",
+      "x": 13,
+      "y": 25,
+      "elevation": 3,
+      "var": "VAR_ROUTE101_STATE",
+      "var_value": "2",
+      "script": "Route101_EventScript_PreventExitSouth"
+    },
+    {
+      "type": "trigger",
+      "x": 14,
+      "y": 25,
       "elevation": 3,
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
@@ -217,7 +262,7 @@
     {
       "type": "trigger",
       "x": 15,
-      "y": 23,
+      "y": 25,
       "elevation": 3,
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
@@ -226,7 +271,7 @@
     {
       "type": "trigger",
       "x": 16,
-      "y": 23,
+      "y": 25,
       "elevation": 3,
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
@@ -235,7 +280,7 @@
     {
       "type": "trigger",
       "x": 17,
-      "y": 23,
+      "y": 25,
       "elevation": 3,
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
@@ -243,12 +288,12 @@
     },
     {
       "type": "trigger",
-      "x": 9,
-      "y": 18,
+      "x": 21,
+      "y": 25,
       "elevation": 3,
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
+      "script": "Route101_EventScript_PreventExitSouth"
     },
     {
       "type": "trigger",
@@ -339,51 +384,6 @@
       "var": "VAR_ROUTE101_STATE",
       "var_value": "2",
       "script": "Route101_EventScript_PreventExitNorth"
-    },
-    {
-      "type": "trigger",
-      "x": 20,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_ROUTE101_STATE",
-      "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
-    },
-    {
-      "type": "trigger",
-      "x": 21,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_ROUTE101_STATE",
-      "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
-    },
-    {
-      "type": "trigger",
-      "x": 22,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_ROUTE101_STATE",
-      "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
-    },
-    {
-      "type": "trigger",
-      "x": 23,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_ROUTE101_STATE",
-      "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
-    },
-    {
-      "type": "trigger",
-      "x": 25,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_ROUTE101_STATE",
-      "var_value": "2",
-      "script": "Route101_EventScript_PreventExitNorth"
     }
   ],
   "bg_events": [
@@ -398,7 +398,7 @@
     {
       "type": "sign",
       "x": 12,
-      "y": 17,
+      "y": 16,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "Route101_EventScript_TipsSign"

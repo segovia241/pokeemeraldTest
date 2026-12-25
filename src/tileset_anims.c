@@ -661,6 +661,7 @@ struct RemasterAnim
 #include "data/tilesets/kuronia_littleroot_anims.h"
 #include "data/tilesets/kuronia_route101_anims.h"
 #include "data/tilesets/kuronia_route102_anims.h"
+#include "data/tilesets/kuronia_petalburg_anims.h"
 #include "data/tilesets/kuronia_route103_anims.h"
 #include "data/tilesets/kuronia_oldale_anims.h"
 
@@ -739,6 +740,25 @@ void InitTilesetAnim_KuroniaRoute102(void)
     sPrimaryTilesetAnimCounter = 0;
     sPrimaryTilesetAnimCounterMax = 256;
     sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaRoute102;
+}
+
+static void TilesetAnim_KuroniaPetalburg(u16 timer)
+{
+    u32 i = timer % 16;
+
+    if (i < ARRAY_COUNT(sKuroniaPetalburgAnims))
+    {
+        const struct RemasterAnim *anim = &sKuroniaPetalburgAnims[i];
+
+        AppendTilesetAnimToBuffer(anim->frames[(timer / (i == 0 ? 32 : 16)) % anim->count], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(anim->firstTile)), anim->numTiles * TILE_SIZE_4BPP);
+    }
+}
+
+void InitTilesetAnim_KuroniaPetalburg(void)
+{
+    sPrimaryTilesetAnimCounter = 0;
+    sPrimaryTilesetAnimCounterMax = 256;
+    sPrimaryTilesetAnimCallback = TilesetAnim_KuroniaPetalburg;
 }
 
 static void TilesetAnim_KuroniaRoute103(u16 timer)

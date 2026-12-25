@@ -8,5 +8,5 @@ static const u16 *const sKuroniaRoute104Beach_Water[] = {sKuroniaRoute104Beach_W
 
 static const struct RemasterAnim sKuroniaRoute104BeachAnims[] =
 {
-    {sKuroniaRoute104Beach_Water, ARRAY_COUNT(sKuroniaRoute104Beach_Water), 4, 300},
+    {sKuroniaRoute104Beach_Water, ARRAY_COUNT(sKuroniaRoute104Beach_Water), 8, 300},
 };

@@ -1,5 +1,5 @@
 import sys; from PIL import Image,ImageDraw,ImageFont; import numpy as np
-src=open('/home/claude/pokeemeraldTest/tools/kuronia/valle/route104_sketch_2.py').read().split("if __name__=='__main__'")[0]
+src=open('/home/claude/pokeemeraldTest/tools/kuronia/valle/route104_sketch_2_before_beach.py').read().split("if __name__=='__main__'")[0]
 from beach_umbrellas import *
 pp=Image.open('/home/claude/pokeemeraldTest/tools/kuronia/tilesets/pablus94/playa.png').convert('RGBA'); palma=pp.crop((14,0,102,122))
 def escena(mar,somb,poza):

@@ -48,7 +48,7 @@ def compila(k,UM,nlib=11,cx=.45,seeds=6):
     J=Set_(); J.t={0:np.zeros((8,8),np.uint8)}; J.b={}; J.V={}                        # V: by palette, the variants that exist, as colours
     CC={i:np.concatenate([[[0,0,0]],l,np.full((15-len(l),3),999.)]) for i,l in LP.items()}; junt=[]
     var=lambda a:((0,a),(1,a[:,::-1]),(2,a[::-1]),(3,a[::-1,::-1]))
-    libres=[i for i in range(1,LIM) if not AG<=i<AG+4]; pos=[0]
+    libres=[i for i in range(1,LIM) if not AG<=i<AG+8]; pos=[0]
     def mete(o,i=None):
         if i is None:
             i=libres[pos[0]] if pos[0]<len(libres) else 5000+pos[0]; pos[0]+=1
@@ -84,6 +84,11 @@ def compila(k,UM,nlib=11,cx=.45,seeds=6):
         if c['at']&255==21 and all(a is not None for a in c['q'][:4]) and c['at']>>12==1 or 0: cw[b''.join(a.astype(np.int16).tobytes() for a in c['q'][:4])]+=1
     lb=cw.most_common(1)[0][0]; liso=np.frombuffer(lb,np.int16).reshape(4,8,8,3); PZ=[cod(a.astype(np.int64))[:2] for a in liso]
     for j,(p,o) in enumerate(PZ): J.t[AG+j]=o; J.b.setdefault(o.tobytes(),(AG+j,0))
+    PC=[]; cla=None                                          # the clear water by the beach moves too
+    if k=='S':
+        x0,y0=12,64; c=cel[x0,y0]; assert c['at']&255==21 and c['at']>>12==1; cla=b''.join(a.astype(np.int16).tobytes() for a in c['q'][:4]); assert cla!=lb and cw[cla]>=10,cw[cla]
+        cl=np.frombuffer(cla,np.int16).reshape(4,8,8,3); PC=[cod(a.astype(np.int64))[:2] for a in cl]; J.claro=(PC,cl)
+        for j,(p,o) in enumerate(PC): J.t[AG+4+j]=o; J.b.setdefault(o.tobytes(),(AG+4+j,0))
     META={}; MB={}; MA={}; ID={}; n_=[0]; RES=set(RESERVA.get(k,{}))
     def meta(e,at,alta=False):
         q=(tuple(e),at)
@@ -95,6 +100,7 @@ def compila(k,UM,nlib=11,cx=.45,seeds=6):
     for q in orden:
         c=cel[q]; e=[]
         if c['at']>>12==1 and all(a is not None for a in c['q'][:4]) and b''.join(a.astype(np.int16).tobytes() for a in c['q'][:4])==lb: e=[AG+j|PZ[j][0]<<12 for j in range(4)]
+        elif cla and c['at']>>12==1 and all(a is not None for a in c['q'][:4]) and b''.join(a.astype(np.int16).tobytes() for a in c['q'][:4])==cla: e=[AG+4+j|PC[j][0]<<12 for j in range(4)]
         else: e=[0]*4
         e+=[0]*4
         for n,(a,b) in enumerate(zip(c['q'][:4],c['q'][4:])):
@@ -128,7 +134,7 @@ RESERVA=dict(S=R105)
 if __name__=='__main__':
     O={k:compila(k,0,seeds=24) for k in 'NS'}
     ALTAS=sorted({v for q,v in O['S'].ID.items() if q[1]>=80}); print('de la union',len(ALTAS),min(ALTAS))
-    pickle.dump(dict(PAL={k:j.PAL for k,j in O.items()},J={k:(j.t,j.META) for k,j in O.items()},ID={k:j.ID for k,j in O.items()},PZ={k:(j.PZ,j.liso) for k,j in O.items()},COL=COL,W=W,H=H,AG=AG,ALC=ALC),open('/tmp/rz/comp104.pk','wb'))
+    pickle.dump(dict(PAL={k:j.PAL for k,j in O.items()},J={k:(j.t,j.META) for k,j in O.items()},ID={k:j.ID for k,j in O.items()},PZ={k:(j.PZ,j.liso) for k,j in O.items()},CLARO=O['S'].claro,COL=COL,W=W,H=H,AG=AG,ALC=ALC),open('/tmp/rz/comp104.pk','wb'))
     im=np.zeros((H*16,W*16*2,3),np.uint8)
     for n,k in enumerate('NS'):
         T,M=O[k].t,O[k].META; P=O[k].PAL

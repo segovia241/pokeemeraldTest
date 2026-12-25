@@ -13,7 +13,7 @@ Lámina: `previews/mapa/estandar_naturaleza.png`. Los mapas de estaciones (otoñ
 | Escalera | peldaños del tono de la roca | 3 o 4 casillas de ancho |
 | Repisa de salto | roca del muro, pieza entera | puntas redondas a los dos lados, 3 casillas o más; ni rampitas, ni codos a la vista, ni extremos cortados tras un tronco |
 | Agua | azul (70,166,208) con fondo visible | la orilla es la misma roca; de frente ocupa 2 filas sólidas, de lado y por detrás se puede pisar; rocas del mismo tono C2 |
-| Playa | arena clara de Magiscarf, orilla de espuma | el agua baja en dos tonos; la roca que da a la arena es sólida, no se pisa el borde; la playa se cierra con orilla antes del límite del mapa |
+| Playa | arena clara de Magiscarf, orilla de espuma | agua más clara en las dos casillas junto a la arena, con borde ondulado (`MAR='claro'`), nunca un escalón hundido; las cosas de playa se ven de frente, como el resto del mapa; la roca que da a la arena es sólida, no se pisa el borde; la playa se cierra con orilla antes del límite del mapa |
 | Cascada | entre dos muros de roca, espuma al pie | baja de una terraza a la de abajo; no se pisa |
 | Puente | madera, 3 casillas de ancho | de orilla a orilla, nunca acaba en el agua (salvo un muelle) |
 | Bosque | árbol grande de las Rutas 102/103 | dos tonos por grupos; en cuadrícula de 2×2; sombra honda entre cuatro árboles, césped en el borde |

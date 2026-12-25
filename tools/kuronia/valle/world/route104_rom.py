@@ -1,6 +1,6 @@
 """Route 104 as the game has it: the sketch, eight rows lower (the way to Rustboro goes on beyond the exit) and eight columns wider (the way to Petalburg)."""
 from route104_sketch_2 import *
-import ruta104b as r
+import route104_sketch_2 as r
 DY,DX=8,8; W2,H2=W+DX,H+DY
 def ruta():
     m=ruta104()                                                                  # exactly what was approved
@@ -15,6 +15,7 @@ def ruta():
     sh=lambda l:[(x,y+DY,*q) for x,y,*q in l]
     tn=lambda x,y:TONO(x,y-DY)
     class E(p.Mundo):
+        MAR='claro'
         def pinta(s): pass
     e=E(W2,H2,tierra=pad(TI_),alturas=[pad(a) for a in(A1,A2,A3)],camino=cam,hierba=pad(HIE)&np.r_[np.zeros(DY),np.ones(H)].astype(bool)[:,None],casas=[(b,x,y+DY*16) for b,x,y in cap['casas']],arboles=G,pinos=sh(cap['pinos']),cosas=[(n,x,y+DY) for n,x,y in cap['cosas']],mar=[(n,x,y+DY) for n,x,y in cap['mar']],
         escaleras=sh(cap['escaleras']),saltos=[(y+DY,a,b) for y,a,b in cap['saltos']],huerto=sh(cap['huerto']),tono=tn,libre={(x,y+DY) for x,y in GENTE.values()},playa=pad(PLA),fondo=pad(cap['fondo']),llano=pad(LAGO),puentes=[(x,a+DY,b+DY) for x,a,b in cap['puentes']],flores=.2).hazlo()

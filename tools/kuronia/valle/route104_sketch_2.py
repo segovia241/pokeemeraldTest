@@ -2,10 +2,11 @@
 import petalburg_sketch_1 as p
 from petalburg_alternatives import *
 import seaside_pieces as PR
+from beach_umbrellas import sombrilla,AZ,RO
 W,H=40,80; F=lambda d:F_(d,W,H)
 def clara(b):
     a=np.array(b).astype(float); q=(a[...,3]>0)&(a[...,0]>a[...,2]+18)&(a[...,0]>70); a[q,:3]=a[q,:3]*.4+np.array((214,196,160))*.6; return Image.fromarray(a.astype(np.uint8))
-PIEZAS.update(poza=clara(T(23,177,3,3)),sombrilla=PR.SOMBRILLA,sombrilla2=PR.SOMBRILLA2,toalla=PR.TOALLA,toalla2=PR.TOALLA2,castillo=PR.CASTILLO,cubo=PR.CUBO,cangrejo=PR.CANGREJO,estrella=PR.ESTRELLA,concha=PR.CONCHA,caracol=PR.CARACOL,boya=PR.BOYA,caja=T(112,95,1,2),duna=T(108,84),
+PIEZAS.update(poza=clara(T(23,177,3,3)),sombrilla=sombrilla(RO,giro=18),sombrilla2=sombrilla(AZ,giro=18),toalla=PR.TOALLA,toalla2=PR.TOALLA2,castillo=PR.CASTILLO,cubo=PR.CUBO,cangrejo=PR.CANGREJO,estrella=PR.ESTRELLA,concha=PR.CONCHA,caracol=PR.CARACOL,boya=PR.BOYA,caja=T(112,95,1,2),duna=T(108,84),
     poste=Image.fromarray(np.array(T(79,98,1,3,agua=False))),poste2=T(80,98,1,3,agua=False))
 def en(k,xp,x,y,esp=False):
     b=ED[k]
@@ -64,7 +65,7 @@ def ruta104(casas=None):
          *[('nenufar',x,y) for x,y in((17,14),(18,14),(18,15),(17,17),(34,19),(35,19),(33,20),(35,13),(21,20),(22,20),(30,12) if 0 else (20,13),(26,21))],('mar_a2',33,15),('mar_r',34,15),('mar2',20,12) if 0 else ('mar_r2',30,11),('mar_a',29,11),('mar_r',35,11)]
     cos=[('cartel',25,51),('cartel',33,64),('cartel',20,3) if 0 else ('cartel',14,5),('cartel',8,20),('cartel',20,23),
       ('barril',15,51) if 0 else ('lena',24,48),('valla2',19,53) if 0 else ('mata_v',14,51) if 0 else ('mata_r',14,49),('jardin_v',24,48) if 0 else ('rosas',24,53) if 0 else ('mata_r',20,50),('roca',27,51),
-      ('sombrilla2',20,61),('toalla',22,61),('castillo',17,72) if 0 else ('castillo',18,70),('cubo',20,70),('sombrilla',26,75),('toalla2',28,76) if 0 else ('toalla2',30,76),('estrella',17,65),('estrella',25,76),('cangrejo',23,75),('caja',16,57),('caja',17,58) if 0 else ('barril',18,59) if 0 else ('duna',19,58),('duna',22,60),('duna',18,63),('duna',18,66),('duna',24,69),('duna',26,70) if 0 else ('duna',27,72),('duna',32,74),('duna',2,38),('duna',7,43),('duna',5,40),('concha',3,42),('concha',20,69),('caracol',28,74),('estrella',1,40),('poza',23,72),('tronco',29,74),('tronco',2,39) if 0 else ('concha',4,38),
+      ('sombrilla2',19,61),('toalla',22,61),('castillo',17,72) if 0 else ('castillo',18,70),('cubo',20,70),('sombrilla',26,75),('toalla2',28,76) if 0 else ('toalla2',30,76),('estrella',17,65),('estrella',25,76),('caja',16,57),('caja',17,58) if 0 else ('barril',18,59) if 0 else ('duna',19,58),('duna',22,60),('duna',18,63),('duna',18,66),('duna',24,69),('duna',26,70) if 0 else ('duna',27,72),('duna',32,74),('duna',2,38),('duna',7,43),('duna',5,40),('concha',3,42),('concha',20,69),('caracol',24,76),('estrella',1,40),('rocon3',25,71),('roca',23,72),('cangrejo',21,73),('tronco',29,74),('tronco',2,39) if 0 else ('concha',4,38),
       ('banca',20,65),('mata_v',19,64) if 0 else ('mata_v',24,67) if 0 else ('rosa',21,63),('violetas',25,65) if 0 else ('violeta',25,64),('roca2',26,66),('mata_v',24,25) if 0 else ('mata',24,23),('valla2',22,66) if 0 else ('mata_r',25,66) if 0 else ('roca',20,63),
       ('violetas',30,50),('rosas',30,54),('amarillas',32,45) if 0 else ('mata_v',30,45),('tocon',34,52),('roca',26,42),('roca2',22,55),('tocon',33,67) if 0 else ('rocon3',34,60),('roca',33,59),('mata_r',32,70),
       # the flower field: beds in rows, the only straight lines of the north
@@ -73,6 +74,7 @@ def ruta104(casas=None):
     pin=[(18,40),(27,41),(26,40),(15,42),(24,44),(27,49),(27,53),(33,68),(33,69),(32,65),(35,62) if 0 else (35,65),(12,4),(12,5),(17,6),(29,5),(28,0),(29,0),(35,4) if 0 else (34,5),(37,6),(15,17) if 0 else (14,16),(14,17),(36,22),(37,20) if 0 else (17,22),(32,42),(35,41) if 0 else (32,44),(35,46),(34,54) if 0 else (35,54),(4,60),(4,61),(2,76),(22,17),(16,44)]
     casas=casas or CASAS
     f=nd.binary_dilation(TI_|PLA,np.ones((3,3)),5); f=nd.gaussian_filter(f.astype(float),1.3)>.45; f[:36]=1
+    Ruta.MAR='claro'                                                     # clear water by the beach, no drowned step (option 2, chosen by Noom)
     m=Ruta(W,H,tierra=TI_,alturas=[A1,A2,A3],camino=CAM,hierba=HIE,casas=casas,arboles=G,pinos=pin,cosas=cos,mar=mar,escaleras=[(16,53,3),(29,70,3),(23,42,3),(24,1,3),(6,5,2)],saltos=[(55,30,35)],huerto=BAYAS,tono=TONO,libre=set(GENTE.values()),playa=PLA,fondo=f,llano=LAGO,puentes=[(23,8,14),(28,18,24)],flores=1.).hazlo(); return m
 BOLA=np.zeros((16,16,4),np.uint8); _y,_x=np.mgrid[0:16,0:16]; _d=(_x-7.5)**2+(_y-8.5)**2; BOLA[_d<27]=(50,40,44,255); BOLA[(_d<18)&(_y<8)]=(214,66,60,255); BOLA[(_d<18)&(_y>9)]=(244,240,232,255); BOLA[8:10,7:9]=(244,240,232,255)
 SAL=dict(petalia=(39,62),bosqueS=(10,38),bosqueE=(32,42),bosqueN=(10,29),ferrica=(16,0),casa=(17,51),tienda=(5,19),playa=(19,60),playa2=(22,74),muelle=(12,52),bayasS=(23,42),bayasN=(35,4),mirador=(22,65),alto=(2,5),desvio=(33,49))

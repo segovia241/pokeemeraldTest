@@ -685,12 +685,26 @@ static const struct { u16 layoutId; s8 firstRow; s8 lastRow; } sOldaleParts[] =
     {LAYOUT_OLDALE_TOWN_GATE,  27, 99},
 };
 
+#define ROUTE104_FIRST_ROW_SOUTH 42
+
 // Returns TRUE if the player's row asks for other tilesets. A part is kept as long as its rows allow.
 static bool32 ChooseMapLayoutPart(void)
 {
     u32 i;
     s32 y = gSaveBlock1Ptr->pos.y;
 
+    if (gMapHeader.mapLayoutId == LAYOUT_ROUTE104)
+    {
+        // The lake to the north and the beach to the south: only Petalburg Woods leads from one to the other
+        u32 layoutId = y < ROUTE104_FIRST_ROW_SOUTH ? LAYOUT_ROUTE104_NORTH : LAYOUT_ROUTE104;
+        if (gSaveBlock1Ptr->mapLayoutId == layoutId)
+        {
+            gMapHeader.mapLayout = GetMapLayout(layoutId);
+            return FALSE;
+        }
+        SetCurrentMapLayout(layoutId);
+        return TRUE;
+    }
     if (gMapHeader.mapLayoutId != LAYOUT_OLDALE_TOWN)
         return FALSE;
     for (i = 0; i < ARRAY_COUNT(sOldaleParts); i++)

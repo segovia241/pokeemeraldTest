@@ -3,7 +3,12 @@ import numpy as np,pickle,json,os,re,struct,subprocess,sys
 sys.path[:0]=['/tmp/rz']
 from pals import *; from PIL import Image
 R='/home/claude/pokeemeraldTest/'; J=lambda *p:os.path.join(R,*p); BASE=sys.argv[1] if len(sys.argv)>1 else 'HEAD'
-subprocess.run(['git','restore','-q','--worktree','--source='+BASE,'--','data','src','include','graphics','tools/kuronia/eventos'],cwd=R,check=True)
+# only the files the maps write go back to BASE (map_files.txt): restoring whole folders erased the other agent's work
+_g=lambda *c: subprocess.run(['git',*c],cwd=R,capture_output=True,text=True,check=True).stdout.split('\n')
+_l=[l for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'map_files.txt')).read().split('\n') if l]; _b=set(_g('ls-tree','-r','--name-only',BASE))
+subprocess.run(['git','restore','-q','--worktree','--source='+BASE,'--',*[l for l in _l if l in _b]],cwd=R,check=True)
+for l in _l:
+    if l not in _b and os.path.exists(os.path.join(R,l)): os.remove(os.path.join(R,l))
 def sub(p,a,b,n=1):
     s=open(J(p)).read(); assert s.count(a)==n,(p,s.count(a),a[:90]); open(J(p),'w').write(s.replace(a,b))
 dump=lambda p,j:open(J(p),'w').write(json.dumps(j,indent=2,ensure_ascii=False)+'\n')

@@ -49,3 +49,8 @@ El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`rut
 - Los segundos pisos siguen en la ROM, pero nada lleva a ellos (intercambio y combate por cable).
 - Los sprites `_FRLG`, `OBJ_EVENT_GFX_CLERK` incluido, no existen en esta versión: apuntan a nada y reinician el juego al volver al mapa. La vendedora es `OBJ_EVENT_GFX_KURONIA_CLERK_F`.
 - `src/new_game.c` no puede ir en el parche, porque `escribe2.py` también lo cambia: el texto rápido lo pone un `sed` de `todo.sh`.
+
+## Con dos agentes (24 dic 2026)
+
+- `escribe2.py` devuelve al commit de partida **solo** los archivos de `map_files.txt`; antes devolvía carpetas enteras y borraba el trabajo del otro agente. Un mapa nuevo añade ahí los archivos que escriba.
+- Tras `todo.sh`, `git status` no debe mostrar nada fuera de la zona de mapas de `COORDINACION.md`.

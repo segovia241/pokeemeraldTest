@@ -4216,7 +4216,15 @@ void KuroniaTest_NamePlayer(struct ScriptContext *ctx)
 }
 
 // For testing the choice of boy or girl, which the game asks only at the start.
+// The map keeps its people as they were when it was left: the player's is told who it is now.
+static void KuroniaTest_ChooseGenderDone(void)
+{
+    gPlayerAvatar.gender = gSaveBlock2Ptr->playerGender;
+    gObjectEvents[gPlayerAvatar.objectEventId].graphicsId = GetPlayerAvatarGraphicsIdByCurrentState();
+    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
+}
+
 void KuroniaTest_ChooseGender(struct ScriptContext *ctx)
 {
-    KGender_Open(CB2_ReturnToFieldContinueScriptPlayMapMusic);
+    KGender_Open(KuroniaTest_ChooseGenderDone);
 }

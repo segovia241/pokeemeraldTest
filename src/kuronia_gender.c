@@ -39,7 +39,7 @@ struct GenderFrame
 
 enum { BOY, GIRL, BOTH };
 enum { POSE_IDLE, POSE_FRONT, POSE_BACK, POSE_CHOSEN, POSE_DISMISSED };
-enum { STATE_OPENING, STATE_PRESENTING, STATE_CHOOSING, STATE_DECIDING, STATE_CONFIRMING, STATE_RETURNING, STATE_LEAVING };
+enum { STATE_OPENING, STATE_PRESENTING, STATE_CHOOSING, STATE_DECIDING, STATE_CONFIRMING, STATE_LEAVING };
 enum { C_NONE, C_BAR, C_TEXT, C_SHADOW, C_BUTTON, C_EDGE };
 enum { WIN_BAR, WIN_BUTTONS };
 
@@ -300,12 +300,13 @@ static void Answer(bool32 yes)
         sG.state = STATE_LEAVING;
         return;
     }
+    // Back to the choice with the same one in front, straight to its pose. Tessera goes by the idle pose and puts the
+    // first one in front: the timeline then runs past the pose and comes back, so the other one lights up for a moment,
+    // and whoever had chosen the girl finds the boy in front.
     DrawButtons(FALSE);
     DrawBar(gKGenderText_Prompt, FALSE);
-    SetPose(BOY, POSE_IDLE);
-    SetPose(GIRL, POSE_IDLE);
-    sG.front = BOY;
-    sG.state = STATE_RETURNING;
+    PoseFront();
+    sG.state = STATE_PRESENTING;
 }
 
 static void HandleState(void)
@@ -327,10 +328,6 @@ static void HandleState(void)
         return;
     switch (sG.state)
     {
-    case STATE_RETURNING:
-        PoseFront();
-        sG.state = STATE_PRESENTING;
-        break;
     case STATE_PRESENTING:
         sG.state = STATE_CHOOSING;
         break;
@@ -451,5 +448,6 @@ void KGender_Open(MainCallback callback)
 {
     memset(&sG, 0, sizeof(sG));
     sG.callback = callback;
+    sG.front = gSaveBlock2Ptr->playerGender == FEMALE ? GIRL : BOY;     // coming back to it, the one chosen before is in front
     SetMainCallback2(CB2_KGenderInit);
 }

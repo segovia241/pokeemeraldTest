@@ -1548,6 +1548,7 @@ static void Task_NewGameBirchSpeech_StartPlayerFadeIn(u8 taskId)
         }
         else
         {
+            gSaveBlock2Ptr->playerGender = MALE;    // the first time the boy is in front; after a "no" to the name, the one chosen
             gTasks[taskId].func = Task_NewGameBirchSpeech_BoyOrGirl;
         }
     }

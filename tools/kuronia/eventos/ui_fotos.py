@@ -54,6 +54,29 @@ def tienda_mas():
     abre('LilycoveCity_DepartmentStore_4F', *TIENDAS['mt']); toca('A', 120); f('lista de MT'); toca('R'); f('una MT'); toca('A', 30); f('MT: cuantas')
     abre('LilycoveCity_DepartmentStore_5F', *TIENDAS['decoracion']); toca('A', 120); f('decoracion'); [toca('D', 8) for _ in range(9)]; f('decoracion, mas abajo'); toca('A', 30); f('confirmar'); toca('A', 40); f('comprada')
     abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
+def genero_volver():
+    """the choice of boy or girl when one goes back: a no to the boy, a no to the girl, back from the name with the girl chosen, and the map after the
+    test man asks again. The first row is the ROM before the fix (genero_antes.png, kept from it); the second, this one"""
+    en = lambda f: G.e.emu_r32(NM['gMain'] + 4) & ~1 == NM[f] & ~1; a = NM['sG'] + 2 * 161 * 8 + 4; est = lambda: G.e.emu_r8(a + 2) if en('CB2_KGender') else -1; sino = {v & ~1 for n, v in NM.items() if 'YesNo' in n}
+    preg = lambda: any(G.e.emu_r8(NM['gTasks'] + 40 * i + 4) and G.e.emu_r32(NM['gTasks'] + 40 * i) & ~1 in sino for i in range(16)); L = []
+    def hasta(f, k):
+        for i in range(6000):
+            if f(): return
+            G.run(1, K[k] if k and i % 20 < 2 else 0)
+        raise Fallo('no llega')
+    quieto = lambda e=2: hasta(lambda: est() == e, None)
+    def no(t):
+        G.run(3, K['A']); quieto(4); G.run(3, K['B']); G.run(47)
+        for i, n in ((0, 50), (5, 55), (10, 65)): G.run(i and 5); L.append((f'{t}, {n} cuadros despues', G.foto()))
+    G.e.emu_save(b'\xff' * 131072, 131072); G.idioma(2); hasta(lambda: en('CB2_KGender'), 'A'); G.idioma(2); quieto(); no('no al chico'); quieto(); toca('R'); quieto(); no('no a la chica'); quieto()
+    G.run(3, K['A']); quieto(4); toca('A'); hasta(lambda: en('CB2_KNaming'), 'B'); G.run(60); toca('START'); toca('A'); hasta(preg, None); G.run(20); toca('B'); hasta(lambda: en('CB2_KGender'), 'SEL'); quieto(); G.run(4); L.append(('chica elegida, no al nombre: al volver', G.foto()))
+    pon('LittlerootTown', 11, 24); G.run(4, K['U']); G.run(20); toca('A', 30); n = 0
+    for i in range(6000):
+        if en('CB2_KGender'): break
+        if preg(): n += 1; G.run(10); toca('A' if n == 5 else 'B', 8)
+        else: G.run(1, K['B'] if i % 10 < 2 and n < 5 else 0)
+    quieto(); toca('R'); quieto(); toca('A'); quieto(4); toca('A'); G.espera(G.libre, 900, 'el mapa'); G.run(60); L.append(('en el mapa, tras elegir chica', G.foto()))
+    antes = Image.open(AQUI + '/genero_antes.png'); A = [('ANTES: ' + t, antes.crop((240 * i, 0, 240 * i + 240, 160))) for i, (t, _) in enumerate(L)]; B = [('AHORA: ' + t, im) for t, im in L]; hoja('genero_volver', A[:4] + B[:4] + A[4:] + B[4:], 4)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
 if __name__ == '__main__':

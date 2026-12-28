@@ -996,6 +996,55 @@ KTr_es_Start:
 	.4byte gText_PkmnIsEvolving, KTr_es_988
 	.4byte gText_CongratsPkmnEvolved, KTr_es_989
 	.4byte gText_PkmnStoppedEvolving, KTr_es_990
+	.4byte gText_XWillBeSentToY, KTr_es_991
+	.4byte gText_ByeByeVar1, KTr_es_992
+	.4byte gText_XSentOverY, KTr_es_993
+	.4byte gText_TakeGoodCareOfX, KTr_es_994
+	.4byte gText_CommunicationStandby5, KTr_es_995
+	.4byte gKBoxPc_JustOnePkmn, KTr_es_996
+	.4byte gKBoxPc_PartyFull, KTr_es_997
+	.4byte gKBoxPc_Withdraw, KTr_es_998
+	.4byte gKBoxPc_WithdrawDesc, KTr_es_999
+	.4byte gKBoxPc_Deposit, KTr_es_1000
+	.4byte gKBoxPc_DepositDesc, KTr_es_1001
+	.4byte gKBoxPc_Move, KTr_es_1002
+	.4byte gKBoxPc_MoveDesc, KTr_es_1003
+	.4byte gKBoxPc_Items, KTr_es_1004
+	.4byte gKBoxPc_ItemsDesc, KTr_es_1005
+	.4byte gKBoxPc_Exit, KTr_es_1006
+	.4byte gKBoxPc_ExitDesc, KTr_es_1007
+	.4byte gKBoxText_Box, KTr_es_1008
+	.4byte gKDexNavText_Grass, KTr_es_1009
+	.4byte gKDexNavText_Cave, KTr_es_1010
+	.4byte gKDexNavText_Water, KTr_es_1011
+	.4byte gKDexNavText_Hidden, KTr_es_1012
+	.4byte gKDexNavText_Seen, KTr_es_1013
+	.4byte gKDexNavText_Caught, KTr_es_1014
+	.4byte gKDexNavText_OnMapR, KTr_es_1015
+	.4byte gKDexNavText_NoneYet, KTr_es_1016
+	.4byte gKDexNavText_Enter, KTr_es_1017
+	.4byte gKDexNavText_Search, KTr_es_1018
+	.4byte gKDexNavText_Register, KTr_es_1019
+	.4byte gKDexNavText_SearchLevel, KTr_es_1020
+	.4byte gKDexNavText_Lv, KTr_es_1021
+	.4byte gKDexNavText_Chain, KTr_es_1022
+	.4byte gKDexNavText_HiddenAbility, KTr_es_1023
+	.4byte gKDexNavText_CatchToSee, KTr_es_1024
+	.4byte gKDexNavText_NoAbility, KTr_es_1025
+	.4byte gKDexNavText_EggMove, KTr_es_1026
+	.4byte gKDexNavText_PerfectIVs, KTr_es_1027
+	.4byte gKDexNavText_NotSeen1, KTr_es_1028
+	.4byte gKDexNavText_NotSeen2, KTr_es_1029
+	.4byte gKDexNavText_Empty, KTr_es_1030
+	.4byte gKDexNavText_Searching, KTr_es_1031
+	.4byte gKDexNavText_Close, KTr_es_1032
+	.4byte DexNav_Text_NotFoundNearby, KTr_es_1033
+	.4byte DexNav_Text_TryMovingSlower, KTr_es_1034
+	.4byte DexNav_Text_PokemonGotAway, KTr_es_1035
+	.4byte DexNav_Text_LostSignal, KTr_es_1036
+	.4byte DexNav_Text_TooDark, KTr_es_1037
+	.4byte Kuronia_Text_TestGiverDexNav, KTr_es_1038
+	.4byte Kuronia_Text_TestGiverDexNavDone, KTr_es_1039
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2985,4 +3034,102 @@ KTr_es_989: @ gText_CongratsPkmnEvolved
 	.string "¡Enhorabuena! ¡Tu {STR_VAR_1}\nevolucionó a {STR_VAR_2}!{WAIT_SE}\p$"
 KTr_es_990: @ gText_PkmnStoppedEvolving
 	.string "¿Eh? ¡{STR_VAR_1}\ndejó de evolucionar!\p$"
+KTr_es_991: @ gText_XWillBeSentToY
+	.string "{STR_VAR_2} se enviará\na {STR_VAR_1}.$"
+KTr_es_992: @ gText_ByeByeVar1
+	.string "¡Adiós, {STR_VAR_2}!$"
+KTr_es_993: @ gText_XSentOverY
+	.string "{STR_VAR_1} envía a {STR_VAR_3}.$"
+KTr_es_994: @ gText_TakeGoodCareOfX
+	.string "¡Cuida bien de {STR_VAR_3}!$"
+KTr_es_995: @ gText_CommunicationStandby5
+	.string "Esperando comunicación…$"
+KTr_es_996: @ gKBoxPc_JustOnePkmn
+	.string "Solo llevas un Pokémon contigo.$"
+KTr_es_997: @ gKBoxPc_PartyFull
+	.string "¡Tu equipo está completo!$"
+KTr_es_998: @ gKBoxPc_Withdraw
+	.string "SACAR POKéMON$"
+KTr_es_999: @ gKBoxPc_WithdrawDesc
+	.string "Pasa a tu equipo Pokémon guardados\nen las Cajas.$"
+KTr_es_1000: @ gKBoxPc_Deposit
+	.string "DEJAR POKéMON$"
+KTr_es_1001: @ gKBoxPc_DepositDesc
+	.string "Guarda en las Cajas Pokémon de tu equipo.$"
+KTr_es_1002: @ gKBoxPc_Move
+	.string "MOVER POKéMON$"
+KTr_es_1003: @ gKBoxPc_MoveDesc
+	.string "Ordena los Pokémon de las Cajas\ny de tu equipo.$"
+KTr_es_1004: @ gKBoxPc_Items
+	.string "MOVER OBJETOS$"
+KTr_es_1005: @ gKBoxPc_ItemsDesc
+	.string "Mueve los objetos que llevan los\nPokémon de las Cajas o de tu equipo.$"
+KTr_es_1006: @ gKBoxPc_Exit
+	.string "¡HASTA LUEGO!$"
+KTr_es_1007: @ gKBoxPc_ExitDesc
+	.string "Vuelve al menú anterior.$"
+KTr_es_1008: @ gKBoxText_Box
+	.string "CAJA$"
+KTr_es_1009: @ gKDexNavText_Grass
+	.string "Hierba$"
+KTr_es_1010: @ gKDexNavText_Cave
+	.string "Cueva$"
+KTr_es_1011: @ gKDexNavText_Water
+	.string "Agua$"
+KTr_es_1012: @ gKDexNavText_Hidden
+	.string "Oculto$"
+KTr_es_1013: @ gKDexNavText_Seen
+	.string "Vistos: $"
+KTr_es_1014: @ gKDexNavText_Caught
+	.string "Capturados: $"
+KTr_es_1015: @ gKDexNavText_OnMapR
+	.string "En el mapa, R busca a$"
+KTr_es_1016: @ gKDexNavText_NoneYet
+	.string "ninguno aún$"
+KTr_es_1017: @ gKDexNavText_Enter
+	.string "Entrar$"
+KTr_es_1018: @ gKDexNavText_Search
+	.string "Buscar$"
+KTr_es_1019: @ gKDexNavText_Register
+	.string "Registrar$"
+KTr_es_1020: @ gKDexNavText_SearchLevel
+	.string "Búsqueda$"
+KTr_es_1021: @ gKDexNavText_Lv
+	.string "Nv.$"
+KTr_es_1022: @ gKDexNavText_Chain
+	.string "Cadena$"
+KTr_es_1023: @ gKDexNavText_HiddenAbility
+	.string "Habilidad oculta$"
+KTr_es_1024: @ gKDexNavText_CatchToSee
+	.string "Captúralo para verla$"
+KTr_es_1025: @ gKDexNavText_NoAbility
+	.string "Ninguna$"
+KTr_es_1026: @ gKDexNavText_EggMove
+	.string "Movimiento huevo$"
+KTr_es_1027: @ gKDexNavText_PerfectIVs
+	.string "IV perfectos$"
+KTr_es_1028: @ gKDexNavText_NotSeen1
+	.string "Aún no lo has visto:$"
+KTr_es_1029: @ gKDexNavText_NotSeen2
+	.string "encuéntralo primero.$"
+KTr_es_1030: @ gKDexNavText_Empty
+	.string "Aquí no hay Pokémon salvajes.$"
+KTr_es_1031: @ gKDexNavText_Searching
+	.string "Buscando…$"
+KTr_es_1032: @ gKDexNavText_Close
+	.string "¡Cerca! Mantén A para ir despacio.$"
+KTr_es_1033: @ DexNav_Text_NotFoundNearby
+	.string "No aparece por aquí cerca.\n¡Prueba a buscar en otra zona!$"
+KTr_es_1034: @ DexNav_Text_TryMovingSlower
+	.string "¡El Pokémon se ha escapado!\nPrueba a acercarte más despacio.$"
+KTr_es_1035: @ DexNav_Text_PokemonGotAway
+	.string "¡El Pokémon se ha escapado!$"
+KTr_es_1036: @ DexNav_Text_LostSignal
+	.string "No hay reacción.\n¡Se ha perdido la señal!$"
+KTr_es_1037: @ DexNav_Text_TooDark
+	.string "¡Está demasiado oscuro para\nbuscar a un Pokémon!$"
+KTr_es_1038: @ Kuronia_Text_TestGiverDexNav
+	.string "¿Y activar el DexNav en el menú?$"
+KTr_es_1039: @ Kuronia_Text_TestGiverDexNavDone
+	.string "Listo: ya sale en el menú de pausa.$"
 

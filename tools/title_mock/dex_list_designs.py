@@ -129,24 +129,28 @@ def left_type(im, k):
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
+FADE = 0                # how much of the list's first and last row is left (0: whole)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
 TEX = 0                 # what the type-colored side carries over its shading. 0: nothing. 1: the menus' grid. 2: rings
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
-def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0):
-    global FIT, TEX, DATA; FIT = fit; TEX = tex; DATA = data
+def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0):
+    global FIT, TEX, DATA, FADE; FIT = fit; TEX = tex; DATA = data; FADE = fade
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
     d.rectangle((0, 0, 239, 13), fill=BACK); t(im, 8, 1, 'Vistos 47'); t(im, 70, 1, 'Atrapados 23')     # the strip above: the bar's own near-black
     LEFT[left](im, k)
     x0 = 96; first = k - at
     for j in range(nr):
-        i = first + j; nm, s_ = MONS[i][1], MONS[i][2]; on = i == k; y = y0 + j * pitch; xx = x0 + off[j]; d = ImageDraw.Draw(im)
+        # each row on a layer of its own, so the outer two can be laid half faded, as the far rows of Black 2 and White 2's list
+        L = Image.new('RGBA', im.size, 0); i = first + j; nm, s_ = MONS[i][1], MONS[i][2]; on = i == k; y = y0 + j * pitch; xx = x0 + off[j]; d = ImageDraw.Draw(L)
         q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=(26, 70, 120) if on else (22, 28, 46)); e = (140, 205, 255) if on else (56, 72, 108); d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
         if s_: ball(d, xx + 37, y + 7, s_ == 2)
-        t(im, xx + 49, y + 4, '%04d' % (BASE + i), BLUE if on else SOFT); t(im, xx + 75, y + 4, nm or '-----', (W if on else (222, 228, 240)) if s_ else (104, 112, 136), limit=237 - xx - 75)
-    for j in range(nr): frame(im, x0 + off[j], y0 + j * pitch, first + j, SKY)
+        t(L, xx + 49, y + 4, '%04d' % (BASE + i), BLUE if on else SOFT); t(L, xx + 75, y + 4, nm or '-----', (W if on else (222, 228, 240)) if s_ else (104, 112, 136), limit=237 - xx - 75)
+        frame(L, xx, y, i, SKY)
+        if FADE and j in (0, nr - 1): L.putalpha(L.getchannel('A').point(lambda v: int(v * FADE)))
+        im.alpha_composite(L)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
-    H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda', [('Feraligatr: sin sombra', fe), ('Mudkip: sin sombra', wheel(6, left=3, tex=1, data=3)), ('Beautifly flota en combate: con sombra', wheel(15, left=3, tex=1, data=3))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
+    sheet('pokedex_lista_rueda', [('Con la de arriba y la de abajo medio desvanecidas', wheel(6, left=3, tex=1, data=3, fade=.45)), ('Con Feraligatr', fe), ('Más desvanecidas', wheel(6, left=3, tex=1, data=3, fade=.28)), ('Con Beautifly', wheel(15, left=3, tex=1, data=3, fade=.45))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

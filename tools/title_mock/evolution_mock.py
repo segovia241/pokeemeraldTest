@@ -165,7 +165,74 @@ def c6(): im = stage(1.0, .8, 46, 12); aurora(im); streaks(im, 7, 9, True); shap
 def c7(): im = stage(.9, .6, 26, 13); aurora(im); shape(im, front('marshtomp'), 1); stars(im, 7, 8); return im
 def c8(): im = stage(.72, .4, 14, 5); aurora(im, .8); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
 
+# --- Noom, 28 Dec 2026: "esta fea ... solo se puso encima la animacion ... es como si solo se le puso una cortina encima, no juega con el
+# front sprite de la especie como hacen todas las generaciones". Six ways in which the sprite itself is what changes; three moments of each. ---
+def mask(g): return np.asarray(g)[..., 3] > 0
+def grow(m_, n):
+    for _ in range(n):
+        q = m_.copy(); q[1:, :] |= m_[:-1, :]; q[:-1, :] |= m_[1:, :]; q[:, 1:] |= m_[:, :-1]; q[:, :-1] |= m_[:, 1:]; m_ = q
+    return m_
+def pad_im(g, n=12):
+    o = Image.new('RGBA', (g.width + 2 * n, g.height + 2 * n), (0, 0, 0, 0)); o.alpha_composite(g, (n, n)); return o
+def halo(g, rings=((2, (150, 245, 250, 255)), (4, (70, 220, 235, 190))), echo=()):
+    """the sprite's own shape in light, with an outline of light that follows it; `echo`: more outlines, farther out"""
+    g = pad_im(g); m_ = mask(g); a = np.zeros(m_.shape + (4,), np.uint8)
+    for d_, col in echo: e = grow(m_, d_) & ~grow(m_, d_ - 1); a[e] = col
+    for d_, col in reversed(rings): a[grow(m_, d_) & ~m_] = col
+    a[m_] = (255, 255, 255, 255); return Image.fromarray(a, 'RGBA')
+def place(im, g, sx=1.0, sy=1.0, dy=0, al=255):
+    g = g.resize((max(2, int(g.width * sx)), max(2, int(g.height * sy))), 0)
+    if al < 255: g = g.copy(); g.putalpha(g.getchannel('A').point(lambda v: v * al // 255))
+    im.alpha_composite(g, (CX - g.width // 2, CY + 24 - 2 - g.height + (g.height - int(64 * sy)) // 2 + dy))
+def three(frames):
+    o = Image.new('RGBA', (240, 160), (0, 0, 0, 255))
+    for k, f in enumerate(frames): o.paste(f.crop((80, 0, 160, 160)), (k * 80, 0))
+    d = ImageDraw.Draw(o); d.line((79, 0, 79, 159), fill=(8, 10, 18)); d.line((159, 0, 159, 159), fill=(8, 10, 18)); return o
+OLD, NEW = 'mudkip', 'marshtomp'
+def w1():   # the classic: the two shapes take turns, in light, with its outline of light
+    f = []
+    for g, sc in ((OLD, 1.0), (OLD, .55), (NEW, .8)):
+        im = stage(1.0, 1, 40, 3); aurora(im); place(im, halo(front(g)), sc, sc); stars(im, 3, 5); f.append(im)
+    return three(f)
+def w2():   # it stretches and squashes, and is the other one when it comes back
+    f = []
+    for g, sx, sy in ((OLD, .7, 1.45), (OLD, 1.4, .5), (NEW, .85, 1.25)):
+        im = stage(1.0, 1, 40, 4); aurora(im); place(im, halo(front(g)), sx, sy); f.append(im)
+    return three(f)
+def w3():   # outlines of light go out from its shape, and it changes in lines
+    f = []; e = ((7, (120, 235, 240, 200)), (11, (90, 215, 230, 140)))
+    im = stage(1.0, 1, 40, 5); aurora(im); place(im, halo(front(OLD), echo=e)); f.append(im)
+    im = stage(1.0, 1, 40, 6); aurora(im); a = np.asarray(halo(front(OLD))).copy(); b = np.asarray(halo(front(NEW))); a[::2] = b[::2]; place(im, Image.fromarray(a, 'RGBA')); f.append(im)
+    im = stage(1.0, 1, 40, 7); aurora(im); place(im, halo(front(NEW), echo=e)); f.append(im)
+    return three(f)
+def w4():   # it turns on itself, and is the other one when it faces us again
+    f = []
+    for g, sx in ((OLD, .6), (OLD, .12), (NEW, .7)):
+        im = stage(1.0, 1, 40, 8); aurora(im); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.rectangle((CX - 22, 0, CX + 22, CY + 22), fill=(150, 240, 250, 70)); im.alpha_composite(o)
+        place(im, halo(front(g)), sx, 1.0, -6); f.append(im)
+    return three(f)
+def w5():   # the egg of light stays, but you see through it: the shape changes inside
+    f = []
+    for g, sc in ((OLD, 1.0), (OLD, .7), (NEW, 1.0)):
+        im = stage(1.0, 1, 30, 9); aurora(im); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+        for gr, al in ((12, 40), (6, 70), (0, 110)): d.ellipse((CX - 34 - gr, CY + 26 - 88 - gr, CX + 34 + gr, CY + 26 + gr // 2), fill=(190, 250, 240, al))
+        im.alpha_composite(o); place(im, halo(front(g), rings=((1, (255, 255, 255, 255)),)), sc, sc); f.append(im)
+    return three(f)
+def w6():   # the flecks gather into it; it bursts into flecks, and the new one is there
+    f = []; r = random.Random(3)
+    def dots(im, r0, r1, n):
+        d = ImageDraw.Draw(im)
+        for _ in range(n):
+            t_ = r.random() * 6.283; q = r0 + r.random() * (r1 - r0); x = CX + q * math.cos(t_); y = CY - 8 + q * .8 * math.sin(t_); d.ellipse((x - 1, y - 1, x + 2, y + 1), fill=(150, 245, 250))
+    im = stage(.9, .8, 0, 1); aurora(im); dots(im, 30, 70, 46); place(im, half_white(front(OLD), .5)); f.append(im)
+    im = stage(1.0, 1, 0, 1); aurora(im); dots(im, 4, 26, 60); place(im, halo(front(OLD)), .8, .8); f.append(im)
+    im = stage(1.0, 1, 0, 1); aurora(im); dots(im, 34, 78, 60); place(im, halo(front(NEW))); f.append(im)
+    return three(f)
+
 if __name__ == '__main__':
+    sheet('evolucion_sprite', [('1. Clásica: las dos formas se turnan, en luz', w1()), ('2. Se estira y se aplasta, y vuelve siendo el otro', w2()),
+                               ('3. Contornos que salen de su forma; cambia a rayas', w3()), ('4. Gira sobre sí mismo dentro de una columna', w4()),
+                               ('5. Capullo que se ve a través: cambia dentro', w5()), ('6. Las motas se juntan en él y estalla en motas', w6())])
     sheet('evolucion_roza', [('1. Empieza: sala con franjas verdes y rayo fino', c1()), ('2. Suben motas y estrellas', c2()),
                              ('3. Se vuelve silueta de luz', c3()), ('4. Un capullo de luz crece desde la base', c4()),
                              ('5. La luz llena la pantalla, con aros', c5()), ('6. Sale pálido y recupera el color', c6()),

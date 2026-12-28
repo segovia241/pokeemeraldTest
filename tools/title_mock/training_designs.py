@@ -197,4 +197,49 @@ def token_bags2():
         t(im, 120, 4, 'Mudkip', W, at='c'); bar(im, [('START', 'Sacos'), ('B', 'Atrás')], 'Fichas L  0/50'); o.alpha_composite(im.resize((288, 192), 0), (300, y + 22))
         for z in range(3): g = line_bag(s, z); o.alpha_composite(g, (620 + z * 26, y + 80))
     o.convert('RGB').save('previews/menu/entreno_sacos_fichas_boceto.png'); print('entreno_sacos_fichas', o.size)
-if __name__ == '__main__': token_bags2()
+
+# --- the panel of the bags kept, again (28 Dec 2026: Noom circled it, "mejoralos esa interfaz") ----------------------------------------------
+BAGS12 = [21, 22, 23, 5, 17, 12, 2, 19, 20, None, None, None]
+EFFECT = {21: ('Da 1 ficha', 10), 22: ('Da 3 fichas', 25), 23: ('Da 8 fichas', 50), 5: ('Ataque +4', 25), 17: ('Def. Esp. +4', 25), 12: ('Velocidad +12', 50), 2: ('PS +4', 25), 19: ('Esfuerzo a cero', 100), 20: ('Más amistad', 250)}
+NAME = dict(enumerate(BAGNAME)); NAME.update({21: 'Saco Fichas S', 22: 'Saco Fichas M', 23: 'Saco Fichas L'})
+def dimmed(): im = Image.eval(base('mudkip', 'Mudkip', 12, 0, (50, 70, 50, 40, 50, 50), (0, 16, 0, 0, 0, 4)), lambda v: v * 5 // 8).convert('RGBA'); im.putalpha(255); return im
+def frame_box(d, box, fill=None, edge=None): d.rounded_rectangle(box, 4, fill=fill or A.T0, outline=edge or A.T2); d.line((box[0] + 4, box[1] + 1, box[2] - 4, box[1] + 1), fill=A.T1)
+def corners(d, x, y, w, h, c=W):
+    for cx, cy, sx, sy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)): d.line((cx, cy, cx + 4 * sx, cy), fill=c); d.line((cx, cy, cx, cy + 4 * sy), fill=c)
+def pill(im, x, y, w, word, on): d = ImageDraw.Draw(im); d.rounded_rectangle((x, y, x + w, y + 13), 6, fill=A.L1 if on else A.L0, outline=(8, 8, 16)); t(im, x + 8, y, word, (8, 8, 16), 'small')
+def panel_cells(sel, menu=None):
+    """1. As the 3DS: a framed tray of twelve cells, each with its own outline and the crosses between them; the chosen one in white corners"""
+    im = dimmed(); d = ImageDraw.Draw(im); frame_box(d, (5, 21, 154, 122))
+    for i, k in enumerate(BAGS12):
+        x, y = 8 + i % 6 * 24, 24 + i // 6 * 48; d.rectangle((x + 1, y + 1, x + 22, y + 46), fill=A.T1 if i == sel else (12, 136, 130), outline=(8, 112, 112))
+        if k is not None: im.alpha_composite(bagim(k).crop((4, 0, 28, 48)), (x, y))
+        else: d.line((x + 9, y + 23, x + 13, y + 23), fill=A.T1); d.line((x + 11, y + 21, x + 11, y + 25), fill=A.T1)
+    x, y = 8 + sel % 6 * 24, 24 + sel // 6 * 48; corners(d, x, y, 23, 47)
+    k = BAGS12[sel]; frame_box(d, (158, 21, 235, 84)); d.rectangle((159, 22, 234, 34), fill=(8, 112, 112)); t(im, 162, 22, NAME[k], W, 'small', limit=70); t(im, 162, 38, EFFECT[k][0], A.TEXT[5], 'small', limit=70); t(im, 162, 52, '%d golpes' % EFFECT[k][1], W, 'small')
+    t(im, 162, 68, 'x1', (192, 232, 224), 'small') if 0 else None
+    for j, a in enumerate(('Usar', 'Tirar', 'Atrás')): pill(im, 158, 90 + j * 17, 77, a, menu == j)
+    bar(im, [('B', 'Atrás')], 'Sacos  %d/12' % sum(k is not None for k in BAGS12)); return im
+def panel_strip(sel):
+    """2. A strip instead of a panel: the training stays in view, the bags run along the tray's place, the chosen one hangs from the hook"""
+    im = base('mudkip', 'Mudkip', 12, BAGS12[sel], (50, 70, 50, 40, 50, 50), (0, 16, 0, 0, 0, 4), party=()).convert('RGBA'); d = ImageDraw.Draw(im); d.rectangle((0, 92, 239, 143), fill=(8, 8, 16)); d.line((0, 92, 239, 92), fill=A.T2)
+    own = [k for k in BAGS12 if k is not None]
+    for i, k in enumerate(own):
+        x = 6 + i * 26
+        if i == sel: d.rectangle((x - 1, 94, x + 24, 143), fill=A.T0); corners(d, x - 1, 94, 25, 49)
+        im.alpha_composite(bagim(k).crop((4, 0, 28, 48)), (x, 95))
+    k = BAGS12[sel]; d.rectangle((44, 60, 130, 88), fill=(8, 8, 16), outline=A.T2); t(im, 48, 61, NAME[k], W, 'small', limit=80); t(im, 48, 74, '%s · %d' % (EFFECT[k][0], EFFECT[k][1]), A.TEXT[5], 'small', limit=80)
+    bar(im, [('A', 'Usar'), ('SELECT', 'Tirar'), ('B', 'Atrás')], '%d/12' % len(own)); return im
+def panel_list(sel):
+    """3. A list: a row for each bag with its picture cut to its top, its name, what it gives and its hits"""
+    im = dimmed(); d = ImageDraw.Draw(im); frame_box(d, (5, 21, 234, 140)); own = [k for k in BAGS12 if k is not None]; top = max(0, min(sel - 2, len(own) - 5))
+    for j in range(5):
+        i = top + j
+        if i >= len(own): break
+        k = own[i]; y = 25 + j * 23; d.rectangle((9, y, 226, y + 20), fill=A.T1 if i == sel else (12, 136, 130), outline=W if i == sel else (8, 112, 112))
+        im.alpha_composite(bagim(k).crop((6, 14, 26, 34)), (12, y + 1)); t(im, 38, y + 4, NAME[k], (8, 8, 16) if i == sel else W, 'small'); t(im, 176, y + 4, EFFECT[k][0], (8, 8, 16) if i == sel else A.TEXT[5], 'small', 'r'); t(im, 222, y + 4, str(EFFECT[k][1]), (8, 8, 16) if i == sel else (192, 232, 224), 'small', 'r')
+    d.rectangle((229, 25, 231, 136), fill=(8, 112, 112)); d.rectangle((229, 25 + top * 12, 231, 80 + top * 12), fill=W)
+    bar(im, [('A', 'Usar'), ('SELECT', 'Tirar'), ('B', 'Atrás')], '%d/12' % len(own)); return im
+def panels():
+    sheet('entreno_sacos_panel', [('1. Bandeja de casillas, como la 3DS', panel_cells(1)), ('1b. La misma, con el saco elegido', panel_cells(1, 0)),
+                                  ('2. Tira abajo: el entreno sigue a la vista', panel_strip(1)), ('3. Lista con nombre, efecto y golpes', panel_list(1))])
+if __name__ == '__main__': panels()

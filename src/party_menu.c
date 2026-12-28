@@ -5553,7 +5553,7 @@ static void Task_KuroniaLevelUpNext(u8 taskId)
         if (species == SPECIES_NONE)
             continue;
         GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStop, DO_EVO);
-        gPartyMenu.slotId = slot;
+        // the chosen one stays as it is: the menu goes on drawing while the scene fades in, and a new choice would be drawn on windows already freed
         FreePartyPointers();
         gCB2_AfterEvolution = CB2_KuroniaLevelUpParty;
         BeginEvolutionScene(mon, species, canStop, (enum PartySlot)slot);

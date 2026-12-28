@@ -324,6 +324,22 @@ def _dexlist_plain(k, bars=False, tall=False, slant=True, plates=False):
 @ui
 def pokedex_lista_simple(): sheet('pokedex_lista_simple', [('La 3, con fondo en cada fila', _dexlist_plain(2, slant=False, plates=True)), ('La misma, uno sin ver', _dexlist_plain(5, slant=False, plates=True))])
 
+# --- Pokédex list with each one's icon in its row and air between the rows: five rows of 19 px, 22 apart; an icon is 32x32 and stands out of its row a little
+def _dexlist_icons(k):
+    im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
+    if n: im.alpha_composite(front(n), (10, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
+    else: t(im, 42, 58, '?', DIM, 'normal', 'c'); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, 'Sin datos', SOFT, 'narrow')
+    o = max(0, min(k - 2, len(DEX) - 5))
+    for i, (num, n, name, st) in enumerate(DEX[o:o + 5]):
+        y = 35 + i * 22; on = i + o == k; row(im, 96, 228, y, on, 19)
+        if n: im.alpha_composite(icon(n), (104, y - 9))
+        else: t(im, 120, y + 2, '?', DIM, at='c')
+        t(im, 140, y + 2, '%04d' % num, BLUE if on else SOFT); t(im, 166, y + 2, name, W if on else T['ink'] if st else DIM, limit=48)
+        if st: ball(im, 216, y + 5, st == 2)
+    scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+@ui
+def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('Con iconos y separación: cinco filas', _dexlist_icons(2)), ('La misma, uno sin ver', _dexlist_icons(5))])
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()
     if MISSING: print('letters the font lacks:', MISSING)

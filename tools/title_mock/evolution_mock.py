@@ -129,7 +129,47 @@ def b6(): im = stage(1.1, 1, 30, 10); im.alpha_composite(Image.new('RGBA', im.si
 def b7(): im = stage(1.0, .8, 40, 12); shape(im, half_white(front('marshtomp'), .7), 1, 30); ring_of_light(im, 100, 90); return im
 def b8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
 
+# --- after the captures found on the web (28 Dec 2026): thumbnails of eight videos of level-up evolutions in Omega Ruby and Alpha Sapphire,
+# put in order in /tmp/out/evolucion_roza_referencia.png. What they show: the Pokemon on the pad; flecks and four-pointed stars rise around it;
+# an egg of white light grows from the pad over it, with streaks flying past; the light fills the screen, thin rings turning in it; the new
+# Pokemon comes out pale and its color comes back; then stars again, and its animation.
+def aurora(im, k=1.0):
+    """green bands across the room and a thin beam down to the Pokemon, as the captures have"""
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    for y0, h, al in ((58, 10, 60), (70, 6, 40), (46, 5, 30)): d.rectangle((0, y0, 239, y0 + h), fill=(110, 220, 120, int(al * k)))
+    d.rectangle((CX - 1, 0, CX, CY - 20), fill=(150, 235, 255, int(200 * k))); im.alpha_composite(o)
+def stars(im, n, seed):
+    r = random.Random(seed); d = ImageDraw.Draw(im)
+    for _ in range(n):
+        x = CX + r.randrange(-70, 70); y = r.randrange(18, 100); a = r.choice((3, 5, 7)); d.line((x - a, y, x + a, y), fill=(255, 255, 255)); d.line((x, y - a, x, y + a), fill=(255, 255, 255)); d.point((x, y), fill=(200, 250, 255))
+def streaks(im, n, seed, flat=False):
+    r = random.Random(seed); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    for _ in range(n):
+        x = r.randrange(0, 200); y = r.randrange(10, 105); l = r.randrange(18, 44); dy = 0 if flat else r.randrange(-8, 9); d.line((x, y, x + l, y + dy), fill=(210, 250, 240, 200))
+    im.alpha_composite(o)
+def egg(im, w, h, al=255):
+    """the egg of light, standing on the pad"""
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); by = CY + 26
+    for k, (g, a2) in enumerate(((14, 50), (9, 90), (4, 150))): d.ellipse((CX - w - g, by - h - g, CX + w + g, by + g // 2), fill=(150, 240, 220, a2))
+    d.ellipse((CX - w, by - h, CX + w, by), fill=(250, 252, 250, al)); im.alpha_composite(o)
+def orbit(im):
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    for box in ((70, 14, 170, 140), (52, 40, 188, 112), (84, 6, 156, 150)): d.ellipse(box, outline=(120, 215, 200, 170))
+    im.alpha_composite(o)
+def c1(): im = stage(.5, 0, 0, 1, 0); aurora(im, .7); shape(im, front('mudkip'), 1); return band(im, ['¡Anda!', '¡Mudkip está evolucionando!'])
+def c2(): im = stage(.85, .6, 34, 3); aurora(im); shape(im, front('mudkip'), 1); stars(im, 9, 2); return im
+def c3(): im = stage(1.0, 1, 50, 7); aurora(im); shape(im, white(front('mudkip')), 1, 30); stars(im, 5, 4); return im
+def c4(): im = stage(1.0, 1, 30, 8); aurora(im); streaks(im, 9, 5); egg(im, 30, 84); return im
+def c5(): im = stage(1.1, 1, 0, 9); streaks(im, 12, 6); egg(im, 62, 132); im.alpha_composite(Image.new('RGBA', im.size, (235, 250, 240, 120))); orbit(im); return im
+def c6(): im = stage(1.0, .8, 46, 12); aurora(im); streaks(im, 7, 9, True); shape(im, half_white(front('marshtomp'), .75), 1, 22); return im
+def c7(): im = stage(.9, .6, 26, 13); aurora(im); shape(im, front('marshtomp'), 1); stars(im, 7, 8); return im
+def c8(): im = stage(.72, .4, 14, 5); aurora(im, .8); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
+
 if __name__ == '__main__':
+    sheet('evolucion_roza', [('1. Empieza: sala con franjas verdes y rayo fino', c1()), ('2. Suben motas y estrellas', c2()),
+                             ('3. Se vuelve silueta de luz', c3()), ('4. Un capullo de luz crece desde la base', c4()),
+                             ('5. La luz llena la pantalla, con aros', c5()), ('6. Sale pálido y recupera el color', c6()),
+                             ('7. Estrellas otra vez; su animación y grito', c7()), ('8. Mensaje, sala en calma', c8())])
     sheet('evolucion_bolita', [('1. Su animación y su grito', b1()), ('2. Se envuelve en luz', b2()),
                                ('3. Se encoge hasta ser una bolita', b3()), ('4. La bolita sube', b4()),
                                ('5. La bolita baja', b5()), ('6. Estalla sobre la base', b6()),

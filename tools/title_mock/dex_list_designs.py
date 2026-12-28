@@ -111,9 +111,9 @@ def left_type(im, k):
         for r in range(150, 260, 14): fd.ellipse((176 - r, 79 - r, 176 + r, 79 + r), outline=mix(dark, col, .80) + (255,))
     edge = lambda y: 86 + .00555 * (y - 79) ** 2; P = [(0, 14)] + [(edge(y), y) for y in range(14, 145)] + [(0, 144)]; k_ = Image.new('L', (240, 160), 0); ImageDraw.Draw(k_).polygon(P, fill=255)
     g = Image.new('RGBA', (240, 160), 0); g.paste(f, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line(P[1:-1], fill=mix(col, W, .65), width=2)
-    if MARK and st:      # the type's own icon (Kuronia's, 16x16), large and in one tint of the side's color, behind the picture
+    if MARK and st:      # the type's own icon (Kuronia's, 16x16), large and in one tint of the side's color, behind the picture. The tint: over 1 toward white, under 1 toward dark
         z, cx_, cy_, tint = MARK; g = Image.open('tools/kuronia/tessera/type_icons/%s.png' % ty.split()[0]).convert('RGBA'); a_ = np.array(g); on_ = a_[..., 3] > 127
-        o_ = np.zeros((16, 16, 4), np.uint8); o_[on_] = mix(dark, col, tint) + (255,); g = Image.fromarray(o_).resize((16 * z, 16 * z), 0); L_ = Image.new('RGBA', (240, 160), 0); L_.alpha_composite(g, (cx_ - 8 * z, cy_ - 8 * z)); q_ = Image.new('RGBA', (240, 160), 0); q_.paste(L_, (0, 0), k_); im.alpha_composite(q_)
+        o_ = np.zeros((16, 16, 4), np.uint8); o_[on_] = (mix(col, W, tint - 1) if tint > 1 else mix(dark, col, tint)) + (255,); g = Image.fromarray(o_).resize((16 * z, 16 * z), 0); L_ = Image.new('RGBA', (240, 160), 0); L_.alpha_composite(g, (cx_ - 8 * z, cy_ - 8 * z)); q_ = Image.new('RGBA', (240, 160), 0); q_.paste(L_, (0, 0), k_); im.alpha_composite(q_)
     soft = mix(col, W, .7); chips = [c.chip(a_) for a_ in ty.split()] if st else []; nm = name if st else 'Sin datos'; num = 'N.º %04d' % (BASE + k)
     def plate(y0):
         q = Image.new('RGBA', (240, 160), 0); ImageDraw.Draw(q).rectangle((0, y0, 120, 143), fill=mix(dark, col, .22) + (235,)); g = Image.new('RGBA', (240, 160), 0); g.paste(q, (0, 0), k_); im.alpha_composite(g); ImageDraw.Draw(im).line((0, y0, edge(y0) - 2, y0), fill=mix(col, W, .45))
@@ -200,6 +200,6 @@ if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
     sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))])
     sheet('paleta_bw2', [('La paleta de BW2, medida en tu captura', card_of('Paleta de BW2', BW2)), ('En la Pokédex, con su barra', with_bar(BW2)), ('Con otro tipo', with_bar(BW2, 4)), ('Con uno que flota', with_bar(BW2, 15))])
-    sheet('pokedex_lista_icono_tipo', [('1. Icono del tipo a 64 px, tenue', with_bar(BW2, 6, (4, 44, 60, .86))), ('2. A 80 px, más grande que el sprite', with_bar(BW2, 6, (5, 44, 60, .86))), ('3. A 64 px, en un rincón y más oscuro', with_bar(BW2, 6, (4, 62, 44, .46))), ('1. Fuego', with_bar(BW2, 4, (4, 44, 60, .86))), ('2. Bicho', with_bar(BW2, 15, (5, 44, 60, .86))), ('3. Siniestro', with_bar(BW2, 10, (4, 62, 44, .46)))], cols=3)
+    sheet('pokedex_lista_icono_tipo', [('1. A 80 px, claro', with_bar(BW2, 6, (5, 44, 60, 1.22))), ('2. A 80 px, oscuro', with_bar(BW2, 6, (5, 44, 60, .40))), ('3. A 96 px, claro, cortado por los bordes', with_bar(BW2, 6, (6, 46, 62, 1.22))), ('1. Fuego', with_bar(BW2, 4, (5, 44, 60, 1.22))), ('2. Bicho', with_bar(BW2, 15, (5, 44, 60, .40))), ('3. Siniestro', with_bar(BW2, 10, (6, 46, 62, 1.22)))], cols=3)
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

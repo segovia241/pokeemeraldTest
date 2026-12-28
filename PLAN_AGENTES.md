@@ -216,10 +216,11 @@ la ROM ni commitear); la fase B de cada una empieza cuando apruebes su hoja. Reg
 | Id | Tarea | Quién | Estado |
 |---|---|---|---|
 | T1 | Sistema de sacos | integrador | en la ROM: sacos de stat, Reinicio, Relax y los tres de fichas. Una partida nueva los borra. Falta: sacos ocultos en los mapas |
-| T2 | Teclado de motes fiel al de Tessera | agente A | **fase A entregada**: `docs/agentes/informes/T2.md` y hoja `motes_tessera_boceto.png`. Espera tus decisiones |
-| T3 | Verificar las demás mecánicas en la pantalla de ataques (como la megaevolución) | agente B | **fase A entregada**: `docs/agentes/informes/T3.md` y hoja `combate_mecanicas_boceto.png`. Espera tus decisiones |
+| T2 | Teclado de motes fiel al de Tessera | agente A | fase A entregada; Noom: «tú elige» → se eligieron las recomendaciones del agente. **Fase B lanzada** en su copia (`/home/claude/wt-t2`, rama `ag/t2`) |
+| T3 | Verificar las demás mecánicas en la pantalla de ataques (como la megaevolución) | agente B | hoja rehecha sobre la captura real (placas a la altura de la ROM). Noom: todas las mecánicas activas → `docs/mecanicas.md` dice cómo apagar cada una por tramos de historia y trae el plan de la fase B. Espera su aprobación de la hoja |
 | T4 | Repartir esfuerzo con fichas | integrador | **en la ROM** (SELECT en el entreno; 1 ficha por 4 puntos, «Libres» a 0 para aceptar) |
-| T5 | Nivel máximo en modo desafío | agente C | **fase A entregada**, junto con T6 y T7: `docs/desafios.md`, `docs/agentes/informes/T5.md` y hoja `desafio_boceto.png`. Espera tus decisiones |
+| T5 | Nivel máximo en modo desafío | agente C | segunda versión con las correcciones de Noom: tres modos, tope por eventos de la historia, caja «Caídos», cuatro maneras de «Derrotado»/«Huyó» para elegir y la acción «Nivelar» de la pausa. Espera sus decisiones |
 | T6 | Modos desafío: Nuzlocke y Randomlocke (investigar reglas) | agente C | igual |
 | T7 | Pantalla de rutas: primer Pokémon de cada ruta capturado, derrotado o pendiente | agente C | igual |
+| DEXNAV | DexNav de Tessera/Kuronia en la ROM | agente D, en su copia (`/home/claude/wt-dexnav`, rama `ag/dexnav`) | lanzado: fase A (tabla y hoja) y luego fase B |
 | Q | QA de lo integrado (Pokédex y entreno) | agente de QA | se lanza cuando T4 esté en la ROM, para validar todo el entreno de una vez |

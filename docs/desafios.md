@@ -3,6 +3,9 @@
 Documento de diseño para Noom. **No hay código escrito**: esto dice qué reglas se proponen, por dónde entrarían en el motor y qué falta decidir.
 Hoja: `previews/menu/desafio_boceto.png` (guion `tools/title_mock/challenge_mock.py`). Fecha: 28 dic 2026.
 
+**Segunda versión, con las correcciones de Noom:** solo tres modos (Normal, Nuzlocke, Randomlocke); el tope de nivel no es un modo ni va por medallas, lo suben los eventos de la historia;
+el caído va a una caja «Caídos»; acción nueva «Nivelar» en el menú de pausa; cuatro maneras de dibujar «Derrotado» y «Huyó» para elegir.
+
 Marcas: **[leído]** = comprobado leyendo el archivo y la función que se nombran. **[sin comprobar]** = deducido, no leído o no probado. Nada se compiló ni se probó en la ROM.
 
 ## 1. Fuentes
@@ -34,29 +37,37 @@ el aviso de que pueden endurecer mucho la partida.
 
 ## 3. Reglas propuestas
 
-Cuatro modos, que se eligen una vez al empezar la partida (hoja, panel a): **Normal**, **Tope de nivel**, **Nuzlocke**, **Randomlocke**.
+Tres modos, que se eligen una vez al empezar la partida (hoja, panel a): **Normal**, **Nuzlocke**, **Randomlocke**. El tope de nivel no es un modo: es un mecanismo de la historia (3.1).
 
-### 3.1 Tope de nivel (solo, y dentro de los otros dos)
+### 3.1 Tope de nivel: lo fijan los eventos de la historia
 
-| Tramo de la historia | Se cierra al conseguir | Tope |
-|---|---|---|
-| Inicio | Medalla 1 (Petra) | 15 |
-| | Medalla 2 (Marcial) | 19 |
-| | Medalla 3 (Erico) | 24 |
-| | Medalla 4 (Candela) | 29 |
-| | Medalla 5 (Norman) | 31 |
-| | Medalla 6 (Alana) | 33 |
-| | Medalla 7 (Vito y Leti) | 42 |
-| | Medalla 8 (Galano) | 46 |
-| Liga (Sixto 49, Fátima 51, Nívea 53, Dracón 55, Plubio 58) | Campeón | 58 |
-| Después de la Liga | — | 100 (sin tope) |
+El tope vive en **una variable de evento**; un guion la sube en los momentos que Noom elija (`setvar VAR_..., n`). No depende de las medallas y no tiene pantalla propia.
+Ningún Pokémon gana experiencia ni nivel por encima de ese valor (combate, Repartir Exp., Caramelo Raro, Caramelos Exp., guardería).
 
-Es, número por número, la tabla que ya está escrita en `sLevelCapFlagMap` (`src/caps.c`, `GetCurrentLevelCap`) [leído] y la de F2/F4. F2 baja el tope dentro de la
-Liga miembro a miembro (49, 51, 53, 55, 58); aquí se propone un solo 58 porque entre salas no se puede entrenar y cinco tramos más no cambian nada.
-F2 añade 78 para Máximo en Cascada Meteoro; se propone dejarlo libre (decisión 3).
+El motor ya lo trae: con `B_LEVEL_CAP_TYPE = LEVEL_CAP_VARIABLE`, `GetCurrentLevelCap()` (`src/caps.c`) devuelve `VarGet(B_LEVEL_CAP_VARIABLE)` [leído]. Tres cosas a tener en cuenta:
+- `include/caps.h` no compila si `B_LEVEL_CAP_VARIABLE` es 0 con ese tipo [leído]: hay que darle una variable.
+- **Variable libre propuesta: `VAR_UNUSED_0x40F7`** (`include/constants/vars.h`). Nadie la nombra en `src/`, `data/` ni `include/` [buscado]; el mismo número solo aparece en `include/constants/vars_frlg.h`, que es de la compilación de Rojo Fuego. Están igual de libres `0x40F8` a `0x40FD`. **No** sirven `VAR_UNUSED_0x404E` ni `0x4083`: las usa el DexNav (`include/config/dexnav.h`) [leído].
+- `InitEventData` (`src/event_data.c`) pone todas las variables a 0 al empezar partida [leído], y con tope 0 `TryIncrementMonLevel` no dejaría subir a nadie. Propuesta: que `GetCurrentLevelCap()` trate el 0 como «sin tope» (`MAX_LEVEL`), o que la partida nueva escriba el primer valor.
 
-**Lo que obliga el juego:** ningún Pokémon gana experiencia ni nivel por encima del tope (combate, Repartir Exp., Caramelo Raro, Caramelos Exp., guardería).
-**Lo que queda al jugador:** nada; es automático. El aviso sale la primera vez que uno llega al tope (hoja, panel c).
+**Momentos de la historia de Hoenn donde un guion podría subirlo (propuesta para que Noom la edite; los valores finales los pone él).** La columna de referencia es el nivel más alto del siguiente rival fuerte, leído en `src/data/trainers.party`; no es el valor del tope.
+
+| # | Momento (el guion sube el tope aquí) | Siguiente rival fuerte | Su nivel más alto | Tope |
+|---|---|---|---|---|
+| 1 | Al recibir el inicial | Rival en la Ruta 103 | 5 | por decidir |
+| 2 | Tras vencer al rival en la Ruta 103 | Petra | 15 | por decidir |
+| 3 | Tras la Medalla Piedra | Rival en Férrica (15), Marcial | 19 | por decidir |
+| 4 | Tras la Medalla Puño | Rival en la Ruta 110 (20), Erico | 24 | por decidir |
+| 5 | Tras la Medalla Dinamo | Magno en el Monte Cenizo (25), Candela | 29 | por decidir |
+| 6 | Tras la Medalla Calor | Norman | 31 | por decidir |
+| 7 | Tras la Medalla Equilibrio | Rival en la Ruta 119 (31), Alana | 33 | por decidir |
+| 8 | Tras la Medalla Pluma | Rival en Calagua (34), Magno en la Guarida Magma | 39 | por decidir |
+| 9 | Tras la Guarida Magma | Vito y Leti | 42 | por decidir |
+| 10 | Tras la Medalla Mente | Magno en Algaria (44), Aquiles en la Caverna Abisal | 43–44 | por decidir |
+| 11 | Tras despertar a Rayquaza | Galano | 46 | por decidir |
+| 12 | Tras la Medalla Lluvia | Blasco en la Calle Victoria (45), Alto Mando (49–55), Plubio | 58 | por decidir |
+| 13 | Al entrar en el Hall de la Fama | — | — | sin tope (por decidir) |
+
+Todos los niveles de la tabla se leyeron en `trainers.party` (los de líderes y Liga coinciden con F2 y F4); Aquiles, de la entrada `ARCHIE` (41, 41, 43). El orden de los sucesos es el de Esmeralda de memoria: **sin comprobar** contra los guiones de `data/maps/`, y la historia de Kuronia puede cambiarlo.
 
 ### 3.2 Nuzlocke
 
@@ -64,13 +75,13 @@ F2 añade 78 para Máximo en Cascada Meteoro; se propone dejarlo libre (decisió
 |---|---|---|
 | Primer encuentro de cada zona | Sí: fuera del primero, las Poké Balls no se pueden lanzar | — |
 | El primero se debilita o huye | Sí: la zona pasa a «Derrotado» o «Huyó» y queda cerrada | — |
-| Debilitado = perdido | Sí: no se cura ni se revive; va a una caja y no puede salir a combatir (decisión 2) | — |
+| Debilitado = perdido | Sí: no se cura ni se revive; al acabar el combate va a la caja «Caídos» y no puede salir de ella (3.4) | — |
 | Mote obligatorio | Sí: sin la pregunta Sí/No, se abre el teclado | El mote |
-| Sin equipo vivo = fin | Sí: partida terminada (decisión 5) | — |
+| Sin equipo vivo = fin | Sí: partida terminada (decisión 3) | — |
 | Cláusula de duplicados | Opción al empezar (por defecto Sí) | Activarla |
 | Cláusula shiny | Opción al empezar (por defecto Sí) | Activarla |
 | Pokémon de regalo, huevos y fijos | Opción: «Permitidos» (aparte de la zona) o «Cuentan como encuentro» | Elegir |
-| Tope de nivel | Siempre activo en este modo (decisión 1) | — |
+| Tope de nivel | El de la historia, igual que en Normal (3.1) | — |
 | Estilo de combate Fijo | Opción al empezar | Elegir |
 | Objetos en combate | Opción al empezar | Elegir |
 | Encuentros antes de tener Poké Balls | No cuentan (inicio lento, F1): la zona sigue «Pendiente» | — |
@@ -86,15 +97,47 @@ Todas las reglas del Nuzlocke, más lo que se sortea con una semilla fijada al e
 | Equipos de entrenadores | Sí, por fuerza parecida (suma de stats base cercana); líderes incluidos |
 | Pokémon fijos y de regalo | Sí |
 | Movimientos, habilidades, tipos, objetos | No en la primera versión (F3 los deja opcionales y avisa de que desequilibran) |
-| Legendarios y megas en salvajes y rivales | Fuera del sorteo hasta la medalla 8 (decisión 4) |
+| Legendarios y megas en salvajes y rivales | Fuera del sorteo hasta la medalla 8 (decisión 2) |
+
+### 3.4 Caja «Caídos» (Nuzlocke y Randomlocke)
+
+- **Qué caja:** la última del PC, la 14 (índice 13 de `TOTAL_BOXES_COUNT = 14`, 30 sitios cada una; `include/pokemon_storage_system.h` [leído]), con el nombre «Caídos» fijo. En estos modos deja de ser una caja normal.
+- **Cuándo entra:** al terminar el combate, no en mitad. En `CB2_EndWildBattle`, `CB2_EndScriptedWildBattle` y `CB2_EndTrainerBattle` (`src/battle_setup.c`) [leídas las dos primeras; la tercera, por búsqueda]: por cada Pokémon del equipo con 0 PS, `SetBoxMonAt(13, GetFirstFreeBoxSpot(13), &mon->box)` (`src/pokemon_storage_system.c`, ambas existen [leído]), se vacía su sitio y `CompactPartySlots()` cierra el hueco. El objeto que llevaba vuelve a la mochila [sin comprobar la función].
+- **No se cura:** `HealPlayerBoxes` (`src/script_pokemon_util.c`), que con `OW_PC_HEAL >= GEN_8` cura las cajas, debe saltarse esta [leído que recorre todas].
+- **No puede salir:** en el PC, las acciones de la caja se deciden en `SetMenuTexts_Mon` y se ejecutan en los casos `MENU_WITHDRAW`, `MENU_MOVE`, `MENU_SHIFT`, `MENU_PLACE` (`src/pokemon_storage_system.c`) [vistos por búsqueda, no leídos enteros]: en la caja Caídos solo quedarían «Datos» y «Atrás»; tampoco se puede depositar en ella ni liberar (decisión 4).
+- **Las capturas no caen ahí:** `CopyMonToPC` (`src/pokemon.c`) recorre todas las cajas buscando sitio [leído]: debe saltarse la 14.
+- **Si se llena (30 caídos):** se propone que la caja anterior (la 13) pase a ser también de caídos, y así hacia atrás; si esa tiene Pokémon vivos, se libera al caído más antiguo. Decisión 5.
+- **Veneno fuera de combate:** `OW_POISON_DAMAGE` está en `GEN_LATEST` [leído], que según su comentario ya no hace daño al andar: nadie cae fuera de combate [sin probar].
+- **Fin de partida:** si tras mover a los caídos no queda nadie vivo en el equipo, se aplica la regla de «sin equipo vivo».
+- Panel d de la hoja: los caídos en gris, el elegido en color, solo «Datos». El aspecto real dependerá del rediseño de las cajas, que sigue en pausa.
+
+### 3.5 «Nivelar»: acción del menú de pausa (los tres modos)
+
+Sube a cada Pokémon del equipo hasta el **tope menos 2**. El que ya está en ese nivel o por encima no cambia. Los huevos no cuentan. Paneles c1 a c4.
+
+Cómo lo haría el código, con lo que ya existe:
+1. **Experiencia.** Para cada uno: `objetivo = GetCurrentLevelCap() - 2`; si `GetMonData(mon, MON_DATA_LEVEL) < objetivo`, su experiencia pasa a `gExperienceTables[gSpeciesInfo[especie].growthRate][objetivo]` y lo ganado es la diferencia con `MON_DATA_EXP`. Es la misma cuenta que hace el Caramelo Raro en el efecto de objeto de `src/pokemon.c` (experiencia del nivel siguiente) y la guardería en `GetExpAtLevelCap` (`src/daycare.c`) [leído]. Después `CalculateMonStats(mon)`.
+2. **Lo que se ve.** El menú de pausa ya dibuja el equipo en seis tarjetas de 76×44, tres por fila (`DrawCard`, `src/kuronia_pause.c`; `CARD_PITCH_X = 80`) con su icono [leído]: «+experiencia» va sobre el icono de cada tarjeta y el nivel nuevo en su cabecera. Suena `FANFARE_LEVEL_UP`, el mismo que usa `ItemUseCB_RareCandy` [leído], una vez; `SE_EXP` existe para la cuenta [leído en `include/constants/songs.h`].
+3. **Movimientos, uno a uno por Pokémon y nivel a nivel.** Es el bucle de `Task_TryLearnNewMoves` y `Task_TryLearningNextMove` (`src/party_menu.c`): para cada nivel entre el antiguo + 1 y el nuevo, `MonTryLearningNewMove` (`src/pokemon.c`); si aprende, `DisplayMonLearnedMove`; si ya sabe cuatro (`MON_HAS_MAX_MOVES`), `DisplayMonNeedsToReplaceMove` → `Task_ReplaceMoveYesNo` → el resumen para elegir cuál olvidar (`CB2_ShowSummaryScreenToForgetMove`) → vuelta por `CB2_ReturnToPartyMenuWhileLearningMove`; decir que no pasa por `StopLearningMovePrompt` [todo leído]. Esas tareas son `static` y hablan con el menú de equipo (`gPartyMenu.slotId`, `DisplayPartyMenuMessage`): **la pantalla que toma el relevo es el menú de equipo** (panel c3), como con un caramelo.
+4. **Evolución, al acabar los movimientos de ese Pokémon.** `PartyMenuTryEvolution` (`src/party_menu.c`) llama a `GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ...)` y, si hay destino, a `BeginEvolutionScene` con `gCB2_AfterEvolution` como vuelta [leído]. La pantalla de evolución enseña ella misma los movimientos de la forma nueva (`MonTryLearningNewMoveEvolution`, `src/evolution_scene.c`) [visto por búsqueda].
+5. **Con B** mantenida durante la evolución, esta se detiene (`EVOSTATE_CANCEL` en `src/evolution_scene.c`, solo si `canStopEvo`) [leído]: el Pokémon se queda con el nivel nuevo sin evolucionar, y volverá a intentarlo la próxima vez que suba de nivel, como siempre.
+6. **Otra vez y el siguiente.** Al volver de la evolución se pregunta de nuevo por si le toca otra (un Mudkip que pasa del 5 al 48 evoluciona dos veces), y luego se pasa al siguiente del equipo. El combate ya encadena evoluciones de varios Pokémon así: `TryEvolvePokemon` y `WaitForEvoSceneToFinish` (`src/battle_main.c`) [vistos por búsqueda]. Al acabar el último, vuelta al menú de pausa.
+
+Límites que hay que conocer:
+- Un salto largo pregunta por **cada** movimiento del camino: del 5 al 48 pueden ser más de diez preguntas por Pokémon. Así se comporta hoy el Caramelo Exp. Decisión 7.
+- Los movimientos que la forma evolucionada aprende en niveles ya pasados no se ofrecen (pasa igual con los caramelos); se recuperan con el recordador de movimientos, que el menú de equipo incluye (`move_relearner.h` en `src/party_menu.c`) [sin comprobar que esté activo].
+- No da puntos de esfuerzo ni amistad. Evoluciones por amistad, objeto o intercambio no se disparan salvo que su condición ya se cumpla.
+- Debilitados: se propone que también suban (siguen debilitados).
+
+Dónde entra en la rueda: las entradas son el enum `KPAUSE_*` (`include/kuronia_pause.h`), con su icono en `sIconGfx` y su nombre en `sOptionNames` (`src/kuronia_pause.c`), y `sKuroniaPauseActions` las une a `MENU_ACTION_*` en `src/start_menu.c`; `OpenKuroniaPause` solo pone las que están activas [leído]. Una entrada nueva pide **un icono de 32×32 nuevo** (normal y encendido): en la hoja es un apaño de dos flechas, no arte. Teclas ya usadas en la pausa: cruceta, A, B, START y SELECT (`KuroniaPause_Input`) [leído]; L y R están libres.
 
 ## 4. Qué trae ya el motor y por dónde entra cada regla
 
 ### 4.1 Tope de nivel
 
 `include/config/caps.h` está hoy en `B_EXP_CAP_TYPE = EXP_CAP_NONE`, `B_LEVEL_CAP_TYPE = LEVEL_CAP_NONE`, `B_RARE_CANDY_CAP = FALSE` [leído]: el tope existe pero está apagado.
-Son constantes de compilación, no opciones de partida. Propuesta: encenderlas (`EXP_CAP_HARD`, `LEVEL_CAP_FLAG_LIST`, `B_RARE_CANDY_CAP TRUE`) y que
-`GetCurrentLevelCap()` devuelva `MAX_LEVEL` cuando la partida no está en un modo con tope; con tope 100 todo lo de abajo se comporta como ahora [sin comprobar en la ROM].
+Son constantes de compilación. Propuesta: `EXP_CAP_HARD`, `LEVEL_CAP_VARIABLE` con `B_LEVEL_CAP_VARIABLE = VAR_UNUSED_0x40F7` (renombrada) y `B_RARE_CANDY_CAP TRUE`; ver 3.1 para el valor 0.
+La tabla por medallas `sLevelCapFlagMap` de `src/caps.c` deja de usarse. Vale para los tres modos, porque el tope es de la historia [sin comprobar en la ROM].
 
 | Vía para subir | Archivo y función | Estado con las constantes encendidas |
 |---|---|---|
@@ -108,17 +151,14 @@ Son constantes de compilación, no opciones de partida. Propuesta: encenderlas (
 | Intercambio con un personaje | `src/trade.c`, `CreateInGameTradePokemon` | **Hueco** |
 | Intercambio por cable o inalámbrico | `src/trade.c`, `TradeMons` | **Hueco** |
 | Entreno base (sacos) | `src/kuronia_training.c` | No da experiencia ni nivel: solo se halló una lectura del nivel para mostrarlo [leído por búsqueda, no entero] |
-| Frente de Batalla, Colina Entrenador | `src/battle_tower.c`, `src/trainer_hill.c` | Tocan nivel de rivales o temporal [sin comprobar]; posteriores a la Liga, con tope 100 |
+| Frente de Batalla, Colina Entrenador | `src/battle_tower.c`, `src/trainer_hill.c` | Tocan nivel de rivales o temporal [sin comprobar] |
 | Menú de depuración | `src/debug.c` | [sin comprobar]; no cuenta para el jugador |
 
 Para los cuatro huecos, la regla «por ningún medio» pide una sola pieza nueva: al entrar un Pokémon en el equipo o en las cajas, si su nivel supera el tope,
 bajarlo al tope (experiencia justa de ese nivel y stats recalculados). El sitio común es `GiveCapturedMonToPlayer` (`src/pokemon.c`) para capturas [leído que existe;
-**sin comprobar** que regalos e intercambios pasen por él]. Alternativa más simple: no dejar lanzar la Ball o rechazar el intercambio. Ver decisión 6.
+**sin comprobar** que regalos e intercambios pasen por él]. Alternativa más simple: no dejar lanzar la Ball o rechazar el intercambio. Ver decisión 9.
 
-El aviso (panel c): en `Cmd_getexp`, cuando la experiencia se recorta a 0 por el tope, un mensaje de combate una vez por Pokémon y combate; fuera de combate,
-la rama de `ItemUseCB_RareCandy` que hoy dice que no tendrá efecto. Cadenas nuevas `gK...` en español e inglés.
-
-Final de tabla: `FLAG_IS_CHAMPION` se pone en `data/scripts/hall_of_fame.inc` [leído] y además la usan `src/link.c` y `src/link_rfu_3.c` para el enlace; sirve como fin del tope.
+Aviso al llegar al tope: Noom quitó esa pantalla. Queda, si se quiere, una línea de texto en el combate cuando `Cmd_getexp` recorta la experiencia a 0, y el «no tendrá efecto» que `ItemUseCB_RareCandy` ya muestra [leído]. Sin pantalla propia.
 
 ### 4.2 Nuzlocke
 
@@ -127,14 +167,14 @@ Final de tabla: `FLAG_IS_CHAMPION` se pone en `data/scripts/hall_of_fame.inc` [l
 | Saber la zona | `gMapHeader.regionMapSectionId` (`MAPSEC_*`, `include/constants/region_map_sections.h`) | Un solo estado por nombre de zona: todos los pisos de una cueva cuentan como una, que es lo que piden las reglas [leído] |
 | Marcar zona visitada | `src/overworld.c`, `LoadMapFromCameraTransition` y `LoadMapFromWarp` | Ambas existen [leído]; el punto exacto dentro de ellas, sin comprobar |
 | Qué salvaje sale | `src/wild_encounter.c`, `TryGenerateWildMon` → `CreateWildMon`; pesca en `GenerateFishingWildMon`; golpe roca en `RockSmashWildEncounter`; Dulce Aroma en `SweetScentWildEncounter` | Hierba, agua, rocas y pesca acaban en `CreateWildMon` [leído]; Dulce Aroma llama a `TryGenerateWildMon` [leído por búsqueda]; golpe roca sin comprobar |
-| Resultado del primer encuentro | `src/battle_setup.c`, `CB2_EndWildBattle`, leyendo `gBattleOutcome` | `B_OUTCOME_CAUGHT` → capturado; `B_OUTCOME_WON` → derrotado; `B_OUTCOME_MON_FLED` y `B_OUTCOME_MON_TELEPORTED` → huyó; `B_OUTCOME_RAN` y `B_OUTCOME_PLAYER_TELEPORTED` (huyó el jugador) → decisión 7 [leído] |
+| Resultado del primer encuentro | `src/battle_setup.c`, `CB2_EndWildBattle`, leyendo `gBattleOutcome` | `B_OUTCOME_CAUGHT` → capturado; `B_OUTCOME_WON` → derrotado; `B_OUTCOME_MON_FLED` y `B_OUTCOME_MON_TELEPORTED` → huyó; `B_OUTCOME_RAN` y `B_OUTCOME_PLAYER_TELEPORTED` (huyó el jugador) → decisión 10 [leído] |
 | Fijos y legendarios | `src/battle_setup.c`, `CB2_EndScriptedWildBattle` | Otro final de combate: hay que tratarlo aparte [leído] |
 | Prohibir la Ball fuera del primero | `src/item_use.c`, `GetBallThrowableState` (ya devuelve `BALL_THROW_UNABLE_DISABLED_FLAG` con `WE_FLAG_NO_CATCHING`) | Se añade la condición del modo; el mensaje de «no se puede» ya existe [leído] |
 | Duplicados | Misma comprobación, antes de gastar el encuentro: línea evolutiva con `GetSpeciesPreEvolution` (`src/pokemon.c`) y la bandera de capturado de la Pokédex (`GetSetPokedexFlag`) | Usar la Pokédex cuenta también a los ya perdidos; para «que tengas ahora» habría que recorrer equipo y cajas [sin comprobar el coste] |
 | Shiny | `IsMonShiny` (`src/pokemon.c`) sobre el rival, en la misma comprobación | [leído que existe] |
 | Mote obligatorio | `src/battle_script_commands.c`, `Cmd_trygivecaughtmonnick` (hoy pregunta Sí/No) | Saltar la pregunta; el teclado deja salir con B y nombre vacío [sin comprobar] |
 | Debilitado = perdido | Bloquear la cura: `src/script_pokemon_util.c`, `HealPlayerParty` → `HealPokemon` (`src/pokemon.c`); revivir: rama `ITEM4_REVIVE` del efecto de objeto en `src/pokemon.c`; Ceniza Sagrada: `ItemUseOutOfBattle_SacredAsh` (`src/item_use.c`); movimiento Plegaria Vital: `HandleSetEffectRevivalBlessing` (`src/battle_set_effect.c`) | Los cuatro existen [leído]; con `OW_PC_HEAL >= GEN_8` `HealPlayerParty` cura también las cajas: los caídos guardados no deben curarse |
-| Dónde va el caído | Al acabar el combate (`HandleEndTurn_FinishBattle`, `src/battle_main.c`) [sin comprobar el punto] | Decisión 2 |
+| Dónde va el caído | A la caja «Caídos», al acabar el combate: ver 3.4 | Decidido por Noom |
 | Fin de partida | `src/battle_setup.c`: `CB2_EndWildBattle` y `CB2_EndTrainerBattle` llaman a `CB2_WhiteOut` cuando `IsPlayerDefeated` | En modo Nuzlocke, en vez de eso, la pantalla de fin [leído] |
 | Regalos y huevos | `ScriptGiveMon`, `ScriptGiveEgg` (`src/script_pokemon_util.c`) | Según la opción, gastan o no el encuentro de la zona [leído que existen] |
 | Estilo Fijo | `gSaveBlock2Ptr->optionsBattleStyle` (`include/global.h`), fila `OPT_BATTLE_STYLE` de `src/kuronia_options.c` | Fijarlo y apagar la fila en Opciones [leído] |
@@ -160,6 +200,7 @@ el primer combate con el inicial (`CB2_EndFirstBattle`), que no debe gastar la R
 - Partida nueva: `src/kuronia_main_menu.c` (`CB2_KuroniaMainMenu`) deja la elección en `gKuroniaMenuChoice` y `src/main_menu.c` la ejecuta; el género ya tiene pantalla propia
   (`KGender_Open`, llamada desde `main_menu.c`) [leído]. La pantalla de modo iría igual: una pantalla nueva antes de la charla, o justo antes o después del género.
 - `NewGameInitData` (`src/new_game.c`) borra `SaveBlock1` y `SaveBlock3` (`ClearSav1`, `ClearSav3`) pero **no** `SaveBlock2` [leído]: el modo debe escribirse después de esa llamada o en `SaveBlock2`.
+- Solo tres modos: Normal, Nuzlocke, Randomlocke. El tope no se elige.
 - Opciones (`src/kuronia_options.c`): siete filas hoy (`OPT_TEXT_SPEED` … `OPT_LANGUAGE`) [leído]. Propuesta: el modo **no** se cambia ahí; como mucho una fila que lo muestre, apagada.
 - La pantalla de zonas (panel b): entrada nueva. Sitio propuesto: el menú de pausa (`src/kuronia_pause.c`), solo visible en Nuzlocke y Randomlocke [sin comprobar si el carrusel admite una entrada condicional].
 
@@ -167,13 +208,13 @@ el primer combate con el inicial (`CB2_EndFirstBattle`), que no debe gastar la R
 
 | Dato | Tamaño | Dónde |
 |---|---|---|
-| Modo (4 valores) y reglas elegidas (duplicados, shiny, regalos, estilo, objetos) | 1 byte: 2 + 5 bits, sobra 1 | `gSaveBlock2Ptr->pokedex.filler` (`include/global.h`): quedan 88 bytes libres tras los del entreno [leído] |
+| Modo (3 valores) y reglas elegidas (duplicados, shiny, regalos, estilo, objetos) | 1 byte: 2 + 5 bits, sobra 1 | `gSaveBlock2Ptr->pokedex.filler` (`include/global.h`): quedan 88 bytes libres tras los del entreno [leído] |
 | Semilla del Randomlocke | 4 bytes | Mismo relleno |
 | Partida terminada (Nuzlocke perdido) | 1 bit | El que sobra arriba |
 | Estado por zona | 3 bits: 0 no visitada, 1 pendiente, 2 capturado, 3 derrotado, 4 huyó (quedan 3 valores libres) | Ver abajo |
 | Especie del primer encuentro (para el icono y el nombre de la lista) | 11 bits si hay menos de 2048 especies [sin comprobar el número exacto] | Ver abajo |
-| Tope de nivel | 0 | Se deriva de las medallas |
-| Caído | 0 si los caídos se reconocen por PS 0 dentro de la caja; 1 bit por Pokémon si hace falta marcarlos | [sin comprobar] si queda algún bit libre en `struct BoxPokemon` |
+| Tope de nivel | 0 bytes nuevos | La variable de evento `VAR_UNUSED_0x40F7`, que ya se guarda con las demás en `SaveBlock1` |
+| Caído | 0: es caído el que está en la caja 14 | Cuántas cajas son de caídos si se llena la 14: 1 byte más en el relleno |
 
 Estado y especie caben juntos en **2 bytes por zona**. Hay unas 210 zonas (`MAPSEC_COUNT`; el JSON de secciones tiene 209 entradas, número exacto de la constante sin comprobar)
 y 141 de ellas tienen datos de salvajes sumando Hoenn y Kanto (contado con un guion sobre `src/data/wild_encounters.json` y los `map.json`). Tabla completa: **unos 420 bytes**.
@@ -185,19 +226,25 @@ y 141 de ellas tienen datos de salvajes sumando Hoenn y Kanto (contado con un gu
 
 | Panel | Qué enseña |
 |---|---|
-| a | Partida nueva: cuatro modos a la izquierda, a la derecha lo que hace el elegido y el aviso «No se cambia después» |
-| a2 | Reglas del modo antes de empezar: seis filas con su valor, una línea que explica la fila elegida; START empieza |
-| b | Zonas visitadas: recuento en la franja («Capturados 7 · Perdidos 2 · Pendientes 3»), cinco filas a la vista con icono, zona, especie y estado; SELECT deja solo las pendientes |
-| c | Tope de nivel: la tabla con las medallas, el tope actual encendido, y el mensaje cuando un Pokémon llega |
+| a | Partida nueva: los tres modos a la izquierda, a la derecha lo que hace el elegido y «No se cambia después» |
+| a2 | Reglas del modo antes de empezar: cinco filas con su valor y una línea que explica la elegida; START empieza |
+| b | Zonas visitadas: recuento en la franja («Capturados 7 · Perdidos 2 · Pendientes 3»), cinco filas con icono, zona, especie y estado; SELECT deja solo las pendientes. Los perdidos van dibujados con la manera 1 |
+| b2 | «Derrotado» y «Huyó», cuatro maneras numeradas: 1, el icono real en gris con una marca pequeña en la esquina; 2, el icono a color, la fila apagada y el símbolo a la derecha; 3, solo un símbolo (Poké Ball rota, huellas); 4, el icono desvanecido y solo la palabra |
+| c1 | Menú de pausa con la acción nueva «Nivelar» elegida (icono provisional) |
+| c2 | Justo después: «+experiencia» sobre el icono de cada tarjeta y el nivel nuevo en la cabecera; «Igual» en los que no cambian |
+| c3 | Lo que sigue para uno con algo pendiente: el menú de equipo con la pregunta del movimiento |
+| c4 | El orden por cada Pokémon: experiencia, movimientos, olvidar, evolución, otra evolución, siguiente |
+| d | Caja «Caídos»: treinta sitios, los caídos en gris, solo «Datos» |
 
-Medidas: cinco filas de 25 px en la lista (marco de seis lados de 32×23 con el icono a tres cuartos, como la lista de la Pokédex). Siete filas más bajas no caben con icono.
-El nombre de zona tiene 78 px: «Bosque Petalia» cabe; nombres más largos del juego no se midieron. Dibujado sin referencia: las marcas de derrotado (aspa) y huyó (flecha), los
-colores de estado (verde, rojo, ámbar) y la caja del mensaje del panel c, que en el juego sería la del combate. «Perdidos» suma derrotados y huidos.
+Medidas: en b, cinco filas de 25 px (marco de 32×23 con el icono a tres cuartos, como la lista de la Pokédex); el nombre de zona tiene 78 px. En b2 la marca de la esquina mide 11×11 y los símbolos sueltos 13×13: se leen a tamaño real, pero la Poké Ball rota es la menos clara.
+En c2 **caben**: el equipo no va en una fila de seis sino en tarjetas de 76 px, tres por fila; el número más largo posible («+1250000», de nivel 1 a 100 en el grupo lento) mide menos que la tarjeta. Seis iconos en una sola fila (40 px cada uno) no dejarían sitio a siete cifras.
+c1 y c2 están pintados encima de una captura real del menú de pausa (`menu_pausa_carrusel_real.png`), y c3 sobre una captura antigua del menú de equipo (`equipo_real.png`), por eso salen en inglés y con el equipo de pruebas; los números de c2 son de ejemplo (tope 50).
+Dibujado sin referencia: marcas, símbolos y colores de estado de b y b2, el icono de «Nivelar», la etiqueta oscura bajo los números de c2, el cuadro de texto de c3 y toda la caja d.
 Según `CLAUDE.md` la pantalla debería añadirse a `ui_mocks2.py` y a `docs/inventario_ui.md`; no se hizo porque el encargo solo permite cuatro archivos.
 
 ## 7. Riesgos
 
-1. **Constantes de compilación.** Encender `B_EXP_CAP_TYPE` afecta a toda partida; depende de que `GetCurrentLevelCap()` devuelva 100 fuera del modo. Hay que probar que una partida Normal no cambia.
+1. **Tope en 0.** La variable empieza en 0 en cada partida nueva: si ningún guion la pone y el 0 no se trata como «sin tope», nadie sube de nivel. Y un guion que se salte deja el tope atrasado.
 2. **Bloqueos del Nuzlocke.** Sin Pokémon vivos que sepan Corte, Surf o Fuerza la historia se atasca; y un equipo de un solo Pokémon vivo en un combate doble obligatorio (Vito y Leti).
 3. **Curación de cajas** (`HealPlayerBoxes`) y cualquier guion que cure (`special HealPlayerParty` en casas, tras la Liga): cada uno es una vía para revivir.
 4. **Combates que el juego obliga a perder o que no deben contar** (tutorial de Blasco, primer combate): si gastan zona o matan, el modo nace roto.
@@ -208,14 +255,22 @@ Según `CLAUDE.md` la pantalla debería añadirse a `ui_mocks2.py` y a `docs/inv
    Lo mismo parece pasar hoy con los sacos y las fichas del entreno (`kuroniaBags`, `kuroniaTokens`: fuera de `kuronia_training.c` nadie los nombra) [sin comprobar en la ROM].
 9. **Mapas nuevos de Kuronia.** La zona sale del `regionMapSectionId` de cada mapa: un mapa con la sección mal puesta contaría como otra zona.
 
+10. **«Nivelar» quita el entrenamiento.** Gratis y sin límite, deja sin sentido la experiencia de combate por debajo del tope menos 2; es lo que se busca en un juego con tope, pero conviene decidirlo (decisión 6).
+11. **«Nivelar» depende de tareas `static` del menú de equipo**: habrá que abrirles una entrada o pasar por él; y encadenar seis Pokémon con evoluciones es el camino menos probado.
+12. **Caja Caídos**: quien ya tenga Pokémon en la caja 14 al activarse la regla; en partida nueva está vacía, así que solo afecta si el modo pudiera cambiarse (no puede).
+
 ## 8. Decisiones que necesita Noom
 
-1. ¿El tope de nivel va siempre dentro de Nuzlocke y Randomlocke, o es una opción más? Recomendación: siempre, y además como modo suelto.
-2. ¿Qué pasa con el caído: se libera solo, o va a una caja «Caídos» de la que no puede salir? Recomendación: caja, para poder verlos.
-3. ¿Tope después de la Liga? Recomendación: ninguno (100).
-4. Randomlocke: ¿legendarios y megas desde el principio? Recomendación: fuera del sorteo hasta la medalla 8.
-5. Sin equipo vivo: ¿se acaba la partida (no se puede continuar) o se avisa y sigue como partida Normal? Recomendación: avisar y seguir como Normal, sin borrar nada.
-6. Pokémon que llega por encima del tope (captura, regalo, intercambio): ¿se baja al tope o se impide? Recomendación: bajarlo al tope, e intercambios cerrados en modos desafío.
-7. Si el jugador huye del primer encuentro: ¿la zona queda perdida o sigue pendiente? Recomendación: perdida («Huyó»), como dicen las reglas; antes de tener Poké Balls, pendiente.
-8. ¿Dónde se abre la pantalla de zonas? Recomendación: en el menú de pausa, solo en estos modos.
-9. ¿Aprueba la hoja `previews/menu/desafio_boceto.png` (los cuatro paneles) o quiere alternativas?
+Ya decididas por Noom: tres modos; tope por eventos de la historia; el caído va a la caja «Caídos»; sin pantalla de tope.
+
+1. ¿Qué manera de dibujar «Derrotado» y «Huyó» (panel b2, 1 a 4)? Recomendación: la 1 (se sigue viendo qué especie era).
+2. Randomlocke: ¿legendarios y megas desde el principio? Recomendación: fuera del sorteo hasta la medalla 8.
+3. Sin equipo vivo: ¿se acaba la partida o se avisa y sigue como Normal? Recomendación: avisar y seguir como Normal, sin borrar nada.
+4. Caja Caídos: ¿se pueden liberar los caídos desde ella? Recomendación: no; solo verlos.
+5. Caja Caídos llena (30): ¿la caja anterior pasa a ser de caídos, o se libera al más antiguo? Recomendación: usar la caja anterior.
+6. «Nivelar»: ¿entrada nueva en la rueda (pide un icono nuevo de 32×32) o atajo con R en la barra? ¿Gratis o limitada? Recomendación: entrada en la rueda, gratis y sin límite, visible solo cuando hay tope y alguien por debajo del tope menos 2.
+7. «Nivelar» con salto largo: ¿preguntar cada movimiento del camino (como el Caramelo Exp.) o aprender solo en huecos libres y dejar el resto al recordador? Recomendación: preguntar cada uno; es lo que ya hace el motor.
+8. Tabla de momentos y valores del tope (3.1): Noom pone los números. ¿Valor 0 = sin tope? Recomendación: sí.
+9. Pokémon que llega por encima del tope (captura, regalo, intercambio): ¿se baja al tope o se impide? Recomendación: bajarlo, e intercambios cerrados en Nuzlocke y Randomlocke.
+10. Huir del primer encuentro: ¿zona perdida o pendiente? Recomendación: perdida («Huyó»); antes de tener Poké Balls, pendiente.
+11. ¿Dónde se abre la pantalla de zonas? Recomendación: en el menú de pausa, solo en Nuzlocke y Randomlocke.

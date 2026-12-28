@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Sketches: four whole designs for the Pokédex's first screen (the list), to choose a direction. Run from the project's root; writes
+previews/menu/pokedex_lista_disenos_boceto.png. In all of them the icon's frame is the one of Black 2 and White 2's list at its size there
+(six sides, pointed left and right, 32x23, taller than its band of 19, rows 24 apart) and is the same chosen or not: what shows the choice is the band,
+the name and the big picture. Sketches only; example data."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ui_kit import *
+MONS = [('treecko', 'Treecko', 2, 'grass'), ('grovyle', 'Grovyle', 1, 'grass'), ('sceptile', None, 0, 'grass'), ('torchic', 'Torchic', 1, 'fire'), ('combusken', 'Combusken', 2, 'fire'), ('blaziken', 'Blaziken', 1, 'fire'),
+        ('mudkip', 'Mudkip', 2, 'water'), ('marshtomp', 'Marshtomp', 1, 'water'), ('swampert', None, 0, 'water'), ('poochyena', 'Poochyena', 2, 'dark'), ('mightyena', 'Mightyena', 1, 'dark'), ('zigzagoon', 'Zigzagoon', 2, 'normal'),
+        ('linoone', None, 0, 'normal'), ('wurmple', 'Wurmple', 2, 'bug'), ('silcoon', 'Silcoon', 1, 'bug'), ('beautifly', None, 0, 'bug'), ('cascoon', None, 0, 'bug'), ('dustox', None, 0, 'bug'), ('lotad', 'Lotad', 2, 'water'), ('lombre', None, 0, 'water')]
+K = 6                                                       # the chosen one: Mudkip
+GOLD, SKY = (240, 196, 64), (84, 176, 240)
+def ball(d, x, y, on=True):
+    d.ellipse((x, y, x + 8, y + 8), fill=(232, 60, 60) if on else (40, 48, 68), outline=(8, 8, 16)); d.pieslice((x, y, x + 8, y + 8), 0, 180, fill=W if on else (60, 68, 92), outline=(8, 8, 16)); d.rectangle((x + 3, y + 3, x + 5, y + 5), fill=W, outline=(8, 8, 16))
+def hexa(x, y, w=32, h=23, tip=7): m_ = y + h // 2; return [(x, m_), (x + tip, y), (x + w - tip, y), (x + w, m_), (x + w - tip, y + h), (x + tip, y + h)]
+def frame(im, x, y, i, col, fill=(12, 16, 28)):
+    """the icon in its frame; a species not seen yet: a question mark"""
+    d = ImageDraw.Draw(im); q = hexa(x, y); d.polygon(q, fill=fill); n, name, st, ty = MONS[i]
+    if st: g = icon(n); bb = g.getbbox(); g = g.crop(bb); im.alpha_composite(g, (x + 16 - g.width // 2, y + 21 - g.height))
+    else: t(im, x + 16, y + 4, '?', (90, 100, 126), at='c')
+    ImageDraw.Draw(im).line(q + [q[0]], fill=col)
+def grid(im, col):
+    d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=col)
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=col)
+def who(im, x, y, ink=W, soft=SOFT, k=K, plate=None):
+    """the chosen one: number, name, type"""
+    n, name, st, ty = MONS[k]
+    if plate: d = ImageDraw.Draw(im); d.polygon([(x - 4, y - 1), (x + 80, y - 1), (x + 74, y + 41), (x - 4, y + 41)], fill=plate)
+    t(im, x, y, 'N.º %04d' % (252 + k), soft); t(im, x, y + 12, name, ink, 'narrow'); im.alpha_composite(c.chip(ty), (x, y + 28))
+def rows(im, y0, n, band, off=lambda j: 0, x=92, fade=None):
+    """the list: frame, then a leaning band that begins behind it with the ball, the number and the name. band(on) -> (fill, edge, number color, name color)"""
+    first = K - n // 2
+    for j in range(n):
+        i = first + j; name, st = MONS[i][1], MONS[i][2]; on = i == K; y = y0 + j * 24; xx = x + off(j); fill, edge, cn, cm = band(on); d = ImageDraw.Draw(im)
+        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=fill)
+        if edge: d.line([q[3], q[0], q[1]], fill=edge); d.line([q[3], q[2]], fill=edge)
+        if st: ball(d, xx + 37, y + 7, st == 2)
+        t(im, xx + 49, y + 4, '%04d' % (252 + i), cn); t(im, xx + 75, y + 4, name or '-----', cm if st else (104, 112, 136), limit=239 - xx - 75)
+    for j in range(n): frame(im, x + off(j), y0 + j * 24, first + j, GOLD)
+
+def a():
+    """1. Ours, with that list: the menus' dark background, a strip above for seen and caught, five rows"""
+    im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 13), fill=BACK); d.line((0, 14, 239, 14), fill=LINE); t(im, 6, 1, 'Pokédex de Hoenn'); t(im, 166, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 1, 'Atrapados 23', SOFT, at='r')
+    im.alpha_composite(front('mudkip'), (10, 26)); who(im, 8, 96); rows(im, 19, 5, lambda on: ((26, 70, 120), (140, 205, 255), BLUE, W) if on else ((22, 28, 46), (56, 72, 108), SOFT, (222, 228, 240))); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+def b_():
+    """2. The Pokédex's red: red above, dark bands, a white strip, the chosen band black with white letters, the ones above it paler"""
+    im = Image.new('RGBA', (240, 160), (200, 44, 44, 255)); grid(im, (184, 36, 38)); d = ImageDraw.Draw(im); d.polygon([(0, 84), (240, 60), (240, 144), (0, 144)], fill=(36, 36, 44)); d.line((0, 84, 240, 60), fill=(20, 20, 26), width=2)
+    d.rectangle((0, 0, 239, 13), fill=(240, 240, 244)); d.line((0, 14, 239, 14), fill=(60, 16, 20)); m.text(im, 6, 1, 'Pokédex de Hoenn', 'small', (40, 40, 52), (200, 204, 214)); m.text(im, 124, 1, 'Vistos 47', 'small', (40, 40, 52), (200, 204, 214)); m.text(im, 176, 1, 'Atrapados 23', 'small', (40, 40, 52), (200, 204, 214))
+    im.alpha_composite(dg.outlined(front('mudkip'), (250, 250, 250)), (8, 24)); who(im, 8, 98, plate=(24, 24, 30))
+    rows(im, 19, 5, lambda on: ((12, 12, 16), GOLD, GOLD, W) if on else ((52, 26, 32), None, (236, 200, 200), (250, 236, 236))); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+def c_():
+    """3. The wheel: the list bends around a big Poké Ball that holds the chosen one's picture, as the dial of Diamond and Pearl's"""
+    im = Image.new('RGBA', (240, 160), (14, 20, 40, 255)); grid(im, (20, 28, 52)); d = ImageDraw.Draw(im); cx, cy, r = 44, 76, 58
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(24, 34, 64), outline=SKY, width=2); d.pieslice((cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3), 180, 360, fill=(150, 40, 48)); d.rectangle((cx - r + 2, cy - 3, cx + r - 2, cy + 3), fill=(10, 14, 28)); d.ellipse((cx - 38, cy - 38, cx + 38, cy + 38), fill=(16, 22, 42), outline=(10, 14, 28), width=3)
+    im.alpha_composite(front('mudkip'), (cx - 32, cy - 34)); t(im, 6, 1, 'Vistos 47', SOFT); t(im, 234, 1, 'Atrapados 23', SOFT, at='r')
+    rows(im, 13, 5, lambda on: ((26, 70, 120), (140, 205, 255), BLUE, W) if on else ((22, 28, 46), (56, 72, 108), SOFT, (222, 228, 240)), off=lambda j: (22, 6, 0, 6, 22)[j], x=100)
+    d = ImageDraw.Draw(im); d.rectangle((0, 132, 99, 143), fill=(14, 20, 40)); t(im, 6, 131, 'N.º 0258', SOFT); m.text(im, 50, 130, 'Mudkip', 'narrow', W, INK); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+def d_():
+    """4. The honeycomb: no rows; twenty frames at once, the chosen one lit, and its data at the left"""
+    im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 13), fill=BACK); d.line((0, 14, 239, 14), fill=LINE); t(im, 6, 1, 'Pokédex de Hoenn'); t(im, 166, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 1, 'Atrapados 23', SOFT, at='r')
+    im.alpha_composite(front('mudkip'), (4, 24)); who(im, 6, 92); ball(ImageDraw.Draw(im), 60, 95)
+    for i in range(20):
+        r, q = divmod(i, 4); x = 78 + q * 34 + (17 if r % 2 else 0); y = 19 + r * 25; frame(im, x, y, i, GOLD, (26, 70, 120) if i == K else (12, 16, 28))
+        if MONS[i][2] == 2: ball(ImageDraw.Draw(im), x + 24, y + 15)
+    bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+if __name__ == '__main__':
+    sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
+    if MISSING: print('letters the font lacks:', MISSING)

@@ -102,3 +102,45 @@ def tokens():
                              ('5. Ponerlos en Defensa: listo para aceptar', share_tokens(old, (6, 200, 52, 200, 0, 4), 2, 41, 'Defensa 48 > 54')),
                              ('6. No alcanzan las fichas: no deja aceptar', share_tokens(old, (6, 52, 200, 200, 0, 4), 2, 41, 'Defensa 48 > 71', 'Faltan 9 fichas'))])
 if __name__ == '__main__': share(); tokens()
+
+# --- the token bags (sketch, 28 Dec 2026): three bags that give tokens, drawn over the shape of Noom's plain bag ------------------------------
+def tinted(ramp):
+    """Noom's plain bag with its body in another ramp of colors (dark to light); the chain and the outline stay"""
+    a = np.asarray(Image.open(A.SRC + '/Saco_Reinicio.png').convert('RGBA')).copy(); x0, y0, x1, y1 = Image.fromarray(a).getbbox(); a = a[:, x0:x1]
+    for y in range(a.shape[0]):
+        if (a[y, :, 3] > 0).sum() < 14: continue
+        for x in range(a.shape[1]):
+            r, g, b, al = (int(v) for v in a[y, x]); l = .3 * r + .59 * g + .11 * b
+            if al and l > 70: a[y, x, :3] = ramp[min(len(ramp) - 1, int((l - 70) / 186 * len(ramp)))]
+    return a
+def coin(a, cx, cy, hi=(255, 240, 150), mid=(240, 196, 56), lo=(150, 104, 16)):
+    for y in range(-3, 4):
+        for x in range(-3, 4):
+            if x * x + y * y <= 10: a[cy + y, cx + x, :3] = lo if x * x + y * y > 5 else mid; a[cy + y, cx + x, 3] = 255
+    a[cy - 1, cx - 1, :3] = hi; a[cy - 1, cx, :3] = hi; a[cy, cx - 1, :3] = hi
+def star(a, cx, cy, c=(255, 224, 96), e=(150, 104, 16)):
+    for dx, dy in ((0, -3), (0, -2), (-1, -1), (0, -1), (1, -1), (-3, 0), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 1), (-2, 2), (-1, 2), (1, 2), (2, 2), (-3, 3), (3, 3)): a[cy + dy, cx + dx, :3] = c; a[cy + dy, cx + dx, 3] = 255
+def band(a, y, c, h=2):
+    for yy in range(y, y + h):
+        for x in range(a.shape[1]):
+            if a[yy, x, 3] and sum(int(v) for v in a[yy, x, :3]) > 210: a[yy, x, :3] = c
+GOLD_R = [(150, 104, 16), (200, 150, 32), (232, 190, 64), (248, 220, 120)]; TEAL_R = [(8, 96, 96), (16, 136, 128), (40, 176, 160), (120, 216, 200)]; NAVY_R = [(24, 32, 72), (40, 52, 104), (56, 72, 136), (96, 116, 176)]
+def token_bag(style, size):
+    n = size + 1; ys = {1: (34,), 2: (28, 38), 3: (25, 33, 41)}[n]
+    if style == 0:                      # gold, one coin more for each size
+        a = tinted(GOLD_R); band(a, 19, (120, 72, 16)); [coin(a, 9, y, (255, 255, 255), (216, 224, 232), (104, 112, 128)) for y in ys]
+    elif style == 1:                    # the screen's teal, gold bands and a coin
+        a = tinted(TEAL_R); [band(a, 18 + i * 4, (240, 196, 56)) for i in range(n)]; coin(a, 9, 37)
+    else:                               # navy with gold stars
+        a = tinted(NAVY_R); band(a, 19, (240, 196, 56), 1); [star(a, 9, y) for y in ys]
+    return Image.fromarray(a, 'RGBA')
+def token_bags():
+    o = Image.new('RGBA', (724, 600), (20, 22, 28, 255)); d = ImageDraw.Draw(o); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 16)
+    for s, name in enumerate(('1. Dorado con monedas', '2. Verde azulado con franjas', '3. Azul marino con estrellas')):
+        y = s * 198; d.text((12, y + 8), name, fill=(127, 227, 176), font=F)
+        for z, lab in enumerate('SML'):
+            g = token_bag(s, z); o.alpha_composite(g.resize((g.width * 3, g.height * 3), 0), (30 + z * 90, y + 28)); d.text((52 + z * 90, y + 174), lab, fill=(200, 204, 212), font=F)
+        im = A.background().convert('RGBA'); g = token_bag(s, 2); im.alpha_composite(g, (A.BAG[0] - g.width // 2, A.BAG[1])); im.alpha_composite(icon('mudkip').resize((64, 64), 0), (A.PIC[0] - 32, A.PIC[1] - 32)); plate_tokens(im, 37)
+        t(im, 120, 4, 'Mudkip', W, at='c'); bar(im, [('START', 'Sacos'), ('B', 'Atrás')], 'Fichas L  0/50'); o.alpha_composite(im.crop((0, 0, 240, 160)).resize((288, 192), 0), (400, y + 4))
+    o = o.crop((0, 0, 724, 600)); o.convert('RGB').save('previews/menu/entreno_sacos_fichas_boceto.png'); print('entreno_sacos_fichas', o.size)
+if __name__ == '__main__': token_bags()

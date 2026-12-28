@@ -149,6 +149,9 @@ UNIDA = {   # one palette for the three Sinnoh games at once, and letters always
     'Fondo de azul a rosa, fila en platino oscuro': dict(OURS, back=(20, 52, 104), back2=(104, 36, 86), grid=(0, 0, 0), plate=(26, 30, 56), edge=(170, 176, 200), lit=(70, 72, 84), lit_e=(250, 214, 96), num=(196, 206, 232), num_on=(250, 220, 120), name=(240, 242, 250), name_on=W, frame=(214, 220, 234), cell=(14, 18, 38), strip=(10, 12, 26), none=(132, 138, 168)),
     'Platino de base, fila de azul a rosa': dict(OURS, back=(36, 38, 48), grid=(46, 48, 60), plate=(56, 58, 72), edge=(140, 144, 162), lit=(44, 104, 184), lit2=(190, 74, 138), lit_e=(255, 255, 255), num=(184, 188, 204), num_on=(255, 226, 150), name=(238, 240, 246), name_on=W, frame=(236, 198, 84), cell=(18, 19, 26), strip=(12, 12, 18), none=(122, 126, 142)),
 }
+BW2 = dict(OURS,     # measured on the capture of Black 2 and White 2's Pokédex that Noom sent (a JPEG: the values are near, not exact): its red with a darker grid, near-black bands and bars, grey edges, gold frames and accents, white letters
+           back=(182, 37, 20), grid=(150, 28, 14), plate=(26, 24, 24), edge=(96, 92, 90), lit=(8, 6, 6), lit_e=(217, 172, 70), num=(196, 196, 200), num_on=(232, 190, 80), name=(240, 240, 240), name_on=W, none=(132, 128, 128),
+           frame=(217, 172, 70), cell=(44, 40, 38), strip=(24, 24, 24))
 PAL = OURS
 FADE = 0                # how much of the list's first and last row is left (0: whole)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
@@ -192,6 +195,6 @@ def with_bar(P_, k=6):
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
     sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))])
-    sheet('paleta_unica', [q for n_, (a_, P_) in enumerate(UNIDA.items()) for q in (('%d. %s' % (n_ + 1, a_.split(':')[0]), card_of(a_.split(':')[0], P_)), ('%d. En la Pokédex, con su barra' % (n_ + 1), with_bar(P_)))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    sheet('paleta_bw2', [('La paleta de BW2, medida en tu captura', card_of('Paleta de BW2', BW2)), ('En la Pokédex, con su barra', with_bar(BW2)), ('Con otro tipo', with_bar(BW2, 4)), ('Con uno que flota', with_bar(BW2, 15))])
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

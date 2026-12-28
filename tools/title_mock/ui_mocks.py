@@ -370,21 +370,24 @@ def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('Una punta a cada la
 # --- Pokédex list after the capture of Black 2 and White 2's that Noom sent: each icon inside a six-sided frame pointed at both sides (outline only), then a leaning
 #     band with the ball, the number and the name; corners around the chosen one's picture. Our colors, not that game's red.
 def _dexlist_ref(k):
-    im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im); sky, sky_on = (84, 176, 240), (150, 220, 255)
-    for (x, y), (dx, dy) in zip(((6, 34), (82, 34), (6, 98), (82, 98)), ((1, 1), (-1, 1), (1, -1), (-1, -1))): d.line([(x + dx * 8, y), (x, y), (x, y + dy * 8)], fill=sky, width=2)
-    if n: im.alpha_composite(front(n), (12, 34)); t(im, 10, 102, 'N.º %04d' % num, SOFT); t(im, 10, 114, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 130)) for i, a in enumerate(TYPES[n])]
-    else: t(im, 44, 58, '?', DIM, 'normal', 'c'); t(im, 10, 102, 'N.º %04d' % num, SOFT); t(im, 10, 114, 'Sin datos', SOFT, 'narrow')
-    o = max(0, min(k - 2, len(DEX) - 5))
-    for i, (num, n, name, st) in enumerate(DEX[o:o + 5]):
-        y = 36 + i * 22; on = i + o == k; h = 17; m_ = y + h // 2; xh = 93; w = 38
-        q = [(xh + w // 2 + 5, y), (230, y), (230, y + h), (xh + w // 2, y + h)];      # the band starts behind the frame, as in the capture: no gap between them
-        d.polygon(q, fill=b.LIT if on else (24, 32, 52)); d.line(q + [q[0]], fill=b.EDGE_ON if on else (64, 82, 120))
+    """no heading (Noom took the icon, the title and the region out): one line above with seen and caught, and the list gains a sixth row"""
+    T_ = b.T; im = Image.new('RGBA', (240, 160), T_['back'] + (255,)); d = ImageDraw.Draw(im); sky, sky_on = (84, 176, 240), (150, 220, 255)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=T_['grid'])
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=T_['grid'])
+    t(im, 150, 1, 'Vistos 47', SOFT, at='r'); t(im, 230, 1, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
+    for (x, y), (dx, dy) in zip(((6, 20), (82, 20), (6, 86), (82, 86)), ((1, 1), (-1, 1), (1, -1), (-1, -1))): d.line([(x + dx * 8, y), (x, y), (x, y + dy * 8)], fill=sky, width=2)
+    if n: im.alpha_composite(front(n), (12, 21)); t(im, 10, 92, 'N.º %04d' % num, SOFT); t(im, 10, 104, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 122)) for i, a in enumerate(TYPES[n])]
+    else: t(im, 44, 45, '?', DIM, 'normal', 'c'); t(im, 10, 92, 'N.º %04d' % num, SOFT); t(im, 10, 104, 'Sin datos', SOFT, 'narrow')
+    o = max(0, min(k - 2, len(DEX) - 6))
+    for i, (num, n, name, st) in enumerate(DEX[o:o + 6]):
+        y = 16 + i * 22; on = i + o == k; h = 17; m_ = y + h // 2; xh = 93; w = 38
+        q = [(xh + w // 2 + 5, y), (230, y), (230, y + h), (xh + w // 2, y + h)]; d.polygon(q, fill=b.LIT if on else (24, 32, 52)); d.line(q + [q[0]], fill=b.EDGE_ON if on else (64, 82, 120))      # the band starts behind the frame, as in the capture
         hx = [(xh, m_), (xh + 6, y), (xh + w - 6, y), (xh + w, m_), (xh + w - 6, y + h), (xh + 6, y + h)]; d.polygon(hx, fill=(14, 20, 36)); d.line(hx + [hx[0]], fill=sky_on if on else sky, width=2 if on else 1)
         if n: im.alpha_composite(icon(n), (xh + 3, y - 10))
         else: t(im, xh + w // 2, y + 1, '?', DIM, at='c')
         if st: ball(im, 138, y + 4, st == 2)
         t(im, 151, y + 1, '%04d' % num, BLUE if on else SOFT); t(im, 178, y + 1, name, W if on else T['ink'] if st else DIM, limit=47)
-    scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+    scroll(im, 233, 17, 141, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
 def pokedex_lista_ref(): sheet('pokedex_lista_ref', [('Según la captura de BW2', _dexlist_ref(2)), ('La misma, uno sin ver', _dexlist_ref(5))])
 

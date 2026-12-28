@@ -61,7 +61,7 @@ const u8 gKDexText_Close[] = _("Close Pokédex");
 #define ROW_Y           16
 #define ROW_PITCH       26
 #define PIC_X           44      // the picture's center
-#define PIC_Y           60
+#define PIC_Y           70      // ten lower than the first sketch (Noom, 28 Dec): nearer its data
 
 enum { PAL_LIST, PAL_SIDE, PAL_TEXT, PAL_DATA };
 // the text's palette (tools/kuronia/dex_list_screen.py): letters, their faded twins for the first and last row, the marks, the bar

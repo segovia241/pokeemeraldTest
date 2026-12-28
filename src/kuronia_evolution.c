@@ -3,6 +3,7 @@
 #include "kuronia_dialog.h"
 #include "battle.h"
 #include "bg.h"
+#include "main.h"
 #include "decompress.h"
 #include "graphics.h"
 #include "gpu_regs.h"
@@ -34,6 +35,9 @@ static const u32 sRoom_Gfx[] = INCGFX_U32("graphics/kuronia/evolution/room.png",
 static const u32 sRoom_Map[] = INCBIN_U32("graphics/kuronia/evolution/room.bin");
 static const u32 sFlecks_Gfx[] = INCGFX_U32("graphics/kuronia/evolution/flecks.png", ".4bpp");
 static const u16 sFlecks_Pal[] = INCGFX_U16("graphics/kuronia/evolution/flecks.pal", ".gbapal");
+static const u32 sAurora_Gfx[] = INCGFX_U32("graphics/kuronia/evolution/aurora.png", ".4bpp");
+static const u32 sAurora_Map[] = INCBIN_U32("graphics/kuronia/evolution/aurora.bin");
+#define AURORA_PALETTE 11
 
 static EWRAM_DATA u8 sFlecksLevel = 0;
 static EWRAM_DATA u8 sFlecksLight = 0;
@@ -96,6 +100,7 @@ void KuroniaEvo_Load(u32 set)
         CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_ID(index)], &gPlttBufferFaded[OBJ_PLTT_ID(index)], PLTT_SIZE_4BPP);
     }
     LoadFlecks();
+    sFlecksLight = 0;
     KuroniaEvo_Flecks(0);
 }
 
@@ -177,49 +182,65 @@ static void PutFlecks(u32 screen, u32 tile, u32 seed, u32 oneIn)
     }
 }
 
+// The first layer is the flecks; the second, the aurora (Noom, 28 Dec 2026: "el fondo de evolucion hay que hacerlo medio animado como auroras
+// boreales"): a curtain of rays that drifts sideways while its light runs along it, which is its palette changing (Aurora()).
 static void LoadFlecks(void)
 {
     CpuCopy32(sFlecks_Gfx, (void *)(BG_CHAR_ADDR(1) + FLECK_TILE_A * TILE_SIZE_4BPP), 16 * TILE_SIZE_4BPP);
-    CpuCopy32((const u8 *)sFlecks_Gfx + 16 * TILE_SIZE_4BPP, (void *)(BG_CHAR_ADDR(1) + FLECK_TILE_B * TILE_SIZE_4BPP), 16 * TILE_SIZE_4BPP);
+    CpuCopy32(sAurora_Gfx, (void *)(BG_CHAR_ADDR(1) + FLECK_TILE_B * TILE_SIZE_4BPP), KEVO_AURORA_TILES * TILE_SIZE_4BPP);
     LoadPalette(sFlecks_Pal, BG_PLTT_ID(FLECK_PALETTE), PLTT_SIZE_4BPP);
     SetBgAttribute(1, BG_ATTR_SCREENSIZE, 0);
     SetBgAttribute(2, BG_ATTR_SCREENSIZE, 0);
-    PutFlecks(GetBgAttribute(1, BG_ATTR_MAPBASEINDEX), FLECK_TILE_A, 0x1234, 5);
-    PutFlecks(GetBgAttribute(2, BG_ATTR_MAPBASEINDEX), FLECK_TILE_B, 0x9876, 5);
+    PutFlecks(GetBgAttribute(1, BG_ATTR_MAPBASEINDEX), FLECK_TILE_A, 0x1234, 4);
+    CpuCopy32(sAurora_Map, (void *)BG_SCREEN_ADDR(GetBgAttribute(2, BG_ATTR_MAPBASEINDEX)), BG_SCREEN_SIZE);
+}
+
+// Each of the aurora's fifteen colors is one of its three (violet, teal, green) at one of five moments of a slow beat
+static void Aurora(u32 time)
+{
+    u32 zone, phase;
+
+    for (zone = 0; zone < 3; zone++)
+    {
+        for (phase = 0; phase < 5; phase++)
+        {
+            s32 light = 13 + Sin((time + phase * 51) & 0xFF, 10);      // of 32
+            u16 color = RGB(sKEvoAurora[zone][0] * light / 32, sKEvoAurora[zone][1] * light / 32, sKEvoAurora[zone][2] * light / 32);
+            u32 index = BG_PLTT_ID(AURORA_PALETTE) + 1 + zone * 5 + phase;
+
+            gPlttBufferUnfaded[index] = color;
+            if (!gPaletteFade.active)
+                gPlttBufferFaded[index] = color;
+        }
+    }
 }
 
 // 0: none. 1: a few, slow. 2: many, fast.
 void KuroniaEvo_Flecks(u32 level)
 {
     sFlecksLevel = level;
-    if (level == 0)
-    {
-        sFlecksLight = 0;
-        SetGpuReg(REG_OFFSET_BLDCNT, 0);
-        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG1_ON | DISPCNT_BG2_ON);
-        return;
-    }
     SetBgAttribute(1, BG_ATTR_PRIORITY, 2);
     SetBgAttribute(2, BG_ATTR_PRIORITY, 2);
-    // the flecks are added to the room; and so is the wave of the change, a sprite, over whatever is under it
+    // both are added to the room; and so is the wave of the change, a sprite, over whatever is under it
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
     SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sFlecksLight, 16));
-    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG1_ON | DISPCNT_BG2_ON);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG2_ON);
+    if (level == 0)
+        ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG1_ON);
+    else
+        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG1_ON);
 }
 
 void KuroniaEvo_Update(void)
 {
-    static EWRAM_DATA u16 sY1 = 0, sY2 = 0;
-    u32 light = sFlecksLevel == 2 ? 12 : 7;
+    static EWRAM_DATA u16 sY1 = 0, sTime = 0, sDrift = 0;
+    u32 light = sFlecksLevel == 2 ? 12 : sFlecksLevel == 1 ? 8 : 6;
 
     KuroniaDialog_UpdateOn(0, BAND_TILE, 0, BAND_ROW + 1);
-    if (sFlecksLevel == 0)
-    {
-        // the scene shows every layer when it begins
-        if (GetGpuReg(REG_OFFSET_DISPCNT) & (DISPCNT_BG1_ON | DISPCNT_BG2_ON))
-            ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_BG1_ON | DISPCNT_BG2_ON);
-        return;
-    }
+    sTime++;
+    // the scene shows every layer when it begins, and sets the mixing as the battle has it
+    if (sFlecksLevel == 0 && (GetGpuReg(REG_OFFSET_DISPCNT) & DISPCNT_BG1_ON))
+        KuroniaEvo_Flecks(0);
     // While the shape changes the light beats, as the flecks hurry
     if (sFlecksLevel == 2 && sNow == KEVO_FULL && FindTaskIdByFunc(Task_Glow) == TASK_NONE && !gPaletteFade.active)
     {
@@ -228,12 +249,13 @@ void KuroniaEvo_Update(void)
         Blend(KEVO_FULL, KEVO_PEAK, t < 16 ? t : 31 - t);
     }
     sY1 += sFlecksLevel == 2 ? 20 : 9;      // sixteenths of a pixel a frame
-    sY2 += sFlecksLevel == 2 ? 31 : 14;
     gBattle_BG1_X = 0;
-    gBattle_BG2_X = 24;
     gBattle_BG1_Y = sY1 >> 4;
-    gBattle_BG2_Y = sY2 >> 4;
-    if (sFlecksLight != light && (sY1 & 0x30) == 0)
+    sDrift += sFlecksLevel == 2 ? 8 : 3;      // sixteenths of a pixel a frame
+    gBattle_BG2_X = sDrift >> 4;
+    gBattle_BG2_Y = -6 + Sin((sTime / 2) & 0xFF, 3);
+    Aurora(sTime * 3);
+    if (sFlecksLight != light && (sTime & 3) == 0)
     {
         sFlecksLight += sFlecksLight < light ? 1 : -1;
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(sFlecksLight, 16));
@@ -445,7 +467,7 @@ static void Task_Burst(u8 taskId);
 // of the room gather into the Pokemon, which turns to light as it takes them in; it bursts into flecks, and the new one is there.
 // KEVO_STYLE chooses between the two.
 
-#define KEVO_STYLE    6          // 3: outline, waves and stripes; 6: flecks
+#define KEVO_STYLE    2          // 2: Black 2 and White 2's pieces (below); 3: outline, waves and stripes; 6: flecks
 #define TAG_FLECK     0xD7E8
 #define FLECKS_MAX    26
 
@@ -657,10 +679,297 @@ static void Task_Scatter(u8 taskId)
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// Black 2 and White 2's, as Tessera has it (addons/tessera_pokebw2/evolution/t_bw2_evolution_pieces.gd; Noom, 28 Dec 2026: "vamos a usar la
+// de pokebw2 que tiene tessera/kuronia"). The Pokemon turns white and breaks into pieces that take their colors back, fly up two a frame
+// into a helix that spins faster and faster, turn white there, give way to the new form's a pair at a time from the middle rows out, and
+// fly back home two a frame from the last; then the new form shows white and takes its colors.
+//
+// There the sprite is 96 pixels cut in 18 by 18; here it is 64 cut in its 8 by 8 tiles, and a piece is that tile of the Pokemon's own
+// picture, drawn straight into the OAM buffer after the sprites (the game's sprites are 64 at most, and a piece needs none of what they do).
+
+#define PIECE_FLIGHT   26        // frames from home to the helix, or back
+#define SPIN_WHITE     31
+#define SPIN_SWAP      70        // the first pair changes
+#define SPIN_SWAP_EACH 3
+#define SPIN_SLOW      200
+#define SPIN_END       240
+#define SPIN_NO_STOP   60        // B stops it until here
+#define FIRST_OAM      64
+
+enum { PIECES_DONE, PIECES_WHITEN, PIECES_SHOW, PIECES_GATHER, PIECES_SPIN, PIECES_RETURN, PIECES_HOME, PIECES_LIGHT, PIECES_COLOR };
+
+static EWRAM_DATA u8 sPieceRank[64] = {0};      // which it is among those that have something drawn, or 0xFF
+static EWRAM_DATA u8 sPieceCount = 0;
+static EWRAM_DATA u8 sPiecesTask = 0;
+static EWRAM_DATA u8 sPiecesPhase = 0;
+static EWRAM_DATA u16 sAngle = 0;
+static EWRAM_DATA s16 sAngleSpeed = 0;
+
+static bool32 TileDrawn(u32 tile)
+{
+    const u32 *rows = (const u32 *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP);
+    u32 i;
+
+    for (i = 0; i < 8; i++)
+    {
+        if (rows[i] != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Where a piece is in the helix now: its upper left corner from the Pokemon's middle, and whether it is on the near side
+static bool32 InHelix(u32 piece, s32 *x, s32 *y)
+{
+    u32 row = piece / 8, column = piece % 8;
+    u32 index = (column % 4) * 4 + (row % 2) * 2 + column / 4;        // of 16 a turn; four turns
+    s32 height = 38 - (row / 2) * 19 - index * 19 / 16;
+    s32 radius = 18 + 68 * height * height / 5929;                    // wide at both ends
+    u32 angle = (index * 16 + (sAngle >> 8)) & 0xFF;
+
+    *x = Cos(angle, radius) - 4;
+    *y = -height - 4;
+    return Sin(angle, 64) >= 0;
+}
+
+#define tSwapped data[4]
+
+static void DrawPieces(s16 *data)
+{
+    struct OamData *near = &gMain.oamBuffer[FIRST_OAM], *far = &gMain.oamBuffer[127];
+    u32 piece, oldTile = gSprites[tPre].oam.tileNum, newTile = gSprites[tPost].oam.tileNum;
+
+    for (piece = 0; piece < 64; piece++)
+    {
+        s32 homeX = (piece % 8) * 8 - 32, homeY = (piece / 8) * 8 - 32, x = homeX, y = homeY, flight = -1;
+        u32 row = piece / 8, column = piece % 8, rank = sPieceRank[piece];
+        bool32 isNear = TRUE, isNew;
+        struct OamData *oam;
+
+        if (rank == 0xFF)
+            continue;
+        if (sPiecesPhase == PIECES_GATHER)
+            flight = tTime - rank / 2;
+        else if (sPiecesPhase == PIECES_SPIN)
+            flight = PIECE_FLIGHT;
+        else if (sPiecesPhase == PIECES_RETURN)
+            flight = PIECE_FLIGHT - (tTime - (sPieceCount - 1 - rank) / 2);
+        if (flight > 0)
+        {
+            s32 w = min(flight, PIECE_FLIGHT) * 256 / PIECE_FLIGHT;
+
+            w = w * w * (768 - 2 * w) / 65536;        // slow as it leaves and as it arrives
+            isNear = InHelix(piece, &x, &y);
+            x = homeX + (x - homeX) * w / 256;
+            y = homeY + (y - homeY) * w / 256;
+            if (flight < PIECE_FLIGHT)
+                isNear = TRUE;
+        }
+        // from the middle rows out, a pair at a time
+        isNew = (row < 4 ? (3 - row) * 8 + (7 - column) : (row - 4) * 8 + column) < (u32)tSwapped;
+        oam = isNear ? near++ : far--;
+        *oam = gDummyOamData;
+        oam->x = SHAPE_X + x;
+        oam->y = SHAPE_Y + y;
+        oam->priority = 1;
+        oam->tileNum = (isNew ? newTile : oldTile) + piece;
+        oam->paletteNum = gSprites[isNew ? tPost : tPre].oam.paletteNum;
+    }
+    // the sprites' own pass clears only the entries it may use
+    while (near <= far)
+        *near++ = gDummyOamData;
+}
+
+static void ClearPieces(void)
+{
+    u32 i;
+
+    for (i = FIRST_OAM; i < 128; i++)
+        gMain.oamBuffer[i] = gDummyOamData;
+}
+
+static void PiecesWhite(s16 *data, u32 white)
+{
+    BlendPalette(OBJ_PLTT_ID(gSprites[tPre].oam.paletteNum), 16, min(white, 16), RGB_WHITE);
+    BlendPalette(OBJ_PLTT_ID(gSprites[tPost].oam.paletteNum), 16, min(white, 16), RGB_WHITE);
+}
+
+static void LoadStars(void)
+{
+    static const struct SpriteSheet sStars = {sStars_Gfx, sizeof(sStars_Gfx), TAG_STAR};
+    static const struct SpritePalette sLight = {sLight_Pal, TAG_LIGHT};
+
+    if (IndexOfSpritePaletteTag(TAG_LIGHT) == 0xFF)
+    {
+        LoadSpriteSheet(&sStars);
+        LoadSpritePalette(&sLight);
+    }
+}
+
+static void Task_Pieces(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    u32 piece;
+
+    tTime++;
+    switch (sPiecesPhase)
+    {
+    case PIECES_WHITEN:     // the Pokemon turns white
+        BlendPalette(OBJ_PLTT_ID(gSprites[tPre].oam.paletteNum), 16, min(tTime, 16), RGB_WHITE);
+        if (tTime == 1)
+            PlaySE(SE_M_MEGA_KICK);
+        if (tTime >= 16 + 8)
+        {
+            // the pieces: every tile either form has something in
+            sPieceCount = 0;
+            for (piece = 0; piece < 64; piece++)
+            {
+                if (TileDrawn(gSprites[tPre].oam.tileNum + piece) || TileDrawn(gSprites[tPost].oam.tileNum + piece))
+                    sPieceRank[piece] = sPieceCount++;
+                else
+                    sPieceRank[piece] = 0xFF;
+            }
+            gSprites[tPre].invisible = TRUE;
+            sAngle = 0;
+            sAngleSpeed = 0x600;
+            tSwapped = 0;
+            tTime = 0;
+            sPiecesPhase = PIECES_SHOW;
+        }
+        return;
+    case PIECES_SHOW:       // in pieces, which take their colors back
+        BlendPalette(OBJ_PLTT_ID(gSprites[tPre].oam.paletteNum), 16, 16 - min(tTime / 2, 16), RGB_WHITE);
+        if (tTime >= 32)
+        {
+            tTime = 0;
+            sPiecesPhase = PIECES_GATHER;
+        }
+        break;
+    case PIECES_GATHER:     // they fly up into the helix, two a frame
+        sAngle += sAngleSpeed;
+        if (tTime % 6 == 0)
+            PlaySE(SE_M_BUBBLE);
+        if (tTime >= sPieceCount / 2 + PIECE_FLIGHT)
+        {
+            tTime = 0;
+            sPiecesPhase = PIECES_SPIN;
+        }
+        break;
+    case PIECES_SPIN:       // faster and faster; white; the new form's, a pair at a time; slower
+        sAngle += sAngleSpeed;
+        if (tTime <= 100)
+            sAngleSpeed += 0x20;
+        if (tTime >= SPIN_SLOW && tTime < SPIN_END)
+            sAngleSpeed -= 0x20;
+        if (tTime <= SPIN_WHITE)
+            PiecesWhite(data, tTime / 2 + 1);
+        if (tTime == SPIN_NO_STOP)
+            KuroniaEvo_Glow(KEVO_PEAK);
+        if (tTime >= SPIN_SWAP && tTime % SPIN_SWAP_EACH == 0 && tSwapped < 32)
+            tSwapped++;
+        if (tTime % 24 == 1)
+            PlaySE(SE_M_BUBBLE_BEAM2);
+        if (tTime % 11 == 3)
+            Star();
+        if (tTime >= SPIN_END)
+        {
+            tSwapped = 32;
+            tTime = 0;
+            sPiecesPhase = PIECES_RETURN;
+        }
+        break;
+    case PIECES_RETURN:     // home again, two a frame from the last
+        sAngle += sAngleSpeed;
+        if (tTime % 6 == 0)
+            PlaySE(SE_M_BUBBLE);
+        if (tTime >= sPieceCount / 2 + PIECE_FLIGHT)
+        {
+            tTime = 0;
+            sPiecesPhase = PIECES_HOME;
+        }
+        break;
+    case PIECES_HOME:       // the new shape, white and whole
+        if (tTime >= 30)
+        {
+            PlaySE(SE_SHINY);
+            tTime = 0;
+            sPiecesPhase = PIECES_LIGHT;
+        }
+        break;
+    case PIECES_LIGHT:      // light all around it
+        if (tTime % 4 == 1)
+            Star();
+        if (tTime >= 24)
+        {
+            gSprites[tPost].invisible = FALSE;
+            ClearPieces();
+            KuroniaEvo_Glow(KEVO_CALM);
+            tTime = 0;
+            sPiecesPhase = PIECES_COLOR;
+            return;
+        }
+        break;
+    case PIECES_COLOR:      // the Pokemon itself, which takes its colors
+        BlendPalette(OBJ_PLTT_ID(gSprites[tPost].oam.paletteNum), 16, 16 - min(tTime / 3, 16), RGB_WHITE);
+        if (tTime % 9 == 1 && tTime < 40)
+            Star();
+        if (tTime >= 56)
+        {
+            sPiecesPhase = PIECES_DONE;
+            sPiecesTask = TASK_NONE;
+            DestroyTask(taskId);
+        }
+        return;
+    }
+    DrawPieces(data);
+}
+
+// What the scene waits for: the first, until B can no longer stop it (and it tells the pieces when B does); the second, until the end
+static void Task_PiecesStart(u8 taskId)
+{
+    if (gTasks[taskId].tStopped && sPiecesTask != TASK_NONE)
+    {
+        s16 *data = gTasks[sPiecesTask].data;
+
+        // as the scene expects: the old form again, white, and it fades it in
+        BlendPalette(OBJ_PLTT_ID(gSprites[tPre].oam.paletteNum), 16, 16, RGB_WHITE);
+        gSprites[tPre].invisible = FALSE;
+        ClearPieces();
+        DestroyTask(sPiecesTask);
+        sPiecesTask = TASK_NONE;
+        sPiecesPhase = PIECES_DONE;
+        DestroyTask(taskId);
+    }
+    else if (sPiecesPhase == PIECES_DONE || sPiecesPhase > PIECES_SPIN || (sPiecesPhase == PIECES_SPIN && gTasks[sPiecesTask].tTime >= SPIN_NO_STOP))
+    {
+        DestroyTask(taskId);
+    }
+}
+
+static void Task_PiecesEnd(u8 taskId)
+{
+    if (sPiecesPhase == PIECES_DONE)
+        DestroyTask(taskId);
+}
+
+static u8 StartPieces(u8 preSprite, u8 postSprite)
+{
+    LoadStars();
+    sPiecesTask = CreateTask(Task_Pieces, 1);
+    gTasks[sPiecesTask].tPre = preSprite;
+    gTasks[sPiecesTask].tPost = postSprite;
+    sPiecesPhase = PIECES_WHITEN;
+    return CreateTask(Task_PiecesStart, 0);
+}
+
 u8 KuroniaEvo_Wrap(u8 preSprite, u8 postSprite)
 {
-    u8 taskId = CreateTask(KEVO_STYLE == 6 ? Task_Gather : Task_Wrap, 0);
+    u8 taskId;
 
+    if (KEVO_STYLE == 2)
+        return StartPieces(preSprite, postSprite);
+    taskId = CreateTask(KEVO_STYLE == 6 ? Task_Gather : Task_Wrap, 0);
     LoadShape();
     sFlecks = 0;
     gTasks[taskId].tPre = preSprite;
@@ -729,7 +1038,11 @@ static void Task_Burst(u8 taskId)
 
 u8 KuroniaEvo_Burst(u8 preSprite, u8 postSprite)
 {
-    u8 taskId = CreateTask(KEVO_STYLE == 6 ? Task_Scatter : Task_Burst, 0);
+    u8 taskId;
+
+    if (KEVO_STYLE == 2)
+        return CreateTask(Task_PiecesEnd, 0);
+    taskId = CreateTask(KEVO_STYLE == 6 ? Task_Scatter : Task_Burst, 0);
 
     gTasks[taskId].tPre = preSprite;
     gTasks[taskId].tPost = postSprite;

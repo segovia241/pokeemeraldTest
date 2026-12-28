@@ -46,11 +46,7 @@ def room():
     # so that the light shows through), and a thin beam down to the Pokemon
     for line in (((150, 0), (176, 22), (228, 22)), ((176, 22), (166, 62)), ((62, 0), (50, 30), (8, 34))): dr.line(line, fill=15)
     a0 = np.asarray(im).copy()
-    for y0, h, col in ((50, 5, 12), (58, 9, 13), (69, 5, 12), (76, 3, 12)):
-        for yy in range(y0, y0 + h):
-            for xx in range(240):
-                wave = int(3 * math.sin(xx / 21.0 + y0)); edge = yy in (y0, y0 + h - 1)
-                if a0[min(159, yy + wave), xx] <= 7 and (xx + yy) % 2 == 0 and not (edge and (xx // 2) % 2): a0[min(159, yy + wave), xx] = col
+    # (the bands of green were here, still; since Noom's "hay que hacerlo medio animado como auroras boreales" they are aurora(), a layer)
     im = Image.fromarray(a0, 'P'); dr = ImageDraw.Draw(im); dr.line((119, 0, 119, 40), fill=14); dr.line((120, 0, 120, 40), fill=14)
     pal = np.full((20, 30), 2, np.uint8)
     for c in BARS: pal[0:10, c] = 3
@@ -98,6 +94,40 @@ def flecks():
             d.ellipse((x, y, x + w, y + h), fill=r.choice((1, 2, 3)))
     return im, [(255, 0, 255), (52, 246, 246), (160, 250, 255), (30, 204, 232)] + [(0, 0, 0)] * 12
 
+AURORA_ZONES = ((150, 110, 230), (60, 220, 200), (110, 255, 140))      # violet above, teal, green at its lower edge
+def aurora(first):
+    """Noom, 28 Dec 2026: "el fondo de evolucion hay que hacerlo medio animado como auroras boreales". A curtain of rays, 256 wide so that it
+    goes around as its layer scrolls: violet and thin above, green with a ragged edge below. Its rays repeat every 64 pixels and its edge
+    moves by whole tiles, so few tiles make it (they go where the second layer of flecks had its own). A pixel's color is 1 + zone * 5 + phase:
+    the game makes each phase brighter and darker in turn, and the light runs along the curtain. Returns the tiles, the map and how many."""
+    r = random.Random(11); a = np.zeros((256, 256), np.uint8)
+    length = [r.randrange(1, 8) for _ in range(64)]; gap = [r.random() < .3 for _ in range(64)]
+    phase = [int(2.5 + 1.6 * math.sin(k * math.pi / 32 * 3) + .9 * math.sin(k * math.pi / 32 * 7 + 1)) % 5 for k in range(64)]
+    for c in range(32):
+        low = 8 + int(round(1.5 * math.sin(c * math.pi / 16 * 2) + math.sin(c * math.pi / 16 * 3 + 1)))
+        for k, kind in enumerate(('thin', 'half', 'teal', 'teal', 'green', 'edge')):
+            row = low - 5 + k
+            for y in range(8):
+                for x in range(8):
+                    xm = (c * 8 + x) % 64; zone = 0 if kind in ('thin', 'half') else 1 if kind == 'teal' else 2
+                    if gap[xm]: continue
+                    if kind == 'thin' and ((x + y) % 2 or (y // 2 + x // 2) % 2 or y < length[xm] - 2): continue
+                    if kind == 'half' and (x + y) % 2: continue
+                    if kind == 'teal' and k == 2 and y < 4 and (x + y) % 2: zone = 0
+                    if kind == 'green' and y < 4 and (x + y) % 2: zone = 1
+                    if kind == 'edge' and y > length[xm]: continue
+                    a[row * 8 + y, c * 8 + x] = 1 + zone * 5 + phase[xm]
+    seen = {bytes(64): 0}; order = [np.zeros((8, 8), np.uint8)]; m = np.zeros((32, 32), np.uint16)
+    for rr in range(32):
+        for c in range(32):
+            t_ = a[rr * 8:rr * 8 + 8, c * 8:c * 8 + 8]; k = t_.tobytes()
+            if k not in seen: seen[k] = len(order); order.append(t_)
+            m[rr, c] = (first + seen[k]) | 11 << 12
+    n = len(order); assert first + n <= 1024, n
+    wide = np.zeros(((n + 15) // 16 * 8, 128), np.uint8)
+    for k, t_ in enumerate(order): wide[k // 16 * 8:k // 16 * 8 + 8, k % 16 * 8:k % 16 * 8 + 8] = t_
+    return wide, m, n, a
+
 def main():
     os.makedirs(OUT, exist_ok=True); a, pal = room(); sets = [palettes(.5, 0, False, 0), palettes(1.0, .3, True, .8), palettes(.72, .12, True, .4), palettes(1.22, .5, True, 1.0)]
     # equal tiles once: the block the room's tiles go in has room for 512, and the layers of flecks keep 16 of them
@@ -121,8 +151,11 @@ def main():
     sm = small(); keep(sp.crop((0, 0, 64, 64)), 'aura.png'); keep(sp.crop((64, 0, 128, 64)), 'ring.png'); keep(sm.crop((0, 0, 32, 8)), 'streak.png')
     st = Image.new('P', (16, 32), 0); st.paste(sm.crop((0, 8, 16, 24)), (0, 0)); st.paste(sm.crop((16, 8, 32, 24)), (0, 16)); keep(st, 'stars.png')
     f, fp = flecks(); flat = [v for c in fp for v in c]; f.putpalette(flat + [0] * (768 - len(flat))); f.save(OUT + '/flecks.png'); jasc(OUT + '/flecks.pal', fp)
+    au, am, an, apic = aurora(0x200 + n); pal_a = [(255, 0, 255)] + [mix((0, 0, 0), z, .55 + .1 * k) for z in AURORA_ZONES for k in range(5)]
+    im = Image.fromarray(au, 'P'); flat = [v for c in pal_a for v in c]; im.putpalette(flat + [0] * (768 - len(flat))); im.save(OUT + '/aurora.png')
+    am.astype('<u2').tofile(OUT + '/aurora.bin'); Image.fromarray(np.array(pal_a, np.uint8)[apic], 'RGB').save('/tmp/m/aurora_look.png')
     rows = ['// Generated by tools/kuronia/evolution_screen.py: do not edit by hand.', '', 
-            '#define KEVO_ROOM_TILES %d' % n, '', '// palettes 2, 3 and 4 of each set', 'static const u16 sKEvoSets[4][48] = {']
+            '#define KEVO_ROOM_TILES %d' % n, '#define KEVO_AURORA_TILES %d' % an, '// the aurora\'s three colors, of 0 to 31 a channel', 'static const u8 sKEvoAurora[3][3] = {' + ', '.join('{%d, %d, %d}' % tuple(v >> 3 for v in z) for z in AURORA_ZONES) + '};', '', '// palettes 2, 3 and 4 of each set', 'static const u16 sKEvoSets[4][48] = {']
     for s in sets: rows.append('    {' + ', '.join('0x%04X' % gba(c) for p in s for c in (p + [(0, 0, 0)] * 16)[:16]) + '},')
     rows += ['};', '']; open('src/data/kuronia_evolution.h', 'w').write('\n'.join(rows))
     # a look at the three sets, for checking

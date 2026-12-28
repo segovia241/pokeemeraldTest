@@ -303,7 +303,7 @@ def pokedex_lista(): sheet('pokedex_lista', [('1. Como estaba: panel y lista', _
 def _dexlist_plain(k, bars=False, tall=False):
     im = backdrop('pokedex', 'Pokédex', None); t(im, 108, 13, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im)
     if n:
-        im.alpha_composite(front(n), (8 if bars else 18, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); ball(im, 84 if not bars else 112, 103, st == 2); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
+        im.alpha_composite(front(n), (8 if bars else 18, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
         if bars:
             for i, (q, v) in enumerate(zip(('PS', 'At', 'Df', 'AE', 'DE', 'Vl'), STATS6.get(n, (38, 30, 41, 30, 41, 60)))): y = 38 + i * 10; t(im, 76, y - 3, q, SOFT); d.rectangle((92, y + 3, 119, y + 6), fill=(30, 36, 54)); d.rectangle((92, y + 3, 92 + v * 27 // 160, y + 6), fill=(64, 200, 110) if v >= 70 else (232, 184, 48) if v >= 50 else (232, 110, 48))
     else: t(im, 50, 58, '?', DIM, 'normal', 'c'); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, 'Sin datos', SOFT, 'narrow')

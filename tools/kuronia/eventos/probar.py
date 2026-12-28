@@ -611,12 +611,12 @@ def auditoria():
     if r: raise Fallo('; '.join(r))
 def entreno():
     """the base training (kuronia_training.c): the last hit on a large Attack bag raises the stat, leaves the empty bag hanging, and B goes back to the map"""
-    pon('LittlerootTown', 10, 10); b = G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 0x28; G.e.emu_w8(b + 12, 6); G.e.emu_w8(b + 13, 49); a = G.e.emu_r16(G.S['gParties'] + 90); M = G.S['gMain']
+    pon('LittlerootTown', 10, 10); b = G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 0x28; G.e.emu_w8(b + 23, 6); G.e.emu_w8(b + 24, 49); a = G.e.emu_r16(G.S['gParties'] + 90); M = G.S['gMain']
     w = lambda at, v: [G.e.emu_w8(at + i, v >> 8 * i & 255) for i in range(4)]; w(M, 0); w(M + 8, G.S['CB2_ReturnToField'] | 1); w(M + 4, G.S['CB2_KuroniaTraining'] | 1); G.e.emu_w8(M + 0x438, 0); G.run(90)
-    G.run(3, K['A']); G.run(70); es(G.e.emu_r16(G.S['gParties'] + 90) > a, True, 'sube el Ataque'); es((G.e.emu_r8(b + 12), G.e.emu_r8(b + 13)), (0, 0), 'queda el saco vacio')
-    G.e.emu_w8(b + 12, 22); G.e.emu_w8(b + 13, 24); n = G.e.emu_r16(b + 14); G.run(60); G.run(3, K['A']); G.run(70); es(G.e.emu_r16(b + 14) - n, 3, 'fichas del saco mediano')
-    k = lambda x, w=8: (G.run(3, K[x]), G.run(w)); d0 = G.e.emu_r16(G.S['gParties'] + 92); n = G.e.emu_r16(b + 14); G.run(60); k('SEL', 20); k('D'); [k('L') for _ in range(3)]; k('D'); [k('R') for _ in range(3)]; k('A', 30)
-    es(n - G.e.emu_r16(b + 14), 3, 'fichas gastadas al mover 12 puntos'); es(G.e.emu_r16(G.S['gParties'] + 92) > d0, True, 'sube la Defensa'); es(G.e.emu_r16(G.S['gParties'] + 90), a, 'el Ataque vuelve a como estaba')
+    G.run(3, K['A']); G.run(70); es(G.e.emu_r16(G.S['gParties'] + 90) > a, True, 'sube el Ataque'); es((G.e.emu_r8(b + 23), G.e.emu_r8(b + 24)), (0, 0), 'queda el saco vacio')
+    G.e.emu_w8(b + 23, 22); G.e.emu_w8(b + 24, 24); n = G.e.emu_r16(b + 26); G.run(60); G.run(3, K['A']); G.run(70); es(G.e.emu_r16(b + 26) - n, 3, 'fichas del saco mediano')
+    k = lambda x, w=8: (G.run(3, K[x]), G.run(w)); d0 = G.e.emu_r16(G.S['gParties'] + 92); n = G.e.emu_r16(b + 26); G.run(60); k('SEL', 20); k('D'); [k('L') for _ in range(3)]; k('D'); [k('R') for _ in range(3)]; k('A', 30)
+    es(n - G.e.emu_r16(b + 26), 3, 'fichas gastadas al mover 12 puntos'); es(G.e.emu_r16(G.S['gParties'] + 92) > d0, True, 'sube la Defensa'); es(G.e.emu_r16(G.S['gParties'] + 90), a, 'el Ataque vuelve a como estaba')
     G.run(3, K['B']); G.run(150); es(G.en_mapa(), True, 'vuelve al mapa')
 T['entreno saco'] = (entreno,)
 T['colision auditoria'] = (auditoria,)

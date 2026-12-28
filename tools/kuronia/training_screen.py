@@ -98,6 +98,24 @@ def token_bag(z):
     return built(lambda x, y: (40, 40, 40, 1) if 33 <= y < 36 else ring if y in (29, 31, 38, 41) else gold,
                  row(19, (5, 11), ring) + row(20, (4, 6, 10, 12), ring) + row(21, (4, 6, 10, 12), ring) + row(22, (5, 11), ring) + row(24, (6, 10), ring) + row(25, (7, 8, 9), ring) + row(33, (3, 4), SILV) + row(34, (2, 3, 4, 5), SILV) + row(35, (3, 4), SILV))
 
+def nine(fill, edge, corner=None):
+    """nine tiles for a box of any size: its corners, sides and middle, a line of `edge` along the outside; `corner`: marks of that color at the corners"""
+    out = []
+    for r in range(3):
+        for c in range(3):
+            t = np.full((8, 8), fill, np.uint8)
+            if r == 0: t[0, :] = edge
+            if r == 2: t[7, :] = edge
+            if c == 0: t[:, 0] = edge
+            if c == 2: t[:, 7] = edge
+            if corner is not None and r != 1 and c != 1:
+                y = 0 if r == 0 else 7; x = 0 if c == 0 else 7; t[y, (slice(0, 5) if c == 0 else slice(3, 8))] = corner; t[(slice(0, 5) if r == 0 else slice(3, 8)), x] = corner
+            out.append(t)
+    return out
+def panel_tiles():
+    """the panel of the bags kept, on layer 1: tiles 4 to 12 a box (the tray and the text's), 13 to 21 a cell, 22 to 30 the chosen cell, 31 an empty cell's cross"""
+    plus = np.full((8, 8), 8, np.uint8); plus[3, 1:6] = 9; plus[1:6, 3] = 9
+    return nine(8, 10) + nine(8, 9) + nine(9, 10, 7) + [plus]
 def bag(kind):
     """a bag as 32x64, its hook at the middle of the top row (the source's own first row), in at most fifteen colors"""
     if NAMES[kind].startswith('token'): t = token_bag('SML'.index(NAMES[kind][-1])); a = np.zeros((50, 17, 4), np.uint8); a[1:48] = t
@@ -114,7 +132,7 @@ q5 = lambda c: tuple(v >> 3 for v in c)
 def main():
     os.makedirs(OUT, exist_ok=True); a = np.asarray(background()); idx = {c: i for i, c in enumerate(BG)}
     px = np.array([[idx[tuple(int(v) for v in p)] for p in row] for row in a], np.uint8)
-    order = [np.zeros((8, 8), np.uint8), np.full((8, 8), 8, np.uint8), np.full((8, 8), 15, np.uint8), np.full((8, 8), 9, np.uint8)]; seen = {t.tobytes(): n for n, t in enumerate(order)}      # 0 clear, 1 the panel's teal, 2 dark, 3 the chosen cell's light teal
+    order = [np.zeros((8, 8), np.uint8), np.full((8, 8), 8, np.uint8), np.full((8, 8), 15, np.uint8), np.full((8, 8), 9, np.uint8)] + panel_tiles(); seen = {t.tobytes(): n for n, t in enumerate(order)}      # 0 clear, 1 the panel's teal, 2 dark, 3 the chosen cell's light teal
     share = np.asarray(background(hexc=SHARE_HEX, effort=False, tray=False))
     for name, pic in (('bg', px), ('share', np.array([[idx[tuple(int(v) for v in p)] for p in row] for row in share], np.uint8))):       # both grounds out of one set of tiles
         tmap = np.zeros((20, 32), np.uint16)

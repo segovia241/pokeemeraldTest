@@ -2725,13 +2725,13 @@ Saco Reinicio
 Saco Relax
 
 [gKTrainText_DescStat]
-Esfuerzo:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} golpes
+{STR_VAR_1} +{STR_VAR_2}
 
 [gKTrainText_DescReset]
-Esfuerzo\na cero\n{STR_VAR_3} golpes
+Esfuerzo a cero
 
 [gKTrainText_DescSoothing]
-Más amistad\n{STR_VAR_3} golpes
+Más amistad
 
 [gKTrainText_Found]
 ¡Hay un saco nuevo!
@@ -2761,7 +2761,7 @@ Saco Fichas
 Fichas
 
 [gKTrainText_DescTokens]
-Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes
+Fichas +{STR_VAR_2}
 
 [gKTrainText_TokensUp]
 ¡Fichas +{STR_VAR_2}!
@@ -2801,3 +2801,6 @@ DfE
 
 [gKTrainText_ShortSpA]
 AtE
+
+[gKTrainText_Hits]
+{STR_VAR_3} golpes

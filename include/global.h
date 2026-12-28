@@ -322,11 +322,12 @@ struct Pokedex
     /*0x08*/ u32 spindaPersonality; // set when you first see Spinda
     /*0x0C*/ u32 unknown3;
 #if FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2 == FALSE
-    /*0x10*/ u8 kuroniaBags[12]; // the base training's bags kept (kuronia_training.h), none after the first 0
+    /*0x10*/ u8 kuroniaBagCount[23]; // the base training's bags kept, how many of each kind (kuronia_training.h); [kind - 1]
              u8 kuroniaBagHung; // the one that hangs
              u8 kuroniaBagHits; // and how many hits it has taken
+             u8 kuroniaPadding;
              u16 kuroniaTokens; // effort tokens, from the bags that hold them (999 at most)
-             u8 filler[0x68 - 16]; // Previously Dex Flags, feel free to remove.
+             u8 filler[0x68 - 28]; // Previously Dex Flags, feel free to remove.
 #endif //FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
 };
 

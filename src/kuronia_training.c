@@ -63,12 +63,12 @@ const u8 gKTrainText_EmptyBag[] = _("Empty bag");
 const u8 gKTrainText_Bag[] = _("Bag");
 const u8 gKTrainText_ResetBag[] = _("Reset Bag");
 const u8 gKTrainText_SoothingBag[] = _("Soothing Bag");
-const u8 gKTrainText_DescStat[] = _("Effort:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} hits");
-const u8 gKTrainText_DescReset[] = _("All effort\nback to zero\n{STR_VAR_3} hits");
-const u8 gKTrainText_DescSoothing[] = _("Makes it friendlier\n{STR_VAR_3} hits");
+const u8 gKTrainText_DescStat[] = _("{STR_VAR_1} +{STR_VAR_2}");
+const u8 gKTrainText_DescReset[] = _("Effort to zero");
+const u8 gKTrainText_DescSoothing[] = _("More friendship");
 const u8 gKTrainText_TokenBag[] = _("Token Bag");
 const u8 gKTrainText_Tokens[] = _("Tokens");
-const u8 gKTrainText_DescTokens[] = _("Gives {STR_VAR_2} tokens\n{STR_VAR_3} hits");
+const u8 gKTrainText_DescTokens[] = _("Tokens +{STR_VAR_2}");
 const u8 gKTrainText_TokensUp[] = _("Tokens +{STR_VAR_2}!");
 const u8 gKTrainText_Share[] = _("Share");
 const u8 gKTrainText_Accept[] = _("Accept");
@@ -82,6 +82,7 @@ const u8 gKTrainText_ShortDef[] = _("Def");
 const u8 gKTrainText_ShortSpe[] = _("Spe");
 const u8 gKTrainText_ShortSpD[] = _("SpD");
 const u8 gKTrainText_ShortSpA[] = _("SpA");
+const u8 gKTrainText_Hits[] = _("{STR_VAR_3} hits");
 const u8 gKTrainText_Found[] = _("Found a bag!");
 const u8 gKTrainText_NoRoom[] = _("No room for bags");
 const u8 gKTrainText_NoEffect[] = _("It would do nothing");
@@ -99,10 +100,14 @@ enum { C_NONE, C_WHITE, C_KEY, C_DARK, C_BASE, C_EFFORT, C_EDGE, C_HP, C_ATK, C_
 enum { S_MAIN, S_PANEL, S_MENU, S_SHARE, S_LEAVE };
 
 #define TAG_BAG         0x5A00
-#define TILE_TEAL       1       // of the ground's tiles: the panel's teal, and the chosen cell's
-#define TILE_LIT        3
+#define TILE_BOX        4       // of the ground's tiles (tools/kuronia/training_screen.py): nine of a box, nine of a cell, nine of the chosen cell, a cross
+#define TILE_CELL       13
+#define TILE_CELL_ON    22
+#define TILE_PLUS       31
 #define CELL_W          24
-#define CELL_H          48
+#define CELL_H          56      // the bag, and under it a row for how many there are
+#define CELLS           12      // shown at once: two rows of six
+#define MAX_STOCK       99
 #define GRID_X          8
 #define GRID_Y          24
 #define GRID_COLS       6
@@ -160,7 +165,7 @@ static const struct SpriteTemplate sBagTemplate =
     .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy,
 };
 
-#define BAGS gSaveBlock2Ptr->pokedex.kuroniaBags
+#define STOCK gSaveBlock2Ptr->pokedex.kuroniaBagCount       // how many of each kind are kept; [kind - 1]
 #define HUNG gSaveBlock2Ptr->pokedex.kuroniaBagHung
 #define HITS gSaveBlock2Ptr->pokedex.kuroniaBagHits
 #define TOKENS gSaveBlock2Ptr->pokedex.kuroniaTokens
@@ -201,32 +206,41 @@ static u32 Kind(u32 kind)
     return kind < KBAG_COUNT ? kind : KBAG_EMPTY;
 }
 
+// How many bags are kept in all.
 static u32 NumBags(void)
 {
-    u32 i;
+    u32 i, n = 0;
 
-    for (i = 0; i < KTRAIN_SLOTS && Kind(BAGS[i]) != KBAG_EMPTY; i++)
-        ;
-    return i;
+    for (i = 1; i < KBAG_COUNT; i++)
+        n += STOCK[i - 1];
+    return n;
+}
+
+// The kinds there is at least one of, in their order; gives how many.
+static u32 KindsKept(u8 *kinds)
+{
+    u32 i, n = 0;
+
+    for (i = 1; i < KBAG_COUNT; i++)
+    {
+        if (STOCK[i - 1] != 0)
+            kinds[n++] = i;
+    }
+    return n;
 }
 
 bool32 KuroniaTraining_GiveBag(u32 kind)
 {
-    u32 n = NumBags();
-
-    if (n >= KTRAIN_SLOTS || Kind(kind) == KBAG_EMPTY)
+    if (Kind(kind) == KBAG_EMPTY || STOCK[kind - 1] >= MAX_STOCK)
         return FALSE;
-    BAGS[n] = kind;
+    STOCK[kind - 1]++;
     return TRUE;
 }
 
-static void TakeBag(u32 slot)
+static void TakeBag(u32 kind)
 {
-    u32 i;
-
-    for (i = slot; i + 1 < KTRAIN_SLOTS; i++)
-        BAGS[i] = BAGS[i + 1];
-    BAGS[KTRAIN_SLOTS - 1] = KBAG_EMPTY;
+    if (Kind(kind) != KBAG_EMPTY && STOCK[kind - 1] != 0)
+        STOCK[kind - 1]--;
 }
 
 // "Saco Ataque M" / "Attack Bag M"; `word` leaves the word for bag out (the bar has little room)
@@ -356,11 +370,6 @@ static void Break(u32 kind)
 
         if (Random() % 100 >= 60)
             return;
-        if (NumBags() >= KTRAIN_SLOTS)
-        {
-            Say(gKTrainText_NoRoom);
-            return;
-        }
         if (roll < 75)
             found = KBAG_STAT_FIRST + (Random() % NUM_STATS) * 3 + (roll < 40 ? 0 : roll < 65 ? 1 : 2);
         else if (roll < 80)
@@ -369,7 +378,11 @@ static void Break(u32 kind)
             found = KBAG_SOOTHING;
         else
             found = (roll = Random() % 100) < 70 ? KBAG_TOKEN_S : roll < 95 ? KBAG_TOKEN_M : KBAG_TOKEN_L;
-        KuroniaTraining_GiveBag(found);
+        if (!KuroniaTraining_GiveBag(found))
+        {
+            Say(gKTrainText_NoRoom);
+            return;
+        }
         PlaySE(SE_SUCCESS);
         Say(gKTrainText_Found);
         return;
@@ -563,73 +576,114 @@ static void Pill(s32 y, bool32 on, const u8 *text)
     AddTextPrinterParameterized3(WIN_PANEL, FONT_SMALL, BOX_X + 8, y, colors, TEXT_SKIP_DRAW, text);
 }
 
-// The bags kept: two rows of six, the chosen one's cell lit; at the right what it does and, once chosen, what to do with it.
+static void Slice(u32 tile, u32 left, u32 top, u32 width, u32 height)
+{
+    u32 x, y;
+
+    for (y = 0; y < height; y++)
+    {
+        for (x = 0; x < width; x++)
+            sTrain->map1[(top + y) * 32 + left + x] = (tile + (y == 0 ? 0 : y == height - 1 ? 6 : 3) + (x == 0 ? 0 : x == width - 1 ? 2 : 1)) | (PAL_GROUND << 12);
+    }
+}
+
+// "x12" in letters of three by five, for the row under a bag: the game's own do not fit in its eight rows.
+static void Tiny(s32 right, s32 y, u32 number)
+{
+    static const u16 sDigits[11] = {075557, 026222, 071747, 071717, 055711, 074717, 074757, 071122, 075757, 075717, 000525};      // fifteen bits each, a row at a time; the last, the x
+    u8 glyphs[3] = {10, number / 10, number % 10};
+    s32 i, x, row, col;
+
+    for (i = 2; i >= 0; i--)
+    {
+        if (i == 1 && number < 10)
+            continue;
+        right -= 4;
+        x = right;
+        for (row = 0; row < 5; row++)
+        {
+            for (col = 0; col < 3; col++)
+            {
+                if (sDigits[glyphs[i]] & (1 << (14 - row * 3 - col)))
+                    KuroniaFillRect(WIN_PANEL, C_WHITE, x + col, y + row, 1, 1);
+            }
+        }
+    }
+}
+
+// The bags kept, as the lower screen of the 3DS has them (previews/menu/entreno_sacos_panel_boceto.png, the first): a framed tray of
+// twelve cells, a kind of bag in each with how many there are, the chosen one lit with marked corners; at the right what it does and
+// the three things to do with it.
 static void DrawPanel(void)
 {
     static const u8 *const sActions[] = {gKTrainText_Use, gKTrainText_Discard, gKKeyText_Back};
-    u8 text[40], desc[100], *end;
-    u32 i, n = NumBags(), kind;
+    u8 text[40], kinds[KBAG_COUNT], *end;
+    u32 i, n = KindsKept(kinds), kind, top;
     s32 x;
 
+    if (sTrain->sel >= max(n, 1))
+        sTrain->sel = max(n, 1) - 1;
+    top = sTrain->sel / CELLS * CELLS;      // a page of twelve at a time
     FillWindowPixelBuffer(WIN_PANEL, PIXEL_FILL(C_NONE));
     PutWindowTilemap(WIN_PANEL);
     for (i = 0; i < 0x400; i++)
         sTrain->map1[i] = 0;
-    for (i = 0; i < KTRAIN_SLOTS; i++)
+    Slice(TILE_BOX, GRID_X / 8 - 1, GRID_Y / 8 - 1, GRID_COLS * 3 + 2, 2 * 7 + 2);
+    for (i = 0; i < CELLS; i++)
     {
-        u32 col = i % GRID_COLS, row = i / GRID_COLS, tx = GRID_X / 8 + col * 3, ty = GRID_Y / 8 + row * 6, a, b;
+        u32 col = i % GRID_COLS, row = i / GRID_COLS, tx = GRID_X / 8 + col * 3, ty = GRID_Y / 8 + row * 7;
 
-        kind = Kind(BAGS[i]);
-        for (b = 0; b < 6; b++)
+        Slice(top + i == sTrain->sel && n != 0 ? TILE_CELL_ON : TILE_CELL, tx, ty, 3, 7);
+        if (top + i >= n)
         {
-            for (a = 0; a < 3; a++)
-                sTrain->map1[(ty + b) * 32 + tx + a] = (i == sTrain->sel ? TILE_LIT : TILE_TEAL) | (PAL_GROUND << 12);
+            sTrain->map1[(ty + 3) * 32 + tx + 1] = TILE_PLUS | (PAL_GROUND << 12);
+            continue;
         }
-        if (i < n)
-        {
-            BlitBitmapRectToWindow(WIN_PANEL, sBags_Gfx, kind * 32 + 4, 0, 32 * KBAG_COUNT, 64, GRID_X + col * CELL_W, GRID_Y + row * CELL_H, CELL_W, CELL_H);
-            LoadPalette(sBagPals[kind], BG_PLTT_ID(PAL_CELLS + i), PLTT_SIZE_4BPP);
-            SetBgTilemapPalette(0, tx, ty, 3, 6, PAL_CELLS + i);
-        }
+        kind = kinds[top + i];
+        BlitBitmapRectToWindow(WIN_PANEL, sBags_Gfx, kind * 32 + 4, 0, 32 * KBAG_COUNT, 64, GRID_X + col * CELL_W, GRID_Y + row * CELL_H, CELL_W, 48);
+        LoadPalette(sBagPals[kind], BG_PLTT_ID(PAL_CELLS + i), PLTT_SIZE_4BPP);
+        SetBgTilemapPalette(0, tx, ty, 3, 6, PAL_CELLS + i);
+        Tiny(GRID_X + col * CELL_W + 21, GRID_Y + row * CELL_H + 49, STOCK[kind - 1]);
     }
-    // what the chosen one is
-    if (sTrain->sel < n)
+    // what the chosen one is: its name on a darker strip, what it gives, how many hits it takes
+    Slice(TILE_BOX, BOX_X / 8, GRID_Y / 8, 9, 8);
+    if (n != 0)
     {
-        kind = Kind(BAGS[sTrain->sel]);
-        for (i = 0; i < 8 * 9; i++)
-            sTrain->map1[(GRID_Y / 8 + i / 9) * 32 + BOX_X / 8 + i % 9] = TILE_TEAL | (PAL_GROUND << 12);
+        kind = kinds[sTrain->sel];
+        KuroniaFillRect(WIN_PANEL, C_TEAL, BOX_X + 1, GRID_Y + 1, BOX_W - 2, 13);
         BagName(text, kind, TRUE);
-        Print(WIN_PANEL, GetFontIdToFit(text, FONT_SMALL, 0, BOX_W - 4), BOX_X + 3, GRID_Y + 1, C_WHITE, C_DARK, text);
+        Print(WIN_PANEL, GetFontIdToFit(text, FONT_SMALL, 0, BOX_W - 8), BOX_X + 4, GRID_Y + 1, C_WHITE, C_NONE, text);
         if (IsStatBag(kind))
         {
             StringCopy(gStringVar1, sStatNames[(kind - KBAG_STAT_FIRST) / 3]);
             ConvertIntToDecimalStringN(gStringVar2, sStatAmount[(kind - KBAG_STAT_FIRST) % 3], STR_CONV_MODE_LEFT_ALIGN, 2);
         }
-        ConvertIntToDecimalStringN(gStringVar3, HitsOf(kind), STR_CONV_MODE_LEFT_ALIGN, 3);
         if (IsTokenBag(kind))
             ConvertIntToDecimalStringN(gStringVar2, sTokenAmount[kind - KBAG_TOKEN_S], STR_CONV_MODE_LEFT_ALIGN, 2);
+        ConvertIntToDecimalStringN(gStringVar3, HitsOf(kind), STR_CONV_MODE_LEFT_ALIGN, 3);
         StringCopy(gStringVar4, IsStatBag(kind) ? gKTrainText_DescStat : IsTokenBag(kind) ? gKTrainText_DescTokens : kind == KBAG_RESET ? gKTrainText_DescReset : gKTrainText_DescSoothing);
-        StringExpandPlaceholders(desc, gStringVar4);
-        {
-            u8 colors[3] = {C_NONE, C_WHITE, C_DARK};
-            u32 font = KuroniaFitText(gStringVar4, desc, gKuroniaFontsSmall, BOX_W - 6, 50, 11);
-
-            AddTextPrinterParameterized4(WIN_PANEL, font, BOX_X + 3, GRID_Y + 13, 0, 11 - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), colors, TEXT_SKIP_DRAW, gStringVar4);
-        }
+        StringExpandPlaceholders(text, gStringVar4);
+        Print(WIN_PANEL, GetFontIdToFit(text, FONT_SMALL, 0, BOX_W - 8), BOX_X + 4, GRID_Y + 18, C_EFFORT, C_DARK, text);
+        StringCopy(gStringVar4, gKTrainText_Hits);
+        StringExpandPlaceholders(text, gStringVar4);
+        Print(WIN_PANEL, FONT_SMALL, BOX_X + 4, GRID_Y + 32, C_WHITE, C_DARK, text);
+        for (i = 0; i < ARRAY_COUNT(sActions); i++)
+            Pill(90 + i * 17, sTrain->state == S_MENU && i == sTrain->menu, sActions[i]);
     }
     KuroniaFillRect(WIN_PANEL, C_BAR, 0, 145, DISPLAY_WIDTH, 15);
     KuroniaFillRect(WIN_PANEL, C_LINE, 0, 144, DISPLAY_WIDTH, 1);
     KuroniaKeyRight(WIN_PANEL, KBAR_RIGHT, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_B, gKKeyText_Back);
     x = Print(WIN_PANEL, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, gKTrainText_Bags) + 6;
-    end = ConvertIntToDecimalStringN(text, n, STR_CONV_MODE_LEFT_ALIGN, 2);
-    *end++ = CHAR_SLASH;
-    ConvertIntToDecimalStringN(end, KTRAIN_SLOTS, STR_CONV_MODE_LEFT_ALIGN, 2);
-    Print(WIN_PANEL, FONT_SMALL, x, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, text);
-    if (sTrain->state == S_MENU)
+    end = ConvertIntToDecimalStringN(text, NumBags(), STR_CONV_MODE_LEFT_ALIGN, 4);
+    if (n > CELLS)      // more kinds than cells: which page of them this is
     {
-        for (i = 0; i < ARRAY_COUNT(sActions); i++)
-            Pill(92 + i * 17, i == sTrain->menu, sActions[i]);
+        *end++ = CHAR_SPACE;
+        *end++ = CHAR_SPACE;
+        end = ConvertIntToDecimalStringN(end, top / CELLS + 1, STR_CONV_MODE_LEFT_ALIGN, 1);
+        *end++ = CHAR_SLASH;
+        ConvertIntToDecimalStringN(end, (n + CELLS - 1) / CELLS, STR_CONV_MODE_LEFT_ALIGN, 1);
     }
+    Print(WIN_PANEL, FONT_SMALL, x, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, text);
     CopyWindowToVram(WIN_PANEL, COPYWIN_FULL);
     CopyBgTilemapBufferToVram(1);
 }
@@ -1031,8 +1085,6 @@ static void OpenPanel(bool32 open)
     if (open)
     {
         sTrain->state = S_PANEL;
-        if (sTrain->sel >= max(NumBags(), 1))
-            sTrain->sel = 0;
         DrawPanel();
         ShowBg(0);
         ShowBg(1);
@@ -1071,6 +1123,7 @@ static void Task_Leave(u8 taskId)
 
 static void Task_Train(u8 taskId)
 {
+    u8 kinds[KBAG_COUNT];
     u32 n;
 
     Animate();
@@ -1132,13 +1185,13 @@ static void Task_Train(u8 taskId)
         ShareKeys();
         break;
     case S_PANEL:
-        n = NumBags();
+        n = KindsKept(kinds);
         if (JOY_NEW(B_BUTTON | START_BUTTON))
         {
             PlaySE(SE_SELECT);
             OpenPanel(FALSE);
         }
-        else if (JOY_NEW(A_BUTTON) && sTrain->sel < n)
+        else if (JOY_NEW(A_BUTTON) && n != 0)
         {
             PlaySE(SE_SELECT);
             sTrain->state = S_MENU;
@@ -1150,13 +1203,13 @@ static void Task_Train(u8 taskId)
             s32 sel = sTrain->sel;
 
             if (JOY_REPEAT(DPAD_LEFT))
-                sel = sel % GRID_COLS == 0 ? sel + GRID_COLS - 1 : sel - 1;
+                sel = sel == 0 ? n - 1 : sel - 1;
             else if (JOY_REPEAT(DPAD_RIGHT))
-                sel = sel % GRID_COLS == GRID_COLS - 1 ? sel - (GRID_COLS - 1) : sel + 1;
+                sel = sel == (s32)n - 1 ? 0 : sel + 1;
+            else if (JOY_REPEAT(DPAD_UP))
+                sel = sel >= GRID_COLS ? sel - GRID_COLS : sel;
             else
-                sel = (sel + GRID_COLS) % KTRAIN_SLOTS;
-            if (sel >= (s32)n)      // past the last one kept: the last one of that row, or of the first row
-                sel = (sel / GRID_COLS) * GRID_COLS < (s32)n ? n - 1 : (JOY_REPEAT(DPAD_LEFT) ? min(n, GRID_COLS) - 1 : sel % GRID_COLS < (s32)n ? sel % GRID_COLS : 0);
+                sel = min(sel + GRID_COLS, (s32)n - 1);
             if (sel != sTrain->sel)
             {
                 PlaySE(SE_SELECT);
@@ -1181,15 +1234,17 @@ static void Task_Train(u8 taskId)
         else if (JOY_NEW(A_BUTTON) && sTrain->menu == 1)
         {
             PlaySE(SE_SELECT);
-            TakeBag(sTrain->sel);
-            if (sTrain->sel != 0 && sTrain->sel >= NumBags())
-                sTrain->sel--;
+            KindsKept(kinds);
+            TakeBag(kinds[sTrain->sel]);
             sTrain->state = S_PANEL;
             DrawPanel();
         }
         else if (JOY_NEW(A_BUTTON))
         {
-            u32 kind = Kind(BAGS[sTrain->sel]), old = Kind(HUNG);
+            u32 kind, old = Kind(HUNG);
+
+            KindsKept(kinds);
+            kind = kinds[sTrain->sel];
 
             if (!WouldDoSomething(kind))
             {
@@ -1200,10 +1255,8 @@ static void Task_Train(u8 taskId)
             {
                 // the one that hung goes back among the kept ones, where this one was
                 PlaySE(SE_SELECT);
-                if (old != KBAG_EMPTY)
-                    BAGS[sTrain->sel] = old;
-                else
-                    TakeBag(sTrain->sel);
+                TakeBag(kind);
+                KuroniaTraining_GiveBag(old);
                 HUNG = kind;
                 HITS = 0;
                 sTrain->messageTime = 0;
@@ -1257,10 +1310,10 @@ void KuroniaTraining_Open(u32 slot, MainCallback exit)
     HUNG = Kind(HUNG);
     if (TOKENS > KTRAIN_MAX_TOKENS)
         TOKENS = 0;
-    for (i = 0; i < KTRAIN_SLOTS; i++)      // a save from before these bytes had this use: nothing kept
+    for (i = 1; i < KBAG_COUNT; i++)
     {
-        if (BAGS[i] >= KBAG_COUNT)
-            BAGS[i] = KBAG_EMPTY;
+        if (STOCK[i - 1] > MAX_STOCK)
+            STOCK[i - 1] = MAX_STOCK;
     }
 
     ResetBgsAndClearDma3BusyFlags(0);
@@ -1324,8 +1377,8 @@ void KuroniaTraining_NewGame(void)
 {
     u32 i;
 
-    for (i = 0; i < KTRAIN_SLOTS; i++)
-        BAGS[i] = KBAG_EMPTY;
+    for (i = 1; i < KBAG_COUNT; i++)
+        STOCK[i - 1] = 0;
     HUNG = KBAG_EMPTY;
     HITS = 0;
     TOKENS = 0;

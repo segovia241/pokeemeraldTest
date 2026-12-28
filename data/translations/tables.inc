@@ -991,6 +991,7 @@ KTr_es_Start:
 	.4byte gKTrainText_ShortSpe, KTr_es_983
 	.4byte gKTrainText_ShortSpD, KTr_es_984
 	.4byte gKTrainText_ShortSpA, KTr_es_985
+	.4byte gKTrainText_Hits, KTr_es_986
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2919,11 +2920,11 @@ KTr_es_958: @ gKTrainText_ResetBag
 KTr_es_959: @ gKTrainText_SoothingBag
 	.string "Saco Relax$"
 KTr_es_960: @ gKTrainText_DescStat
-	.string "Esfuerzo:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} golpes$"
+	.string "{STR_VAR_1} +{STR_VAR_2}$"
 KTr_es_961: @ gKTrainText_DescReset
-	.string "Esfuerzo\na cero\n{STR_VAR_3} golpes$"
+	.string "Esfuerzo a cero$"
 KTr_es_962: @ gKTrainText_DescSoothing
-	.string "Más amistad\n{STR_VAR_3} golpes$"
+	.string "Más amistad$"
 KTr_es_963: @ gKTrainText_Found
 	.string "¡Hay un saco nuevo!$"
 KTr_es_964: @ gKTrainText_NoRoom
@@ -2943,7 +2944,7 @@ KTr_es_970: @ gKTrainText_TokenBag
 KTr_es_971: @ gKTrainText_Tokens
 	.string "Fichas$"
 KTr_es_972: @ gKTrainText_DescTokens
-	.string "Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes$"
+	.string "Fichas +{STR_VAR_2}$"
 KTr_es_973: @ gKTrainText_TokensUp
 	.string "¡Fichas +{STR_VAR_2}!$"
 KTr_es_974: @ gKTrainText_Share
@@ -2970,4 +2971,6 @@ KTr_es_984: @ gKTrainText_ShortSpD
 	.string "DfE$"
 KTr_es_985: @ gKTrainText_ShortSpA
 	.string "AtE$"
+KTr_es_986: @ gKTrainText_Hits
+	.string "{STR_VAR_3} golpes$"
 

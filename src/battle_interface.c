@@ -43,6 +43,7 @@
 
 #include "type_icons.h"
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_targets.h"
 #include "data/kuronia_healthbox.h"
 
 // Kuronia: the singles boxes are Tessera's plates (tools/kuronia/battle_ui.py, tessera_boxes). Where the HP line of
@@ -3824,8 +3825,9 @@ u32 KuroniaBandPalettes(void)
 
 void KuroniaBattleFrame(void)
 {
-    bool32 moves = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
-    u16 accent = moves && !gKuroniaStatusOpen && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
+    bool32 page = (gBattle_BG0_Y == KURONIA_MOVES_PAGE);
+    bool32 moves = page || gKuroniaTargetsOpen;         // the scene is darkened behind the target cards too
+    u16 accent = page && !gKuroniaStatusOpen && gKuroniaBandAccent != 0 ? gKuroniaBandAccent : KURONIA_EDGE_GREY;
     u32 i, palette;
 
     if (gKuroniaBandHidden)
@@ -3858,7 +3860,7 @@ void KuroniaBattleFrame(void)
         sKuroniaDimmed = TRUE;
     }
     if (sKuroniaDimmed && moves)
-        SetGpuReg(REG_OFFSET_BLDY, gKuroniaStatusOpen ? 9 : 7);     // darker behind the status menu
+        SetGpuReg(REG_OFFSET_BLDY, gKuroniaStatusOpen || gKuroniaTargetsOpen ? 9 : 7);     // darker behind the status menu and the target cards
     else if (!moves && sKuroniaDimmed)
     {
         SetGpuReg(REG_OFFSET_BLDCNT, 0);
@@ -4250,10 +4252,27 @@ static bool32 KuroniaTabIsThere(enum BattlerId battler)
         && IndexOfSpritePaletteTag(TAG_KURONIA_TYPE_TAB + battler) != 0xFF;
 }
 
+// The tabs go and their palettes are free for something else (the target cards' icons). They are made again by
+// KuroniaUpdateTypeTabs once the cards are gone.
+void KuroniaTypeTabs_Free(void)
+{
+    u32 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_KuroniaTypeTab)
+            DestroySprite(&gSprites[i]);
+    }
+    for (i = 0; i < MAX_BATTLERS_COUNT; i++)
+        FreeSpritePaletteByTag(TAG_KURONIA_TYPE_TAB + i);
+}
+
 static void KuroniaUpdateTypeTabs(void)
 {
     enum BattlerId battler;
 
+    if (gKuroniaTargetsOpen)
+        return;
     sKuroniaTabClock++;
     for (battler = 0; battler < gBattlersCount && battler < MAX_BATTLERS_COUNT; battler++)
     {

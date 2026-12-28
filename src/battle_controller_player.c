@@ -54,6 +54,8 @@
 #include "test/battle.h"
 
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_targets.h"
+#include "kuronia_gfx.h"
 
 static void HandleInputChooseAction(enum BattlerId battler);
 
@@ -495,17 +497,24 @@ static void WaitForBattleStatusMenu(enum BattlerId battler)
 }
 
 // Kuronia: the move plates cover the scene, and whoever is pointed at could not be seen behind them. While a target is chosen they stand
-// aside: the band's own page comes up, asking, and the plates come back with B.
-const u8 gKBattle_ChooseTarget[] = _("Choose a target.");
+// aside: the band's own page comes up, asking, and the plates come back with B. In their place stand Tessera's target
+// cards (src/kuronia_battle_targets.c): `valid` is who can be chosen, one bit a battler.
+const u8 gKBattle_ChooseTarget[] = _("Choose a target");
 
-static void KuroniaTargetsPage(bool32 on)
+static void KuroniaTargetsPage(enum BattlerId battler, bool32 on, u32 valid)
 {
     if (!on)
     {
+        if (gKuroniaTargetsOpen)
+        {
+            KuroniaTargets_Close();
+            KuroniaMoves_Redraw(battler);       // the cards used the names' tiles and the plates' colors
+        }
         gBattle_BG0_Y = DISPLAY_HEIGHT * 2;
     }
     else if (gBattle_BG0_Y != 0)
     {
+        static const struct KuroniaKeyColors sKeyColors = {12, 1, 6};       // the message palette's grey, white and shadow
         static EWRAM_DATA u8 sText[32] = {0};
         u32 i;
 
@@ -514,8 +523,45 @@ static void KuroniaTargetsPage(bool32 on)
         // all at once: a printer still at work here was carried into the turn's first message, and wrote over it
         for (i = 0; i < 200 && IsTextPrinterActiveOnWindow(B_WIN_MSG); i++)
             RunTextPrinters();
+        KuroniaKeyRight(B_WIN_MSG, 222, 12, &sKeyColors, gKKeyText_B, gKKeyText_Back);
+        CopyWindowToVram(B_WIN_MSG, COPYWIN_GFX);
+        KuroniaTargets_Open(battler, valid);
         gBattle_BG0_Y = 0;
     }
+    else
+    {
+        KuroniaTargets_Update();
+    }
+}
+
+// The target is chosen: the cards and the question go; the band stays for what comes next.
+static void KuroniaTargetsDone(void)
+{
+    KuroniaTargets_Close();
+    BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);
+}
+
+// Who a move with one target can be aimed at (as HandleInputChooseTarget's own walk decides it).
+static u32 KuroniaValidTargets(enum BattlerId battler, enum Move move, enum MoveTarget moveTarget)
+{
+    enum BattlerId i;
+    u32 valid = 0;
+
+    for (i = 0; i < gBattlersCount && i < MAX_BATTLERS_COUNT; i++)
+    {
+        if (!IsBattlerAlive(i))
+            continue;
+        if (moveTarget == TARGET_USER_OR_ALLY)
+        {
+            if (IsOnPlayerSide(i) == IsOnPlayerSide(battler))
+                valid |= 1u << i;
+        }
+        else if (i != battler && CanTargetBattler(battler, i, move) && !(moveTarget == TARGET_OPPONENT && IsOnPlayerSide(i)))
+        {
+            valid |= 1u << i;
+        }
+    }
+    return valid;
 }
 
 void HandleInputChooseTarget(enum BattlerId battler)
@@ -531,7 +577,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     enum Move move = GetMonData(GetBattlerMon(battler), MON_DATA_MOVE1 + gMoveSelectionCursor[battler]);
     enum MoveTarget moveTarget = GetBattlerMoveSelectionTargetType(battler, move);
 
-    KuroniaTargetsPage(TRUE);
+    KuroniaTargetsPage(battler, TRUE, KuroniaValidTargets(battler, move, moveTarget));
     DoBounceEffect(gMultiUsePlayerCursor, BOUNCE_HEALTHBOX, 15, 1);
     for (i = 0; i < gBattlersCount; i++)
     {
@@ -547,7 +593,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
-        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
+        KuroniaTargetsDone();
         gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -561,7 +607,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     else if (JOY_NEW(B_BUTTON) || gPlayerDpadHoldFrames > 59)
     {
         PlaySE(SE_SELECT);
-        KuroniaTargetsPage(FALSE);
+        KuroniaTargetsPage(battler, FALSE, 0);
         gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         if (gBattleStruct->gimmick.playerSelect == 1 && gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_Z_MOVE)
@@ -574,6 +620,18 @@ void HandleInputChooseTarget(enum BattlerId battler)
         DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
         DoBounceEffect(battler, BOUNCE_MON, 7, 1);
         EndBounceEffect(gMultiUsePlayerCursor, BOUNCE_HEALTHBOX);
+    }
+    else if (JOY_NEW(DPAD_ANY) && gKuroniaTargetsOpen)       // Kuronia: the cards are two by two, and the D-pad goes by them
+    {
+        enum BattlerId next = KuroniaTargets_Step(gMultiUsePlayerCursor, gMain.newKeys);
+
+        if (next != gMultiUsePlayerCursor)
+        {
+            PlaySE(SE_SELECT);
+            gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
+            gMultiUsePlayerCursor = next;
+            gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_ShowAsMoveTarget;
+        }
     }
     else if (JOY_NEW(DPAD_LEFT | DPAD_UP))
     {
@@ -700,7 +758,7 @@ static void HideAllTargets(void)
 
 void HandleInputShowEntireFieldTargets(enum BattlerId battler)
 {
-    KuroniaTargetsPage(TRUE);
+    KuroniaTargetsPage(battler, TRUE, 0);
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
     else
@@ -709,7 +767,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
-        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
+        KuroniaTargetsDone();
         HideAllTargets();
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -722,7 +780,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
     {
         PlaySE(SE_SELECT);
         HideAllTargets();
-        KuroniaTargetsPage(FALSE);
+        KuroniaTargetsPage(battler, FALSE, 0);
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
         DoBounceEffect(battler, BOUNCE_MON, 7, 1);
@@ -731,7 +789,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
 
 void HandleInputShowTargets(enum BattlerId battler)
 {
-    KuroniaTargetsPage(TRUE);
+    KuroniaTargetsPage(battler, TRUE, 0);
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
     else
@@ -740,7 +798,7 @@ void HandleInputShowTargets(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
-        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
+        KuroniaTargetsDone();
         HideAllTargets();
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -754,7 +812,7 @@ void HandleInputShowTargets(enum BattlerId battler)
     {
         PlaySE(SE_SELECT);
         HideAllTargets();
-        KuroniaTargetsPage(FALSE);
+        KuroniaTargetsPage(battler, FALSE, 0);
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
         DoBounceEffect(battler, BOUNCE_MON, 7, 1);
@@ -1049,6 +1107,16 @@ static void ReloadMoveNames(enum BattlerId battler)
             MoveSelectionDisplayMoveEffectiveness(CheckTargetTypeEffectiveness(battler), battler);
         MoveSelectionDisplayMoveType(battler);
     }
+}
+
+// Kuronia: the move menu as it was, after the target cards took its names' tiles and its plates' colors.
+void KuroniaMoves_Redraw(enum BattlerId battler)
+{
+    if (gBattleStruct->zmove.viable && gBattleStruct->zmove.viewing)
+        return;                         // a Z-Move's page is put back by whoever leaves it
+    MoveSelectionDisplayMoveNames(battler);
+    MoveSelectionCreateCursorAt(gMoveSelectionCursor[battler], 0);
+    TryMoveSelectionDisplayMoveDescription(battler);
 }
 
 static u32 UNUSED HandleMoveInputUnused(enum BattlerId battler)
@@ -1867,6 +1935,34 @@ static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
     for (i = 0; i < PLATE_COLUMNS * rows; i++)
         map[i] = hasMove ? KURONIA_PLATE_TILE + tiles[i] : 0;
     CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, 40 + (slot < 2 ? 1 : 8), PLATE_COLUMNS, rows, PLATE_PAL(slot));
+}
+
+// For the target cards (src/kuronia_battle_targets.c), which are these plates on the message page.
+void KuroniaPlate_LoadTiles(void)
+{
+    LoadBgTiles(0, gKuroniaMovePlate_Gfx, KURONIA_PLATE_TILES * 32, KURONIA_PLATE_TILE);
+}
+
+void KuroniaPlate_Put(u32 slot, u32 pageRow, bool32 there)
+{
+    u16 map[PLATE_COLUMNS * 7];
+    const u8 *tiles = KuroniaPlateMap(slot);
+    u32 i, rows = PLATE_ROWS(slot);
+
+    for (i = 0; i < PLATE_COLUMNS * rows; i++)
+        map[i] = there ? KURONIA_PLATE_TILE + tiles[i] : 0;
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, pageRow + (slot < 2 ? 1 : 8), PLATE_COLUMNS, rows, PLATE_PAL(slot));
+}
+
+// The pixels of the tile at a column and row of a plate's cell.
+const u8 *KuroniaPlate_Tile(u32 slot, u32 column, u32 row)
+{
+    return (const u8 *)gKuroniaMovePlate_Gfx + KuroniaPlateMap(slot)[row * PLATE_COLUMNS + column] * 32;
+}
+
+const u16 *KuroniaPlate_Colors(enum Type type, bool32 lit)
+{
+    return sKuroniaPlatePals[type < NUMBER_OF_MON_TYPES ? type : TYPE_NONE][lit ? 1 : 0];
 }
 
 // The symbol of the chosen move's type, at the left of the band
@@ -2766,6 +2862,31 @@ static u32 CheckTypeEffectiveness(enum BattlerId battlerAtk, enum BattlerId batt
     else if (modifier >= UQ_4_12(2.0))
         return EFFECTIVENESS_SUPER_EFFECTIVE; // Super effective
     return EFFECTIVENESS_NORMAL; // Normal effectiveness
+}
+
+// How well the move the player has the cursor on does against a battler, for the target cards: K_EFFECT_UNSAID for a
+// move that does no damage, or when it cannot be known.
+u32 KuroniaMoveEffectOn(enum BattlerId battlerAtk, enum BattlerId battlerDef)
+{
+    struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battlerAtk][4]);
+
+    if (IsBattleMoveStatus(moveInfo->moves[gMoveSelectionCursor[battlerAtk]]))
+        return K_EFFECT_UNSAID;
+    switch (CheckTypeEffectiveness(battlerAtk, battlerDef))
+    {
+    case EFFECTIVENESS_EXTREMELY_EFFECTIVE:
+    case EFFECTIVENESS_SUPER_EFFECTIVE:
+        return K_EFFECT_SUPER;
+    case EFFECTIVENESS_NORMAL:
+        return K_EFFECT_NORMAL;
+    case EFFECTIVENESS_NOT_VERY_EFFECTIVE:
+    case EFFECTIVENESS_MOSTLY_INEFFECTIVE:
+        return K_EFFECT_NOT_VERY;
+    case EFFECTIVENESS_NO_EFFECT:
+        return K_EFFECT_NONE;
+    default:
+        return K_EFFECT_UNSAID;
+    }
 }
 
 static u32 CheckTargetTypeEffectiveness(enum BattlerId battler)

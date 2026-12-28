@@ -543,5 +543,13 @@ extern u16 gKuroniaBandAccent;      // the color of the band's edge while a move
 void KuroniaBattleFrame(void);
 extern bool8 gKuroniaBandHidden;     // another screen is up over the battle: no band
 u32 KuroniaBandPalettes(void);
+// the move plates, for the target cards (src/kuronia_battle_targets.c)
+void KuroniaPlate_LoadTiles(void);
+void KuroniaPlate_Put(u32 slot, u32 pageRow, bool32 there);
+const u8 *KuroniaPlate_Tile(u32 slot, u32 column, u32 row);
+const u16 *KuroniaPlate_Colors(enum Type type, bool32 lit);
+void KuroniaMoves_Redraw(enum BattlerId battler);
+u32 KuroniaMoveEffectOn(enum BattlerId battlerAtk, enum BattlerId battlerDef);
+void KuroniaTypeTabs_Free(void);        // the type tabs of the HP boxes give their palettes up (src/battle_interface.c)
 
 #endif // GUARD_BATTLE_CONTROLLERS_H

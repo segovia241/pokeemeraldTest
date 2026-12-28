@@ -6,6 +6,7 @@
 #include "battle_arena.h"
 #include "battle_controllers.h"
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_targets.h"
 #include "battle_end_turn.h"
 #include "battle_hold_effects.h"
 #include "battle_interface.h"
@@ -513,6 +514,7 @@ void CB2_InitBattle(void)
 static void CB2_InitBattleInternal(void)
 {
     KuroniaStatus_BattleStart();
+    gKuroniaTargetsOpen = FALSE;
     s32 i;
 
     SetHBlankCallback(NULL);
@@ -2505,6 +2507,12 @@ static void SpriteCB_BlinkVisible(struct Sprite *sprite)
         sprite->invisible ^= 1;
         sprite->data[3] = 8;
     }
+}
+
+// Kuronia: a battler's sprite is being shown as a move's target (the target cards light that battler's card).
+bool32 IsSpriteShownAsMoveTarget(struct Sprite *sprite)
+{
+    return sprite->callback == SpriteCB_ShowAsMoveTarget || sprite->callback == SpriteCB_BlinkVisible;
 }
 
 void SpriteCB_HideAsMoveTarget(struct Sprite *sprite)

@@ -471,6 +471,16 @@ def gritos():
         k(q, 0); r = [(G.run(), suena())[1] for _ in range(40)]; es(any(r), True, 'grita al moverse ' + q); G.run(200); es(suena(), False, 'termina ' + q)
     G.foto().save('/tmp/ref/gritos.png')
 T['equipo gritos'] = (gritos,)
+def objetivo():
+    """a double battle: choosing a target puts up the cards (one lit, the user's own faint), B gives the moves back and A takes them away"""
+    k = lambda q, n=40: (G.run(3, K[q]), G.run(n)); r8 = G.e.emu_r8; y = simbolo('gBattle_BG0_Y'); ab = simbolo('gKuroniaTargetsOpen'); st = simbolo('sState'); pon('Route103', O3['Amy'][0] - 1, O3['Amy'][1] - 1); G.paso('R')
+    for i in range(6000):
+        G.run(1, K['A'] if i % 14 < 2 and not (not G.en_mapa() and G.e.emu_r16(y) == 160) else 0)
+        if not G.en_mapa() and G.e.emu_r16(y) == 160 and i % 14 == 13: break
+    else: raise Fallo('no llega a las órdenes')
+    G.run(30); k('A'); es(G.e.emu_r16(y), 320, 'movimientos'); k('A'); es((r8(ab), G.e.emu_r16(y)), (1, 0), 'salen las cartas'); e = sorted(r8(st + i) for i in range(4)); es(e, [1, 2, 2, 3], 'una encendida, la propia apagada')
+    G.foto().convert('RGB').save('/tmp/ref/objetivo.png'); k('B'); es((r8(ab), G.e.emu_r16(y)), (0, 320), 'B vuelve a los movimientos'); k('A'); es(r8(ab), 1, 'otra vez'); k('A', 10); es(r8(ab), 0, 'A las quita')
+T['dobles objetivo'] = (objetivo,)
 def correr(m, x, y):
     """B runs without the Running Shoes (flag 0x8C0 off): half the frames for each cell"""
     r = []

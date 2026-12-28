@@ -1171,7 +1171,17 @@ Gratis
 ¿Lo compras?
 
 [gKBattle_ChooseTarget]
-Elige el objetivo.
+Elige un objetivo
+[gKBattle_EffSuper]
+Muy eficaz
+[gKBattle_EffNormal]
+Eficaz
+[gKBattle_EffNotVery]
+Poco eficaz
+[gKBattle_EffNone]
+No afecta
+[gKBattle_Lv]
+Lv
 # === textos.py: primeros pueblos ===
 [LittlerootTown_Text_OurNewHomeLetsGoInside]
 MAMÁ: ¡{PLAYER}, cariño, ya llegamos!\p

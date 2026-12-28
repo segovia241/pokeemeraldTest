@@ -16,8 +16,9 @@ GOOD, LOST, AWAY = (120, 220, 140), (255, 120, 104), (240, 190, 96)      # caugh
 # Noom (28 Dec 2026): "deja listo manera rapida de cambiar los fondos rojos usados porque eso era solo para la dex". These screens take
 # their ground (its color and its grid's) from here: FONDO names it, and one word changes it in every panel. The ROM will do the same:
 # one pair of colors in the screens' shared palette.
-FONDOS = {'rojo': (P['back'], P['grid']), 'azul': ((22, 52, 108), (16, 40, 88)), 'verde': ((18, 84, 76), (12, 66, 60)), 'gris': ((46, 50, 64), (36, 40, 52)), 'morado': ((66, 42, 108), (52, 32, 88))}
-FONDO = 'azul'
+FONDOS = {'rojo': (P['back'], P['grid']), 'azul': ((22, 52, 108), (16, 40, 88)), 'verde': ((18, 84, 76), (12, 66, 60)), 'gris': ((46, 50, 64), (36, 40, 52)), 'morado': ((66, 42, 108), (52, 32, 88)),
+          'celeste': ((84, 128, 164), (70, 112, 146))}       # Noom, 28 Dec 2026: "usamos 5" of desafio_celestes_boceto.png
+FONDO = 'celeste'
 def fondo(name): P['back'], P['grid'] = FONDOS[name]
 
 def lines(im, x, y, words, col=W, f='small', limit=None, pitch=11):

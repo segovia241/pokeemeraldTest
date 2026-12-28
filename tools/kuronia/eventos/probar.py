@@ -629,6 +629,15 @@ def nivelar():
     else: raise Fallo(f'no vuelve a la pausa: niveles {lv()}')
     es(lv(), [max(n, 48) for n in a], 'niveles')
 T['pausa nivelar'] = (nivelar,)
+def idioma(tecla, quiere):
+    """the screen that asks for the language (kuronia_lang.c), opened as the copyright screen does with SELECT held over a game in Spanish:
+    the cursor starts on the game's language, a key moves it (or none), A keeps the choice and the intro follows"""
+    pon('LittlerootTown', 10, 10); G.idioma(2); M = G.S['gMain']; w = lambda at, v: [G.e.emu_w8(at + i, v >> 8 * i & 255) for i in range(4)]; G.run(4, K['SEL'])
+    w(M, 0); w(M + 4, simbolo('CB2_KuroniaLanguageGate') | 1); G.e.emu_w8(M + 0x438, 0); G.run(6, K['SEL']); G.run(60); es(G.en_mapa(), False, 'se abre la pantalla')
+    for k in tecla: G.run(3, K[k]); G.run(12)
+    es(G.e.emu_r8(G.S['gKuroniaLanguage']), 2, 'no cambia hasta pulsar A'); G.run(3, K['A']); G.run(60); es(G.e.emu_r8(G.S['gKuroniaLanguage']), quiere, 'idioma elegido')
+    es(G.e.emu_r32(M + 4) & ~1, simbolo('MainCB2_Intro') & ~1, 'sigue la intro')
+for n, tecla, quiere in (('sin mover', '', 2), ('izquierda', 'L', 1), ('derecha', 'R', 1), ('arriba', 'U', 1), ('abajo', 'D', 1), ('ida y vuelta', 'LR', 2), ('dos a la izquierda', 'LL', 2)): T['idioma ' + n] = (idioma, tecla, quiere)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

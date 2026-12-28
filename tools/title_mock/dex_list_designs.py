@@ -7,7 +7,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_kit import *
 from PIL import ImageChops
-MONS = [('treecko', 'Treecko', 2, 'grass'), ('grovyle', 'Grovyle', 1, 'grass'), ('sceptile', None, 0, 'grass'), ('torchic', 'Torchic', 1, 'fire'), ('combusken', 'Combusken', 2, 'fire'), ('blaziken', 'Blaziken', 1, 'fire'),
+MONS = [('treecko', 'Treecko', 2, 'grass'), ('grovyle', 'Grovyle', 1, 'grass'), ('sceptile', None, 0, 'grass'), ('torchic', 'Torchic', 1, 'fire'), ('combusken', 'Combusken', 2, 'fire fighting'), ('blaziken', 'Blaziken', 1, 'fire'),
         ('mudkip', 'Mudkip', 2, 'water'), ('marshtomp', 'Marshtomp', 1, 'water'), ('swampert', None, 0, 'water'), ('poochyena', 'Poochyena', 2, 'dark'), ('mightyena', 'Mightyena', 1, 'dark'), ('zigzagoon', 'Zigzagoon', 2, 'normal'),
         ('linoone', None, 0, 'normal'), ('wurmple', 'Wurmple', 2, 'bug'), ('silcoon', 'Silcoon', 1, 'bug'), ('beautifly', None, 0, 'bug'), ('cascoon', None, 0, 'bug'), ('dustox', None, 0, 'bug'), ('lotad', 'Lotad', 2, 'water'), ('lombre', None, 0, 'water')]
 K = 6                                                       # the chosen one: Mudkip
@@ -77,7 +77,7 @@ def d_():
 # --- The one Noom chose, polished: the wheel, in our palette (the menus' dark blue, sky-blue frames), with no Poké Ball behind the picture
 # --- the left side of the wheel, five ways. Each draws the chosen one's picture, number, name and type between x = 0 and about 90
 def _data(im, k, x, y, ink=W, soft=SOFT):
-    n, name, st, ty = MONS[k]; t(im, x, y, 'N.º %04d' % (252 + k), soft); t(im, x, y + 12, name if st else 'Sin datos', ink if st else soft, 'narrow'); st and im.alpha_composite(c.chip(ty), (x, y + 29))
+    n, name, st, ty = MONS[k]; t(im, x, y, 'N.º %04d' % (252 + k), soft); t(im, x, y + 12, name if st else 'Sin datos', ink if st else soft, 'narrow'); [im.alpha_composite(c.chip(a_), (x + i_ * 34, y + 29)) for i_, a_ in enumerate(ty.split())] if st else None
 def _pic(im, k, x, y, edge=None):
     n, name, st, ty = MONS[k]
     if st: g = front(n); im.alpha_composite(dg.outlined(g, edge) if edge else g, (x - (1 if edge else 0), y - (1 if edge else 0)))
@@ -92,11 +92,16 @@ def left_number(im, k):
     F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 46); d = ImageDraw.Draw(im); d.text((-2, 24), '%03d' % (252 + k), font=F, fill=(26, 38, 68)); _pic(im, k, 14, 24); n, name, st, ty = MONS[k]
     t(im, 8, 96, name if st else 'Sin datos', W if st else SOFT, 'narrow'); d = ImageDraw.Draw(im); d.line((8, 113, 84, 113), fill=SKY); st and im.alpha_composite(c.chip(ty), (8, 118))
 def left_type(im, k):
-    """the left side takes the color of the chosen one's type, cut on a slant toward the list; the picture edged in white"""
-    n, name, st, ty = MONS[k]; col = c.COL[ty] if st else (60, 68, 92); f = Image.new('RGBA', (240, 160), mix((8, 12, 24), col, .62) + (255,)); fd = ImageDraw.Draw(f)
-    for i_ in range(-160, 240, 14): fd.polygon([(i_ + 44, 0), (i_ + 50, 0), (i_ + 15, 160), (i_ + 9, 160)], fill=mix((8, 12, 24), col, .72))
-    k_ = Image.new('L', (240, 160), 0); ImageDraw.Draw(k_).polygon([(0, 14), (98, 14), (70, 144), (0, 144)], fill=255); im.paste(f, (0, 0), k_)
-    d = ImageDraw.Draw(im); d.line((98, 14, 70, 144), fill=(232, 255, 255), width=2); _pic(im, k, 8, 22, mix(col, W, .8) if st else None); d = ImageDraw.Draw(im); d.polygon([(0, 94), (79, 94), (70, 143), (0, 143)], fill=(8, 12, 24)); _data(im, k, 6, 96)
+    """the left side takes the color of the chosen one's (first) type. Its edge is an arc that runs beside the list's frames, so picture and wheel read as one piece;
+    the data on a darker shade of the same color; the picture edged in a light shade, with a shadow under it"""
+    n, name, st, ty = MONS[k]; col = c.COL[ty.split()[0]] if st else (70, 78, 100); dark = (8, 12, 24); f = Image.new('RGBA', (240, 160), 0); fd = ImageDraw.Draw(f)
+    for y in range(14, 144): fd.line((0, y, 120, y), fill=mix(dark, col, .70 - .22 * (y - 14) / 130) + (255,))             # lighter above, deeper below
+    for i_ in range(-160, 240, 16): fd.polygon([(i_ + 46, 14), (i_ + 53, 14), (i_ + 18, 144), (i_ + 11, 144)], fill=mix(dark, col, .78) + (70,))
+    edge = lambda y: 86 + .00555 * (y - 79) ** 2; P = [(0, 14)] + [(edge(y), y) for y in range(14, 145)] + [(0, 144)]; k_ = Image.new('L', (240, 160), 0); ImageDraw.Draw(k_).polygon(P, fill=255)
+    g = Image.new('RGBA', (240, 160), 0); g.paste(f, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line(P[1:-1], fill=mix(col, W, .65), width=2)
+    d.ellipse((16, 78, 72, 90), fill=mix(dark, col, .30)); _pic(im, k, 12, 22, mix(col, W, .85) if st else None)
+    q = Image.new('RGBA', (240, 160), 0); ImageDraw.Draw(q).rectangle((0, 96, 120, 143), fill=mix(dark, col, .22) + (235,)); g = Image.new('RGBA', (240, 160), 0); g.paste(q, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line((0, 96, edge(96) - 2, 96), fill=mix(col, W, .45))
+    _data(im, k, 7, 98, W, mix(col, W, .7))
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
@@ -115,6 +120,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0):
     for j in range(nr): frame(im, x0 + off[j], y0 + j * pitch, first + j, SKY)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
-    sheet('pokedex_lista_rueda', [('1. Peana y placa inclinada', wheel(6, left=1)), ('2. El número enorme detrás', wheel(6, left=2)), ('3. El color del tipo', wheel(6, left=3)), ('4. Marco grande como los de la lista', wheel(6, left=4)), ('3. Con otro tipo', wheel(10, left=3)), ('1. Uno sin ver', wheel(8, left=1))]); FIT = 0
+    sheet('pokedex_lista_rueda', [('La 3 mejorada: Agua', wheel(6, left=3)), ('Siniestro', wheel(10, left=3)), ('Dos tipos: Fuego y Lucha', wheel(4, left=3)), ('Uno sin ver', wheel(8, left=3))]); FIT = 0
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

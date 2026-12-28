@@ -70,6 +70,15 @@ def senda(M,puede,minimo=6):
         if z.sum()<minimo and not(z[0].any() or z[-1].any() or z[:,0].any() or z[:,-1].any()): M[z]=0
     return M
 PLANAS=set(); COPAS={}                                               # pieces that lie flat on the ground; umbrellas, and which of their cells has the pole
+def escalon(cx):
+    """a column of the rock stairs (28 Dec 2026): the sheet's drawing with the four tones of the cliff beside it, so that every step comes out the same in the
+    game; its lines are whole, and nothing of its cast shadow falls on the grass, where it turned blue"""
+    a=np.array(T(cx,71,1,3)); g=RGBA[71*16:74*16,cx*16:cx*16+16].astype(int); v=g[...,:3].sum(-1); CLA,MED,_,OSC=PIEDRAS['C2'][:4]
+    pel=np.zeros((48,16),bool); pel[9:47,{60:slice(11,16),61:slice(0,16),62:slice(0,5)}[cx]]=1; raya=np.zeros((48,16),bool); raya[[9,14,19,25,30,35,40,44,45,46]]=1; canto=np.zeros((48,16),bool); canto[[13,18,24,29,34,39,43]]=1
+    ne=(v<=215)&(g[...,3]>200); a[ne,:3]=(104,76,72)                      # the darkest of the sides
+    a[pel&(v>=430),:3]=CLA; a[pel&canto&(v>=330),:3]=MED; a[pel&raya,:3]=OSC; a[pel&raya,3]=255
+    if cx!=61: a[9,:][pel[9]&(v[9]>300),:3]=MED
+    a[44:46][pel[44:46],:3]=(146,106,86); a[8:][(~pel[8:])&(g[8:,:,3]<200)]=0; a[47]=0; return Image.fromarray(a)
 class Mundo(Mapa):
     def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=(),playa=None,fondo=None,puentes=(),llano=None):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
@@ -92,7 +101,7 @@ class Mundo(Mapa):
         TI=s.TI=np.array([[tip.get((x,y),'agua') for x in range(W)] for y in range(H)],dtype='<U6'); seco=nd.binary_erosion(PL|s.tierra,np.ones((3,3)),border_value=1); TI[PL&(TI=='agua')&seco]='suelo'; TI[PL&(TI=='agua')]='orilla'; s.libre=TI=='suelo'; s.ARENA=PL&s.libre; esc=s.esc=set(); OCU=s.OCU=set(); PARED=s.PARED=set()
         for x,y,w in s.escaleras:                                        # steps: x,y the top left corner, w cells wide, three rows
             for i in range(w):
-                s.p(T(60 if i==0 else 62 if i==w-1 else 61,71,1,3),x+i,y); esc.update((x+i,y+j) for j in range(3))
+                s.p(escalon(60 if i==0 else 62 if i==w-1 else 61),x+i,y); esc.update((x+i,y+j) for j in range(3))
         s.PU=set()
         for x,y0,y1 in s.puentes:                                        # wooden bridge, three wide, rows y0 to y1
             for y in range(y0,y1+1): s.p(T(114,126 if y==y0 else 128 if y==y1 else 127,3,1),x,y); s.PU.update((x+i,y) for i in range(3))

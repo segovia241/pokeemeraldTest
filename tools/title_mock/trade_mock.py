@@ -52,23 +52,40 @@ def halo(im, x, y, r):
     for q, al in ((r, 70), (r * 3 // 4, 120), (r // 2, 210)): d.ellipse((x - q, y - q, x + q, y + q), fill=(230, 244, 255, al))
     im.alpha_composite(o)
 
-GIVE, GET = 'ralts', 'seedot'
+def lit(g, colour=0.0):
+    """the sprite itself as a shape of light with an outline of light; `colour` of its own colors showing through, in stripes"""
+    a = np.asarray(g).copy(); m = a[..., 3] > 0; o = np.zeros_like(a); pad_ = np.pad(m, 1)
+    edge = (pad_[:-2, 1:-1] | pad_[2:, 1:-1] | pad_[1:-1, :-2] | pad_[1:-1, 2:]) & ~m; o[edge] = (120, 236, 255, 255); o[m] = (255, 255, 255, 255)
+    if colour:
+        rows = (np.arange(a.shape[0]) % 4 < 4 * colour)[:, None] & m; o[rows] = a[rows]
+    return Image.fromarray(o, 'RGBA')
+def waves(im, g, cx, cy, scales=(1.3, 1.6)):
+    """rings that leave the sprite's own shape: its outline, larger and fainter"""
+    for k, sc in enumerate(scales):
+        w = int(64 * sc); a = np.asarray(lit(g).resize((w, w), 0)).copy(); a[(a[..., :3] == 255).all(-1)] = 0; a[..., 3] = (a[..., 3] > 0) * (150 - 60 * k)
+        im.alpha_composite(Image.fromarray(a, 'RGBA'), (cx - w // 2, cy - w // 2))
+def open_ball(im, x, y, r=14):
+    """the ball open: its halves apart, light between them"""
+    d = ImageDraw.Draw(im); d.pieslice((x - r, y - r - 7, x + r, y + r - 7), 180, 360, fill=(232, 56, 48), outline=(24, 24, 32)); d.pieslice((x - r, y - r + 5, x + r, y + r + 5), 0, 180, fill=(244, 244, 248), outline=(24, 24, 32))
+    d.ellipse((x - r + 2, y - 5, x + r - 2, y + 4), fill=(255, 255, 255)); d.ellipse((x - r - 3, y - 7, x + r + 3, y + 6), outline=(150, 240, 255))
+
+GIVE, GET = 'ralts', 'seedot'; SY = CY - 8          # the sprite's middle, as shape() has it
 def p1(): im = stage(.5, 0, 0, 1, 0); aurora(im, .7); shape(im, front(GIVE), 1); return band(im, ['Ralts se enviará a Kobe.', '¡Adiós, Ralts!'])
-def p2(): im = stage(.85, .6, 30, 3); aurora(im); shape(im, white(front(GIVE)), .5, 22); stars(im, 7, 2); return im
-def p3(): im = stage(.85, .6, 30, 4); aurora(im); ball(im, CX, 44); cluster(im, CX, 44, 9, 5); return im
-def p4(): im = space(); falling(im, 34, 1); ball(im, CX, 78); cluster(im, CX, 78, 12, 7); return im
-def p5(): im = space(); falling(im, 40, 2); rays(im, CX, 80, 12, 4, al=150); beads(im, CX, 80, 96, 60, 12); ball(im, CX - 34, 62, 11); ball(im, CX + 34, 98, 11, top=(232, 56, 48)); cluster(im, CX, 80, 8, 9, 18); return im
-def p6(): im = space(); falling(im, 34, 3); ball(im, CX, 104); cluster(im, CX, 104, 12, 11); return im
-def p7(): im = stage(.85, .6, 30, 6); aurora(im); ball(im, CX, CY + 6); cluster(im, CX, CY + 2, 12, 13, 34); return im
+def p2(): im = stage(.85, .6, 30, 3); aurora(im); waves(im, front(GIVE), CX, SY); shape(im, lit(front(GIVE)), 1); stars(im, 5, 2); return im
+def p3(): im = stage(.85, .6, 30, 3); aurora(im); open_ball(im, CX, 40); shape_at(im, lit(front(GIVE)), .7, 62); shape_at(im, lit(front(GIVE)), .35, 48); return im
+def p4(): im = stage(.85, .6, 30, 4); aurora(im); ball(im, CX, 26); cluster(im, CX, 30, 9, 5); return im
+def p5(): im = space(); falling(im, 34, 1); ball(im, CX, 78); cluster(im, CX, 78, 12, 7); return im
+def p6(): im = space(); falling(im, 40, 2); rays(im, CX, 80, 12, 4, al=150); beads(im, CX, 80, 96, 60, 12); ball(im, CX - 34, 62, 11); ball(im, CX + 34, 98, 11); cluster(im, CX, 80, 8, 9, 18); return im
+def p7(): im = stage(.85, .6, 30, 6); aurora(im); ball(im, CX, 44); cluster(im, CX, 44, 12, 13, 30); return im
 def p8():
-    im = stage(.6, .3, 0, 7); im.alpha_composite(Image.new('RGBA', im.size, (0, 6, 30, 150))); rays(im, CX, CY - 8, 12, 8); beads(im, CX, CY - 8, 100, 62, 12)
-    halo(im, CX, CY - 8, 46); shape(im, half_white(front(GET), .35), 1); return im
-def p9(): im = stage(.85, .6, 26, 9); aurora(im); shape(im, front(GET), 1); stars(im, 8, 6); return band(im, ['Kobe envía a Dots.'])
-def p10(): im = stage(.72, .4, 14, 5); aurora(im, .8); shape(im, front(GET), 1); return band(im, ['¡Cuida bien de Dots!'])
+    im = stage(.7, .4, 10, 7); aurora(im, .6); rays(im, CX, 40, 12, 8, length=120, al=120); beads(im, CX, 56, 96, 46, 12); open_ball(im, CX, 40)
+    shape_at(im, lit(front(GET)), .35, 50); shape_at(im, lit(front(GET)), .7, 66); return im
+def p9(): im = stage(.85, .6, 26, 9); aurora(im); waves(im, front(GET), CX, SY, (1.3,)); shape(im, lit(front(GET), .5), 1); stars(im, 8, 6); return im
+def p10(): im = stage(.72, .4, 14, 5); aurora(im, .8); shape(im, front(GET), 1); return band(im, ['Kobe envía a Dots.', '¡Cuida bien de Dots!'])
 
 if __name__ == '__main__':
-    sheet('intercambio_roza', [('1. Despedida, en la sala de evolución', p1()), ('2. Se vuelve luz y se recoge', p2()),
-                               ('3. La Poké Ball sube entre estrellas', p3()), ('4. El viaje: azul arriba, negro abajo', p4()),
-                               ('5. Se cruzan las dos Poké Balls', p5()), ('6. La que llega, bajando', p6()),
-                               ('7. Cae sobre la base, remolino de estrellas', p7()), ('8. Halo, rayos dorados y aro de luces', p8()),
-                               ('9. El recibido, con estrellas', p9()), ('10. Mensaje final, sala en calma', p10())])
+    sheet('intercambio_roza', [('1. Despedida, en la sala de evolución', p1()), ('2. El sprite se hace silueta de luz', p2()),
+                               ('3. La silueta encoge y entra en la Ball', p3()), ('4. La Poké Ball sube entre estrellas', p4()),
+                               ('5. El viaje: azul arriba, negro abajo', p5()), ('6. Se cruzan las dos Poké Balls', p6()),
+                               ('7. La que llega, bajando a la sala', p7()), ('8. Se abre: la silueta SALE creciendo', p8()),
+                               ('9. Recupera el color a rayas', p9()), ('10. Mensajes, sala en calma', p10())])

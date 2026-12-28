@@ -56,6 +56,15 @@ def tienda_mas():
     abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
+def intercambio():
+    """a trade with a character of the game whose Pokemon evolves on arriving (probar.py's own scene): what changes on the screen, in order"""
+    import probar as P, numpy as np
+    P.G = G; L = []; ult = [None]
+    def cada(i):
+        if i % 6: return
+        im = G.foto(); a = np.asarray(im.convert('RGB')).astype(int)
+        if ult[0] is None or np.abs(a - ult[0]).mean() > 9: L.append(('%d s' % (i // 60), im)); ult[0] = a
+    P.intercambio(True, cada); L = L[::max(1, len(L) // 24)][:24]; hoja('intercambio', L, 4)
 if __name__ == '__main__':
     G = Juego()
     for n in sys.argv[1:] or ('tienda', 'inicial', 'reloj'): globals()[n]()

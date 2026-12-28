@@ -629,6 +629,28 @@ def nivelar():
     else: raise Fallo(f'no vuelve a la pausa: niveles {lv()}')
     es(lv(), [max(n, 48) for n in a], 'niveles')
 T['pausa nivelar'] = (nivelar,)
+def especie(a, pon_=None):
+    """the species of the Pokemon at this address, read out of its coded data (or written into it, with the sum made right again)"""
+    r = G.e.emu_r32; k = r(a) ^ r(a + 4); d = [r(a + 32 + 4 * i) ^ k for i in range(12)]
+    i = [0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3, 1, 1, 2, 3, 2, 3][r(a) % 24] * 3        # where the block with the species is
+    if pon_ is None: return d[i] & 0x7FF
+    d[i] = d[i] & ~0x7FF | pon_; c = sum((w & 0xFFFF) + (w >> 16) for w in d) & 0xFFFF; G.e.emu_w16(a + 28, c)
+    for b in range(4): G.e.emu_w8(a + 32 + 4 * i + b, (d[i] ^ k) >> 8 * b & 255)
+def intercambio(evoluciona, cada=None):
+    """a trade with a character of the game, whole, as its script starts it: the Pokemon received (Seedot, DOTS) takes the place of the one
+    given. With `evoluciona` the one received is a Kadabra, which evolves in the evolution's room and comes back to the map as Alakazam"""
+    SEEDOT, KADABRA, ALAKAZAM = 273, 64, 65; pon('LittlerootTown', 10, 10); G.idioma(2); S = {n: simbolo(n) for n in ('gSpecialVar_0x8004', 'gSpecialVar_0x8005', 'CreateInGameTradePokemon', 'CB2_InitInGameTrade')}
+    w32 = lambda a, v: [G.e.emu_w8(a + i, v >> 8 * i & 255) for i in range(4)]; yo, otro = G.S['gParties'], G.S['gParties'] + 600; dado = especie(yo); m = G.S['gMain']
+    G.e.emu_w16(S['gSpecialVar_0x8004'], 0); G.e.emu_w16(S['gSpecialVar_0x8005'], 0); cb = G.e.emu_r32(m + 4); w32(m + 4, S['CreateInGameTradePokemon'] | 1); G.run(1); w32(m + 4, cb); es(especie(otro), SEEDOT, 'el que ofrece')
+    if evoluciona: especie(otro, KADABRA); es(especie(otro), KADABRA, 'cambiado a Kadabra')
+    G.e.emu_w8(m + 0x438, 0); w32(m + 4, S['CB2_InitInGameTrade'] | 1); G.run(30); es(G.en_mapa(), False, 'empieza la escena')
+    for i in range(9000):
+        G.run(1, K['A'] if i % 40 < 3 else 0); cada and cada(i)
+        if i > 200 and G.libre(): break
+    else: raise Fallo('la escena no termina')
+    es(especie(yo), ALAKAZAM if evoluciona else SEEDOT, 'el recibido, en el sitio del dado'); es(especie(yo) != dado, True, 'ya no esta el dado'); es(bytes(G.e.emu_r8(yo + 8 + i) for i in range(4)), bytes((0xBE, 0xC9, 0xCE, 0xCD)), 'su mote, DOTS')
+T['intercambio con personaje'] = (intercambio, False)
+T['intercambio y evolucion'] = (intercambio, True)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

@@ -40,6 +40,9 @@
 #include "text_window.h"
 #include "trainer_card.h"
 #include "trade.h"
+#include "kuronia_evolution.h"
+#include "kuronia_lang.h"
+#include "battle_message.h"
 #include "union_room.h"
 #include "util.h"
 #include "window.h"
@@ -2690,6 +2693,34 @@ static void SpriteCB_GbaScreen(struct Sprite *sprite)
     }
 }
 
+// Kuronia: the evolution after a trade happens in the evolution's own room, which has the battle's layers and windows instead of the
+// trade's. From then on the trade's last steps (waiting for the other side, saving) write their texts in the room's band.
+static EWRAM_DATA bool8 sInEvolutionRoom = FALSE;
+
+static void FreeTradeSceneBgs(void)
+{
+    FreeAllWindowBuffers();
+    if (sInEvolutionRoom)
+        return;         // the trade's own were let go of then, and the battle's are the windows'
+    Free(GetBgTilemapBuffer(3));
+    Free(GetBgTilemapBuffer(1));
+    Free(GetBgTilemapBuffer(0));
+}
+
+void TradeAnim_LeaveForEvolutionRoom(void)
+{
+    if (!sInEvolutionRoom)
+    {
+        FreeTradeSceneBgs();
+        sInEvolutionRoom = TRUE;
+    }
+}
+
+bool32 TradeAnim_InEvolutionRoom(void)
+{
+    return sInEvolutionRoom;
+}
+
 static void SetTradeBGAffine(void)
 {
     struct BgAffineDstData affine;
@@ -2803,6 +2834,7 @@ void CB2_LinkTrade(void)
             CloseLink();
         }
         sTradeAnim = AllocZeroed(sizeof(*sTradeAnim));
+        sInEvolutionRoom = FALSE;
         AllocateMonSpritesGfx();
         ResetTasks();
         ResetSpriteData();
@@ -2985,6 +3017,7 @@ static void CB2_InitInGameTrade(void)
         gLinkPlayers[0].language = GAME_LANGUAGE;
         gLinkPlayers[1].language = GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_LANGUAGE);
         sTradeAnim = AllocZeroed(sizeof(*sTradeAnim));
+        sInEvolutionRoom = FALSE;
         AllocateMonSpritesGfx();
         ResetTasks();
         ResetSpriteData();
@@ -3144,6 +3177,8 @@ static void HandleLinkDataSend(void)
 
 static void CB2_InGameTrade(void)
 {
+    if (sInEvolutionRoom)
+        KuroniaEvo_Update();
     DoTradeAnim();
     RunTasks();
     RunTextPrinters();
@@ -3464,7 +3499,7 @@ static bool8 DoTradeAnim_Cable(void)
         }
         break;
     case STATE_SEND_MSG:
-        StringExpandPlaceholders(gStringVar4, gText_XWillBeSentToY);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_XWillBeSentToY));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
 
         if (sTradeAnim->monSpecies[TRADE_PLAYER] != SPECIES_EGG)
@@ -3478,7 +3513,7 @@ static bool8 DoTradeAnim_Cable(void)
         {
             sTradeAnim->releasePokeballSpriteId = CreateTradePokeballSprite(sTradeAnim->monSpriteIds[TRADE_PLAYER], gSprites[sTradeAnim->monSpriteIds[TRADE_PLAYER]].oam.paletteNum, 120, 32, 2, 1, 0x14, 0xfffff);
             sTradeAnim->state++;
-            StringExpandPlaceholders(gStringVar4, gText_ByeByeVar1);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_ByeByeVar1));
             DrawTextOnTradeWindow(0, gStringVar4, 0);
         }
         break;
@@ -3827,7 +3862,7 @@ static bool8 DoTradeAnim_Cable(void)
                                       DISPCNT_BG0_ON |
                                       DISPCNT_BG2_ON |
                                       DISPCNT_OBJ_ON);
-        StringExpandPlaceholders(gStringVar4, gText_XSentOverY);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_XSentOverY));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
         sTradeAnim->state = STATE_DELAY_FOR_MON_ANIM;
         sTradeAnim->timer = 0;
@@ -3850,7 +3885,7 @@ static bool8 DoTradeAnim_Cable(void)
         if (sTradeAnim->timer == 250)
         {
             sTradeAnim->state++;
-            StringExpandPlaceholders(gStringVar4, gText_TakeGoodCareOfX);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_TakeGoodCareOfX));
             DrawTextOnTradeWindow(0, gStringVar4, 0);
             sTradeAnim->timer = 0;
         }
@@ -3890,10 +3925,7 @@ static bool8 DoTradeAnim_Cable(void)
             PlayNewMapMusic(sTradeAnim->cachedMapMusic);
             if (sTradeAnim)
             {
-                FreeAllWindowBuffers();
-                Free(GetBgTilemapBuffer(3));
-                Free(GetBgTilemapBuffer(1));
-                Free(GetBgTilemapBuffer(0));
+                FreeTradeSceneBgs();
                 FreeMonSpritesGfx();
                 FREE_AND_SET_NULL(sTradeAnim);
             }
@@ -3938,7 +3970,7 @@ static bool8 DoTradeAnim_Wireless(void)
         }
         break;
     case STATE_SEND_MSG:
-        StringExpandPlaceholders(gStringVar4, gText_XWillBeSentToY);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_XWillBeSentToY));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
 
         if (sTradeAnim->monSpecies[TRADE_PLAYER] != SPECIES_EGG)
@@ -3952,7 +3984,7 @@ static bool8 DoTradeAnim_Wireless(void)
         {
             sTradeAnim->releasePokeballSpriteId = CreateTradePokeballSprite(sTradeAnim->monSpriteIds[TRADE_PLAYER], gSprites[sTradeAnim->monSpriteIds[TRADE_PLAYER]].oam.paletteNum, 120, 32, 2, 1, 0x14, 0xfffff);
             sTradeAnim->state++;
-            StringExpandPlaceholders(gStringVar4, gText_ByeByeVar1);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_ByeByeVar1));
             DrawTextOnTradeWindow(0, gStringVar4, 0);
         }
         break;
@@ -4327,7 +4359,7 @@ static bool8 DoTradeAnim_Wireless(void)
                                       DISPCNT_BG0_ON |
                                       DISPCNT_BG2_ON |
                                       DISPCNT_OBJ_ON);
-        StringExpandPlaceholders(gStringVar4, gText_XSentOverY);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_XSentOverY));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
         sTradeAnim->state = STATE_DELAY_FOR_MON_ANIM;
         sTradeAnim->timer = 0;
@@ -4350,7 +4382,7 @@ static bool8 DoTradeAnim_Wireless(void)
         if (sTradeAnim->timer == 250)
         {
             sTradeAnim->state++;
-            StringExpandPlaceholders(gStringVar4, gText_TakeGoodCareOfX);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_TakeGoodCareOfX));
             DrawTextOnTradeWindow(0, gStringVar4, 0);
             sTradeAnim->timer = 0;
         }
@@ -4395,10 +4427,7 @@ static bool8 DoTradeAnim_Wireless(void)
             PlayNewMapMusic(sTradeAnim->cachedMapMusic);
             if (sTradeAnim)
             {
-                FreeAllWindowBuffers();
-                Free(GetBgTilemapBuffer(3));
-                Free(GetBgTilemapBuffer(1));
-                Free(GetBgTilemapBuffer(0));
+                FreeTradeSceneBgs();
                 FreeMonSpritesGfx();
                 FREE_AND_SET_NULL(sTradeAnim);
             }
@@ -4692,11 +4721,13 @@ static void CB2_WaitTradeComplete(void)
 
 static void CB2_SaveAndEndTrade(void)
 {
+    if (sInEvolutionRoom)
+        KuroniaEvo_Update();
     switch (gMain.state)
     {
     case 0:
         gMain.state++;
-        StringExpandPlaceholders(gStringVar4, gText_CommunicationStandby5);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_CommunicationStandby5));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
         break;
     case 1:
@@ -4719,7 +4750,7 @@ static void CB2_SaveAndEndTrade(void)
         break;
     case 2:
         gMain.state = 50;
-        StringExpandPlaceholders(gStringVar4, gText_SavingDontTurnOffPower);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_SavingDontTurnOffPower));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
         break;
     case 50:
@@ -4841,12 +4872,11 @@ static void CB2_SaveAndEndTrade(void)
 
 static void CB2_FreeTradeAnim(void)
 {
+    if (sInEvolutionRoom)
+        KuroniaEvo_Update();
     if (!gPaletteFade.active)
     {
-        FreeAllWindowBuffers();
-        Free(GetBgTilemapBuffer(3));
-        Free(GetBgTilemapBuffer(1));
-        Free(GetBgTilemapBuffer(0));
+        FreeTradeSceneBgs();
         FreeMonSpritesGfx();
         FREE_AND_SET_NULL(sTradeAnim);
         if (gWirelessCommType)
@@ -4894,6 +4924,16 @@ void LoadTradeAnimGfx(void)
 
 void DrawTextOnTradeWindow(u8 windowId, const u8 *str, u8 speed)
 {
+    if (sInEvolutionRoom)
+    {
+        // Kuronia: in the room's band, as the evolution's texts are: one line in its middle, narrower if it must
+        static const u8 sColors[] = {15, 1, 6};
+
+        FillWindowPixelBuffer(B_WIN_MSG, PIXEL_FILL(15));
+        AddTextPrinterParameterized4(B_WIN_MSG, GetFontIdToFit(str, FONT_NORMAL, 0, 212), 4, 10, 0, 0, sColors, speed, str);
+        CopyWindowToVram(B_WIN_MSG, COPYWIN_FULL);
+        return;
+    }
     FillWindowPixelBuffer(windowId, PIXEL_FILL(15));
     sTradeAnim->textColors[0] = TEXT_DYNAMIC_COLOR_6;
     sTradeAnim->textColors[1] = TEXT_COLOR_WHITE;
@@ -5007,11 +5047,13 @@ static void Task_CloseCenterWhiteColumn(u8 taskId)
 
 static void CB2_SaveAndEndWirelessTrade(void)
 {
+    if (sInEvolutionRoom)
+        KuroniaEvo_Update();
     switch (gMain.state)
     {
     case 0:
         gMain.state = 1;
-        StringExpandPlaceholders(gStringVar4, gText_CommunicationStandby5);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_CommunicationStandby5));
         DrawTextOnTradeWindow(0, gStringVar4, 0);
         break;
     case 1:
@@ -5023,7 +5065,7 @@ static void CB2_SaveAndEndWirelessTrade(void)
         if (_IsLinkTaskFinished())
         {
             gMain.state = 3;
-            StringExpandPlaceholders(gStringVar4, gText_SavingDontTurnOffPower);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_SavingDontTurnOffPower));
             DrawTextOnTradeWindow(0, gStringVar4, 0);
             IncrementGameStat(GAME_STAT_POKEMON_TRADES);
             LinkFullSave_Init();

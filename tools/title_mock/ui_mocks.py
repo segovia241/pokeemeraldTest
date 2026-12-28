@@ -376,13 +376,14 @@ def _dexlist_ref(k):
     else: t(im, 44, 58, '?', DIM, 'normal', 'c'); t(im, 10, 102, 'N.º %04d' % num, SOFT); t(im, 10, 114, 'Sin datos', SOFT, 'narrow')
     o = max(0, min(k - 2, len(DEX) - 5))
     for i, (num, n, name, st) in enumerate(DEX[o:o + 5]):
-        y = 35 + i * 22; on = i + o == k; h = 19; m_ = y + h // 2; xh = 93; w = 38
-        q = [(xh + w + 8, y), (229, y), (229, y + h), (xh + w + 2, y + h)]; d.polygon(q, fill=b.LIT if on else (24, 32, 52)); d.line(q + [q[0]], fill=b.EDGE_ON if on else (64, 82, 120))
+        y = 36 + i * 22; on = i + o == k; h = 17; m_ = y + h // 2; xh = 93; w = 38
+        q = [(xh + w // 2 + 5, y), (230, y), (230, y + h), (xh + w // 2, y + h)];      # the band starts behind the frame, as in the capture: no gap between them
+        d.polygon(q, fill=b.LIT if on else (24, 32, 52)); d.line(q + [q[0]], fill=b.EDGE_ON if on else (64, 82, 120))
         hx = [(xh, m_), (xh + 6, y), (xh + w - 6, y), (xh + w, m_), (xh + w - 6, y + h), (xh + 6, y + h)]; d.polygon(hx, fill=(14, 20, 36)); d.line(hx + [hx[0]], fill=sky_on if on else sky, width=2 if on else 1)
-        if n: im.alpha_composite(icon(n), (xh + 3, y - 9))
-        else: t(im, xh + w // 2, y + 2, '?', DIM, at='c')
-        if st: ball(im, 142, y + 5, st == 2)
-        t(im, 154, y + 2, '%04d' % num, BLUE if on else SOFT); t(im, 180, y + 2, name, W if on else T['ink'] if st else DIM, limit=47)
+        if n: im.alpha_composite(icon(n), (xh + 3, y - 10))
+        else: t(im, xh + w // 2, y + 1, '?', DIM, at='c')
+        if st: ball(im, 138, y + 4, st == 2)
+        t(im, 151, y + 1, '%04d' % num, BLUE if on else SOFT); t(im, 178, y + 1, name, W if on else T['ink'] if st else DIM, limit=47)
     scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
 def pokedex_lista_ref(): sheet('pokedex_lista_ref', [('Según la captura de BW2', _dexlist_ref(2)), ('La misma, uno sin ver', _dexlist_ref(5))])

@@ -2823,3 +2823,29 @@ Nivelar
 ¡Cuida bien de {STR_VAR_3}!
 [gText_CommunicationStandby5]
 Esperando comunicación…
+[gKBoxPc_JustOnePkmn]
+Solo llevas un Pokémon contigo.
+[gKBoxPc_PartyFull]
+¡Tu equipo está completo!
+[gKBoxPc_Withdraw]
+SACAR POKéMON
+[gKBoxPc_WithdrawDesc]
+Pasa a tu equipo Pokémon guardados\nen las Cajas.
+[gKBoxPc_Deposit]
+DEJAR POKéMON
+[gKBoxPc_DepositDesc]
+Guarda en las Cajas Pokémon de tu equipo.
+[gKBoxPc_Move]
+MOVER POKéMON
+[gKBoxPc_MoveDesc]
+Ordena los Pokémon de las Cajas\ny de tu equipo.
+[gKBoxPc_Items]
+MOVER OBJETOS
+[gKBoxPc_ItemsDesc]
+Mueve los objetos que llevan los\nPokémon de las Cajas o de tu equipo.
+[gKBoxPc_Exit]
+¡HASTA LUEGO!
+[gKBoxPc_ExitDesc]
+Vuelve al menú anterior.
+[gKBoxText_Box]
+CAJA

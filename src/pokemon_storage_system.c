@@ -2,6 +2,7 @@
 #include "kuronia_dex.h"
 #include "kuronia_gfx.h"
 #include "kuronia_lang.h"
+#include "kuronia_summary.h"
 #include "malloc.h"
 #include "bg.h"
 #include "data.h"
@@ -287,7 +288,7 @@ enum {
 #define K_BOX_TILES 21
 #define K_PITCH     28
 #define K_ICON_X    82
-#define K_ICON_Y    36
+#define K_ICON_Y    32      // the fifth row's icon ends at 144, where the foot starts
 #define K_BG2_X     12      // the wallpaper's map starts at tile 10, row 2: these bring it to (68, 3)
 #define K_BG2_Y     13
 #define K_PARTY_X(i) (18 + ((i) % 2) * 29)
@@ -295,6 +296,7 @@ enum {
 #define K_TITLE_Y   12
 #define K_CURSOR_DX 6       // the arrow's sprite from where the game's hand would be: its point at the icon's corner
 #define K_CURSOR_DY (-2)
+#define K_INFO_TOP   11      // the item's description: seven rows that end where the foot starts, not over it
 
 static void KDrawLeft(void);
 static void KDrawFoot(void);
@@ -885,20 +887,34 @@ void SetMonFormPSS(struct BoxPokemon *boxMon, enum FormChanges method);
 void SetMonFormPSS_ItemHold(struct BoxPokemon *boxMon);
 void UpdateSpeciesSpritePSS(struct BoxPokemon *boxmon);
 
-static const u8 gText_JustOnePkmn[] = _("There is just one POKéMON with you.");
-static const u8 gText_PartyFull[] = _("Your party is full!");
-static const u8 gText_Box[] = _("BOX");
+// Kuronia: global, so that each has a label to translate by (translations/es.txt)
+const u8 gKBoxPc_JustOnePkmn[] = _("There is just one POKéMON with you.");
+const u8 gKBoxPc_PartyFull[] = _("Your party is full!");
+const u8 gKBoxPc_Withdraw[] = _("WITHDRAW POKéMON");
+const u8 gKBoxPc_WithdrawDesc[] = _("Move POKéMON stored in BOXES to\nyour party.");
+const u8 gKBoxPc_Deposit[] = _("DEPOSIT POKéMON");
+const u8 gKBoxPc_DepositDesc[] = _("Store POKéMON in your party in BOXES.");
+const u8 gKBoxPc_Move[] = _("MOVE POKéMON");
+const u8 gKBoxPc_MoveDesc[] = _("Organize the POKéMON in BOXES and\nin your party.");
+const u8 gKBoxPc_Items[] = _("MOVE ITEMS");
+const u8 gKBoxPc_ItemsDesc[] = _("Move items held by any POKéMON\nin a BOX or your party.");
+const u8 gKBoxPc_Exit[] = _("SEE YA!");
+const u8 gKBoxPc_ExitDesc[] = _("Return to the previous menu.");
+#define gText_JustOnePkmn gKBoxPc_JustOnePkmn
+#define gText_PartyFull gKBoxPc_PartyFull
+const u8 gKBoxText_Box[] = _("BOX");      // a new game's boxes take their names in the language chosen
+#define gText_Box gKBoxText_Box
 
 struct {
     const u8 *text;
     const u8 *desc;
 } static const sMainMenuTexts[OPTIONS_COUNT] =
 {
-    [OPTION_WITHDRAW]   = {COMPOUND_STRING("WITHDRAW POKéMON"), COMPOUND_STRING("Move POKéMON stored in BOXES to\nyour party.")},
-    [OPTION_DEPOSIT]    = {COMPOUND_STRING("DEPOSIT POKéMON"),  COMPOUND_STRING("Store POKéMON in your party in BOXES.")},
-    [OPTION_MOVE_MONS]  = {COMPOUND_STRING("MOVE POKéMON"),     COMPOUND_STRING("Organize the POKéMON in BOXES and\nin your party.")},
-    [OPTION_MOVE_ITEMS] = {COMPOUND_STRING("MOVE ITEMS"),       COMPOUND_STRING("Move items held by any POKéMON\nin a BOX or your party.")},
-    [OPTION_EXIT]       = {COMPOUND_STRING("SEE YA!"),          COMPOUND_STRING("Return to the previous menu.")}
+    [OPTION_WITHDRAW]   = {gKBoxPc_Withdraw, gKBoxPc_WithdrawDesc},
+    [OPTION_DEPOSIT]    = {gKBoxPc_Deposit, gKBoxPc_DepositDesc},
+    [OPTION_MOVE_MONS]  = {gKBoxPc_Move, gKBoxPc_MoveDesc},
+    [OPTION_MOVE_ITEMS] = {gKBoxPc_Items, gKBoxPc_ItemsDesc},
+    [OPTION_EXIT]       = {gKBoxPc_Exit, gKBoxPc_ExitDesc}
 };
 
 static const struct WindowTemplate sWindowTemplate_MainMenu =
@@ -1011,7 +1027,7 @@ static const struct WindowTemplate sWindowTemplates[] =
     [WIN_ITEM_DESC] = {
         .bg = 0,
         .tilemapLeft = 0,
-        .tilemapTop = 13,
+        .tilemapTop = K_INFO_TOP,
         .width = 21,
         .height = 7,
         .paletteNum = 15,
@@ -4019,8 +4035,8 @@ static void CreateMarkingComboSprite(void)
     sStorage->markingComboSprite = CreateMonMarkingComboSprite(GFXTAG_MARKING_COMBO, PALTAG_MARKING_COMBO, NULL);
     sStorage->markingComboSprite->oam.priority = 1;
     sStorage->markingComboSprite->subpriority = 1;
-    sStorage->markingComboSprite->x = 40;
-    sStorage->markingComboSprite->y = 150;
+    sStorage->markingComboSprite->x = 46;
+    sStorage->markingComboSprite->y = 91;
     sStorage->markingComboTilesPtr = (void *) OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_MARKING_COMBO);
 }
 
@@ -4138,11 +4154,22 @@ static void KText(u8 windowId, u8 x, u8 y, u8 color, u8 width, const u8 *string)
     u8 colors[3] = {TEXT_COLOR_TRANSPARENT, color, TEXT_COLOR_TRANSPARENT};
     u8 text[40];
     s32 n;
+    u8 font;
 
     StringCopy(text, string);       // and gives the translation, if the text has one
     for (n = StringLength(text); n > 0 && text[n - 1] == CHAR_SPACE; n--)   // the game pads these with spaces
         text[n - 1] = EOS;
-    AddTextPrinterParameterized3(windowId, GetFontIdToFit(text, FONT_SMALL, 0, width), x, y, colors, TEXT_SKIP_DRAW, text);
+    font = GetFontIdToFit(text, FONT_SMALL, 0, width);
+    // What does not fit even in the narrowest letter ends in an ellipsis instead of being cut by the panel's edge
+    while (n > 1 && GetStringWidth(font, text, 0) > width)
+    {
+        n--;
+        while (n > 1 && text[n - 1] == CHAR_SPACE)
+            n--;
+        text[n] = CHAR_ELLIPSIS;
+        text[n + 1] = EOS;
+    }
+    AddTextPrinterParameterized3(windowId, font, x, y, colors, TEXT_SKIP_DRAW, text);
 }
 
 static void KLevel(u8 x, u8 y, u8 color)
@@ -4195,7 +4222,7 @@ static void KDrawLeft(void)
             KLevel(5, 85, KL_INK);
             if (sStorage->displayMonItemId != ITEM_NONE)
                 KText(WIN_DISPLAY_INFO, 5, 96, KL_INK, 56, sStorage->displayMonItemName);
-            KText(WIN_DISPLAY_INFO, 5, 107, KL_SOFT, 56, gNaturesInfo[sKNature].name);
+            KText(WIN_DISPLAY_INFO, 5, 107, KL_SOFT, 56, KuroniaNatureName(sKNature));
             KText(WIN_DISPLAY_INFO, 5, 118, KL_SOFT, 56, GetAbilityName(sKAbility));
             StringCopy(StringCopy(text, gKBoxText_OT), sKOt);
             KText(WIN_DISPLAY_INFO, 5, 129, KL_SOFT, 56, text);
@@ -4203,6 +4230,16 @@ static void KDrawLeft(void)
     }
     if (sStorage->displayMonSprite != NULL)
         sStorage->displayMonSprite->invisible = (tray || none);
+    // The marks at the right of the level's row: only with the data panel, and only when the Pokemon has some
+    if (!tray && !none && !sStorage->displayMonIsEgg && sStorage->displayMonMarkings != 0)
+    {
+        UpdateMonMarkingTiles(sStorage->displayMonMarkings, sStorage->markingComboTilesPtr);
+        sStorage->markingComboSprite->invisible = FALSE;
+    }
+    else
+    {
+        sStorage->markingComboSprite->invisible = TRUE;
+    }
     PutWindowTilemap(WIN_DISPLAY_INFO);
     CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_FULL);
 }
@@ -4215,7 +4252,8 @@ static void KDrawFoot(void)
 
     BlitBitmapRectToWindow(WIN_K_FOOT, (const u8 *)sKFootGfx, 0, sAutoActionOn ? 16 : 0, 240, 32, 0, 0, 240, 16);
     x = KuroniaKeyRight(WIN_K_FOOT, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
-    x = KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Start, gKKeyText_Party);
+    if (sStorage->boxOption != OPTION_WITHDRAW && sStorage->boxOption != OPTION_DEPOSIT)    // there START does not open the party
+        x = KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Start, gKKeyText_Party);
     KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Select, gKKeyText_Mode);
     PutWindowTilemap(WIN_K_FOOT);
     CopyWindowToVram(WIN_K_FOOT, COPYWIN_FULL);
@@ -4224,7 +4262,6 @@ static void KDrawFoot(void)
 static void PrintDisplayMonInfo(void)
 {
     KDrawLeft();
-    sStorage->markingComboSprite->invisible = TRUE;
 }
 
 // Turn the wave animation on the sides of "Pkmn Data" on/off
@@ -4967,16 +5004,9 @@ static void SpriteCB_MovePartyMonToNextSlot(struct Sprite *sprite)
     }
     else
     {
-        if (sprite->sPartyId == 0)
-        {
-            sprite->x = 104;
-            sprite->y = 64;
-        }
-        else
-        {
-            sprite->x = 152;
-            sprite->y = 8 * (3 * (sprite->sPartyId - 1)) + 16;
-        }
+        // Kuronia: the tray's cell, not the game's column
+        sprite->x = K_PARTY_X(sprite->sPartyId);
+        sprite->y = K_PARTY_Y(sprite->sPartyId);
         sprite->callback = SpriteCallbackDummy;
         sStorage->partySprites[sprite->sPartyId] = sprite;
         sStorage->numPartyToCompact--;
@@ -5983,7 +6013,7 @@ static void GetCursorCoordsByPos(u8 cursorArea, u8 cursorPosition, u16 *x, u16 *
     {
     case CURSOR_AREA_IN_BOX:
         *x = (cursorPosition % IN_BOX_COLUMNS) * K_PITCH + K_ICON_X;
-        *y = (cursorPosition / IN_BOX_COLUMNS) * 24 + K_ICON_Y - 12;
+        *y = (cursorPosition / IN_BOX_COLUMNS) * 24 + K_ICON_Y - 8;    // clear of the buttons that change box
         break;
     case CURSOR_AREA_IN_PARTY:
         *x = K_PARTY_X(cursorPosition);
@@ -6213,6 +6243,8 @@ static void DoCursorNewPosUpdate(void)
     }
 
     TryRefreshDisplayMon();
+    if (sInPartyMenu && sIsMonBeingMoved)
+        KDrawLeft();        // Kuronia: nothing else redraws the tray while a Pokemon is carried, and its lit cell must follow
     switch (sCursorArea)
     {
     case CURSOR_AREA_BUTTONS:
@@ -8314,8 +8346,8 @@ static const struct WindowTemplate sWindowTemplate_MultiMove =
     .bg = 0,
     .tilemapLeft = 10,
     .tilemapTop = 3,
-    .width = 20,
-    .height = 18,
+    .width = 22,        // Kuronia: six columns 28 apart; five rows need no more than 16 tiles
+    .height = 16,
     .paletteNum = 9,
     .baseBlock = 0xA,
 };
@@ -8402,8 +8434,9 @@ static bool8 MultiMove_Start(void)
         GetCursorBoxColumnAndRow(&sMultiMove->fromColumn, &sMultiMove->fromRow);
         sMultiMove->toColumn = sMultiMove->fromColumn;
         sMultiMove->toRow = sMultiMove->fromRow;
-        ChangeBgX(0, -1024, BG_COORD_SET);
-        ChangeBgY(0, -1024, BG_COORD_SET);
+        // Kuronia: the window's corner (80, 24) over the first icon's (K_ICON_X - 16, K_ICON_Y - 16)
+        ChangeBgX(0, Q_8_8(80 - (K_ICON_X - 16)), BG_COORD_SET);
+        ChangeBgY(0, Q_8_8(24 - (K_ICON_Y - 16)), BG_COORD_SET);
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 0x20, 0x20);
         FillWindowPixelBuffer8Bit(sStorage->multiMoveWindowId, PIXEL_FILL(0));
         MultiMove_SetIconToBg(sMultiMove->fromColumn, sMultiMove->fromRow);
@@ -8581,13 +8614,13 @@ static bool8 MultiMove_TryMoveGroup(u8 dir)
         if (sMultiMove->minColumn == 0)
             return FALSE;
         sMultiMove->minColumn--;
-        MultiMove_InitMove(Q_8_8(4), 0, 6);
+        MultiMove_InitMove(Q_8_8(4), 0, K_PITCH / 4);
         break;
     case 3: // Right
         if (sMultiMove->minColumn + sMultiMove->columnsTotal >= IN_BOX_COLUMNS)
             return FALSE;
         sMultiMove->minColumn++;
-        MultiMove_InitMove(Q_8_8(-4), 0, 6);
+        MultiMove_InitMove(Q_8_8(-4), 0, K_PITCH / 4);
         break;
     }
     return TRUE;
@@ -8685,7 +8718,7 @@ static void MultiMove_SetIconToBg(u8 x, u8 y)
                                          0,
                                          32,
                                          32,
-                                         24 * x,
+                                         K_PITCH * x,
                                          24 * y,
                                          32,
                                          32,
@@ -8702,7 +8735,7 @@ static void MultiMove_ClearIconFromBg(u8 x, u8 y)
     {
         FillWindowPixelRect8Bit(sStorage->multiMoveWindowId,
                                 PIXEL_FILL(0),
-                                24 * x,
+                                K_PITCH * x,
                                 24 * y,
                                 32,
                                 32);
@@ -9310,21 +9343,14 @@ static void SetItemIconPosition(u8 id, u8 cursorArea, u8 cursorPos)
     case CURSOR_AREA_IN_BOX:
         x = cursorPos % IN_BOX_COLUMNS;
         y = cursorPos / IN_BOX_COLUMNS;
-        sStorage->itemIcons[id].sprite->x = (24 * x) + 112;
-        sStorage->itemIcons[id].sprite->y = (24 * y) + 56;
+        // Kuronia: at the icon's lower right corner, as the game's was
+        sStorage->itemIcons[id].sprite->x = (K_PITCH * x) + K_ICON_X + 12;
+        sStorage->itemIcons[id].sprite->y = (24 * y) + K_ICON_Y + 12;
         sStorage->itemIcons[id].sprite->oam.priority = 2;
         break;
     case CURSOR_AREA_IN_PARTY:
-        if (cursorPos == 0)
-        {
-            sStorage->itemIcons[id].sprite->x = 116;
-            sStorage->itemIcons[id].sprite->y = 76;
-        }
-        else
-        {
-            sStorage->itemIcons[id].sprite->x = 164;
-            sStorage->itemIcons[id].sprite->y = 24 * (cursorPos - 1) + 28;
-        }
+        sStorage->itemIcons[id].sprite->x = K_PARTY_X(cursorPos) + 12;
+        sStorage->itemIcons[id].sprite->y = K_PARTY_Y(cursorPos) + 12;
         sStorage->itemIcons[id].sprite->oam.priority = 1;
         break;
     }
@@ -9443,7 +9469,7 @@ static bool8 UpdateItemInfoWindowSlideIn(void)
     sStorage->itemInfoWindowOffset--;
     pos = 21 - sStorage->itemInfoWindowOffset;
     for (i = 0; i < pos; i++)
-        WriteSequenceToBgTilemapBuffer(0, GetBgAttribute(0, BG_ATTR_BASETILE) + 0x14 + sStorage->itemInfoWindowOffset + i, i, 13, 1, 7, 15, 21);
+        WriteSequenceToBgTilemapBuffer(0, GetBgAttribute(0, BG_ATTR_BASETILE) + 0x14 + sStorage->itemInfoWindowOffset + i, i, K_INFO_TOP, 1, 7, 15, 21);
 
     DrawItemInfoWindow(pos);
     return (sStorage->itemInfoWindowOffset != 0);
@@ -9457,19 +9483,19 @@ static bool8 UpdateItemInfoWindowSlideOut(void)
         return FALSE;
 
     if (sStorage->itemInfoWindowOffset == 0)
-        FillBgTilemapBufferRect(0, 0, 21, 12, 1, 9, 17);
+        FillBgTilemapBufferRect(0, 0, 21, K_INFO_TOP - 1, 1, 8, 17);
 
     sStorage->itemInfoWindowOffset++;
     pos = 21 - sStorage->itemInfoWindowOffset;
     for (i = 0; i < pos; i++)
     {
-        WriteSequenceToBgTilemapBuffer(0, GetBgAttribute(0, BG_ATTR_BASETILE) + 0x14 + sStorage->itemInfoWindowOffset + i, i, 13, 1, 7, 15, 21);
+        WriteSequenceToBgTilemapBuffer(0, GetBgAttribute(0, BG_ATTR_BASETILE) + 0x14 + sStorage->itemInfoWindowOffset + i, i, K_INFO_TOP, 1, 7, 15, 21);
     }
 
     if (pos >= 0)
         DrawItemInfoWindow(pos);
 
-    FillBgTilemapBufferRect(0, 0, pos + 1, 12, 1, 9, 17);
+    FillBgTilemapBufferRect(0, 0, pos + 1, K_INFO_TOP - 1, 1, 8, 17);
     ScheduleBgCopyTilemapToVram(0);
     return TRUE;
 }
@@ -9478,12 +9504,10 @@ static void DrawItemInfoWindow(u32 x)
 {
     if (x != 0)
     {
-        FillBgTilemapBufferRect(0, 0x13A, 0, 0xC, x, 1, 15);
-        FillBgTilemapBufferRect(0, 0x93A, 0, 0x14, x, 1, 15);
+        FillBgTilemapBufferRect(0, 0x13A, 0, K_INFO_TOP - 1, x, 1, 15);
     }
-    FillBgTilemapBufferRect(0, 0x13B, x, 0xD, 1, 7, 15);
-    FillBgTilemapBufferRect(0, 0x13C, x, 0xC, 1, 1, 15);
-    FillBgTilemapBufferRect(0, 0x13D, x, 0x14, 1, 1, 15);
+    FillBgTilemapBufferRect(0, 0x13B, x, K_INFO_TOP, 1, 7, 15);
+    FillBgTilemapBufferRect(0, 0x13C, x, K_INFO_TOP - 1, 1, 1, 15);       // no edge below: the foot's line is there
     ScheduleBgCopyTilemapToVram(0);
 }
 

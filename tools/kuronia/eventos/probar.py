@@ -731,6 +731,60 @@ def intercambio(evoluciona, cada=None):
 T['intercambio con personaje'] = (intercambio, False)
 T['intercambio y evolucion'] = (intercambio, True)
 T['colision auditoria'] = (auditoria,)
+# The PC's boxes from inside (cajas.py builds what the boxes hold): what the hunt of 28 Dec 2026 found, kept fixed.
+import cajas as CJ
+PC = ('RustboroCity_PokemonCenter_1F', 10, 2)          # the square under a PC; the remade Centers have none
+def cj(pc=None, uno=False):
+    """the boxes open, filled: from the pause menu, or from a Center's PC by that row of its menu"""
+    pon(*(PC if pc is not None else ('OldaleTown', 18, 23)), fs={DEX: 1}); c = CJ.Cajas(G); c.llena()
+    if uno: c.solo_uno()
+    c.pc(pc) if pc is not None else c.pausa(); return c
+def caja_mover():
+    """take with the menu, put in an empty place, swap with another, carry to another box; B puts down what is carried"""
+    c = cj(); a = c.especies(); c.va('R A A:60'); es(c.estado()['lleva'], 1, 'lleva a Bulbasaur'); c.va('D A A:60'); b = c.especies(); es((b[1], b[7], c.estado()['lleva']), (None, a[1], 1), 'cambio con el de abajo: ahora lleva al otro')
+    c.va('D*2 B:60'); b = c.especies(); es((b[19], c.estado()['lleva']), (a[7], 0), 'B lo deja donde esta la flecha')
+    c.va('A A:60 U*4 R:90 R:90 D D B:60'); es((c.estado()['caja'], c.especies(2)[8], c.especies()[19]), (2, a[7], None), 'llevado a la caja 3')
+T['cajas mover'] = (caja_mover,)
+def caja_equipo():
+    """a Pokemon taken from the party: the others close ranks inside the tray (they used to fly over the box) and the lit cell follows"""
+    c = cj(); box = lambda: G.foto().crop((66, 24, 240, 144)).tobytes(); e = c.equipo(); c.va('START:60'); antes = box(); c.va('A A:160')
+    es((c.equipo(), c.estado()['lleva']), (e[1:] + [None], 1), 'equipo sin el primero'); es(box() == antes, True, 'la caja sigue igual (nadie del equipo sobre ella)')
+    lit = lambda i: G.foto().getpixel((6 + i % 2 * 29 + 1, 21 + i // 2 * 29 + i % 2 * 8 + 2)); c.va('D'); es((c.estado()['pos'], lit(2) != lit(4)), (2, True), 'la celda encendida sigue a la flecha')
+    c.va('R A A:60'); es(c.equipo()[3], e[0], 'cambiado por el cuarto'); c.va('D:60 A A:60'); es((c.equipo(), c.estado()['lleva']), (e[1:4] + [e[0]] + e[5:] + [e[4]], 0), 'puesto al final')
+    c.va('B:60 A D*2:20 A:90'); es((c.especies()[0], c.equipo()), (25, e[1:4] + [e[0]] + e[5:] + [e[4]]), 'con el equipo completo no saca')
+T['cajas equipo'] = (caja_equipo,)
+def caja_ultimo():
+    """the last Pokemon of the party does not move, is not stored and is not released"""
+    c = cj(uno=True); e = c.equipo(); c.va('START:60')
+    for q in ('A A:60 A:60', 'A D*2:20 A:60 A:60', 'A D*4:20 A:60 A:60', 'SEL:30 A:60 A:60 SEL:30'): c.va(q); es((c.equipo(), c.estado()['lleva']), (e, 0), 'sigue en el equipo tras ' + q)
+T['cajas ultimo del equipo'] = (caja_ultimo,)
+def caja_soltar():
+    """released: gone; one that knows Surf comes back"""
+    c = cj(); a = c.especies(); c.va('R A D*4:20 A:60 U:20 A:240 A:60 A:60'); es(c.especies()[1], None, 'Bulbasaur suelto')
+    c.va('R*2 A D*4:20 A:60 U:20 A:200 A:120 A:120 A:60 A:60'); es(c.especies()[3], a[3], 'el de Surf vuelve')
+T['cajas soltar'] = (caja_soltar,)
+def caja_grupo():
+    """several at once (SELECT, then A held): the group is drawn over its own icons and lands where it is put"""
+    c = cj(); a = c.especies(); c.k('SEL', 30); import numpy as np; sin = np.asarray(G.foto().crop((66, 16, 240, 144)).convert('L'), int); G.run(34, 1)
+    for d in 'RRD': G.run(4, 1 | K[d]); G.run(30, 1)
+    d = (np.asarray(G.foto().crop((66, 16, 240, 144)).convert('L'), int) != sin)[:, 96:]; G.run(60); es(bool(d.any()), False, 'el dibujo de los elegidos cae sobre sus iconos, no a su derecha'); es(c.especies()[:8], [None] * 3 + a[3:6] + [None] * 2, 'cogidos seis lugares')
+    c.va('D R*3 D*2 A:60'); b = c.especies(); es((b[21:24], b[27:29], c.estado()['pos']), (a[0:3], a[6:8], 29), 'puestos abajo a la derecha')
+    c.va('SEL:30'); G.run(34, 1); G.run(4, 1 | K['L']); G.run(30, 1); G.run(60); c.va('U*2 A:60'); es(c.especies() == b, True, 'no caben sobre otros: nada cambia')
+T['cajas grupo'] = (caja_grupo,)
+def caja_objetos():
+    """the PC's "move items": take one, give it to another, in the box and in the party"""
+    c = cj(3); ob = lambda p: c.caja(0, p)['objeto']; c.va('R A A:60 R*3 A A:60 A'); es((ob(1), ob(4)), (0, 28), 'la Pocion pasa a Mew')
+    c.va('L*2 A A:60 START:60 R A A:60 A'); es((ob(2), CJ.partes(c.lee(CJ.nm('gParties') + 100, 80))['G'][2] | CJ.partes(c.lee(CJ.nm('gParties') + 100, 80))['G'][3] << 8 & 0x300), (0, 472), 'los Restos, al segundo del equipo')
+T['cajas objetos'] = (caja_objetos,)
+def caja_nombre():
+    """the box's name changed with the keyboard; back from it the screen answers and the panel fills as soon as there is a Pokemon under the arrow"""
+    c = cj(); panel = lambda: G.foto().crop((0, 0, 64, 144)).tobytes(); c.va('U'); vacio = panel(); c.va('A D*2:20 A:300 A:30 A:30 START:30 A:300')
+    es((c.lee(c.st + 4 + 14 * 30 * 80, 3), c.estado()['area'], panel() == vacio), (CJ.letras('AA', 3), 2, True), 'nombre, flecha en el nombre, panel sin nadie'); c.va('D'); es(panel() != vacio, True, 'panel con datos')
+T['cajas nombre'] = (caja_nombre,)
+def caja_pc():
+    """from a Center's PC: in, B asks, "No" leaves to the PC's menu and from it to the map"""
+    c = cj(0); c.va('B:60 D:20 A:200'); es((G.en_mapa(), c.tarea('Task_PCMainMenu')), (True, True), 'de vuelta en el menu del PC'); G.habla(); es(G.libre(), True, 'control')
+T['cajas desde el PC'] = (caja_pc,)
 def corre(n):
     global G
     t = time.time(); m = ''

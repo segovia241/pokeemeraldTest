@@ -134,10 +134,6 @@ if __name__ == '__main__':
                                ('3. Se encoge hasta ser una bolita', b3()), ('4. La bolita sube', b4()),
                                ('5. La bolita baja', b5()), ('6. Estalla sobre la base', b6()),
                                ('7. Sale el evolucionado, aún con luz', b7()), ('8. Su animación, su grito y el mensaje', b8())])
-    sheet('evolucion_bolita', [('1. Su animación y su grito', b1()), ('2. La luz lo envuelve', b2()),
-                               ('3. Se encoge dentro de la luz', b3()), ('4. Queda una bolita de luz', b4()),
-                               ('5. La bolita sube', b5()), ('6. Arriba, destello', b6()),
-                               ('7. Baja ya con la forma nueva', b7()), ('8. Se posa, recupera el color y grita', b8())])
 
     sheet('evolucion_animacion', [('1. Su animación y su grito, sala apagada', a1()), ('2. Se va volviendo de luz; un aro sale de la base', a2()),
                                   ('3. La silueta se hincha (late tres veces)', a3()), ('4. ...y se encoge; no alterna con la otra', a4()),

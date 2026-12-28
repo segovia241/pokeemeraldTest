@@ -300,14 +300,21 @@ def _dexlist_bw2(k):
 def pokedex_lista(): sheet('pokedex_lista', [('1. Como estaba: panel y lista', _dexlist(2)), ('2. Con las seis barras de stats de hoy', _dexlist_stats(2)), ('3. Como BW2: sprite suelto y columna', _dexlist_bw2(2)), ('3. La misma, uno solo visto', _dexlist_bw2(4))])
 
 # --- Pokédex list, simpler (Noom): one background for all of it and no frames; only the chosen row is drawn as a capsule
-def _dexlist_plain(k, bars=False, tall=False):
-    im = backdrop('pokedex', 'Pokédex', None); t(im, 108, 13, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im)
+def _dexback(slant):
+    """the menus' background with its leaning line where the list begins (so it parts picture and list and crosses no letters), or with none"""
+    T_ = b.T; im = Image.new('RGBA', (240, 160), T_['back'] + (255,)); d = ImageDraw.Draw(im)
+    for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=T_['grid'])
+    for y in range(0, 160, 6): d.line((0, y, 240, y), fill=T_['grid'])
+    if slant: d.polygon([(122, 0), (240, 0), (240, 160), (82, 160)], fill=T_['back2']); d.line((122, 0, 82, 160), fill=T_['slant'], width=2)
+    im.alpha_composite(Image.open('tools/kuronia/tessera/menu_icons/pokedex_selected.png').convert('RGBA').crop((1, 3, 32, 29)), (0, 1)); m.text(im, 36, 5, 'Pokédex', 'narrow', W, INK); return im
+def _dexlist_plain(k, bars=False, tall=False, slant=True):
+    im = _dexback(slant); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im)
     if n:
-        im.alpha_composite(front(n), (8 if bars else 18, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
+        im.alpha_composite(front(n), (8 if bars else 14, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
         if bars:
             for i, (q, v) in enumerate(zip(('PS', 'At', 'Df', 'AE', 'DE', 'Vl'), STATS6.get(n, (38, 30, 41, 30, 41, 60)))): y = 38 + i * 10; t(im, 76, y - 3, q, SOFT); d.rectangle((92, y + 3, 119, y + 6), fill=(30, 36, 54)); d.rectangle((92, y + 3, 92 + v * 27 // 160, y + 6), fill=(64, 200, 110) if v >= 70 else (232, 184, 48) if v >= 50 else (232, 110, 48))
     else: t(im, 50, 58, '?', DIM, 'normal', 'c'); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, 'Sin datos', SOFT, 'narrow')
-    x0 = 128 if bars else 100; h = 15 if tall else 11; step = 17 if tall else 13
+    x0 = 128 if bars else 108; h = 15 if tall else 11; step = 17 if tall else 13
     for i, (num, n, name, st) in enumerate(DEX[:6 if tall else 8]):
         y = (34 if tall else 35) + i * step
         if i == k: row(im, x0, 228, y, True, h)
@@ -315,7 +322,7 @@ def _dexlist_plain(k, bars=False, tall=False):
         if st: ball(im, 216, y + (3 if tall else 1), st == 2)
     scroll(im, 233, 36, 138, .12, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
-def pokedex_lista_simple(): sheet('pokedex_lista_simple', [('1. Sin marcos, ocho filas', _dexlist_plain(2)), ('2. Sin marcos, con las barras de stats', _dexlist_plain(2, True)), ('3. Sin marcos, filas altas (seis)', _dexlist_plain(2, False, True)), ('1. La misma, uno sin ver', _dexlist_plain(5))])
+def pokedex_lista_simple(): sheet('pokedex_lista_simple', [('1. Limpia, ocho filas', _dexlist_plain(2)), ('2. Limpia, seis filas altas', _dexlist_plain(2, False, True)), ('3. La 1 sin la diagonal', _dexlist_plain(2, slant=False)), ('1. La misma, uno sin ver', _dexlist_plain(5))])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

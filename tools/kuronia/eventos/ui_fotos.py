@@ -85,6 +85,15 @@ def idioma():
     w32(NM['gMain'], 0); w32(NM['gMain'] + 4, NM['CB2_KuroniaLanguageGate'] | 1); G.e.emu_w8(NM['gMain'] + 0x438, 0); G.run(6, K['SEL']); G.run(60)
     f('al abrir (la partida esta en espanol)'); toca('L'); f('izquierda: English'); toca('L'); f('izquierda otra vez: da la vuelta'); toca('D'); toca('U'); toca('A', 60); print('idioma elegido', G.e.emu_r8(NM['gKuroniaLanguage'])); f('A: sigue la intro'); hoja('idioma', L)
     toca('START', 50); G.foto().save(RAIZ + '/previews/menu/idioma_fondo_titulo.png')      # the title's sky for one of language_mock.py's sketches; its logo is already coming in at the right
+def intercambio():
+    """a trade with a character of the game whose Pokemon evolves on arriving (probar.py's own scene): what changes on the screen, in order"""
+    import probar as P, numpy as np
+    P.G = G; L = []; ult = [None]
+    def cada(i):
+        if i % 6: return
+        im = G.foto(); a = np.asarray(im.convert('RGB')).astype(int)
+        if ult[0] is None or np.abs(a - ult[0]).mean() > 9: L.append(('%d s' % (i // 60), im)); ult[0] = a
+    P.intercambio(True, cada); L = L[::max(1, len(L) // 24)][:24]; hoja('intercambio', L, 4)
 if __name__ == '__main__':
     G = Juego()
     for n in sys.argv[1:] or ('tienda', 'inicial', 'reloj'): globals()[n]()

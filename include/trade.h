@@ -22,5 +22,7 @@ void InitTradeSequenceBgGpuRegs(void);
 void LinkTradeDrawWindow(void);
 void LoadTradeAnimGfx(void);
 void DrawTextOnTradeWindow(u8 windowId, const u8 *str, u8 speed);
+void TradeAnim_LeaveForEvolutionRoom(void);      // Kuronia: the trade lets go of its layers and windows; the evolution's room takes the screen
+bool32 TradeAnim_InEvolutionRoom(void);
 
 #endif //GUARD_TRADE_H

@@ -60,12 +60,12 @@ static void Task_EvolutionScene(u8 taskId);
 static void Task_TradeEvolutionScene(u8 taskId);
 static void CB2_EvolutionSceneUpdate(void);
 static void CB2_TradeEvolutionSceneUpdate(void);
-static void EvoDummyFunc(void);
+static void UNUSED EvoDummyFunc(void);
 static void VBlankCB_EvolutionScene(void);
 static void VBlankCB_TradeEvolutionScene(void);
 static void EvoScene_DoMonAnimAndCry(u8 monSpriteId, enum Species speciesId);
 static bool32 EvoScene_IsMonAnimFinished(u8 monSpriteId);
-static void StartBgAnimation(bool8 isLink);
+static void UNUSED StartBgAnimation(bool8 isLink);      // Kuronia: the trade's ground was the only one it moved
 static void StopBgAnimation(void);
 static void Task_AnimateBg(u8 taskId);
 static void RestoreBgAfterAnim(void);
@@ -383,93 +383,108 @@ static void CB2_EvolutionSceneLoadGraphics(void)
     ShowBg(3);
 }
 
+// States for the main switch in Task_TradeEvolutionScene
+enum {
+    T_EVOSTATE_INTRO_MSG,
+    T_EVOSTATE_INTRO_CRY,
+    T_EVOSTATE_INTRO_SOUND,
+    T_EVOSTATE_START_MUSIC,
+    T_EVOSTATE_START_ANIMATION,
+    T_EVOSTATE_WAIT_ANIMATION,
+    T_EVOSTATE_EVO_SOUND,
+    T_EVOSTATE_EVO_MON_ANIM,
+    T_EVOSTATE_SET_MON_EVOLVED,
+    T_EVOSTATE_TRY_LEARN_MOVE,
+    T_EVOSTATE_END,
+    T_EVOSTATE_LEARNED_MOVE,
+    T_EVOSTATE_TRY_LEARN_ANOTHER_MOVE,
+    T_EVOSTATE_REPLACE_MOVE,
+    T_EVOSTATE_LEAVE_TRADE,
+    T_EVOSTATE_LOAD_ROOM,
+    T_EVOSTATE_ENTER_ROOM,
+};
+
+// Kuronia: the evolution after a trade happens in the evolution's own room (Omega Ruby and Alpha Sapphire's), not on the trade's ground.
+// The room needs the battle's layers and windows, so the trade's are let go of; the sprites stay as they are.
+static void TradeEvo_LoadRoom(u32 set)
+{
+    SetHBlankCallback(NULL);
+    SetVBlankCallback(NULL);
+    TradeAnim_LeaveForEvolutionRoom();
+    CpuFill32(0, (void *)(VRAM), BG_VRAM_SIZE);
+
+    SetGpuReg(REG_OFFSET_MOSAIC, 0);
+    SetGpuReg(REG_OFFSET_WIN0H, 0);
+    SetGpuReg(REG_OFFSET_WIN0V, 0);
+    SetGpuReg(REG_OFFSET_WIN1H, 0);
+    SetGpuReg(REG_OFFSET_WIN1V, 0);
+    SetGpuReg(REG_OFFSET_WININ, 0);
+    SetGpuReg(REG_OFFSET_WINOUT, 0);
+
+    gBattle_BG0_X = 0;
+    gBattle_BG0_Y = 0;
+    gBattle_BG1_X = 0;
+    gBattle_BG1_Y = 0;
+    gBattle_BG2_X = 0;
+    gBattle_BG2_Y = 0;
+    gBattle_BG3_X = 0;
+    gBattle_BG3_Y = 0;
+
+    gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
+
+    InitBattleBgsVideo();
+    LoadBattleTextboxAndBackground();
+    KuroniaEvo_Load(set);
+
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG_ALL_ON | DISPCNT_OBJ_1D_MAP);
+    ShowBg(0);
+    ShowBg(1);
+    ShowBg(2);
+    ShowBg(3);
+    SetVBlankCallback(VBlankCB_TradeEvolutionScene);
+}
+
+// Back from choosing a move to forget
 static void CB2_TradeEvolutionSceneLoadGraphics(void)
 {
     struct Pokemon *mon;
+    enum Species postEvoSpecies = gTasks[sEvoStructPtr->evoTaskId].tPostEvoSpecies;
+    u32 personality;
+    u8 id;
+
     if (gTasks[sEvoStructPtr->evoTaskId].tPartyId == PC_MON_CHOSEN)
         mon = &gParties[B_TRAINER_OPPONENT_A][TRADEMON_FROM_PC];
     else
         mon = &gParties[B_TRAINER_PLAYER][gTasks[sEvoStructPtr->evoTaskId].tPartyId];
-    enum Species postEvoSpecies = gTasks[sEvoStructPtr->evoTaskId].tPostEvoSpecies;
+    personality = GetMonData(mon, MON_DATA_PERSONALITY);
 
-    switch (gMain.state)
+    SetGpuReg(REG_OFFSET_DISPCNT, 0);
+    ResetPaletteFade();
+    ResetSpriteData();
+    FreeAllSpritePalettes();
+    gReservedSpritePaletteCount = 4;
+    TradeEvo_LoadRoom(KEVO_CALM);
+
+    LoadSpecialPokePic(gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_RIGHT],
+                        postEvoSpecies,
+                        personality,
+                        TRUE);
+    LoadPalette(GetMonSpritePalFromSpeciesAndPersonality(postEvoSpecies, GetMonData(mon, MON_DATA_IS_SHINY), personality), OBJ_PLTT_ID(2), PLTT_SIZE_4BPP);
+
+    SetMultiuseSpriteTemplateToPokemon(postEvoSpecies, B_POSITION_OPPONENT_LEFT);
+    gMultiuseSpriteTemplate.affineAnims = gDummySpriteAffineAnimTable;
+    sEvoStructPtr->postEvoSpriteId = id = CreateSprite(&gMultiuseSpriteTemplate, 120, 64, 30);
+
+    gSprites[id].callback = SpriteCallbackDummy_2;
+    gSprites[id].oam.paletteNum = 2;
+
+    if (gWirelessCommType)
     {
-    case 0:
-        SetGpuReg(REG_OFFSET_DISPCNT, 0);
-        SetHBlankCallback(NULL);
-        SetVBlankCallback(NULL);
-        ResetSpriteData();
-        FreeAllSpritePalettes();
-        gReservedSpritePaletteCount = 4;
-        gBattle_BG0_X = 0;
-        gBattle_BG0_Y = 0;
-        gBattle_BG1_X = 0;
-        gBattle_BG1_Y = 0;
-        gBattle_BG2_X = 0;
-        gBattle_BG2_Y = 0;
-        gBattle_BG3_X = 256;
-        gBattle_BG3_Y = 0;
-        gMain.state++;
-        break;
-    case 1:
-        ResetPaletteFade();
-        SetHBlankCallback(EvoDummyFunc);
-        SetVBlankCallback(VBlankCB_TradeEvolutionScene);
-        gMain.state++;
-        break;
-    case 2:
-        LoadTradeAnimGfx();
-        gMain.state++;
-        break;
-    case 3:
-        FillBgTilemapBufferRect(1, 0, 0, 0, 0x20, 0x20, 0x11);
-        CopyBgTilemapBufferToVram(1);
-        gMain.state++;
-        break;
-    case 4:
-        {
-            bool8 isShiny = GetMonData(mon, MON_DATA_IS_SHINY);
-            u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
-            LoadSpecialPokePic(gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_RIGHT],
-                                postEvoSpecies,
-                                personality,
-                                TRUE);
-            LoadPalette(GetMonSpritePalFromSpeciesAndPersonality(postEvoSpecies, isShiny, personality), OBJ_PLTT_ID(2), PLTT_SIZE_4BPP);
-            gMain.state++;
-        }
-        break;
-    case 5:
-        {
-            u8 id;
-
-            SetMultiuseSpriteTemplateToPokemon(postEvoSpecies, B_POSITION_OPPONENT_LEFT);
-            gMultiuseSpriteTemplate.affineAnims = gDummySpriteAffineAnimTable;
-            sEvoStructPtr->postEvoSpriteId = id = CreateSprite(&gMultiuseSpriteTemplate, 120, 64, 30);
-
-            gSprites[id].callback = SpriteCallbackDummy_2;
-            gSprites[id].oam.paletteNum = 2;
-            gMain.state++;
-            LinkTradeDrawWindow();
-        }
-        break;
-    case 6:
-        if (gWirelessCommType)
-        {
-            LoadWirelessStatusIndicatorSpriteGfx();
-            CreateWirelessStatusIndicatorSprite(0, 0);
-        }
-        BlendPalettes(PALETTES_ALL, 0x10, RGB_BLACK);
-        gMain.state++;
-        break;
-    case 7:
-        BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
-        InitTradeSequenceBgGpuRegs();
-        ShowBg(0);
-        ShowBg(1);
-        SetMainCallback2(CB2_TradeEvolutionSceneUpdate);
-        SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_OBJ_1D_MAP);
-        break;
+        LoadWirelessStatusIndicatorSpriteGfx();
+        CreateWirelessStatusIndicatorSprite(0, 0);
     }
+    BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
+    SetMainCallback2(CB2_TradeEvolutionSceneUpdate);
 }
 
 void TradeEvolutionScene(struct Pokemon *mon, enum Species postEvoSpecies, u8 preEvoSpriteId, u8 partyId)
@@ -512,13 +527,14 @@ void TradeEvolutionScene(struct Pokemon *mon, enum Species postEvoSpecies, u8 pr
     LoadEvoSparkleSpriteAndPal();
 
     sEvoStructPtr->evoTaskId = id = CreateTask(Task_TradeEvolutionScene, 0);
-    gTasks[id].tState = 0;
+    gTasks[id].tState = T_EVOSTATE_LEAVE_TRADE;     // Kuronia: first, from the trade's ground to the evolution's room
     gTasks[id].tPreEvoSpecies = currSpecies;
     gTasks[id].tPostEvoSpecies = postEvoSpecies;
     gTasks[id].tLearnsFirstMove = TRUE;
     gTasks[id].tEvoWasStopped = FALSE;
     gTasks[id].tPartyId = partyId;
 
+    // as the trade's last picture needs them, until the room is loaded
     gBattle_BG0_X = 0;
     gBattle_BG0_Y = 0;
     gBattle_BG1_X = 0;
@@ -546,6 +562,8 @@ static void CB2_EvolutionSceneUpdate(void)
 
 static void CB2_TradeEvolutionSceneUpdate(void)
 {
+    if (TradeAnim_InEvolutionRoom())
+        KuroniaEvo_Update();
     AnimateSprites();
     BuildOamBuffer();
     RunTextPrinters();
@@ -654,6 +672,182 @@ enum {
 
 // Task data from CycleEvolutionMonSprite
 #define tEvoStopped data[8]
+
+// Kuronia: one step of asking which move to forget, for both scenes (the trade's is in the same room now). `load` rebuilds the scene after
+// the summary screen and `back` is the scene's own callback; `learned` and `again` are the scene's states to go on with.
+static void ReplaceMoveStep(u8 taskId, struct Pokemon *mon, struct Pokemon *party, u32 slot, MainCallback load, MainCallback back, u32 learned, u32 again)
+{
+    u32 var;
+
+    switch (gTasks[taskId].tLearnMoveState)
+    {
+    case MVSTATE_INTRO_MSG_1:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            // "{mon} is trying to learn {move}"
+            BufferMoveToLearnIntoBattleTextBuff2();
+            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE1]);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+            gTasks[taskId].tLearnMoveState++;
+        }
+        break;
+    case MVSTATE_INTRO_MSG_2:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            // "But, {mon} can't learn more than four moves"
+            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE2]);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+            gTasks[taskId].tLearnMoveState++;
+        }
+        break;
+    case MVSTATE_INTRO_MSG_3:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            // "Delete a move to make room for {move}?"
+            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE3]);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+            gTasks[taskId].tLearnMoveYesState = MVSTATE_SHOW_MOVE_SELECT;
+            gTasks[taskId].tLearnMoveNoState = (P_ASK_MOVE_CONFIRMATION) ? MVSTATE_ASK_CANCEL : MVSTATE_CANCEL;
+            gTasks[taskId].tLearnMoveState++;
+        }
+        [[fallthrough]];
+    case MVSTATE_PRINT_YES_NO:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            HandleBattleWindow(YESNOBOX_X_Y, 0);
+            BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
+            gTasks[taskId].tLearnMoveState++;
+            sEvoCursorPos = 0;
+            BattleCreateYesNoCursorAt(0);
+        }
+        break;
+    case MVSTATE_HANDLE_YES_NO:
+        // This Yes/No is used for both the initial "delete move?" prompt
+        // and for the "stop learning move?" prompt
+        // What Yes/No do next is determined by tLearnMoveYesState / tLearnMoveNoState
+        if (JOY_NEW(DPAD_UP) && sEvoCursorPos != 0)
+        {
+            // Moved onto YES
+            PlaySE(SE_SELECT);
+            BattleDestroyYesNoCursorAt(sEvoCursorPos);
+            sEvoCursorPos = 0;
+            BattleCreateYesNoCursorAt(0);
+        }
+        if (JOY_NEW(DPAD_DOWN) && sEvoCursorPos == 0)
+        {
+            // Moved onto NO
+            PlaySE(SE_SELECT);
+            BattleDestroyYesNoCursorAt(sEvoCursorPos);
+            sEvoCursorPos = 1;
+            BattleCreateYesNoCursorAt(1);
+        }
+        if (JOY_NEW(A_BUTTON))
+        {
+            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            PlaySE(SE_SELECT);
+
+            if (sEvoCursorPos != 0)
+            {
+                // NO
+                gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
+            }
+            else
+            {
+                // YES
+                gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveYesState;
+                if (gTasks[taskId].tLearnMoveState == MVSTATE_SHOW_MOVE_SELECT)
+                    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            }
+        }
+        if (JOY_NEW(B_BUTTON))
+        {
+            // Equivalent to selecting NO
+            HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
+            PlaySE(SE_SELECT);
+            gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
+        }
+        break;
+    case MVSTATE_SHOW_MOVE_SELECT:
+        if (!gPaletteFade.active)
+        {
+            FreeAllWindowBuffers();
+            if (gWirelessCommType && load == CB2_TradeEvolutionSceneLoadGraphics)
+                DestroyWirelessStatusIndicatorSprite();
+            ShowSelectMovePokemonSummaryScreen(party, slot, load, gMoveToLearn);
+            gTasks[taskId].tLearnMoveState++;
+        }
+        break;
+    case MVSTATE_HANDLE_MOVE_SELECT:
+        if (!gPaletteFade.active && gMain.callback2 == back)
+        {
+            var = GetMoveSlotToReplace();
+            if (var == MAX_MON_MOVES)
+            {
+                // Didn't select move slot
+                gTasks[taskId].tLearnMoveState = (P_ASK_MOVE_CONFIRMATION) ? MVSTATE_ASK_CANCEL : MVSTATE_CANCEL;
+            }
+            else
+            {
+                // Selected move to forget
+                enum Move move = GetMonData(mon, var + MON_DATA_MOVE1);
+                if (CannotForgetMove(move))
+                {
+                    // Can't forget HMs
+                    BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_HMMOVESCANTBEFORGOTTEN]);
+                    BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+                    gTasks[taskId].tLearnMoveState = MVSTATE_RETRY_AFTER_HM;
+                }
+                else
+                {
+                    // Forget move
+                    PREPARE_MOVE_BUFFER(gBattleTextBuff2, move)
+
+                    RemoveMonPPBonus(mon, var);
+                    SetMonMoveSlot(mon, gMoveToLearn, var);
+                    gTasks[taskId].tLearnMoveState++;
+                }
+            }
+        }
+        break;
+    case MVSTATE_FORGET_MSG_1:
+        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_123POOF]);
+        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+        gTasks[taskId].tLearnMoveState++;
+        break;
+    case MVSTATE_FORGET_MSG_2:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_PKMNFORGOTMOVE]);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+            gTasks[taskId].tLearnMoveState++;
+        }
+        break;
+    case MVSTATE_LEARNED_MOVE:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+        {
+            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_ANDELLIPSIS]);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+            gTasks[taskId].tState = learned;
+        }
+        break;
+    case MVSTATE_ASK_CANCEL:
+        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_STOPLEARNINGMOVE]);
+        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+        gTasks[taskId].tLearnMoveYesState = MVSTATE_CANCEL;
+        gTasks[taskId].tLearnMoveNoState = MVSTATE_INTRO_MSG_1;
+        gTasks[taskId].tLearnMoveState = MVSTATE_PRINT_YES_NO;
+        break;
+    case MVSTATE_CANCEL:
+        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_DIDNOTLEARNMOVE]);
+        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
+        gTasks[taskId].tState = again;
+        break;
+    case MVSTATE_RETRY_AFTER_HM:
+        if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
+            gTasks[taskId].tLearnMoveState = MVSTATE_SHOW_MOVE_SELECT;
+        break;
+    }
+}
 
 static void Task_EvolutionScene(u8 taskId)
 {
@@ -899,218 +1093,54 @@ static void Task_EvolutionScene(u8 taskId)
             gTasks[taskId].tState = EVOSTATE_TRY_LEARN_MOVE;
         break;
     case EVOSTATE_REPLACE_MOVE:
-        switch (gTasks[taskId].tLearnMoveState)
-        {
-        case MVSTATE_INTRO_MSG_1:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "{mon} is trying to learn {move}"
-                BufferMoveToLearnIntoBattleTextBuff2();
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE1]);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case MVSTATE_INTRO_MSG_2:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "But, {mon} can't learn more than four moves"
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE2]);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case MVSTATE_INTRO_MSG_3:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "Delete a move to make room for {move}?"
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE3]);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                gTasks[taskId].tLearnMoveYesState = MVSTATE_SHOW_MOVE_SELECT;
-                gTasks[taskId].tLearnMoveNoState = (P_ASK_MOVE_CONFIRMATION) ? MVSTATE_ASK_CANCEL : MVSTATE_CANCEL;
-                gTasks[taskId].tLearnMoveState++;
-            }
-            [[fallthrough]];
-        case MVSTATE_PRINT_YES_NO:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                HandleBattleWindow(YESNOBOX_X_Y, 0);
-                BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
-                gTasks[taskId].tLearnMoveState++;
-                sEvoCursorPos = 0;
-                BattleCreateYesNoCursorAt(0);
-            }
-            break;
-        case MVSTATE_HANDLE_YES_NO:
-            // This Yes/No is used for both the initial "delete move?" prompt
-            // and for the "stop learning move?" prompt
-            // What Yes/No do next is determined by tLearnMoveYesState / tLearnMoveNoState
-            if (JOY_NEW(DPAD_UP) && sEvoCursorPos != 0)
-            {
-                // Moved onto YES
-                PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(sEvoCursorPos);
-                sEvoCursorPos = 0;
-                BattleCreateYesNoCursorAt(0);
-            }
-            if (JOY_NEW(DPAD_DOWN) && sEvoCursorPos == 0)
-            {
-                // Moved onto NO
-                PlaySE(SE_SELECT);
-                BattleDestroyYesNoCursorAt(sEvoCursorPos);
-                sEvoCursorPos = 1;
-                BattleCreateYesNoCursorAt(1);
-            }
-            if (JOY_NEW(A_BUTTON))
-            {
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
-                PlaySE(SE_SELECT);
-
-                if (sEvoCursorPos != 0)
-                {
-                    // NO
-                    gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
-                }
-                else
-                {
-                    // YES
-                    gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveYesState;
-                    if (gTasks[taskId].tLearnMoveState == MVSTATE_SHOW_MOVE_SELECT)
-                        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
-                }
-            }
-            if (JOY_NEW(B_BUTTON))
-            {
-                // Equivalent to selecting NO
-                HandleBattleWindow(YESNOBOX_X_Y, WINDOW_CLEAR);
-                PlaySE(SE_SELECT);
-                gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
-            }
-            break;
-        case MVSTATE_SHOW_MOVE_SELECT:
-            if (!gPaletteFade.active)
-            {
-                FreeAllWindowBuffers();
-                ShowSelectMovePokemonSummaryScreen(gParties[B_TRAINER_PLAYER], gTasks[taskId].tPartyId,
-                            CB2_EvolutionSceneLoadGraphics,
-                            gMoveToLearn);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case MVSTATE_HANDLE_MOVE_SELECT:
-            if (!gPaletteFade.active && gMain.callback2 == CB2_EvolutionSceneUpdate)
-            {
-                var = GetMoveSlotToReplace();
-                if (var == MAX_MON_MOVES)
-                {
-                    // Didn't select move slot
-                    gTasks[taskId].tLearnMoveState = (P_ASK_MOVE_CONFIRMATION) ? MVSTATE_ASK_CANCEL : MVSTATE_CANCEL;
-                }
-                else
-                {
-                    // Selected move to forget
-                    enum Move move = GetMonData(mon, var + MON_DATA_MOVE1);
-                    if (CannotForgetMove(move))
-                    {
-                        // Can't forget HMs
-                        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_HMMOVESCANTBEFORGOTTEN]);
-                        BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                        gTasks[taskId].tLearnMoveState = MVSTATE_RETRY_AFTER_HM;
-                    }
-                    else
-                    {
-                        // Forget move
-                        PREPARE_MOVE_BUFFER(gBattleTextBuff2, move)
-
-                        RemoveMonPPBonus(mon, var);
-                        SetMonMoveSlot(mon, gMoveToLearn, var);
-                        gTasks[taskId].tLearnMoveState++;
-                    }
-                }
-            }
-            break;
-        case MVSTATE_FORGET_MSG_1:
-            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_123POOF]);
-            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-            gTasks[taskId].tLearnMoveState++;
-            break;
-        case MVSTATE_FORGET_MSG_2:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_PKMNFORGOTMOVE]);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case MVSTATE_LEARNED_MOVE:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_ANDELLIPSIS]);
-                BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-                gTasks[taskId].tState = EVOSTATE_LEARNED_MOVE;
-            }
-            break;
-        case MVSTATE_ASK_CANCEL:
-            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_STOPLEARNINGMOVE]);
-            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-            gTasks[taskId].tLearnMoveYesState = MVSTATE_CANCEL;
-            gTasks[taskId].tLearnMoveNoState = MVSTATE_INTRO_MSG_1;
-            gTasks[taskId].tLearnMoveState = MVSTATE_PRINT_YES_NO;
-            break;
-        case MVSTATE_CANCEL:
-            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_DIDNOTLEARNMOVE]);
-            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
-            gTasks[taskId].tState = EVOSTATE_TRY_LEARN_MOVE;
-            break;
-        case MVSTATE_RETRY_AFTER_HM:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-                gTasks[taskId].tLearnMoveState = MVSTATE_SHOW_MOVE_SELECT;
-            break;
-        }
+        ReplaceMoveStep(taskId, mon, gParties[B_TRAINER_PLAYER], gTasks[taskId].tPartyId, CB2_EvolutionSceneLoadGraphics, CB2_EvolutionSceneUpdate,
+                        EVOSTATE_LEARNED_MOVE, EVOSTATE_TRY_LEARN_MOVE);
         break;
     }
 }
 
-// States for the main switch in Task_TradeEvolutionScene
-enum {
-    T_EVOSTATE_INTRO_MSG,
-    T_EVOSTATE_INTRO_CRY,
-    T_EVOSTATE_INTRO_SOUND,
-    T_EVOSTATE_START_MUSIC,
-    T_EVOSTATE_START_BG_AND_SPARKLE_SPIRAL,
-    T_EVOSTATE_SPARKLE_ARC,
-    T_EVOSTATE_CYCLE_MON_SPRITE,
-    T_EVOSTATE_WAIT_CYCLE_MON_SPRITE,
-    T_EVOSTATE_SPARKLE_CIRCLE,
-    T_EVOSTATE_SPARKLE_SPRAY,
-    T_EVOSTATE_EVO_SOUND,
-    T_EVOSTATE_EVO_MON_ANIM,
-    T_EVOSTATE_SET_MON_EVOLVED,
-    T_EVOSTATE_TRY_LEARN_MOVE,
-    T_EVOSTATE_END,
-    T_EVOSTATE_CANCEL,
-    T_EVOSTATE_CANCEL_MON_ANIM,
-    T_EVOSTATE_CANCEL_MSG,
-    T_EVOSTATE_LEARNED_MOVE,
-    T_EVOSTATE_TRY_LEARN_ANOTHER_MOVE,
-    T_EVOSTATE_REPLACE_MOVE,
-};
+// Kuronia: THE CHANGE ITSELF, IN ONE PLACE. A task that begins with the old Pokemon shown and ends with the new one shown; the scene only
+// waits for it. The same two parts the evolution by level has (kuronia_evolution.c), one after the other: nothing stops it here.
+#define tStage   data[0]
+#define tPre     data[1]
+#define tPost    data[2]
+#define tPart    data[3]
 
-// States for the switch in T_EVOSTATE_REPLACE_MOVE
-enum {
-    T_MVSTATE_INTRO_MSG_1,
-    T_MVSTATE_INTRO_MSG_2,
-    T_MVSTATE_INTRO_MSG_3,
-    T_MVSTATE_PRINT_YES_NO,
-    T_MVSTATE_HANDLE_YES_NO,
-    T_MVSTATE_SHOW_MOVE_SELECT,
-    T_MVSTATE_HANDLE_MOVE_SELECT,
-    T_MVSTATE_FORGET_MSG,
-    T_MVSTATE_LEARNED_MOVE,
-    T_MVSTATE_ASK_CANCEL,
-    T_MVSTATE_CANCEL,
-    T_MVSTATE_RETRY_AFTER_HM,
-};
+static void Task_TradeEvoAnimation(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    if (tStage != 0 && gTasks[tPart].isActive)
+        return;
+    switch (tStage++)
+    {
+    case 0:
+        tPart = KuroniaEvo_Wrap(tPre, tPost);
+        KuroniaEvo_Flecks(2);
+        break;
+    case 1:
+        tPart = KuroniaEvo_Burst(tPre, tPost);
+        break;
+    default:
+        DestroyTask(taskId);
+        break;
+    }
+}
+
+static u8 TradeEvoAnimation(u8 preSprite, u8 postSprite)
+{
+    u8 taskId = CreateTask(Task_TradeEvoAnimation, 1);
+
+    gTasks[taskId].tStage = 0;
+    gTasks[taskId].tPre = preSprite;
+    gTasks[taskId].tPost = postSprite;
+    return taskId;
+}
+
+#undef tStage
+#undef tPre
+#undef tPost
+#undef tPart
 
 // Compare to Task_EvolutionScene, very similar
 static void Task_TradeEvolutionScene(u8 taskId)
@@ -1124,9 +1154,33 @@ static void Task_TradeEvolutionScene(u8 taskId)
 
     switch (gTasks[taskId].tState)
     {
+    case T_EVOSTATE_LEAVE_TRADE:
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+        gTasks[taskId].tState = T_EVOSTATE_LOAD_ROOM;
+        break;
+    case T_EVOSTATE_LOAD_ROOM:
+        if (!gPaletteFade.active)
+        {
+            struct Sprite *sprite = &gSprites[sEvoStructPtr->preEvoSpriteId];
+
+            TradeEvo_LoadRoom(KEVO_DIM);
+            // where the evolution has its Pokemon
+            sprite->x = 120;
+            sprite->y = 64;
+            sprite->x2 = 0;
+            sprite->y2 = 0;
+            sprite->invisible = FALSE;
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
+            gTasks[taskId].tState = T_EVOSTATE_ENTER_ROOM;
+        }
+        break;
+    case T_EVOSTATE_ENTER_ROOM:
+        if (!gPaletteFade.active)
+            gTasks[taskId].tState = T_EVOSTATE_INTRO_MSG;
+        break;
     case T_EVOSTATE_INTRO_MSG:
-        StringExpandPlaceholders(gStringVar4, gText_PkmnIsEvolving);
-        DrawTextOnTradeWindow(0, gStringVar4, 1);
+        StringExpandPlaceholders(gStringVar4, Tr(gText_PkmnIsEvolving));
+        BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
         gTasks[taskId].tState++;
         break;
     case T_EVOSTATE_INTRO_CRY:
@@ -1147,69 +1201,32 @@ static void Task_TradeEvolutionScene(u8 taskId)
     case T_EVOSTATE_START_MUSIC:
         if (!IsSEPlaying())
         {
+            // Kuronia: the room lights up and flecks begin to rise, instead of the ground going black
             PlayBGM(MUS_EVOLUTION);
             gTasks[taskId].tState++;
-            BeginNormalPaletteFade(0x1C, 4, 0, 0x10, RGB_BLACK);
+            KuroniaEvo_Glow(KEVO_FULL);
+            KuroniaEvo_Flecks(1);
         }
         break;
-    case T_EVOSTATE_START_BG_AND_SPARKLE_SPIRAL:
+    case T_EVOSTATE_START_ANIMATION:
         if (!gPaletteFade.active)
         {
-            StartBgAnimation(TRUE);
-            var = gSprites[sEvoStructPtr->preEvoSpriteId].oam.paletteNum + 16;
-            sEvoGraphicsTaskId = EvolutionSparkles_SpiralUpward(var);
+            sEvoGraphicsTaskId = TradeEvoAnimation(sEvoStructPtr->preEvoSpriteId, sEvoStructPtr->postEvoSpriteId);
             gTasks[taskId].tState++;
-            SetGpuReg(REG_OFFSET_BG3CNT, BGCNT_PRIORITY(3) | BGCNT_SCREENBASE(6));
         }
         break;
-    case T_EVOSTATE_SPARKLE_ARC:
+    case T_EVOSTATE_WAIT_ANIMATION:
         if (!gTasks[sEvoGraphicsTaskId].isActive)
-        {
             gTasks[taskId].tState++;
-            sEvoStructPtr->delayTimer = 1;
-            sEvoGraphicsTaskId = EvolutionSparkles_ArcDown();
-        }
-        break;
-    case T_EVOSTATE_CYCLE_MON_SPRITE:
-        if (!gTasks[sEvoGraphicsTaskId].isActive)
-        {
-            sEvoGraphicsTaskId = CycleEvolutionMonSprite(sEvoStructPtr->preEvoSpriteId, sEvoStructPtr->postEvoSpriteId);
-            gTasks[taskId].tState++;
-        }
-        break;
-    case T_EVOSTATE_WAIT_CYCLE_MON_SPRITE:
-        if (--sEvoStructPtr->delayTimer == 0)
-        {
-            sEvoStructPtr->delayTimer = 3;
-            if (!gTasks[sEvoGraphicsTaskId].isActive)
-                gTasks[taskId].tState++;
-        }
-        break;
-    case T_EVOSTATE_SPARKLE_CIRCLE:
-        sEvoGraphicsTaskId = EvolutionSparkles_CircleInward();
-        gTasks[taskId].tState++;
-        break;
-    case T_EVOSTATE_SPARKLE_SPRAY:
-        if (!gTasks[sEvoGraphicsTaskId].isActive)
-        {
-            sEvoGraphicsTaskId = EvolutionSparkles_SprayAndFlash_Trade(gTasks[taskId].tPostEvoSpecies);
-            gTasks[taskId].tState++;
-        }
         break;
     case T_EVOSTATE_EVO_SOUND:
-        if (!gTasks[sEvoGraphicsTaskId].isActive)
-        {
-            PlaySE(SE_EXP);
-            gTasks[taskId].tState++;
-        }
+        PlaySE(SE_EXP);
+        gTasks[taskId].tState++;
         break;
     case T_EVOSTATE_EVO_MON_ANIM:
         if (IsSEPlaying())
         {
-            // Restore bg, do mon anim/cry
-            Free(sBgAnimPal);
             EvoScene_DoMonAnimAndCry(sEvoStructPtr->postEvoSpriteId, gTasks[taskId].tPostEvoSpecies);
-            memcpy(&gPlttBufferUnfaded[BG_PLTT_ID(2)], sEvoStructPtr->savedPalette, sizeof(sEvoStructPtr->savedPalette));
             gTasks[taskId].tState++;
         }
         break;
@@ -1217,8 +1234,8 @@ static void Task_TradeEvolutionScene(u8 taskId)
         if (IsCryFinished())
         {
             u32 zero = 0;
-            StringExpandPlaceholders(gStringVar4, gText_CongratsPkmnEvolved);
-            DrawTextOnTradeWindow(0, gStringVar4, 1);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_CongratsPkmnEvolved));
+            BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
             PlayFanfare(MUS_EVOLVED);
             gTasks[taskId].tState++;
             SetMonData(mon, MON_DATA_SPECIES, (&gTasks[taskId].tPostEvoSpecies));
@@ -1253,7 +1270,9 @@ static void Task_TradeEvolutionScene(u8 taskId)
             else
             {
                 PlayBGM(MUS_EVOLUTION);
-                DrawTextOnTradeWindow(0, gText_CommunicationStandby5, 1);
+                // Kuronia: only a trade with another player waits for the other side
+                if (gReceivedRemoteLinkPlayers || gWirelessCommType)
+                    BattlePutTextOnWindow(Tr(gText_CommunicationStandby5), B_WIN_MSG);
                 gTasks[taskId].tState++;
             }
         }
@@ -1267,37 +1286,13 @@ static void Task_TradeEvolutionScene(u8 taskId)
             SetMainCallback2(gCB2_AfterEvolution);
         }
         break;
-    case T_EVOSTATE_CANCEL:
-        if (!gTasks[sEvoGraphicsTaskId].isActive)
-        {
-            m4aMPlayAllStop();
-            BeginNormalPaletteFade((1 << (gSprites[sEvoStructPtr->preEvoSpriteId].oam.paletteNum + 16)) | (0x4001C), 0, 0x10, 0, RGB_WHITE);
-            gTasks[taskId].tState++;
-        }
-        break;
-    case T_EVOSTATE_CANCEL_MON_ANIM:
-        if (!gPaletteFade.active)
-        {
-            EvoScene_DoMonAnimAndCry(sEvoStructPtr->preEvoSpriteId, gTasks[taskId].tPreEvoSpecies);
-            gTasks[taskId].tState++;
-        }
-        break;
-    case T_EVOSTATE_CANCEL_MSG:
-        if (EvoScene_IsMonAnimFinished(sEvoStructPtr->preEvoSpriteId))
-        {
-            StringExpandPlaceholders(gStringVar4, gText_EllipsisQuestionMark);
-            DrawTextOnTradeWindow(0, gStringVar4, 1);
-            gTasks[taskId].tEvoWasStopped = TRUE;
-            gTasks[taskId].tState = T_EVOSTATE_TRY_LEARN_MOVE;
-        }
-        break;
     case T_EVOSTATE_LEARNED_MOVE:
         if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
         {
             BufferMoveToLearnIntoBattleTextBuff2();
             PlayFanfare(MUS_LEVEL_UP);
             BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_PKMNLEARNEDMOVE]);
-            DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
+            BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_MSG);
             gTasks[taskId].tLearnsFirstMove = 0x40; // re-used as a counter
             gTasks[taskId].tState++;
         }
@@ -1307,167 +1302,12 @@ static void Task_TradeEvolutionScene(u8 taskId)
             gTasks[taskId].tState = T_EVOSTATE_TRY_LEARN_MOVE;
         break;
     case T_EVOSTATE_REPLACE_MOVE:
-        switch (gTasks[taskId].tLearnMoveState)
-        {
-        case T_MVSTATE_INTRO_MSG_1:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "{mon} is trying to learn {move}"
-                BufferMoveToLearnIntoBattleTextBuff2();
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE1]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case T_MVSTATE_INTRO_MSG_2:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "But, {mon} can't learn more than four moves"
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE2]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case T_MVSTATE_INTRO_MSG_3:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                // "Delete a move to make room for {move}?"
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_TRYTOLEARNMOVE3]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveYesState = T_MVSTATE_SHOW_MOVE_SELECT;
-                gTasks[taskId].tLearnMoveNoState = (P_ASK_MOVE_CONFIRMATION) ? T_MVSTATE_ASK_CANCEL : T_MVSTATE_CANCEL;
-                gTasks[taskId].tLearnMoveState++;
-            }
-            [[fallthrough]];
-        case T_MVSTATE_PRINT_YES_NO:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                LoadUserWindowBorderGfx(0, 0xA8, BG_PLTT_ID(14));
-                CreateYesNoMenu(&gTradeEvolutionSceneYesNoWindowTemplate, 0xA8, 0xE, 0);
-                sEvoCursorPos = 0;
-                gTasks[taskId].tLearnMoveState++;
-                sEvoCursorPos = 0;
-            }
-            break;
-        case T_MVSTATE_HANDLE_YES_NO:
-            switch (Menu_ProcessInputNoWrapClearOnChoose())
-            {
-            case 0: // YES
-                sEvoCursorPos = 0;
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_EMPTYSTRING3]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveYesState;
-                if (gTasks[taskId].tLearnMoveState == T_MVSTATE_SHOW_MOVE_SELECT)
-                    BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
-                break;
-            case 1: // NO
-            case MENU_B_PRESSED:
-                sEvoCursorPos = 1;
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_EMPTYSTRING3]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveState = gTasks[taskId].tLearnMoveNoState;
-                break;
-            }
-            break;
-        case T_MVSTATE_SHOW_MOVE_SELECT:
-            if (!gPaletteFade.active)
-            {
-                if (gWirelessCommType)
-                    DestroyWirelessStatusIndicatorSprite();
-
-                Free(GetBgTilemapBuffer(3));
-                Free(GetBgTilemapBuffer(1));
-                Free(GetBgTilemapBuffer(0));
-                FreeAllWindowBuffers();
-
-                if (gTasks[taskId].tPartyId == PC_MON_CHOSEN)
-                {
-                    ShowSelectMovePokemonSummaryScreen(
-                                gParties[B_TRAINER_OPPONENT_A], 
-                                TRADEMON_FROM_PC,
-                                CB2_TradeEvolutionSceneLoadGraphics,
-                                gMoveToLearn
-                            );
-                }
-                else
-                {
-                    ShowSelectMovePokemonSummaryScreen(
-                                gParties[B_TRAINER_PLAYER], 
-                                gTasks[taskId].tPartyId,
-                                CB2_TradeEvolutionSceneLoadGraphics,
-                                gMoveToLearn
-                            );
-                }
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case T_MVSTATE_HANDLE_MOVE_SELECT:
-            if (!gPaletteFade.active && gMain.callback2 == CB2_TradeEvolutionSceneUpdate)
-            {
-                var = GetMoveSlotToReplace();
-                if (var == MAX_MON_MOVES)
-                {
-                    // Didn't select move slot
-                    gTasks[taskId].tLearnMoveState = (P_ASK_MOVE_CONFIRMATION) ? T_MVSTATE_ASK_CANCEL : T_MVSTATE_CANCEL;
-                }
-                else
-                {
-                    // Selected move to forget
-                    enum Move move = GetMonData(mon, var + MON_DATA_MOVE1);
-                    if (CannotForgetMove(move))
-                    {
-                        // Can't forget HMs
-                        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_HMMOVESCANTBEFORGOTTEN]);
-                        DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                        gTasks[taskId].tLearnMoveState = T_MVSTATE_RETRY_AFTER_HM;
-                    }
-                    else
-                    {
-                        // Forget move
-                        PREPARE_MOVE_BUFFER(gBattleTextBuff2, move)
-
-                        RemoveMonPPBonus(mon, var);
-                        SetMonMoveSlot(mon, gMoveToLearn, var);
-                        BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_123POOF]);
-                        DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                        gTasks[taskId].tLearnMoveState++;
-                    }
-                }
-            }
-            break;
-        case T_MVSTATE_FORGET_MSG:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_PKMNFORGOTMOVE]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tLearnMoveState++;
-            }
-            break;
-        case T_MVSTATE_LEARNED_MOVE:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-            {
-                BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_ANDELLIPSIS]);
-                DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-                gTasks[taskId].tState = T_EVOSTATE_LEARNED_MOVE;
-            }
-            break;
-        case T_MVSTATE_ASK_CANCEL:
-            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_STOPLEARNINGMOVE]);
-            DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-            gTasks[taskId].tLearnMoveYesState = T_MVSTATE_CANCEL;
-            gTasks[taskId].tLearnMoveNoState = T_MVSTATE_INTRO_MSG_1;
-            gTasks[taskId].tLearnMoveState = T_MVSTATE_PRINT_YES_NO;
-            break;
-        case T_MVSTATE_CANCEL:
-            BattleStringExpandPlaceholdersToDisplayedString(gBattleStringsTable[STRINGID_DIDNOTLEARNMOVE]);
-            DrawTextOnTradeWindow(0, gDisplayedStringBattle, 1);
-            gTasks[taskId].tState = T_EVOSTATE_TRY_LEARN_MOVE;
-            break;
-        case T_MVSTATE_RETRY_AFTER_HM:
-            if (!IsTextPrinterActiveOnWindow(0) && !IsSEPlaying())
-                gTasks[taskId].tLearnMoveState = T_MVSTATE_SHOW_MOVE_SELECT;
-            break;
-        }
+        if (gTasks[taskId].tPartyId == PC_MON_CHOSEN)
+            ReplaceMoveStep(taskId, mon, gParties[B_TRAINER_OPPONENT_A], TRADEMON_FROM_PC, CB2_TradeEvolutionSceneLoadGraphics, CB2_TradeEvolutionSceneUpdate,
+                            T_EVOSTATE_LEARNED_MOVE, T_EVOSTATE_TRY_LEARN_MOVE);
+        else
+            ReplaceMoveStep(taskId, mon, gParties[B_TRAINER_PLAYER], gTasks[taskId].tPartyId, CB2_TradeEvolutionSceneLoadGraphics, CB2_TradeEvolutionSceneUpdate,
+                            T_EVOSTATE_LEARNED_MOVE, T_EVOSTATE_TRY_LEARN_MOVE);
         break;
     }
 }
@@ -1517,6 +1357,8 @@ static void VBlankCB_TradeEvolutionScene(void)
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
 
+    if (TradeAnim_InEvolutionRoom())
+        KuroniaEvo_VBlank();
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();

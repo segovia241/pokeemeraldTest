@@ -2813,3 +2813,13 @@ Nivelar
 ¡Enhorabuena! ¡Tu {STR_VAR_1}\nevolucionó a {STR_VAR_2}!{WAIT_SE}\p
 [gText_PkmnStoppedEvolving]
 ¿Eh? ¡{STR_VAR_1}\ndejó de evolucionar!\p
+[gText_XWillBeSentToY]
+{STR_VAR_2} se enviará\na {STR_VAR_1}.
+[gText_ByeByeVar1]
+¡Adiós, {STR_VAR_2}!
+[gText_XSentOverY]
+{STR_VAR_1} envía a {STR_VAR_3}.
+[gText_TakeGoodCareOfX]
+¡Cuida bien de {STR_VAR_3}!
+[gText_CommunicationStandby5]
+Esperando comunicación…

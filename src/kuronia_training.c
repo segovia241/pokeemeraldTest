@@ -587,26 +587,34 @@ static void ShowBag(void)
     sprite->invisible = FALSE;
 }
 
+#define PIC_MATRIX  8       // the Pokémon's: twice the size
+
 static void NoPic(void)
 {
     if (sTrain->picId < MAX_SPRITES)
-        FreeAndDestroyMonPicSprite(sTrain->picId);
+        FreeAndDestroyMonIconSprite(&gSprites[sTrain->picId]);
     sTrain->picId = MAX_SPRITES;
 }
 
+// The Pokémon that trains: its icon at twice its size, as the lower screen of the 3DS shows it (Noom: "debes usar el icon"), not its battle picture.
 static void ShowPic(void)
 {
     struct Pokemon *mon = Mon();
     u32 id;
 
     NoPic();
-    id = CreateMonPicSprite(GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_IS_SHINY), GetMonData(mon, MON_DATA_PERSONALITY), TRUE,
-                            KTRAIN_PIC_X, KTRAIN_PIC_Y, 15, TAG_NONE);
+    id = CreateMonIcon(GetMonData(mon, MON_DATA_SPECIES), SpriteCB_MonIcon, KTRAIN_PIC_X, KTRAIN_PIC_Y, 4, GetMonData(mon, MON_DATA_PERSONALITY));
     if (id < MAX_SPRITES)
     {
+        struct Sprite *sprite = &gSprites[id];
+
         sTrain->picId = id;
-        gSprites[id].oam.priority = 2;
-        gSprites[id].subpriority = 4;
+        sprite->oam.priority = 2;
+        sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
+        sprite->oam.matrixNum = PIC_MATRIX;
+        sprite->affineAnimPaused = TRUE;        // the icon's own would put the matrix back to its size
+        SetOamMatrix(PIC_MATRIX, 0x80, 0, 0, 0x80);
+        CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, ST_OAM_AFFINE_DOUBLE);
     }
 }
 
@@ -629,7 +637,10 @@ static void Animate(void)
     s32 angle;
 
     if (sTrain->picId < MAX_SPRITES)
+    {
         gSprites[sTrain->picId].x2 = sLunge[sTrain->hit];
+        SetOamMatrix(PIC_MATRIX, 0x80, 0, 0, 0x80);
+    }
     if (sTrain->bagId >= MAX_SPRITES)
         return;
     angle = -sTrain->swing * gSineTable[sTrain->phase] / 256;     // degrees; hit from the right, it first goes to the left

@@ -19,7 +19,7 @@ def base(mon, name, level, kind, base_, evs, swing=0, lunge=0, party=('mudkip', 
     x, y, w, h = A.BAR; f = h * sum(evs) // 510; d.rectangle((x, y, x + w - 1, y + h - 1), fill=A.TEXT[15]); f and d.rectangle((x, y + h - f, x + w - 1, y + h - 1), fill=A.TEXT[14])
     t(im, 120, 4, name, W, at='c'); t(im, 198, 2, 'Nv. %d' % level, W, 'small', at='c')
     if show_bag: g = bagim(kind).rotate(-swing, resample=0, center=(16, 0)); im.alpha_composite(g, (A.BAG[0] - 16 + swing // 2, A.BAG[1]))
-    f = front(mon); im.alpha_composite(f, (A.PIC[0] - 32 - lunge, A.PIC[1] - 32))
+    f = icon(mon).resize((64, 64), 0); im.alpha_composite(f, (A.PIC[0] - 32 - lunge, A.PIC[1] - 32))       # its icon at twice its size, as the 3DS shows it
     for i, p in enumerate(party): im.alpha_composite(icon(p), (A.ICON[0] - 16 + i * A.ICON[2], A.ICON[1] - 20 - (4 if i == on else 0)))
     bar(im, [('START', 'Sacos'), ('B', 'Atrás')], left); return im
 def panel(im, bags, sel, menu=None):

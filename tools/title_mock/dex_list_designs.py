@@ -128,7 +128,7 @@ def left_type(im, k):
     if DATA == 2:       # all of it centered under the picture
         pic(20); plate(94); cx = 44; t(im, cx, 95, num, soft, at='c'); t(im, cx, 106, nm, W if st else soft, 'narrow', 'c'); x0_ = cx - (len(chips) * 34 - 2) // 2; [im.alpha_composite(g, (x0_ + i_ * 34, 126)) for i_, g in enumerate(chips)]
     if DATA == 3:       # two lines: number and name on one, the type under them; the picture gets the room
-        pic(28); plate(110); e = t(im, 7, 113, '%04d' % (BASE + k), soft); t(im, e + 6, 111, nm, W if st else soft, 'narrow'); [im.alpha_composite(g, (7 + i_ * 34, 129)) for i_, g in enumerate(chips)]
+        pic(28 + DROP); plate(110); e = t(im, 7, 113, '%04d' % (BASE + k), soft); t(im, e + 6, 111, nm, W if st else soft, 'narrow'); [im.alpha_composite(g, (7 + i_ * 34, 129)) for i_, g in enumerate(chips)]
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
@@ -157,12 +157,13 @@ BW2 = dict(OURS,     # measured on the capture of Black 2 and White 2's Pokédex
            frame=(217, 172, 70), cell=(44, 40, 38), strip=(24, 24, 24))
 PAL = OURS
 FADE = 0                # how much of the list's first and last row is left (0: whole)
+DROP = 0                # how much lower than the first version the picture stands
 MARK = None             # the type's icon behind the picture: (times its size, center x, center y, how much of the type's color)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
 TEX = 0                 # what the type-colored side carries over its shading. 0: nothing. 1: the menus' grid. 2: rings
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
-def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0, pal=None, mark=None):
-    global FIT, TEX, DATA, FADE, PAL, MARK; FIT = fit; TEX = tex; DATA = data; FADE = fade; PAL = pal or OURS; MARK = mark
+def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0, pal=None, mark=None, drop=0):
+    global FIT, TEX, DATA, FADE, PAL, MARK, DROP; FIT = fit; TEX = tex; DATA = data; FADE = fade; PAL = pal or OURS; MARK = mark; DROP = drop
     P_ = PAL; im = Image.new('RGBA', (240, 160), P_['back'] + (255,))
     if 'back2' in P_: [ImageDraw.Draw(im).line((0, y_, 239, y_), fill=mix(P_['back'], P_['back2'], y_ / 143)) for y_ in range(144)]; g_ = Image.new('RGBA', im.size, 0); grid(g_, (255, 255, 255, 14)); im.alpha_composite(g_)
     else: grid(im, P_['grid'])
@@ -192,14 +193,14 @@ def card_of(title, P_):
     for n_, (k_, a_) in enumerate(L):
         x = 6 + n_ // 7 * 118; y = 24 + n_ % 7 * 19; col = P_[k_]; d.rectangle((x, y, x + 17, y + 13), fill=col, outline=(200, 204, 214)); t(im, x + 22, y - 3, a_); t(im, x + 22, y + 7, 'RGB(%d, %d, %d)' % tuple(v >> 3 for v in col), SOFT)
     return im
-def with_bar(P_, k=6, mark=None):
+def with_bar(P_, k=6, mark=None, drop=0):
     import ui_kit; o = ui_kit.BACK, ui_kit.LINE; ui_kit.BACK, ui_kit.LINE = P_['strip'], P_['frame']
-    try: return wheel(k, left=3, tex=1, data=3, fade=.45, pal=P_, mark=mark)
+    try: return wheel(k, left=3, tex=1, data=3, fade=.45, pal=P_, mark=mark, drop=drop)
     finally: ui_kit.BACK, ui_kit.LINE = o
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
     sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))])
     sheet('paleta_bw2', [('La paleta de BW2, medida en tu captura', card_of('Paleta de BW2', BW2)), ('En la Pokédex, con su barra', with_bar(BW2)), ('Con otro tipo', with_bar(BW2, 4)), ('Con uno que flota', with_bar(BW2, 15))])
-    sheet('pokedex_lista_icono_tipo', [('1. A 80 px, claro', with_bar(BW2, 6, (5, 44, 60, 1.22))), ('2. A 80 px, oscuro', with_bar(BW2, 6, (5, 44, 60, .40))), ('3. A 96 px, claro, cortado por los bordes', with_bar(BW2, 6, (6, 46, 62, 1.22))), ('1. Fuego', with_bar(BW2, 4, (5, 44, 60, 1.22))), ('2. Bicho', with_bar(BW2, 15, (5, 44, 60, .40))), ('3. Siniestro', with_bar(BW2, 10, (6, 46, 62, 1.22)))], cols=3)
+    sheet('pokedex_lista_icono_tipo', [(a_, with_bar(BW2, 6, m_, 10)) for a_, m_ in [('1. Arriba a la izquierda, 48 px', (3, 26, 40, 1.22)), ('2. Arriba a la derecha, junto al arco, 48 px', (3, 66, 42, 1.22)), ('3. Arriba al centro, 64 px, el sprite lo pisa', (4, 44, 50, 1.22))]] + [(a_[:2] + ' Con Feraligatr' if n_ == 0 else a_[:2] + (' Fuego', ' Bicho', ' Siniestro')[n_], with_bar(BW2, (6, 15, 10)[n_] if n_ else 6, m_, 10) if n_ else None) for n_, (a_, m_) in enumerate([('1. Arriba a la izquierda, 48 px', (3, 26, 40, 1.22)), ('2. Arriba a la derecha, junto al arco, 48 px', (3, 66, 42, 1.22)), ('3. Arriba al centro, 64 px, el sprite lo pisa', (4, 44, 50, 1.22))])][1:] , cols=3)
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

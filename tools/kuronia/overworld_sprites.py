@@ -18,46 +18,27 @@ PLAYERS = ('nate', 'rosa')
 FRAME_ORDER = ((0, 0), (1, 0), (2, 0), (0, 1), (0, 2), (1, 1), (1, 2), (2, 1), (2, 2))     # (row, column)
 
 # which of the game's people each sheet stands in for
-PEOPLE = {
-    'school_kid_m': ('BOY_1', 'RICH_BOY', 'SCHOOL_KID_M'), 'youngster': ('BOY_2', 'YOUNGSTER'), 'backpacker_m': ('BOY_3', 'CAMPER'),
-    'lass': ('GIRL_1', 'LASS'), 'school_kid_f': ('GIRL_2',), 'backpacker_f': ('GIRL_3', 'PICNICKER'),
-    'preschooler_m': ('LITTLE_BOY',), 'preschooler_f': ('LITTLE_GIRL', 'TWIN'),
-    'pokefan_f': ('WOMAN_1', 'WOMAN_5', 'POKEFAN_F'), 'waitress': ('WOMAN_2',), 'veteran_f': ('WOMAN_3', 'EXPERT_F', 'OLD_WOMAN'),
-    'bianca': ('WOMAN_4',), 'pokefan_m': ('MAN_1', 'FAT_MAN', 'POKEFAN_M'), 'worker_26': ('MAN_2',), 'veteran_m': ('MAN_3', 'EXPERT_M'),
-    'worker_44': ('MAN_4',), 'gentleman': ('MAN_5', 'OLD_MAN', 'GENTLEMAN'), 'hiker': ('HIKER',), 'fisherman': ('FISHERMAN',),
-    'scientist_m': ('SCIENTIST_1', 'SCIENTIST_2'), 'artist': ('ARTIST',), 'baker': ('COOK',), 'clerk_m': ('MART_EMPLOYEE',),
-    'birch': ('PROF_BIRCH',), 'nurse': ('NURSE',), 'mom': ('MOM',), 'policeman': ('POLICEMAN',), 'red': ('RED',),
-    'nate': ('RIVAL_BRENDAN_NORMAL',), 'rosa': ('RIVAL_MAY_NORMAL',),
-    'clerk_f': (), 'janitor': (), 'rival': (),
-}
+# (everybody else is cut from the Black and White sheet Noom sent: bw_people/bw_people.py)
+PEOPLE = {'artist': ('ARTIST',), 'birch': ('PROF_BIRCH',), 'mom': ('MOM',), 'red': ('RED',),
+          'nate': ('RIVAL_BRENDAN_NORMAL',), 'rosa': ('RIVAL_MAY_NORMAL',)}
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bw_people')]
+import bw_people
+SHEET = {k.lower().replace('kuronia_', ''): k for k in bw_people.SITIO}
+PEOPLE.update({n: (k,) for n, k in SHEET.items()})
+BIKES = ('cycling_triathlete_m', 'cycling_triathlete_f')
 
 
 def camel(name):
     return ''.join(p.capitalize() for p in name.split('_'))
 
 
-def bow(front):
-    """the nurse's tenth frame (ANIM_NURSE_BOW): the head lowered over the body, eyes closed. Without it healing never ends"""
-    f = front.copy()
-    head = front[:19].copy()
-    skin = head[17, 15].copy()
-    for x0, x1 in ((12, 14), (18, 20)):            # each eye becomes a line
-        dark = min((tuple(head[y, x]) for y in range(13, 17) for x in range(x0, x1)), key=lambda c: sum(map(int, c[:3])))
-        head[13:17, x0:x1] = skin
-        head[16, x0:x1] = dark
-    f[:19] = 0
-    m = head[..., 3] > 127
-    f[2:21][m] = head[m]
-    return f
-
-
 def convert(name):
-    a = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGBA'))
-    rows = a.shape[0] // 32
-    sets = [0, 4] if rows >= 8 else [0]            # walking, and running for the player's sheets
-    frames = [a[(base + r) * 32:(base + r + 1) * 32, c * 32:(c + 1) * 32] for base in sets for r, c in FRAME_ORDER]
-    if name == 'nurse':
-        frames.append(bow(frames[0]))
+    if name in SHEET:
+        frames = bw_people.todos(SHEET[name])
+    else:
+        a = np.asarray(Image.open(os.path.join(SRC, name + '.png')).convert('RGBA'))
+        sets = [0, 4] if a.shape[0] // 32 >= 8 else [0]            # walking, and running for the player's sheets
+        frames = [a[(base + r) * 32:(base + r + 1) * 32, c * 32:(c + 1) * 32] for base in sets for r, c in FRAME_ORDER]
     colors = []
     for f in frames:
         for px in f.reshape(-1, 4):
@@ -80,7 +61,10 @@ def convert(name):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    names = sorted(n[:-4] for n in os.listdir(SRC) if n.endswith('.png'))
+    names = sorted(PEOPLE)
+    for n in os.listdir(OUT):
+        if n.endswith('.png') and n[:-4] not in names:
+            os.remove(os.path.join(OUT, n))
     lines = ['// Written by tools/kuronia/overworld_sprites.py: the overworld\'s people in Tessera\'s Black 2 / White 2 style.', '']
     tags = ['// their palettes\' tags (each sheet has its own 15 colors)']
     table = ['#define KURONIA_PEOPLE_PALETTES \\']
@@ -97,7 +81,7 @@ def main():
                       '    .tileTag = TAG_NONE,', '    .paletteTag = OBJ_EVENT_PAL_TAG_KURONIA_%s,' % name.upper(),
                       '    .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,', '    .size = 512,', '    .width = 32,', '    .height = 32,',
                       '    .paletteSlot = PALSLOT_NPC_SPECIAL,', '    .shadowSize = SHADOW_SIZE_M,', '    .inanimate = FALSE,',
-                      '    .tracks = TRACKS_FOOT,', '    .compressionMode = OBJECT_EVENT_COMPRESSION_NONE,',
+                      '    .tracks = %s,' % ('TRACKS_BIKE_TIRE' if name in BIKES else 'TRACKS_FOOT'), '    .compressionMode = OBJECT_EVENT_COMPRESSION_NONE,',
                       '    .oam = &gObjectEventBaseOam_32x32,', '    .subspriteTables = sOamTables_32x32,',
                       '    .anims = %s,' % ('sAnimTable_Nurse' if name == 'nurse' else 'sAnimTable_Standard'), '    .images = sPicTable_Kuronia%s,' % c, '};']
         lines.append('')
@@ -121,7 +105,7 @@ def main():
     import re
     for name, ids in PEOPLE.items():
         for gfx in ids:
-            m = re.search(r'(\[OBJ_EVENT_GFX_%s\] =\s*)&gObjectEventGraphicsInfo_\w+,' % gfx, s)
+            m = re.search(r'(\[OBJ_EVENT_GFX_%s\]\s*=\s*)&gObjectEventGraphicsInfo_\w+,' % gfx, s)
             if m is None:
                 print('no such person in the game:', gfx); continue
             s = s[:m.start()] + m.group(1) + '&gObjectEventGraphicsInfo_Kuronia%s,' % camel(name) + s[m.end():]; done += 1

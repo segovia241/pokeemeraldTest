@@ -626,7 +626,7 @@ static u8 GetRandomFaceDirectionMovementType()
 }
 
 #if FREE_MATCH_CALL == FALSE
-static bool32 IsRegularLandTrainer(u8 graphicsId)
+static bool32 IsRegularLandTrainer(u16 graphicsId)
 {
     u32 i;
     u16 regularTrainersOnLand[] =
@@ -678,6 +678,12 @@ static bool32 IsRegularLandTrainer(u8 graphicsId)
         OBJ_EVENT_GFX_WOMAN_2,
         OBJ_EVENT_GFX_WOMAN_4,
         OBJ_EVENT_GFX_WOMAN_5,
+        OBJ_EVENT_GFX_KURONIA_BATTLE_GIRL,
+        OBJ_EVENT_GFX_KURONIA_PARASOL_LADY,
+        OBJ_EVENT_GFX_KURONIA_GUITARIST,
+        OBJ_EVENT_GFX_KURONIA_BREEDER_M,
+        OBJ_EVENT_GFX_KURONIA_BREEDER_F,
+        OBJ_EVENT_GFX_KURONIA_PSYCHIC_F,
         OBJ_EVENT_GFX_YOUNGSTER,
         OBJ_EVENT_GFX_TUBER_F_FRLG,
         OBJ_EVENT_GFX_SAILOR_FRLG,

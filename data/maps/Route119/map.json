@@ -510,7 +510,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_PARASOL_LADY",
       "x": 8,
       "y": 68,
       "elevation": 3,
@@ -536,7 +536,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_MAN_5",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_GUITARIST",
       "x": 32,
       "y": 15,
       "elevation": 3,

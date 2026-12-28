@@ -69,7 +69,7 @@
     },
     {
       "local_id": "LOCALID_WEATHER_INSTITUTE_LITTLE_BOY",
-      "graphics_id": "OBJ_EVENT_GFX_NINJA_BOY",
+      "graphics_id": "OBJ_EVENT_GFX_LITTLE_BOY",
       "x": 14,
       "y": 11,
       "elevation": 3,

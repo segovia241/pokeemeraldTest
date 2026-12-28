@@ -29,7 +29,7 @@
       "flag": "FLAG_HIDE_MAUVILLE_GYM_WATTSON"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_MAN_5",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_GUITARIST",
       "x": 7,
       "y": 8,
       "elevation": 3,
@@ -42,7 +42,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_GIRL_3",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_BATTLE_GIRL",
       "x": 1,
       "y": 16,
       "elevation": 0,
@@ -68,7 +68,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_MAN_5",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_GUITARIST",
       "x": 1,
       "y": 13,
       "elevation": 0,

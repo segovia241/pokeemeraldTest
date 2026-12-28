@@ -404,7 +404,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_LASS",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_PSYCHIC_F",
       "x": 49,
       "y": 16,
       "elevation": 3,
@@ -469,7 +469,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_PARASOL_LADY",
       "x": 138,
       "y": 16,
       "elevation": 3,
@@ -495,7 +495,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_MAN_5",
+      "graphics_id": "OBJ_EVENT_GFX_KURONIA_GUITARIST",
       "x": 66,
       "y": 16,
       "elevation": 3,
@@ -560,7 +560,7 @@
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_YOUNGSTER",
+      "graphics_id": "OBJ_EVENT_GFX_BUG_CATCHER",
       "x": 14,
       "y": 12,
       "elevation": 3,

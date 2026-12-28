@@ -993,6 +993,9 @@ KTr_es_Start:
 	.4byte gKTrainText_ShortSpA, KTr_es_985
 	.4byte gKTrainText_Hits, KTr_es_986
 	.4byte gKPauseText_LevelUp, KTr_es_987
+	.4byte gText_PkmnIsEvolving, KTr_es_988
+	.4byte gText_CongratsPkmnEvolved, KTr_es_989
+	.4byte gText_PkmnStoppedEvolving, KTr_es_990
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2976,4 +2979,10 @@ KTr_es_986: @ gKTrainText_Hits
 	.string "{STR_VAR_3} golpes$"
 KTr_es_987: @ gKPauseText_LevelUp
 	.string "Nivelar$"
+KTr_es_988: @ gText_PkmnIsEvolving
+	.string "¡Anda!\n¡{STR_VAR_1} está evolucionando!$"
+KTr_es_989: @ gText_CongratsPkmnEvolved
+	.string "¡Enhorabuena! ¡Tu {STR_VAR_1}\nevolucionó a {STR_VAR_2}!{WAIT_SE}\p$"
+KTr_es_990: @ gText_PkmnStoppedEvolving
+	.string "¿Eh? ¡{STR_VAR_1}\ndejó de evolucionar!\p$"
 

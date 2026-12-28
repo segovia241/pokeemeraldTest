@@ -235,7 +235,7 @@ void EvolutionScene(struct Pokemon *mon, enum Species postEvoSpecies, bool32 can
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    gBattle_BG3_X = 256;
+    gBattle_BG3_X = 0;      // Kuronia: our battle grounds are one screen wide; at 256 the scene showed what is beside them, as streaks
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
@@ -341,7 +341,7 @@ static void CB2_EvolutionSceneLoadGraphics(void)
     gBattle_BG1_Y = 0;
     gBattle_BG2_X = 0;
     gBattle_BG2_Y = 0;
-    gBattle_BG3_X = 256;
+    gBattle_BG3_X = 0;      // Kuronia: our battle grounds are one screen wide; at 256 the scene showed what is beside them, as streaks
     gBattle_BG3_Y = 0;
 
     gBattleEnvironment = BATTLE_ENVIRONMENT_PLAIN;
@@ -403,7 +403,7 @@ static void CB2_TradeEvolutionSceneLoadGraphics(void)
         gBattle_BG1_Y = 0;
         gBattle_BG2_X = 0;
         gBattle_BG2_Y = 0;
-        gBattle_BG3_X = 256;
+        gBattle_BG3_X = 0;
         gBattle_BG3_Y = 0;
         gMain.state++;
         break;

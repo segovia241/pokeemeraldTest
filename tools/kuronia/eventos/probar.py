@@ -694,7 +694,7 @@ def genero_volver(primero):
     g.frente(otro); G.run(4); g.restos(ref[otro], 'al cambiar tras volver'); g.elige(otro); nombre(True); es(g.guardado(), otro, 'genero guardado')
     for i in range(9000):
         if G.en_mapa(): break
-        G.run(1, K['A'] if i % 20 < 2 else 0)
+        G.run(1, K['A'] if i % 20 < 2 else K['START'] if i % 200 in (110, 111) else 0)      # START accepts the challenge mode's screen as it comes
     else: raise Fallo('no llega al mapa')
     G.run(120); es(g.guardado(), otro, 'genero en el mapa'); es(G.e.emu_r8(G.S['gPlayerAvatar'] + 7), otro, 'personaje del mapa')
 def genero_mapa(chica):

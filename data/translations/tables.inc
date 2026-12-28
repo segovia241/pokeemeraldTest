@@ -1045,6 +1045,51 @@ KTr_es_Start:
 	.4byte DexNav_Text_TooDark, KTr_es_1037
 	.4byte Kuronia_Text_TestGiverDexNav, KTr_es_1038
 	.4byte Kuronia_Text_TestGiverDexNavDone, KTr_es_1039
+	.4byte gKChallengeText_Title, KTr_es_1040
+	.4byte gKChallengeText_AboutNormal, KTr_es_1041
+	.4byte gKChallengeText_AboutNuzlocke, KTr_es_1042
+	.4byte gKChallengeText_AboutRandomlocke, KTr_es_1043
+	.4byte gKChallengeText_NoChange, KTr_es_1044
+	.4byte gKChallengeText_Rules, KTr_es_1045
+	.4byte gKChallengeText_Lives, KTr_es_1046
+	.4byte gKChallengeText_Dupes, KTr_es_1047
+	.4byte gKChallengeText_Shiny, KTr_es_1048
+	.4byte gKChallengeText_Gifts, KTr_es_1049
+	.4byte gKChallengeText_Style, KTr_es_1050
+	.4byte gKChallengeText_Items, KTr_es_1051
+	.4byte gKChallengeText_Yes, KTr_es_1052
+	.4byte gKChallengeText_NoLives, KTr_es_1053
+	.4byte gKChallengeText_Allowed, KTr_es_1054
+	.4byte gKChallengeText_Count, KTr_es_1055
+	.4byte gKChallengeText_Set, KTr_es_1056
+	.4byte gKChallengeText_Shift, KTr_es_1057
+	.4byte gKChallengeText_Banned, KTr_es_1058
+	.4byte gKChallengeText_HelpLives, KTr_es_1059
+	.4byte gKChallengeText_HelpDupes, KTr_es_1060
+	.4byte gKChallengeText_HelpShiny, KTr_es_1061
+	.4byte gKChallengeText_HelpGifts, KTr_es_1062
+	.4byte gKChallengeText_HelpStyle, KTr_es_1063
+	.4byte gKChallengeText_HelpItems, KTr_es_1064
+	.4byte gKChallengeText_Change, KTr_es_1065
+	.4byte gKChallengeText_Begin, KTr_es_1066
+	.4byte gKChallengeText_Caught, KTr_es_1067
+	.4byte gKChallengeText_Defeated, KTr_es_1068
+	.4byte gKChallengeText_Fled, KTr_es_1069
+	.4byte gKChallengeText_Pending, KTr_es_1070
+	.4byte gKChallengeText_CaughtCount, KTr_es_1071
+	.4byte gKChallengeText_LostCount, KTr_es_1072
+	.4byte gKChallengeText_PendingCount, KTr_es_1073
+	.4byte gKChallengeText_OnlyPending, KTr_es_1074
+	.4byte gKChallengeText_All, KTr_es_1075
+	.4byte gKChallengeText_FallenKey, KTr_es_1076
+	.4byte gKChallengeText_NoZones, KTr_es_1077
+	.4byte gKChallengeText_FallenBox, KTr_es_1078
+	.4byte gKChallengeText_NameLevel, KTr_es_1079
+	.4byte gKChallengeText_Data, KTr_es_1080
+	.4byte gKChallengeText_Zones, KTr_es_1081
+	.4byte gKChallengeText_Fallen, KTr_es_1082
+	.4byte gKChallengeText_LastLife, KTr_es_1083
+	.4byte gKChallengeText_TeamFell, KTr_es_1084
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -3132,4 +3177,94 @@ KTr_es_1038: @ Kuronia_Text_TestGiverDexNav
 	.string "¿Y activar el DexNav en el menú?$"
 KTr_es_1039: @ Kuronia_Text_TestGiverDexNavDone
 	.string "Listo: ya sale en el menú de pausa.$"
+KTr_es_1040: @ gKChallengeText_Title
+	.string "Modo de juego$"
+KTr_es_1041: @ gKChallengeText_AboutNormal
+	.string "La aventura de siempre,\nsin reglas añadidas.$"
+KTr_es_1042: @ gKChallengeText_AboutNuzlocke
+	.string "Solo el primer Pokémon\nde cada zona.\nEl que cae debilitado\nse pierde para siempre.\nVa a la caja Caídos y\nsu objeto, a la mochila.\nMote obligatorio.$"
+KTr_es_1043: @ gKChallengeText_AboutRandomlocke
+	.string "Las reglas del Nuzlocke\ny además al azar: los\nsalvajes, los iniciales y\nlos equipos rivales.$"
+KTr_es_1044: @ gKChallengeText_NoChange
+	.string "No se cambia después.$"
+KTr_es_1045: @ gKChallengeText_Rules
+	.string "{STR_VAR_1}: reglas$"
+KTr_es_1046: @ gKChallengeText_Lives
+	.string "Vidas$"
+KTr_es_1047: @ gKChallengeText_Dupes
+	.string "Cláusula de duplicados$"
+KTr_es_1048: @ gKChallengeText_Shiny
+	.string "Cláusula shiny$"
+KTr_es_1049: @ gKChallengeText_Gifts
+	.string "Pokémon de regalo$"
+KTr_es_1050: @ gKChallengeText_Style
+	.string "Estilo de combate$"
+KTr_es_1051: @ gKChallengeText_Items
+	.string "Objetos en combate$"
+KTr_es_1052: @ gKChallengeText_Yes
+	.string "Sí$"
+KTr_es_1053: @ gKChallengeText_NoLives
+	.string "Sin vidas$"
+KTr_es_1054: @ gKChallengeText_Allowed
+	.string "Permitidos$"
+KTr_es_1055: @ gKChallengeText_Count
+	.string "Gastan la zona$"
+KTr_es_1056: @ gKChallengeText_Set
+	.string "Fijo$"
+KTr_es_1057: @ gKChallengeText_Shift
+	.string "Cambio$"
+KTr_es_1058: @ gKChallengeText_Banned
+	.string "No con entrenadores$"
+KTr_es_1059: @ gKChallengeText_HelpLives
+	.string "Sin vidas, la partida pasa a modo Normal.$"
+KTr_es_1060: @ gKChallengeText_HelpDupes
+	.string "Uno de una línea ya capturada no cuenta.$"
+KTr_es_1061: @ gKChallengeText_HelpShiny
+	.string "Un variocolor siempre se puede capturar.$"
+KTr_es_1062: @ gKChallengeText_HelpGifts
+	.string "Los que te regalan: aparte, o gastan la zona.$"
+KTr_es_1063: @ gKChallengeText_HelpStyle
+	.string "Fijo: sin cambiar de Pokémon tras debilitar.$"
+KTr_es_1064: @ gKChallengeText_HelpItems
+	.string "Si la mochila se abre contra entrenadores.$"
+KTr_es_1065: @ gKChallengeText_Change
+	.string "Cambiar$"
+KTr_es_1066: @ gKChallengeText_Begin
+	.string "Empezar$"
+KTr_es_1067: @ gKChallengeText_Caught
+	.string "Capturado$"
+KTr_es_1068: @ gKChallengeText_Defeated
+	.string "Derrotado$"
+KTr_es_1069: @ gKChallengeText_Fled
+	.string "Huyó$"
+KTr_es_1070: @ gKChallengeText_Pending
+	.string "Pendiente$"
+KTr_es_1071: @ gKChallengeText_CaughtCount
+	.string "Capturados$"
+KTr_es_1072: @ gKChallengeText_LostCount
+	.string "Perdidos$"
+KTr_es_1073: @ gKChallengeText_PendingCount
+	.string "Pendientes$"
+KTr_es_1074: @ gKChallengeText_OnlyPending
+	.string "Solo pendientes$"
+KTr_es_1075: @ gKChallengeText_All
+	.string "Todas$"
+KTr_es_1076: @ gKChallengeText_FallenKey
+	.string "Caídos$"
+KTr_es_1077: @ gKChallengeText_NoZones
+	.string "Aún no hay zonas que mostrar.$"
+KTr_es_1078: @ gKChallengeText_FallenBox
+	.string "Caja Caídos$"
+KTr_es_1079: @ gKChallengeText_NameLevel
+	.string "{STR_VAR_1} · Nv. {STR_VAR_2}$"
+KTr_es_1080: @ gKChallengeText_Data
+	.string "Datos$"
+KTr_es_1081: @ gKChallengeText_Zones
+	.string "Zonas$"
+KTr_es_1082: @ gKChallengeText_Fallen
+	.string "Caídos$"
+KTr_es_1083: @ gKChallengeText_LastLife
+	.string "Perdiste tu última vida.\nLa partida sigue en modo Normal.$"
+KTr_es_1084: @ gKChallengeText_TeamFell
+	.string "Tu equipo cayó entero.\nLa partida sigue en modo Normal.$"
 

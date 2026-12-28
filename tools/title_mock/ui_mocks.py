@@ -276,6 +276,29 @@ def pokedex_stats():
     scroll(ev, 231, 24, 136, .75); c.theme('water')
     sheet('pokedex_stats', [('1. STATS, A una vez: habilidades', h), ('2. STATS, A dos veces: crianza y lo demás', b_), ('3. STATS, A tres veces: movimientos', mv), ('4. EVOL. con más de dos ramas: lista', ev)])
 
+# --- Pokédex, its first screen (the list) three ways: as sketched; with the six stat bars today's list shows; and as Black 2 and White 2 lay theirs
+#     (the chosen one's picture loose at the left, the list a column at the right, a ball for a caught one and an empty circle for one only seen)
+STATS6 = dict(mudkip=(50, 70, 50, 50, 50, 40))
+def _dexlist_stats(k):
+    im = backdrop('pokedex', 'Pokédex', None); t(im, 108, 13, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; panel(im, 5, 32, 122, 140, 66); d = ImageDraw.Draw(im)
+    im.alpha_composite(front(n), (7, 34)); t(im, 11, 100, name, f='narrow'); ball(im, 110, 104, st == 2); d.line((11, 116, 116, 116), fill=T['slant']); [im.alpha_composite(c.chip(a), (11 + i * 34, 121)) for i, a in enumerate(TYPES[n])]
+    for i, (q, v) in enumerate(zip(('PS', 'At', 'Df', 'AE', 'DE', 'Vl'), STATS6[n])): y = 36 + i * 10; t(im, 74, y - 3, q, SOFT); d.rectangle((90, y + 3, 117, y + 6), fill=(30, 36, 54)); d.rectangle((90, y + 3, 90 + v * 27 // 160, y + 6), fill=(64, 200, 110) if v >= 70 else (232, 184, 48) if v >= 50 else (232, 110, 48))
+    panel(im, 126, 32, 234, 140)
+    for i, (num, n, name, st) in enumerate(DEX):
+        y = 35 + i * 13; row(im, 129, 226, y, i == k); t(im, 142, y - 2, '%04d' % num, BLUE if i == k else SOFT); t(im, 168, y - 2, name, W if i == k else T['ink'] if st else DIM, limit=46)
+        if st: ball(im, 216, y + 1, st == 2)
+    scroll(im, 229, 36, 136, .12, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+def _dexlist_bw2(k):
+    num, n, name, st = DEX[k]; ty = TYPES[n][0]; col = c.theme(ty); im = c.field(col, ty); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 15), fill=(8, 10, 18)); d.line((0, 15, 239, 15), fill=LINE); t(im, 6, 0, 'Pokédex de Hoenn'); t(im, 234, 0, 'Vistos 47   Atrapados 23', SOFT, at='r')
+    im.alpha_composite(dg.outlined(front(n), mix(col, W, .8)), (16, 30)); s.card(im, 4, 100, 94, 40, '', head_h=14); t(im, 10, 100, 'N.º %04d' % num, s.LABEL); ball(im, 84, 103, st == 2); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (56 + i * 34, 126)) for i, a in enumerate(TYPES[n])]
+    d = ImageDraw.Draw(im); d.rectangle((104, 16, 239, 143), fill=(10, 13, 22)); d.line((104, 16, 104, 143), fill=LINE)
+    for i, (num, n, name, st) in enumerate(DEX[:7]):
+        y = 20 + i * 17; row(im, 108, 230, y, i == k, 15); t(im, 122, y, '%04d' % num, BLUE if i == k else SOFT); t(im, 150, y, name, W if i == k else T['ink'] if st else DIM)
+        if st: ball(im, 216, y + 3, st == 2)
+    scroll(im, 234, 20, 138, .12, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); c.theme('water'); return im
+@ui
+def pokedex_lista(): sheet('pokedex_lista', [('1. Como estaba: panel y lista', _dexlist(2)), ('2. Con las seis barras de stats de hoy', _dexlist_stats(2)), ('3. Como BW2: sprite suelto y columna', _dexlist_bw2(2)), ('3. La misma, uno solo visto', _dexlist_bw2(4))])
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()
     if MISSING: print('letters the font lacks:', MISSING)

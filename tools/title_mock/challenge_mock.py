@@ -223,6 +223,12 @@ if __name__ == '__main__':
     F = []
     for n, (name, back, grid) in enumerate(AZULES): P['back'], P['grid'] = back, grid; F.append(('%d. %s' % (n + 1, name), routes()))
     sheet('desafio_azules', F); fondo(FONDO)
+    # Noom, 28 Dec 2026: "gris celeste"
+    CELESTES = [('gris celeste', (96, 124, 148), (82, 108, 132)), ('gris celeste oscuro', (70, 96, 120), (58, 82, 104)), ('gris celeste claro', (124, 150, 172), (108, 134, 156)),
+                ('más gris', (100, 116, 132), (86, 102, 118)), ('más celeste', (84, 128, 164), (70, 112, 146)), ('celeste apagado oscuro', (56, 88, 116), (46, 74, 100))]
+    F = []
+    for n, (name, back, grid) in enumerate(CELESTES): P['back'], P['grid'] = back, grid; F.append(('%d. %s' % (n + 1, name), routes()))
+    sheet('desafio_celestes', F); fondo(FONDO)
     sheet('desafio', [('a. Partida nueva: elegir modo', choose()), ('a2. Reglas del modo (antes de empezar)', rules()),
                       ('b. Zonas visitadas', routes()), ('b2. Solo pendientes (SELECT)', routes_new(3, 0, PENDING, 'Todas')),
                       ('c1. Pausa: la acción, abajo a la derecha', pause_action()), ('c2. Al usarla: lo ganado y el nivel', pause_done()),

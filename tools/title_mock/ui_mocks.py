@@ -307,7 +307,7 @@ def _dexback(slant):
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=T_['grid'])
     if slant: d.polygon([(122, 0), (240, 0), (240, 160), (82, 160)], fill=T_['back2']); d.line((122, 0, 82, 160), fill=T_['slant'], width=2)
     im.alpha_composite(Image.open('tools/kuronia/tessera/menu_icons/pokedex_selected.png').convert('RGBA').crop((1, 3, 32, 29)), (0, 1)); m.text(im, 36, 5, 'Pokédex', 'narrow', W, INK); return im
-def _dexlist_plain(k, bars=False, tall=False, slant=True):
+def _dexlist_plain(k, bars=False, tall=False, slant=True, plates=False):
     im = _dexback(slant); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im)
     if n:
         im.alpha_composite(front(n), (8 if bars else 14, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
@@ -317,12 +317,12 @@ def _dexlist_plain(k, bars=False, tall=False, slant=True):
     x0 = 128 if bars else 108; h = 15 if tall else 11; step = 17 if tall else 13
     for i, (num, n, name, st) in enumerate(DEX[:6 if tall else 8]):
         y = (34 if tall else 35) + i * step
-        if i == k: row(im, x0, 228, y, True, h)
+        if i == k or plates: row(im, x0, 228, y, i == k, h)
         t(im, x0 + 14, y + (0 if tall else -2), '%04d' % num, BLUE if i == k else SOFT); t(im, x0 + 42, y + (0 if tall else -2), name, W if i == k else T['ink'] if st else DIM)
         if st: ball(im, 216, y + (3 if tall else 1), st == 2)
     scroll(im, 233, 36, 138, .12, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
-def pokedex_lista_simple(): sheet('pokedex_lista_simple', [('1. Limpia, ocho filas', _dexlist_plain(2)), ('2. Limpia, seis filas altas', _dexlist_plain(2, False, True)), ('3. La 1 sin la diagonal', _dexlist_plain(2, slant=False)), ('1. La misma, uno sin ver', _dexlist_plain(5))])
+def pokedex_lista_simple(): sheet('pokedex_lista_simple', [('La 3, con fondo en cada fila', _dexlist_plain(2, slant=False, plates=True)), ('La misma, uno sin ver', _dexlist_plain(5, slant=False, plates=True))])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

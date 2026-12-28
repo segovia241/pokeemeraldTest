@@ -957,6 +957,24 @@ KTr_es_Start:
 	.4byte gKTypeName_Dragon, KTr_es_949
 	.4byte gKTypeName_Dark, KTr_es_950
 	.4byte gKTypeName_Fairy, KTr_es_951
+	.4byte gKTrainText_Train, KTr_es_952
+	.4byte gKTrainText_Bags, KTr_es_953
+	.4byte gKTrainText_Use, KTr_es_954
+	.4byte gKTrainText_Discard, KTr_es_955
+	.4byte gKTrainText_EmptyBag, KTr_es_956
+	.4byte gKTrainText_Bag, KTr_es_957
+	.4byte gKTrainText_ResetBag, KTr_es_958
+	.4byte gKTrainText_SoothingBag, KTr_es_959
+	.4byte gKTrainText_DescStat, KTr_es_960
+	.4byte gKTrainText_DescReset, KTr_es_961
+	.4byte gKTrainText_DescSoothing, KTr_es_962
+	.4byte gKTrainText_Found, KTr_es_963
+	.4byte gKTrainText_NoRoom, KTr_es_964
+	.4byte gKTrainText_NoEffect, KTr_es_965
+	.4byte gKTrainText_Up, KTr_es_966
+	.4byte gKTrainText_ResetDone, KTr_es_967
+	.4byte gKTrainText_Friendlier, KTr_es_968
+	.4byte gKTrainText_Full, KTr_es_969
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2868,4 +2886,40 @@ KTr_es_950: @ gKTypeName_Dark
 	.string "Siniestro$"
 KTr_es_951: @ gKTypeName_Fairy
 	.string "Hada$"
+KTr_es_952: @ gKTrainText_Train
+	.string "Entrenar$"
+KTr_es_953: @ gKTrainText_Bags
+	.string "Sacos$"
+KTr_es_954: @ gKTrainText_Use
+	.string "Usar$"
+KTr_es_955: @ gKTrainText_Discard
+	.string "Tirar$"
+KTr_es_956: @ gKTrainText_EmptyBag
+	.string "Saco vacío$"
+KTr_es_957: @ gKTrainText_Bag
+	.string "Saco$"
+KTr_es_958: @ gKTrainText_ResetBag
+	.string "Saco Reinicio$"
+KTr_es_959: @ gKTrainText_SoothingBag
+	.string "Saco Relax$"
+KTr_es_960: @ gKTrainText_DescStat
+	.string "Esfuerzo:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} golpes$"
+KTr_es_961: @ gKTrainText_DescReset
+	.string "Esfuerzo\na cero\n{STR_VAR_3} golpes$"
+KTr_es_962: @ gKTrainText_DescSoothing
+	.string "Más amistad\n{STR_VAR_3} golpes$"
+KTr_es_963: @ gKTrainText_Found
+	.string "¡Hay un saco nuevo!$"
+KTr_es_964: @ gKTrainText_NoRoom
+	.string "No caben más sacos$"
+KTr_es_965: @ gKTrainText_NoEffect
+	.string "No le haría nada$"
+KTr_es_966: @ gKTrainText_Up
+	.string "¡{STR_VAR_1} +{STR_VAR_2}!$"
+KTr_es_967: @ gKTrainText_ResetDone
+	.string "¡Esfuerzo a cero!$"
+KTr_es_968: @ gKTrainText_Friendlier
+	.string "¡Te quiere más!$"
+KTr_es_969: @ gKTrainText_Full
+	.string "¡Entrenado al máximo!$"
 

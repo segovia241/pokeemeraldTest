@@ -10,9 +10,9 @@ static const u16 sKTrainTextPal[16] = {RGB(3, 15, 27), RGB(31, 31, 31), RGB(17, 
 #define KTRAIN_BAR_H 92
 #define KTRAIN_BAG_X 28
 #define KTRAIN_BAG_Y 16
-#define KTRAIN_PIC_X 84
+#define KTRAIN_PIC_X 78
 #define KTRAIN_PIC_Y 80
-#define KTRAIN_ICON_X 64
+#define KTRAIN_ICON_X 58
 #define KTRAIN_ICON_Y 128
-#define KTRAIN_ICON_STEP 24
+#define KTRAIN_ICON_STEP 25
 #define KTRAIN_BAG_KINDS 21

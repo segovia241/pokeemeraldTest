@@ -2699,3 +2699,57 @@ Dragón
 Siniestro
 [gKTypeName_Fairy]
 Hada
+
+[gKTrainText_Train]
+Entrenar
+
+[gKTrainText_Bags]
+Sacos
+
+[gKTrainText_Use]
+Usar
+
+[gKTrainText_Discard]
+Tirar
+
+[gKTrainText_EmptyBag]
+Saco vacío
+
+[gKTrainText_Bag]
+Saco
+
+[gKTrainText_ResetBag]
+Saco Reinicio
+
+[gKTrainText_SoothingBag]
+Saco Relax
+
+[gKTrainText_DescStat]
+Esfuerzo:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} golpes
+
+[gKTrainText_DescReset]
+Esfuerzo\na cero\n{STR_VAR_3} golpes
+
+[gKTrainText_DescSoothing]
+Más amistad\n{STR_VAR_3} golpes
+
+[gKTrainText_Found]
+¡Hay un saco nuevo!
+
+[gKTrainText_NoRoom]
+No caben más sacos
+
+[gKTrainText_NoEffect]
+No le haría nada
+
+[gKTrainText_Up]
+¡{STR_VAR_1} +{STR_VAR_2}!
+
+[gKTrainText_ResetDone]
+¡Esfuerzo a cero!
+
+[gKTrainText_Friendlier]
+¡Te quiere más!
+
+[gKTrainText_Full]
+¡Entrenado al máximo!

@@ -609,6 +609,13 @@ def auditoria():
     sys.path[:0] = [os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../valle/world')]; import collisions as C
     r = [q for m in C.MAPAS for q in C.fallos(m)]
     if r: raise Fallo('; '.join(r))
+def entreno():
+    """the base training (kuronia_training.c): the last hit on a large Attack bag raises the stat, leaves the empty bag hanging, and B goes back to the map"""
+    pon('LittlerootTown', 10, 10); b = G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 0x28; G.e.emu_w8(b + 12, 6); G.e.emu_w8(b + 13, 49); a = G.e.emu_r16(G.S['gParties'] + 90); M = G.S['gMain']
+    w = lambda at, v: [G.e.emu_w8(at + i, v >> 8 * i & 255) for i in range(4)]; w(M, 0); w(M + 8, G.S['CB2_ReturnToField'] | 1); w(M + 4, G.S['CB2_KuroniaTraining'] | 1); G.e.emu_w8(M + 0x438, 0); G.run(90)
+    G.run(3, K['A']); G.run(70); es(G.e.emu_r16(G.S['gParties'] + 90) > a, True, 'sube el Ataque'); es((G.e.emu_r8(b + 12), G.e.emu_r8(b + 13)), (0, 0), 'queda el saco vacio')
+    G.run(3, K['B']); G.run(150); es(G.en_mapa(), True, 'vuelve al mapa')
+T['entreno saco'] = (entreno,)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

@@ -361,6 +361,7 @@ static const u16 sUnusedData[] =
 };
 
 // Global so that the translations' tables can name them (translations/*.txt).
+extern const u8 gKTrainText_Train[];
 const u8 gKPartyText_Summary[] = _("Summary");
 const u8 gKPartyText_Switch[] = _("Switch");
 const u8 gKPartyText_Item[] = _("Item");
@@ -395,6 +396,7 @@ struct
 } static const sCursorOptions[MENU_FIELD_MOVES] =
 {
     [MENU_SUMMARY]         = {gKPartyText_Summary,         CursorCb_Summary},
+    [MENU_KURONIA_TRAIN]   = {gKTrainText_Train,           CursorCb_KuroniaTrain},
     [MENU_SWITCH]          = {gKPartyText_Switch,          CursorCb_Switch},
     [MENU_CANCEL1]         = {gKPartyText_Cancel,                      CursorCb_Cancel1},
     [MENU_ITEM]            = {gKPartyText_Item,            CursorCb_Item},

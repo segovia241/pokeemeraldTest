@@ -28,6 +28,13 @@ def inicial():
     pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); llama('CB2_ChooseStarter'); f('al abrir'); toca('L', 3); f('a mitad del cambio'); G.run(20); f('izquierda'); toca('R'); toca('R'); f('derecha'); toca('A', 40); f('confirmar'); toca('B'); f('cancelado'); toca('L'); toca('A', 40); f('confirmar en el centro'); toca('A', 120); print('elegido', G.e.emu_r16(NM['gSpecialVar_Result'])); f('vuelve al mapa'); hoja('inicial', L)
 def reloj():
     pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); llama('CB2_StartWallClock'); f('ponerlo en hora'); toca('R'); toca('R'); f('dos minutos mas'); G.run(200, K['R']); G.run(5); f('mantenido'); G.run(60, K['L']); G.run(5); toca('A', 40); f('confirmar'); toca('U'); toca('A', 120); llama('CB2_ViewWallClock'); f('ver la hora'); toca('B', 120); f('vuelve al mapa'); hoja('reloj', L)
+def entreno():
+    """the base training: a hit, a broken bag, the bags kept, another Pokémon, the English"""
+    sacos = lambda L, cuelga, golpes: [G.e.emu_w8(G.e.emu_r32(NM['gSaveBlock2Ptr']) + 0x28 + i, v) for i, v in enumerate((L + [0] * 12)[:12] + [cuelga, golpes])]
+    pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); sacos([17, 5, 12, 2, 19, 20, 8], 6, 47); llama('CB2_KuroniaTraining'); f('al abrir')
+    G.run(3, K['A']); G.run(4); f('a mitad del golpe'); G.run(8); f('el saco se mece'); toca('A', 12); toca('A', 12); f('saco roto: Ataque +12'); G.run(60); f('queda el saco vacio')
+    toca('START'); f('sacos guardados'); toca('R'); toca('R'); toca('A'); f('uno elegido'); toca('A', 40); f('colgado'); toca('R', 40); f('otro del equipo')
+    toca('B', 150); pon('LittlerootTown', 10, 10, 1); sacos([3, 19, 20], 16, 4); llama('CB2_KuroniaTraining'); f('en ingles'); toca('START'); toca('D'); toca('R'); toca('A'); f('en ingles: sacos'); hoja('entreno', L, 3)
 def tienda_mas():
     """what the first sheet does not reach: the gift, a long list with TMs, decorations, the English"""
     L = []; f = lambda t: L.append((t, G.foto()))

@@ -27,6 +27,7 @@ Noom (24 dic 2026): los bocetos le gustan y se guardan para revisarlos luego; an
 | Opciones, nombres, género | `option_menu.c`, `kuronia_options.c`, `naming_screen.c`, `kuronia_naming.c`, `kuronia_gender.c` |
 | Tienda (comprar), inicial, reloj | `shop.c`, `kuronia_shop.c`, `starter_choose.c`, `kuronia_starter.c`, `wallclock.c`, `kuronia_clock.c` |
 | Combate | `battle_main.c`, `battle_bg.c`, `battle_interface.c`, `battle_controller_player.c`, `kuronia_battle_status.c`, `kuronia_battle_targets.c`, `reshow_battle_screen.c`, `recorded_battle.c`, `battle_setup.c`, `battle_transition.c` |
+| Entreno base (sacos de X/Y) | `kuronia_training.c`; entra por «Entrenar» en `party_menu.c` |
 | Diálogos, menús, Sí/No | `menu.c`, `list_menu.c`, `window.c`, `script_menu.c`, `scrcmd.c`, `kuronia_gfx.c`, `overworld.c` |
 
 ## En boceto

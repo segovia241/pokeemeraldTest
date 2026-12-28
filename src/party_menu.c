@@ -37,6 +37,7 @@
 #include "item_use.h"
 #include "kuronia_gfx.h"
 #include "kuronia_party.h"
+#include "kuronia_training.h"
 #include "caps.h"
 #include "link.h"
 #include "link_rfu.h"
@@ -87,6 +88,7 @@
 
 enum {
     MENU_SUMMARY,
+    MENU_KURONIA_TRAIN,
     MENU_SWITCH,
     MENU_CANCEL1,
     MENU_ITEM,
@@ -189,7 +191,7 @@ struct PartyMenuInternal
     u32 spriteIdCancelPokeball:7;
     u32 messageId:14;
     u8 windowId[3];
-    u8 actions[8];
+    u8 actions[9];
     u8 numActions;
     // In vanilla Emerald, only the first 0xB0 hwords (0x160 bytes) are actually used.
     // However, a full 0x100 hwords (0x200 bytes) are allocated.
@@ -450,6 +452,7 @@ static void Task_BattlePyramidChooseMonHeldItems(u8);
 static void ShiftMoveSlot(struct BoxPokemon *, enum MoveSlot, enum MoveSlot);
 static void BlitBitmapToPartyWindow_RightColumn(u8, u8, u8, u8, u8, bool8);
 static void CursorCb_Summary(u8);
+static void CursorCb_KuroniaTrain(u8);
 static void CursorCb_Switch(u8);
 static void CursorCb_Cancel1(u8);
 static void CursorCb_Item(u8);
@@ -2591,6 +2594,8 @@ static void SetPartyMonFieldSelectionActions(struct Pokemon *mons, u8 slotId)
 
     sPartyMenuInternal->numActions = 0;
     AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_SUMMARY);
+    if (!GetMonData(&mons[slotId], MON_DATA_IS_EGG))
+        AppendToList(sPartyMenuInternal->actions, &sPartyMenuInternal->numActions, MENU_KURONIA_TRAIN);       // the base training (kuronia_training.c)
 
     // Add field moves to action list
     for (i = 0; i < MAX_MON_MOVES; i++)
@@ -2765,6 +2770,18 @@ static void CursorCb_Summary(u8 taskId)
 {
     PlaySE(SE_SELECT);
     sPartyMenuInternal->exitCallback = CB2_ShowPokemonSummaryScreen;
+    Task_ClosePartyMenu(taskId);
+}
+
+static void CB2_ShowKuroniaTraining(void)
+{
+    KuroniaTraining_Open(gPartyMenu.slotId, CB2_ReturnToPartyMenuFromSummaryScreen);
+}
+
+static void CursorCb_KuroniaTrain(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    sPartyMenuInternal->exitCallback = CB2_ShowKuroniaTraining;
     Task_ClosePartyMenu(taskId);
 }
 

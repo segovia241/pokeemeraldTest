@@ -24,8 +24,8 @@ TEXT = [B0, (248, 248, 248), (136, 152, 176), DARK, (16, 144, 96), (224, 240, 96
 HEX = (166, 68, 36)                     # the meter: its center and how far its corners are
 BAR = (229, 22, 5, 92)                  # the effort bar's inside: x, y, width, height
 BAG = (28, 16)                          # where the bag hangs from: the middle of its top
-PIC = (84, 80)                          # the Pokémon's picture, its center
-ICON = (64, 128, 24)                    # the party's icons: the first one's center, and how far apart
+PIC = (78, 80)                          # the Pokémon's picture, its center
+ICON = (58, 128, 25)                    # the party's icons: the first one's center, and how far apart
 NAMES = ['Saco_Reinicio'] + [f'Saco_{s}_{z}' for s in ('de_PS', 'Ataque', 'Defensa', 'Velocidad', 'ataque_especial', 'Defensa_Especial') for z in 'SML'] + ['Saco_Reinicio', 'Saco_Relax']
 # kind 0 is the empty bag everyone has (the reset one's shape in slate); then HP, Attack, Defense, Speed, Sp. Atk, Sp. Def in S, M, L (the game's order of stats); then reset, soothing
 
@@ -75,7 +75,7 @@ q5 = lambda c: tuple(v >> 3 for v in c)
 def main():
     os.makedirs(OUT, exist_ok=True); a = np.asarray(background()); idx = {c: i for i, c in enumerate(BG)}
     px = np.array([[idx[tuple(int(v) for v in p)] for p in row] for row in a], np.uint8)
-    order = [np.zeros((8, 8), np.uint8), np.full((8, 8), 8, np.uint8), np.full((8, 8), 15, np.uint8)]; seen = {t.tobytes(): n for n, t in enumerate(order)}      # 0 clear, 1 the panel's teal, 2 dark
+    order = [np.zeros((8, 8), np.uint8), np.full((8, 8), 8, np.uint8), np.full((8, 8), 15, np.uint8), np.full((8, 8), 9, np.uint8)]; seen = {t.tobytes(): n for n, t in enumerate(order)}      # 0 clear, 1 the panel's teal, 2 dark, 3 the chosen cell's light teal
     tmap = np.zeros((20, 32), np.uint16)
     for ty in range(20):
         for tx in range(30):

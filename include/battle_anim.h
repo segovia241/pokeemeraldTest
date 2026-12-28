@@ -607,4 +607,7 @@ void AnimTranslateStinger(struct Sprite *sprite);
 
 extern const struct BattleAnimBackground gBattleAnimBackgroundTable[];
 
+// Kuronia: the backgrounds use the palettes 2, 3 and 4 in full; Emerald's only filled 2 and 3
+#define BATTLE_BG_FADE_PALETTES  0x1E
+
 #endif // GUARD_BATTLE_ANIM_H

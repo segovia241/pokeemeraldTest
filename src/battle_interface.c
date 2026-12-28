@@ -2,6 +2,7 @@
 #include "kuronia_dex.h"
 #include "malloc.h"
 #include "battle.h"
+#include "pokeball.h"
 #include "pokemon.h"
 #include "battle_controllers.h"
 #include "battle_interface.h"
@@ -491,24 +492,30 @@ static const struct SubspriteTable sStatusSummaryBar_SubspriteTable_Exit[] =
     {ARRAY_COUNT(sStatusSummaryBar_Subsprites_Exit), sStatusSummaryBar_Subsprites_Exit}
 };
 
-static const struct CompressedSpriteSheet sStatusSummaryBarSpriteSheet =
+// Tessera's gauge: the balls roll in and stand on the bar. Eight frames for one that can fight, one with a status and one fainted, then the empty place.
+static const u8 ALIGNED(4) sBallGaugeBarGfx[] = INCGFX_U8("graphics/kuronia/battle/ball_gauge_bar.png", ".4bpp");
+static const u16 sBallGaugeBarPal[] = INCGFX_U16("graphics/kuronia/battle/ball_gauge_bar.png", ".gbapal");
+static const u8 ALIGNED(4) sBallGaugeBallsGfx[] = INCGFX_U8("graphics/kuronia/battle/ball_gauge_balls.png", ".4bpp");
+static const u16 sBallGaugeBallsPal[] = INCGFX_U16("graphics/kuronia/battle/ball_gauge_balls.png", ".gbapal");
+
+static const struct SpriteSheet sStatusSummaryBarSpriteSheet =
 {
-    gBattleInterface_BallStatusBarGfx, 0x200, TAG_STATUS_SUMMARY_BAR_TILE
+    sBallGaugeBarGfx, sizeof(sBallGaugeBarGfx), TAG_STATUS_SUMMARY_BAR_TILE
 };
 
 static const struct SpritePalette sStatusSummaryBarSpritePal =
 {
-    gBattleInterface_BallStatusBarPal, TAG_STATUS_SUMMARY_BAR_PAL
+    sBallGaugeBarPal, TAG_STATUS_SUMMARY_BAR_PAL
 };
 
 static const struct SpritePalette sStatusSummaryBallsSpritePal =
 {
-    gBattleInterface_BallDisplayPal, TAG_STATUS_SUMMARY_BALLS_PAL
+    sBallGaugeBallsPal, TAG_STATUS_SUMMARY_BALLS_PAL
 };
 
 static const struct SpriteSheet sStatusSummaryBallsSpriteSheet =
 {
-    &gHealthboxElementsGfxTable[HEALTHBOX_GFX_STATUS_BALL], 0x80, TAG_STATUS_SUMMARY_BALLS_TILE
+    sBallGaugeBallsGfx, sizeof(sBallGaugeBallsGfx), TAG_STATUS_SUMMARY_BALLS_TILE
 };
 
 static const struct OamData sOamData_StatusSummaryBalls =
@@ -518,10 +525,10 @@ static const struct OamData sOamData_StatusSummaryBalls =
     .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = FALSE,
     .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(8x8),
+    .shape = SPRITE_SHAPE(16x16),
     .x = 0,
     .matrixNum = 0,
-    .size = SPRITE_SIZE(8x8),
+    .size = SPRITE_SIZE(16x16),
     .tileNum = 0,
     .priority = 1,
     .paletteNum = 0,
@@ -1347,6 +1354,20 @@ void SwapHpBarsWithHpText(void)
 #define tIsBattleStart          data[10]
 #define tBlend                  data[15]
 
+enum
+{
+    GAUGE_BALL_ABLE,
+    GAUGE_BALL_STATUS,
+    GAUGE_BALL_FAINTED,
+    GAUGE_BALL_EMPTY,
+};
+
+static void SetGaugeBall(u32 spriteId, u32 kind)
+{
+    gSprites[spriteId].data[5] = kind;
+    gSprites[spriteId].oam.tileNum = gSprites[spriteId].data[6] + kind * 32;
+}
+
 u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *partyInfo, bool8 skipPlayer, bool8 isBattleStart)
 {
     bool8 isOpponent;
@@ -1361,12 +1382,12 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
         if (IsOnPlayerSide(battler))
         {
             isOpponent = FALSE;
-            bar_X = 136;
+            bar_X = 122;
             if (BattleSideHasTwoTrainers(B_SIDE_PLAYER))
                 bar_Y = GetBattlerPosition(battler) == B_POSITION_PLAYER_LEFT ? 90 : 106;
             else
                 bar_Y = 96;
-            bar_pos2_X = 100;
+            bar_pos2_X = 120;
             bar_data0 = -5;
         }
         else
@@ -1375,13 +1396,13 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
 
             if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
             {
-                bar_X = 104, bar_Y = 24;
+                bar_X = 118, bar_Y = 24;
                 if (GetBattlerPosition(battler) == B_POSITION_OPPONENT_LEFT)
                     bar_Y = 40;
             }
             else
             {
-                bar_X = 104;
+                bar_X = 118;
                 if (BattleSideHasTwoTrainers(B_SIDE_OPPONENT) && GetBattlerPosition(battler) == B_POSITION_OPPONENT_LEFT)
                     bar_Y = 16;
                 else
@@ -1395,15 +1416,18 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
     else
     {
         isOpponent = TRUE;
-        bar_X = 104, bar_Y = 40;
+        bar_X = 118, bar_Y = 40;
         if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES && GetBattlerPosition(battler) == B_POSITION_OPPONENT_LEFT)
             bar_Y = 24;
         bar_pos2_X = -100;
         bar_data0 = 5;
     }
 
-    LoadCompressedSpriteSheetUsingHeap(&sStatusSummaryBarSpriteSheet);
-    LoadSpriteSheet(&sStatusSummaryBallsSpriteSheet);
+    // At the start both sides share one sheet: only one is freed when both leave
+    if (!isBattleStart || GetSpriteTileStartByTag(TAG_STATUS_SUMMARY_BAR_TILE) == 0xFFFF)
+        LoadSpriteSheet(&sStatusSummaryBarSpriteSheet);
+    if (!isBattleStart || GetSpriteTileStartByTag(TAG_STATUS_SUMMARY_BALLS_TILE) == 0xFFFF)
+        LoadSpriteSheet(&sStatusSummaryBallsSpriteSheet);
     LoadSpritePalette(&sStatusSummaryBarSpritePal);
     LoadSpritePalette(&sStatusSummaryBallsSpritePal);
 
@@ -1424,7 +1448,7 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
 
     for (i = 0; i < PARTY_SIZE; i++)
     {
-        ballIconSpritesIds[i] = CreateSpriteAtEnd(&sStatusSummaryBallsSpriteTemplates[isOpponent], bar_X, bar_Y - 4, 9);
+        ballIconSpritesIds[i] = CreateSpriteAtEnd(&sStatusSummaryBallsSpriteTemplates[isOpponent], bar_X, bar_Y - 5, 9);
 
         if (!isBattleStart)
             gSprites[ballIconSpritesIds[i]].callback = SpriteCB_StatusSummaryBalls_OnSwitchout;
@@ -1436,16 +1460,18 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
         }
 
         gSprites[ballIconSpritesIds[i]].data[0] = summaryBarSpriteId;
+        gSprites[ballIconSpritesIds[i]].data[5] = GAUGE_BALL_ABLE;
+        gSprites[ballIconSpritesIds[i]].data[6] = gSprites[ballIconSpritesIds[i]].oam.tileNum;
 
         if (!isOpponent)
         {
-            gSprites[ballIconSpritesIds[i]].x += 10 * i + 24;
+            gSprites[ballIconSpritesIds[i]].x += 15 * i + 28;
             gSprites[ballIconSpritesIds[i]].data[1] = i * 7 + 10;
             gSprites[ballIconSpritesIds[i]].x2 = 120;
         }
         else
         {
-            gSprites[ballIconSpritesIds[i]].x -= 10 * (5 - i) + 24;
+            gSprites[ballIconSpritesIds[i]].x -= 15 * (5 - i) + 28;
             gSprites[ballIconSpritesIds[i]].data[1] = (6 - i) * 7 + 10;
             gSprites[ballIconSpritesIds[i]].x2 = -120;
         }
@@ -1462,18 +1488,18 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 if (partyInfo[i].hp == HP_EMPTY_SLOT)
                 {
                     // empty slot or an egg
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 1;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_EMPTY);
                     gSprites[ballIconSpritesIds[i]].data[7] = 1;
                 }
                 else if (partyInfo[i].hp == 0)
                 {
                     // fainted mon
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_FAINTED);
                 }
                 else if (partyInfo[i].status != 0)
                 {
                     // mon with major status
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 2;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_STATUS);
                 }
             }
         }
@@ -1484,7 +1510,7 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 if (partyInfo[j].hp == HP_EMPTY_SLOT)
                 {
                      // empty slot or an egg
-                    gSprites[ballIconSpritesIds[var]].oam.tileNum += 1;
+                    SetGaugeBall(ballIconSpritesIds[var], GAUGE_BALL_EMPTY);
                     gSprites[ballIconSpritesIds[var]].data[7] = 1;
                     var--;
                     continue;
@@ -1492,17 +1518,17 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 else if (partyInfo[j].hp == 0)
                 {
                     // fainted mon
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_FAINTED);
                 }
                 else if (HasAnyBattleFlags(BATTLE_TYPE_ARENA) && gBattleStruct->arenaLostPlayerMons & (1u << j))
                 {
                     // fainted arena mon
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_FAINTED);
                 }
                 else if (partyInfo[j].status != 0)
                 {
                     // mon with primary status
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 2;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_STATUS);
                 }
                 i++;
             }
@@ -1517,18 +1543,18 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 if (partyInfo[i].hp == HP_EMPTY_SLOT)
                 {
                     // empty slot or an egg
-                    gSprites[ballIconSpritesIds[var]].oam.tileNum += 1;
+                    SetGaugeBall(ballIconSpritesIds[var], GAUGE_BALL_EMPTY);
                     gSprites[ballIconSpritesIds[var]].data[7] = 1;
                 }
                 else if (partyInfo[i].hp == 0)
                 {
                     // fainted mon
-                    gSprites[ballIconSpritesIds[var]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[var], GAUGE_BALL_FAINTED);
                 }
                 else if (partyInfo[i].status != 0)
                 {
                     // mon with primary status
-                    gSprites[ballIconSpritesIds[var]].oam.tileNum += 2;
+                    SetGaugeBall(ballIconSpritesIds[var], GAUGE_BALL_STATUS);
                 }
                 var--;
             }
@@ -1540,7 +1566,7 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 if (partyInfo[j].hp == HP_EMPTY_SLOT)
                 {
                     // empty slot or an egg
-                    gSprites[ballIconSpritesIds[i]].oam.tileNum += 1;
+                    SetGaugeBall(ballIconSpritesIds[i], GAUGE_BALL_EMPTY);
                     gSprites[ballIconSpritesIds[i]].data[7] = 1;
                     i++;
                     continue;
@@ -1548,17 +1574,17 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
                 else if (partyInfo[j].hp == 0)
                 {
                      // fainted mon
-                    gSprites[ballIconSpritesIds[PARTY_SIZE - 1 - var]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[PARTY_SIZE - 1 - var], GAUGE_BALL_FAINTED);
                 }
                 else if (HasAnyBattleFlags(BATTLE_TYPE_ARENA) && gBattleStruct->arenaLostOpponentMons & (1u << j))
                 {
                      // fainted arena mon
-                    gSprites[ballIconSpritesIds[PARTY_SIZE - 1 - var]].oam.tileNum += 3;
+                    SetGaugeBall(ballIconSpritesIds[PARTY_SIZE - 1 - var], GAUGE_BALL_FAINTED);
                 }
                 else if (partyInfo[j].status != 0)
                 {
                      // mon with primary status
-                    gSprites[ballIconSpritesIds[PARTY_SIZE - 1 - var]].oam.tileNum += 2;
+                    SetGaugeBall(ballIconSpritesIds[PARTY_SIZE - 1 - var], GAUGE_BALL_STATUS);
                 }
                 var++;
             }
@@ -1746,6 +1772,12 @@ static void SpriteCB_StatusSummaryBar_Exit(struct Sprite *sprite)
     sprite->data[1] &= 0xF;
 }
 
+static void RollGaugeBall(struct Sprite *sprite, u32 frame)
+{
+    if (sprite->data[5] != GAUGE_BALL_EMPTY)
+        sprite->oam.tileNum = sprite->data[6] + sprite->data[5] * 32 + (frame % 8) * 4;
+}
+
 static void SpriteCB_StatusSummaryBalls_Enter(struct Sprite *sprite)
 {
     u8 var1;
@@ -1775,6 +1807,8 @@ static void SpriteCB_StatusSummaryBalls_Enter(struct Sprite *sprite)
         if (sprite->x2 < 0)
             sprite->x2 = 0;
     }
+
+    RollGaugeBall(sprite, abs(sprite->x2) / 4);
 
     if (sprite->x2 == 0)
     {
@@ -1809,6 +1843,7 @@ static void SpriteCB_StatusSummaryBalls_Exit(struct Sprite *sprite)
         sprite->x2 += var2 >> 4;
     else
         sprite->x2 -= var2 >> 4;
+    RollGaugeBall(sprite, abs(sprite->x2) / 4);
     if (sprite->x2 + sprite->x > 248
      || sprite->x2 + sprite->x < -8)
     {
@@ -2543,7 +2578,15 @@ static void FillHealthboxObject(void *dest, u32 valMult, u32 numTiles)
 static const union TextColor sBattlerTextColor =
 {
     .background = 0,
-    .foreground = 7,
+    .foreground = 3,
+    .shadow = 1,
+    .accent = 0,
+};
+
+static const union TextColor sBattlerOutlineColor =
+{
+    .background = 0,
+    .foreground = 1,
     .shadow = 1,
     .accent = 0,
 };
@@ -2551,7 +2594,7 @@ static const union TextColor sBattlerTextColor =
 static const union TextColor sAbilityTextColor =
 {
     .background = 0,
-    .foreground = 9,
+    .foreground = 3,
     .shadow = 1,
     .accent = 0,
 };
@@ -2574,13 +2617,20 @@ enum
     TAG_LAST_BALL_WINDOW,
 };
 
-static const u32 sAbilityPopUpGfx[] = INCGFX_U32("graphics/battle_interface/ability_pop_up.png", ".4bpp", "-mwidth 8 -mheight 4");
+// Kuronia: Tessera's plates, 92x14 with the name over them, in the place of the old window
+static const u32 sAbilityPlateGfx_Player[] = INCGFX_U32("graphics/kuronia/battle/ability_plate_player.png", ".4bpp", "-mwidth 8 -mheight 4");
+static const u32 sAbilityPlateGfx_Foe[] = INCGFX_U32("graphics/kuronia/battle/ability_plate_foe.png", ".4bpp", "-mwidth 8 -mheight 4");
 static const u16 sAbilityPopUpPalette[] = INCGFX_U16("graphics/battle_interface/ability_pop_up.pal", ".gbapal");
 
-static const struct SpriteSheet sSpriteSheet_AbilityPopUp =
+#define ABILITY_PLATE_TEXT_LEFT   14
+#define ABILITY_PLATE_TEXT_RIGHT  88
+#define ABILITY_PLATE_NAME_Y      1
+#define ABILITY_PLATE_Y           13
+
+static const u32 *GetAbilityPlateGfx(enum BattlerId battler)
 {
-    sAbilityPopUpGfx, sizeof(sAbilityPopUpGfx), TAG_ABILITY_POP_UP
-};
+    return IsOnPlayerSide(battler) ? sAbilityPlateGfx_Player : sAbilityPlateGfx_Foe;
+}
 
 static const struct SpritePalette sSpritePalette_AbilityPopUp =
 {
@@ -2618,30 +2668,36 @@ static const s16 sAbilityPopUpCoordsSingles[MAX_BATTLERS_COUNT][2] =
     {178, 57}, // Opponent
 };
 
-static void PrintOnAbilityPopUp(const u8 *str, u32 spriteId1, u32 spriteId2, u32 x, u32 y, bool32 isName)
+static void PrintOnAbilityPopUp(const u8 *str, u32 spriteId1, u32 spriteId2, enum BattlerId battler, bool32 isName)
 {
+    static const s8 sOutline[][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {1, 1}};
     s16 data1[8];
     s16 data2[8];
+    u32 width = ABILITY_PLATE_TEXT_RIGHT - ABILITY_PLATE_TEXT_LEFT;
+    u32 font = GetFontIdToFit(str, FONT_SMALL, 0, width);
+    const u32 *gfx = GetAbilityPlateGfx(battler);
+    u8 ids[2] = {spriteId1, spriteId2};
+    const u32 *spriteSrcs[2] = {&gfx[0], &gfx[256]};
+
     for (u32 i = 0; i < 8; i++)
     {
         data1[i] = gSprites[spriteId1].data[i];
         data2[i] = gSprites[spriteId2].data[i];
     }
 
-    u32 font = GetFontIdToFit(str, FONT_SMALL, 0, ABILITY_POP_UP_STR_WIDTH);
-
-    u8 ids[2] = {spriteId1, spriteId2};
-    const u32 *spriteSrcs[2] = {&sAbilityPopUpGfx[0], &sAbilityPopUpGfx[256]};
     SetupSpritesForTextPrinting(ids, spriteSrcs, 2, 1);
 
     if (isName)
     {
-        AddSpriteTextPrinterParameterized6(spriteId1, font, x, y, 0, 0, sBattlerTextColor, TEXT_SKIP_DRAW, str);
+        // over the scene, with no plate behind: outlined
+        for (u32 i = 0; i < ARRAY_COUNT(sOutline); i++)
+            AddSpriteTextPrinterParameterized6(spriteId1, font, ABILITY_PLATE_TEXT_LEFT + sOutline[i][0], ABILITY_PLATE_NAME_Y + sOutline[i][1], 0, 0, sBattlerOutlineColor, TEXT_SKIP_DRAW, str);
+        AddSpriteTextPrinterParameterized6(spriteId1, font, ABILITY_PLATE_TEXT_LEFT, ABILITY_PLATE_NAME_Y, 0, 0, sBattlerTextColor, TEXT_SKIP_DRAW, str);
     }
     else
     {
-        FillSpriteRectSprite(spriteId1, x, y, ABILITY_POP_UP_STR_WIDTH, 16);
-        AddSpriteTextPrinterParameterized6(spriteId1, font, x, y, 0, 0, sAbilityTextColor, TEXT_SKIP_DRAW, str);
+        FillSpriteRectSprite(spriteId1, ABILITY_PLATE_TEXT_LEFT, ABILITY_PLATE_Y + 1, width, 13);
+        AddSpriteTextPrinterParameterized6(spriteId1, font, ABILITY_PLATE_TEXT_RIGHT - GetStringWidth(font, str, 0), ABILITY_PLATE_Y, 0, 0, sAbilityTextColor, TEXT_SKIP_DRAW, str);
     }
 
     for (u32 i = 0; i < 8; i++)
@@ -2653,54 +2709,20 @@ static void PrintOnAbilityPopUp(const u8 *str, u32 spriteId1, u32 spriteId2, u32
 
 static void PrintBattlerOnAbilityPopUp(enum BattlerId battler, u8 spriteId1, u8 spriteId2)
 {
-    u32 totalChar = 0, lastChar;
     struct Pokemon *illusionMon = GetIllusionMonPtr(battler);
 
-    if (illusionMon != NULL)
-        GetMonData(illusionMon, MON_DATA_NICKNAME, gStringVar1);
-    else
-        GetMonData(GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
-
-    while (gStringVar1[totalChar] != EOS)
-        totalChar++;
-
-    lastChar = gStringVar1[totalChar - 1];
-    StringAppend(gStringVar1, COMPOUND_STRING("'"));
-    if (lastChar != CHAR_S && lastChar != CHAR_s)
-        StringAppend(gStringVar1, COMPOUND_STRING("s"));
-
-    u32 x;
-    u32 y = 0;
-    if (IsOnPlayerSide(battler))
-        x = 16;
-    else
-        x = 8;
-
-    PrintOnAbilityPopUp(gStringVar1, spriteId1, spriteId2, x, y, TRUE);
+    GetMonData(illusionMon != NULL ? illusionMon : GetBattlerMon(battler), MON_DATA_NICKNAME, gStringVar1);
+    PrintOnAbilityPopUp(gStringVar1, spriteId1, spriteId2, battler, TRUE);
 }
 
 static void PrintAbilityOnAbilityPopUp(enum Ability ability, u8 spriteId1, u8 spriteId2)
 {
-    u32 x;
-    u32 y = 12;
-    if (IsOnPlayerSide(gSprites[spriteId1].sBattlerId))
-        x = 16;
-    else
-        x = 8;
-
-    PrintOnAbilityPopUp(GetAbilityName(ability), spriteId1, spriteId2, x, y, FALSE);
+    PrintOnAbilityPopUp(GetAbilityName(ability), spriteId1, spriteId2, gSprites[spriteId1].sBattlerId, FALSE);
 }
 
 static void PrintItemOnItemPopUp(enum Item item, u8 spriteId1, u8 spriteId2)
 {
-    u32 x;
-    u32 y = 12;
-    if (IsOnPlayerSide(gSprites[spriteId1].sBattlerId))
-        x = 16;
-    else
-        x = 8;
-
-    PrintOnAbilityPopUp(GetItemName(item), spriteId1, spriteId2, x, y, FALSE);
+    PrintOnAbilityPopUp(GetItemName(item), spriteId1, spriteId2, gSprites[spriteId1].sBattlerId, FALSE);
 }
 
 bool32 IsAnyAbilityPopUpActive(void)
@@ -2740,8 +2762,7 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
     tileTag = (TAG_ABILITY_POP_UP_PLAYER1 + battler);
     if (IndexOfSpriteTileTag(tileTag) == 0xFF)
     {
-        struct SpriteSheet sheet = sSpriteSheet_AbilityPopUp;
-        sheet.tag = tileTag;
+        struct SpriteSheet sheet = {GetAbilityPlateGfx(battler), sizeof(sAbilityPlateGfx_Player), tileTag};
         LoadSpriteSheet(&sheet);
     }
 
@@ -2898,8 +2919,7 @@ void CreateItemPopUp(enum BattlerId battler)
     tileTag = (TAG_ABILITY_POP_UP_PLAYER1 + battler);
     if (IndexOfSpriteTileTag(tileTag) == 0xFF)
     {
-        struct SpriteSheet sheet = sSpriteSheet_AbilityPopUp;
-        sheet.tag = tileTag;
+        struct SpriteSheet sheet = {GetAbilityPlateGfx(battler), sizeof(sAbilityPlateGfx_Player), tileTag};
         LoadSpriteSheet(&sheet);
     }
 
@@ -2965,10 +2985,10 @@ static const struct OamData sOamData_LastUsedBall =
     .objMode = 0,
     .mosaic = 0,
     .bpp = 0,
-    .shape = (B_LAST_USED_BALL_CYCLE == TRUE ? SPRITE_SHAPE(32x64) : SPRITE_SHAPE(32x32)),
+    .shape = (B_LAST_USED_BALL_CYCLE == TRUE ? SPRITE_SHAPE(64x32) : SPRITE_SHAPE(32x32)),
     .x = 0,
     .matrixNum = 0,
-    .size = (B_LAST_USED_BALL_CYCLE == TRUE ? SPRITE_SIZE(32x64) : SPRITE_SIZE(32x32)),
+    .size = (B_LAST_USED_BALL_CYCLE == TRUE ? SPRITE_SIZE(64x32) : SPRITE_SIZE(32x32)),
     .tileNum = 0,
     .priority = 1,
     .paletteNum = 0,
@@ -3030,15 +3050,8 @@ static const struct SpriteTemplate sSpriteTemplate_BattleStatusHint =
     .callback = SpriteCB_BattleStatusHint
 };
 
-#if B_LAST_USED_BALL_BUTTON == R_BUTTON && B_LAST_USED_BALL_CYCLE == TRUE
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/battle_interface/last_used_ball_r_cycle.png", ".4bpp");
-#elif B_LAST_USED_BALL_CYCLE == TRUE
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/battle_interface/last_used_ball_l_cycle.png", ".4bpp");
-#elif B_LAST_USED_BALL_BUTTON == R_BUTTON
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/battle_interface/last_used_ball_r.png", ".4bpp");
-#else
-    static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/battle_interface/last_used_ball_l.png", ".4bpp");
-#endif
+// Two frames: alone, and with the arrows that show while R is held
+static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/kuronia/battle/last_ball_r.png", ".4bpp");
 static const struct SpriteSheet sSpriteSheet_LastUsedBallWindow =
 {
     sLastUsedBallWindowGfx, sizeof(sLastUsedBallWindowGfx), TAG_LAST_BALL_WINDOW
@@ -3055,14 +3068,20 @@ static const struct SpriteSheet sSpriteSheet_MoveInfoWindow =
     sMoveInfoWindowGfx, sizeof(sMoveInfoWindowGfx), MOVE_INFO_WINDOW_TAG
 };
 
-#define LAST_USED_BALL_X_F    14
-#define LAST_USED_BALL_X_0    -14
-#define LAST_USED_BALL_Y      (IsDoubleBattle() ? 78 : 68)
-#define LAST_USED_BALL_Y_BNC  (IsDoubleBattle() ? 76 : 66)
+// The plate is 36x17 at the left of its sprite, and the ball 16x16 on it
+#define LAST_USED_BALL_X_F      10
+#define LAST_USED_BALL_X_0      -28
+#define LAST_USED_BALL_Y        (IsDoubleBattle() ? 64 : 54)
+#define LAST_USED_BALL_Y_BNC    (LAST_USED_BALL_Y - 2)
 
-#define LAST_BALL_WIN_X_F       (LAST_USED_BALL_X_F - 0)
-#define LAST_BALL_WIN_X_0       (LAST_USED_BALL_X_0 - 0)
-#define LAST_USED_WIN_Y         (LAST_USED_BALL_Y - 8)
+#define LAST_USED_WIN_X_F       32
+#define LAST_USED_WIN_X_0       -6
+#define LAST_USED_WIN_Y         LAST_USED_BALL_Y
+
+// The windows of the L button are still 32x32
+#define LAST_BALL_WIN_X_F       14
+#define LAST_BALL_WIN_X_0       -14
+#define MOVE_INFO_WIN_Y         (IsDoubleBattle() ? 102 : 92)
 #define BATTLE_SPRITE_HINT_X_F  LAST_BALL_WIN_X_F
 #define BATTLE_SPRITE_HINT_X_0  LAST_BALL_WIN_X_0
 #define BATTLE_SPRITE_HINT_Y_SINGLE 92
@@ -3102,6 +3121,34 @@ static bool32 ShouldUseDoublesBattleStatusHintPosition(void)
     return CanThrowLastUsedBall();
 }
 
+static const struct OamData sOamData_LastUsedBallIcon =
+{
+    .shape = SPRITE_SHAPE(16x16),
+    .size = SPRITE_SIZE(16x16),
+    .priority = 1,
+};
+
+// The ball as it is thrown, 16x16, with tags of its own: the one in the air may be there while this one leaves
+static u32 AddLastUsedBallSprite(void)
+{
+    const struct PokeBallSprite *ball = &gPokeBalls[ItemIdToBallId(gBallToDisplay)];
+    struct CompressedSpriteSheet sheet = ball->pic;
+    struct SpritePalette palette = ball->palette;
+    struct SpriteTemplate template =
+    {
+        .tileTag = 102,
+        .paletteTag = 102,
+        .oam = &sOamData_LastUsedBallIcon,
+        .callback = SpriteCallbackDummy,
+    };
+
+    sheet.tag = 102;
+    palette.tag = 102;
+    LoadCompressedSpriteSheetUsingHeap(&sheet);
+    LoadSpritePalette(&palette);
+    return CreateSprite(&template, 0, 0, 0);
+}
+
 void TryAddLastUsedBallItemSprites(void)
 {
     if (B_LAST_USED_BALL == FALSE)
@@ -3126,7 +3173,7 @@ void TryAddLastUsedBallItemSprites(void)
     // ball
     if (gBattleStruct->ballSpriteIds[0] == MAX_SPRITES)
     {
-        gBattleStruct->ballSpriteIds[0] = AddItemIconSprite(102, 102, gBallToDisplay);
+        gBattleStruct->ballSpriteIds[0] = AddLastUsedBallSprite();
         if (gBattleStruct->ballSpriteIds[0] != MAX_SPRITES)
         {
             gSprites[gBattleStruct->ballSpriteIds[0]].x = LAST_USED_BALL_X_0;
@@ -3145,7 +3192,7 @@ void TryAddLastUsedBallItemSprites(void)
     if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
     {
         gBattleStruct->ballSpriteIds[1] = CreateSprite(&sSpriteTemplate_LastUsedBallWindow,
-                                                       LAST_BALL_WIN_X_0,
+                                                       LAST_USED_WIN_X_0,
                                                        LAST_USED_WIN_Y, 5);
         gSprites[gBattleStruct->ballSpriteIds[1]].sHide = FALSE;
         gSprites[gBattleStruct->moveInfoSpriteId].sHide = TRUE;
@@ -3187,7 +3234,7 @@ void TryToAddMoveInfoWindow(void)
 
     if (gBattleStruct->moveInfoSpriteId == MAX_SPRITES)
     {
-        gBattleStruct->moveInfoSpriteId = CreateSprite(&sSpriteTemplate_MoveInfoWindow, LAST_BALL_WIN_X_0, LAST_USED_WIN_Y + 32, 6);
+        gBattleStruct->moveInfoSpriteId = CreateSprite(&sSpriteTemplate_MoveInfoWindow, LAST_BALL_WIN_X_0, MOVE_INFO_WIN_Y, 6);
         gSprites[gBattleStruct->moveInfoSpriteId].sHide = FALSE;
     }
 }
@@ -3244,15 +3291,15 @@ static void SpriteCB_LastUsedBallWin(struct Sprite *sprite)
 {
     if (sprite->sHide)
     {
-        if (sprite->x != LAST_BALL_WIN_X_0)
+        if (sprite->x != LAST_USED_WIN_X_0)
             sprite->x--;
 
-        if (sprite->x == LAST_BALL_WIN_X_0)
+        if (sprite->x == LAST_USED_WIN_X_0)
             DestroyLastUsedBallWinGfx(sprite);
     }
     else
     {
-        if (sprite->x != LAST_BALL_WIN_X_F)
+        if (sprite->x != LAST_USED_WIN_X_F)
             sprite->x++;
     }
 }
@@ -3416,7 +3463,7 @@ static void Task_BounceBall(u8 taskId)
     case 2: //Create New Icon
         if (!sprite->inUse)
         {
-            gBattleStruct->ballSpriteIds[0] = AddItemIconSprite(102, 102, gBallToDisplay);
+            gBattleStruct->ballSpriteIds[0] = AddLastUsedBallSprite();
             if (gBattleStruct->ballSpriteIds[0] != MAX_SPRITES)
             {
                 gSprites[gBattleStruct->ballSpriteIds[0]].x = LAST_USED_BALL_X_F;
@@ -3459,37 +3506,8 @@ void SwapBallToDisplay(bool32 sameBall)
 void ArrowsChangeColorLastBallCycle(bool32 showArrows)
 {
 #if B_LAST_USED_BALL == TRUE && B_LAST_USED_BALL_CYCLE == TRUE
-    u16 paletteNum = 16 + gSprites[gBattleStruct->ballSpriteIds[1]].oam.paletteNum;
-    struct PlttData *defaultPlttArrow;
-    struct PlttData *defaultPlttOutline;
-    struct PlttData *pltArrow;
-    struct PlttData *pltOutline;
-    if (gBattleStruct->ballSpriteIds[1] == MAX_SPRITES)
-        return;
-    paletteNum *= 16;
-    pltArrow = (struct PlttData *)&gPlttBufferFaded[paletteNum + 9];  // Arrow color is in idx 9
-    pltOutline = (struct PlttData *)&gPlttBufferFaded[paletteNum + 8];  // Arrow outline is in idx 8
-    if (!showArrows) //Make invisible
-    {
-        defaultPlttArrow = (struct PlttData *)&gPlttBufferFaded[paletteNum + 13];  // Background color is idx 13
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttArrow->r;
-        pltOutline->g = defaultPlttArrow->g;
-        pltOutline->b = defaultPlttArrow->b;
-    }
-    else // Make gray
-    {
-        defaultPlttArrow = (struct PlttData *)&gPlttBufferFaded[paletteNum + 11];  // Grey color is idx 11
-        defaultPlttOutline = (struct PlttData *)&gPlttBufferFaded[paletteNum + 10];  //Light grey color for outline is idx 10
-        pltArrow->r = defaultPlttArrow->r;
-        pltArrow->g = defaultPlttArrow->g;
-        pltArrow->b = defaultPlttArrow->b;
-        pltOutline->r = defaultPlttOutline->r;
-        pltOutline->g = defaultPlttOutline->g;
-        pltOutline->b = defaultPlttOutline->b;
-    }
+    if (gBattleStruct->ballSpriteIds[1] != MAX_SPRITES)
+        gSprites[gBattleStruct->ballSpriteIds[1]].oam.tileNum = GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW) + (showArrows ? 32 : 0);
 #endif
 }
 

@@ -32,8 +32,8 @@ def km(c, w, k, r, n=12):
         for j in range(k):
             if (q == j).any(): m[j] = np.average(u[q == j], axis=0, weights=ww[q == j])
     return m
-def gba(im, pals=3):
-    """im -> (picture as the game shows it, mean error)"""
+def ajusta(im, pals=3):
+    """im -> (tiles of indices from 1, palette of each tile, the palettes in 5 bits): the best of three starts"""
     a = np.array(im.convert('RGB')) >> 3; H, W = a.shape[0] // 8, a.shape[1] // 8; t = a.reshape(H, 8, W, 8, 3).swapaxes(1, 2).reshape(-1, 64, 3); r = np.random.default_rng(1); best = None
     for sem in range(3):
         g = np.minimum((np.arange(len(t)) // W * pals) // H, pals - 1) if sem == 0 else km(t.mean(1).round().astype(int), np.ones(len(t)), pals, r)
@@ -45,8 +45,15 @@ def gba(im, pals=3):
             g = g2
         e = D.min(1).sum()
         if best is None or e < best[0]: best = (e, g, P)
-    e, g, P = best; o = np.stack([P[j][((t[i][:, None] - P[j][None]) ** 2).sum(2).argmin(1)] for i, j in enumerate(g)]); o = o.reshape(H, W, 8, 8, 3).swapaxes(1, 2).reshape(a.shape).astype(np.uint8)
-    return Image.fromarray(o << 3 | o >> 2), np.sqrt(e / a[..., 0].size) * 8
+    e, g, P = best; o = np.stack([((t[i][:, None] - P[j][None]) ** 2).sum(2).argmin(1) + 1 for i, j in enumerate(g)]).reshape(-1, 8, 8).astype(np.uint8); ajusta.error = np.sqrt(e / a[..., 0].size) * 8
+    return o, g, P
+def gba(im):
+    """im -> (picture as the game shows it, mean error)"""
+    o, g, P = ajusta(im); H, W = im.height // 8, im.width // 8; q = np.stack([P[j][o[i] - 1] for i, j in enumerate(g)]).reshape(H, W, 8, 8, 3).swapaxes(1, 2).reshape(H * 8, W * 8, 3).astype(np.uint8)
+    return Image.fromarray(q << 3 | q >> 2), ajusta.error
 def fondo(n, b, h=0, hb=None, real=True):
     im = cielo(n, h).convert('RGBA'); f, m = base(b, h if hb is None else hb); im.alpha_composite(f, (RIVAL[0] - f.width // 2, RIVAL[1] - f.height // 2)); x = MIO - m.width // 2; q = Image.new('RGBA', (240, 128)); q.paste(m, (x, 128 - m.height)); im.alpha_composite(q)
     return gba(im) if real else (im.convert('RGB'), 0)
+def izquierda(n, b, h, hb):
+    """the 48 pixels to the left of the picture, seen only while the player slides in: the sky back to front and the rest of the base"""
+    q = Image.new('RGBA', (288, 128)); s = cielo(n, h).convert('RGBA'); q.paste(s, (48, 0)); q.paste(s.crop((0, 0, 48, 128)).transpose(0), (0, 0)); m = base(b, hb)[1]; q.alpha_composite(m, (48 + MIO - m.width // 2, 128 - m.height)); return q.crop((0, 0, 48, 128))

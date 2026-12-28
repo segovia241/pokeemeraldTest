@@ -331,20 +331,26 @@ def lean(im, x0, x1, y, on, h, slope=10, off=0):
     d = ImageDraw.Draw(im); q = [(x0 + slope, y), (x1, y), (x1, y + h), (x0, y + h)]; fill, edge = OFF[off]; d.polygon(q, fill=b.LIT if on else fill)
     if on: d.line((x0 + slope, y + 1, x1 - 1, y + 1), fill=b.BAND); d.line(q + [q[0]], fill=b.EDGE_ON)
     elif edge: d.line(q + [q[0]], fill=edge)
-def _dexlist_icons(k, off=0):
+def icon_space(im, x0, y, h, on, kind, slope=10, w=32):
+    """the icon's part of a row's plate, hinted and not framed whole. 1: a leaning line after it; 2: its part a shade lighter, ending in that lean; 3: two corners"""
+    d = ImageDraw.Draw(im); col = b.EDGE_ON if on else (64, 82, 120); xa, xb = x0 + w + slope, x0 + w        # the line's top and bottom, leaning as the plate's left edge
+    if kind == 1: d.line((xa, y + 1, xb, y + h - 1), fill=col)
+    if kind == 2: d.polygon([(x0 + slope + 1, y + 1), (xa, y + 1), (xb, y + h - 1), (x0 + 1, y + h - 1)], fill=(52, 104, 160) if on else (36, 48, 78)); d.line((xa, y + 1, xb, y + h - 1), fill=col)
+    if kind == 3: d.line([(xa - 6, y + 2), (xa - 1, y + 2), (xa - 3, y + 7)], fill=col); d.line([(x0 + 4, y + h - 7), (x0 + 3, y + h - 2), (x0 + 9, y + h - 2)], fill=col)
+def _dexlist_icons(k, off=0, space=0):
     im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
     if n: im.alpha_composite(front(n), (10, 34)); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 128)) for i, a in enumerate(TYPES[n])]
     else: t(im, 42, 58, '?', DIM, 'normal', 'c'); t(im, 10, 100, 'N.º %04d' % num, SOFT); t(im, 10, 112, 'Sin datos', SOFT, 'narrow')
     o = max(0, min(k - 2, len(DEX) - 5))
     for i, (num, n, name, st) in enumerate(DEX[o:o + 5]):
-        y = 35 + i * 22; on = i + o == k; lean(im, 96, 229, y, on, 19, off=off)
+        y = 35 + i * 22; on = i + o == k; lean(im, 96, 229, y, on, 19, off=off); icon_space(im, 96, y, 19, on, space)
         if n: im.alpha_composite(icon(n), (104, y - 9))
         else: t(im, 120, y + 2, '?', DIM, at='c')
         t(im, 140, y + 2, '%04d' % num, BLUE if on else SOFT); t(im, 166, y + 2, name, W if on else T['ink'] if st else DIM, limit=48)
         if st: ball(im, 216, y + 5, st == 2)
     scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
-def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('1. Fondo más claro', _dexlist_icons(2, 1)), ('2. Fondo oscuro con borde', _dexlist_icons(2, 2)), ('3. Fondo claro con borde', _dexlist_icons(2, 3)), ('3. La misma, uno sin ver', _dexlist_icons(5, 3))])
+def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('1. Una línea inclinada tras el icono', _dexlist_icons(2, 2, 1)), ('2. El espacio del icono, más claro', _dexlist_icons(2, 2, 2)), ('3. Dos esquinas', _dexlist_icons(2, 2, 3)), ('1. La misma, uno sin ver', _dexlist_icons(5, 2, 1))])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

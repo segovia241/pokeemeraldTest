@@ -4035,8 +4035,8 @@ static void CreateMarkingComboSprite(void)
     sStorage->markingComboSprite = CreateMonMarkingComboSprite(GFXTAG_MARKING_COMBO, PALTAG_MARKING_COMBO, NULL);
     sStorage->markingComboSprite->oam.priority = 1;
     sStorage->markingComboSprite->subpriority = 1;
-    sStorage->markingComboSprite->x = 40;
-    sStorage->markingComboSprite->y = 150;
+    sStorage->markingComboSprite->x = 46;
+    sStorage->markingComboSprite->y = 91;
     sStorage->markingComboTilesPtr = (void *) OBJ_VRAM0 + 32 * GetSpriteTileStartByTag(GFXTAG_MARKING_COMBO);
 }
 
@@ -4230,6 +4230,16 @@ static void KDrawLeft(void)
     }
     if (sStorage->displayMonSprite != NULL)
         sStorage->displayMonSprite->invisible = (tray || none);
+    // The marks at the right of the level's row: only with the data panel, and only when the Pokemon has some
+    if (!tray && !none && !sStorage->displayMonIsEgg && sStorage->displayMonMarkings != 0)
+    {
+        UpdateMonMarkingTiles(sStorage->displayMonMarkings, sStorage->markingComboTilesPtr);
+        sStorage->markingComboSprite->invisible = FALSE;
+    }
+    else
+    {
+        sStorage->markingComboSprite->invisible = TRUE;
+    }
     PutWindowTilemap(WIN_DISPLAY_INFO);
     CopyWindowToVram(WIN_DISPLAY_INFO, COPYWIN_FULL);
 }
@@ -4242,7 +4252,8 @@ static void KDrawFoot(void)
 
     BlitBitmapRectToWindow(WIN_K_FOOT, (const u8 *)sKFootGfx, 0, sAutoActionOn ? 16 : 0, 240, 32, 0, 0, 240, 16);
     x = KuroniaKeyRight(WIN_K_FOOT, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
-    x = KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Start, gKKeyText_Party);
+    if (sStorage->boxOption != OPTION_WITHDRAW && sStorage->boxOption != OPTION_DEPOSIT)    // there START does not open the party
+        x = KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Start, gKKeyText_Party);
     KuroniaKeyRight(WIN_K_FOOT, x, KBAR_KEY_Y, &sColors, gKKeyText_Select, gKKeyText_Mode);
     PutWindowTilemap(WIN_K_FOOT);
     CopyWindowToVram(WIN_K_FOOT, COPYWIN_FULL);
@@ -4251,7 +4262,6 @@ static void KDrawFoot(void)
 static void PrintDisplayMonInfo(void)
 {
     KDrawLeft();
-    sStorage->markingComboSprite->invisible = TRUE;
 }
 
 // Turn the wave animation on the sides of "Pkmn Data" on/off

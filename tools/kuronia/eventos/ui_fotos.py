@@ -54,6 +54,16 @@ def tienda_mas():
     abre('LilycoveCity_DepartmentStore_4F', *TIENDAS['mt']); toca('A', 120); f('lista de MT'); toca('R'); f('una MT'); toca('A', 30); f('MT: cuantas')
     abre('LilycoveCity_DepartmentStore_5F', *TIENDAS['decoracion']); toca('A', 120); f('decoracion'); [toca('D', 8) for _ in range(9)]; f('decoracion, mas abajo'); toca('A', 30); f('confirmar'); toca('A', 40); f('comprada')
     abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
+def cajas():
+    """the PC's boxes, filled by cajas.py: the panel, the party's tray, a Pokemon carried, a group, a full box, the marks, and from a Center's PC the items"""
+    import cajas as CJ, struct
+    def abre(): pon('OldaleTown', 18, 23); G.e.emu_w8(G.e.emu_r32(NM['gSaveBlock1Ptr']) + 4720 + 0x861 // 8, G.e.emu_r8(G.e.emu_r32(NM['gSaveBlock1Ptr']) + 4720 + 0x861 // 8) | 2); c.llena(); c.pausa()     # (the Pokedex's flag: the boxes open from the pause menu)
+    c = CJ.Cajas(G); abre(); c.va('!al_abrir R*2 !marcas_y_objeto A !menu B START:60 !equipo A A:160 !uno_del_equipo_cogido D R !llevado_por_la_bandeja A A:60'); abre(); c.va('U R:90 D*2 !caja_llena'); abre(); c.va('SEL:30'); G.run(34, 1)
+    for d in 'RRD': G.run(4, 1 | K[d]); G.run(30, 1)
+    c.f('varios_elegidos'); G.run(60); c.va('D R*3 !grupo_llevado D*2 A:60 !grupo_puesto')
+    pon('RustboroCity_PokemonCenter_1F', 10, 2); c.llena(); a = NM['gParties'] + 100; d = c.lee(a, 80); S = CJ.partes(d); struct.pack_into('<H', S['G'], 2, 28); c.pon(a, CJ.cierra(d, S))
+    c.menu_pc(); c.f('menu_del_PC'); c.va('D*3:20 A:30'); G.espera(lambda: not G.en_mapa(), 300, 'las cajas'); G.run(200); c.va('R*2 !modo_objetos A D*2:20 A:90 !ver_objeto A:60 START:60 R !objeto_en_el_equipo')
+    pon('RustboroCity_PokemonCenter_1F', 10, 2, 1); c.llena(); c.pc(0); c.va('R !en_ingles'); hoja('cajas', c.L, 4)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
 if __name__ == '__main__':

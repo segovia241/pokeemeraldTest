@@ -6,7 +6,7 @@ Writes graphics/kuronia/dex_pages/ and src/data/kuronia_dex_pages.h:
   bg.png, bg.pal    the tiles of the four grounds, and the page's palette (the list's red and its grid, the strip's near-black, the edges' grey)
   full.bin          the left side as the list's: the type's color behind the arc, its darker foot from row 110 (STATS, EVOL., GRITO)
   info.bin          the side stops at row 94; under it, from edge to edge, the description's near-black (INFO, a new entry)
-  moves.bin         the side dark from top to bottom, with a line at row 94: a move's data over its type's color
+  moves.bin         the side dark from top to bottom, with a line at row 88: a move's data over its type's color
   plain.bin         no side (TALLA, the search)
   tabs_es/en.png    the strip's six tabs, 5x2 tiles each. Drawn in places that two palettes read apart: the open page's (a near-black plate with
                     a gold edge, white letters) and the others' (the plate is the strip's own color and so unseen, grey letters)
@@ -39,7 +39,7 @@ def panel(kind):
     for y in range(14, y1): a[y, :120] = 7 + min(5, (y - 14) * 6 // 130)
     a[:, 0:120:6] = 6; a[18:y1:6, :120] = 6
     if kind == 'full': a[110:144, :120] = 4; a[110, :120] = 5
-    if kind == 'moves': a[15:144, :120] = 4; a[94, :120] = 5
+    if kind == 'moves': a[15:144, :120] = 4; a[88, :120] = 5
     a[~inside] = 0; a[:14] = 0; a[y1:] = 0
     e = Image.new('L', (W, H), 0); ImageDraw.Draw(e).line(P[1:-1], fill=255, width=2); e = np.array(e) > 0; e[:14] = False; e[y1:] = False; a[e] = 3
     if kind == 'info': a[94, :int(edge_x(94))] = 5         # the description's upper line, under the side, in the side's own light tone

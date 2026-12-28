@@ -5050,6 +5050,11 @@ void HandleCaughtMonPageTypeIcons_HGSS(void)
     if (!POKEDEX_PLUS_HGSS)
         return;
 
+    if (KURONIA_DEX_PAGES)
+    {
+        KuroniaDexPage_Leave();     // Kuronia: the chips, and the picture's edge and shadow before it slides away
+        return;
+    }
     SetSpriteInvisibility(0, TRUE);
     SetSpriteInvisibility(1, TRUE);
 }

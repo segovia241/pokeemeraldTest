@@ -263,8 +263,23 @@ static void PrintRight(u32 font, s32 right, s32 y, u32 color, u32 shadow, const 
 static void PrintFitted(s32 x, s32 y, s32 width, s32 height, s32 lineHeight, const u8 *text)
 {
     u8 colors[3] = {P_NONE, P_WHITE, P_SHADOW};
-    u32 font = KuroniaFitText(gStringVar4, text, gKuroniaFontsSmall, width, height, lineHeight);
+    u32 font;
+    s32 lines = 1, i;
 
+    // a text with lines of its own (the English ones) has them for a wider box: here they are spaces
+    for (i = 0; text[i] != EOS && i < 255; i++)
+        gStringVar3[i] = (text[i] == CHAR_NEWLINE) ? CHAR_SPACE : text[i];
+    gStringVar3[i] = EOS;
+    font = KuroniaFitText(gStringVar4, gStringVar3, gKuroniaFontsSmall, width, height, lineHeight);
+
+    // too long even in the narrowest letter: its lines come closer, down to nine rows apart
+    for (i = 0; gStringVar4[i] != EOS; i++)
+    {
+        if (gStringVar4[i] == CHAR_NEWLINE)
+            lines++;
+    }
+    if (lines > 1 && (lines - 1) * lineHeight + 10 > height)
+        lineHeight = max((height - 10) / (lines - 1), 8);
     AddTextPrinterParameterized4(W0, font, x, y, 0, lineHeight - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), colors, TEXT_SKIP_DRAW, gStringVar4);
 }
 
@@ -692,14 +707,14 @@ static void Moves(enum Species species, const struct KPageMoves *moves)
     // its data, on the side
     Print(GetFontIdToFit(name, FONT_NARROW, 0, 96), 7, 16, P_WHITE, P_SHADOW, name);
     KuroniaDexSide_NoChips();
-    KuroniaDexSide_Chip(0, GetMoveType(move), 7, 34);
+    KuroniaDexSide_Chip(0, GetMoveType(move), 7, 32);
     if (GetMoveCategory(move) < ARRAY_COUNT(sCategory) && sCategory[GetMoveCategory(move)] != NULL)
-        Print(FONT_SMALL, 43, 33, P_TYPE, P_SHADOW, sCategory[GetMoveCategory(move)]);
+        Print(FONT_SMALL, 43, 31, P_TYPE, P_SHADOW, sCategory[GetMoveCategory(move)]);
     for (i = 0; i < 3; i++)
     {
         static const u8 *const sLabels[] = {gKPageText_Power, gKPageText_Accuracy, sText_PP};
 
-        y = 47 + i * 11;
+        y = 45 + i * 10;
         Print(FONT_SMALL, 7, y, P_TYPE, P_SHADOW, sLabels[i]);
         value = i == 0 ? GetMovePower(move) : i == 1 ? GetMoveAccuracy(move) : GetMovePP(move);
         if ((i == 0 && value < 2) || (i == 1 && value == 0))
@@ -712,12 +727,12 @@ static void Moves(enum Species species, const struct KPageMoves *moves)
     {
         u32 appeal = gContestEffects[GetMoveContestEffect(move)].appeal, jam = gContestEffects[GetMoveContestEffect(move)].jam;
 
-        Print(FONT_SMALL, 7, 80, P_TYPE, P_SHADOW, sContest[GetMoveContestCategory(move)]);
+        Print(FONT_SMALL, 7, 75, P_TYPE, P_SHADOW, sContest[GetMoveContestCategory(move)]);
         end = ConvertIntToDecimalStringN(StringCopy(text, sText_Plus), appeal == 0xFF ? 0 : appeal / 10, STR_CONV_MODE_LEFT_ALIGN, 1);
         ConvertIntToDecimalStringN(StringCopy(end, sText_Minus), jam == 0xFF ? 0 : jam / 10, STR_CONV_MODE_LEFT_ALIGN, 1);
-        PrintRight(FONT_SMALL, 82, 80, P_WHITE, P_SHADOW, text);
+        PrintRight(FONT_SMALL, 82, 75, P_WHITE, P_SHADOW, text);
     }
-    PrintFitted(7, 97, 76, 47, 10, GetMoveDescription(move));
+    PrintFitted(7, 90, 76, 54, 10, GetMoveDescription(move));       // five lines at most
 
     // the list
     end = ConvertIntToDecimalStringN(text, moves->selected + 1, STR_CONV_MODE_LEFT_ALIGN, 3);

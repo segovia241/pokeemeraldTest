@@ -367,6 +367,26 @@ def _dexlist_icons(k, off=0, space=0):
 @ui
 def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('Una punta a cada lado del icono, más fuertes', _dexlist_icons(2, 2, 10)), ('La misma, uno sin ver', _dexlist_icons(5, 2, 10))])
 
+# --- Pokédex list after the capture of Black 2 and White 2's that Noom sent: each icon inside a six-sided frame pointed at both sides (outline only), then a leaning
+#     band with the ball, the number and the name; corners around the chosen one's picture. Our colors, not that game's red.
+def _dexlist_ref(k):
+    im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; d = ImageDraw.Draw(im); sky, sky_on = (84, 176, 240), (150, 220, 255)
+    for (x, y), (dx, dy) in zip(((6, 34), (82, 34), (6, 98), (82, 98)), ((1, 1), (-1, 1), (1, -1), (-1, -1))): d.line([(x + dx * 8, y), (x, y), (x, y + dy * 8)], fill=sky, width=2)
+    if n: im.alpha_composite(front(n), (12, 34)); t(im, 10, 102, 'N.º %04d' % num, SOFT); t(im, 10, 114, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 130)) for i, a in enumerate(TYPES[n])]
+    else: t(im, 44, 58, '?', DIM, 'normal', 'c'); t(im, 10, 102, 'N.º %04d' % num, SOFT); t(im, 10, 114, 'Sin datos', SOFT, 'narrow')
+    o = max(0, min(k - 2, len(DEX) - 5))
+    for i, (num, n, name, st) in enumerate(DEX[o:o + 5]):
+        y = 35 + i * 22; on = i + o == k; h = 19; m_ = y + h // 2; xh = 93; w = 38
+        q = [(xh + w + 8, y), (229, y), (229, y + h), (xh + w + 2, y + h)]; d.polygon(q, fill=b.LIT if on else (24, 32, 52)); d.line(q + [q[0]], fill=b.EDGE_ON if on else (64, 82, 120))
+        hx = [(xh, m_), (xh + 6, y), (xh + w - 6, y), (xh + w, m_), (xh + w - 6, y + h), (xh + 6, y + h)]; d.polygon(hx, fill=(14, 20, 36)); d.line(hx + [hx[0]], fill=sky_on if on else sky, width=2 if on else 1)
+        if n: im.alpha_composite(icon(n), (xh + 3, y - 9))
+        else: t(im, xh + w // 2, y + 2, '?', DIM, at='c')
+        if st: ball(im, 142, y + 5, st == 2)
+        t(im, 154, y + 2, '%04d' % num, BLUE if on else SOFT); t(im, 180, y + 2, name, W if on else T['ink'] if st else DIM, limit=47)
+    scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+@ui
+def pokedex_lista_ref(): sheet('pokedex_lista_ref', [('Según la captura de BW2', _dexlist_ref(2)), ('La misma, uno sin ver', _dexlist_ref(5))])
+
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()
     if MISSING: print('letters the font lacks:', MISSING)

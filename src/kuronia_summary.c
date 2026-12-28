@@ -603,6 +603,21 @@ static void RunAnim(void)
     }
 }
 
+// The chips for other screens (the Pokédex's list): a type's eight tiles (32x16, the picture two rows down) in the game's language, and their palette.
+const u32 *KuroniaTypeChip_Tiles(u32 type)
+{
+    if (type >= NUM_TYPE_CHIPS)
+        type = TYPE_NORMAL;
+    if (gKuroniaLanguage != KLANG_SPANISH)
+        type += NUM_TYPE_CHIPS;
+    return &sTypeChipsGfx[type * 64];
+}
+
+const u16 *KuroniaTypeChip_Palette(void)
+{
+    return sTypeChipsPal;
+}
+
 // A type's chip, its upper left corner at (x, y); its picture begins two rows under it.
 static void SetTypeSprite(u32 which, u32 type, s32 x, s32 y)
 {

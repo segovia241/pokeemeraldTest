@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_pokedex.h"
 #include "battle_main.h"
 #include "battle_script_commands.h"
 #include "bg.h"
@@ -1535,6 +1536,8 @@ void Task_HandlePokedexInput(u8 taskId)
         {
             HandleDestroyStatBars_HGSS();
             UpdateSelectedMonSpriteId();
+            if (KURONIA_DEX_LIST)
+                KuroniaDexList_Leave();
             BeginNormalPaletteFade(~(1 << (gSprites[sPokedexView->selectedMonSpriteId].oam.paletteNum + 16)), 0, 0, 0x10, RGB_BLACK);
             gSprites[sPokedexView->selectedMonSpriteId].callback = SpriteCB_MoveMonForInfoScreen;
             gTasks[taskId].func = Task_OpenInfoScreenAfterMonMovement;
@@ -1563,6 +1566,8 @@ void Task_HandlePokedexInput(u8 taskId)
             sPokedexView->dexOrderBackup = sPokedexView->dexOrder;
             gTasks[taskId].func = Task_WaitForExitSearch;
             PlaySE(SE_PC_LOGIN);
+            if (KURONIA_DEX_LIST)
+                KuroniaDexList_Leave();
             FreeWindowAndBgBuffers();
         }
         else if (JOY_NEW(B_BUTTON))
@@ -1592,6 +1597,36 @@ static void Task_WaitForScroll(u8 taskId)
 
 static void Task_HandlePokedexStartMenuInput(u8 taskId)
 {
+    if (KURONIA_DEX_LIST)
+    {
+        // Kuronia: the menu of every screen, with the same four choices
+        s32 choice = KuroniaDexList_Menu();
+
+        if (choice == KDEX_MENU_OPEN)
+            return;
+        sPokedexView->menuIsOpen = FALSE;
+        gTasks[taskId].func = Task_HandlePokedexInput;
+        switch (choice)
+        {
+        case 1: //LIST TOP
+            sPokedexView->selectedPokemon = 0;
+            sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP;
+            CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
+            break;
+        case 2: //LIST BOTTOM
+            sPokedexView->selectedPokemon = sPokedexView->pokemonListCount - 1;
+            sPokedexView->pokeBallRotation = sPokedexView->pokemonListCount * 16 + POKEBALL_ROTATION_BOTTOM;
+            CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
+            break;
+        case 3: //CLOSE POKéDEX
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            gTasks[taskId].func = Task_ClosePokedex;
+            PlaySE(SE_PC_OFF);
+            break;
+        }
+        return;
+    }
+
     SetGpuReg(REG_OFFSET_BG0VOFS, sPokedexView->menuY);
 
     //If menu is not open, slide it up, on screen
@@ -1656,6 +1691,8 @@ static void Task_OpenInfoScreenAfterMonMovement(u8 taskId)
 {
     if (gSprites[sPokedexView->selectedMonSpriteId].x == MON_PAGE_X && gSprites[sPokedexView->selectedMonSpriteId].y == MON_PAGE_Y)
     {
+        if (KURONIA_DEX_LIST)
+            gSprites[sPokedexView->selectedMonSpriteId].oam.priority = 3;   // Kuronia's list holds it over its own layer
         sPokedexView->currentPageBackup = sPokedexView->currentPage;
         gTasks[taskId].tLoadScreenTaskId = LoadInfoScreen(&sPokedexView->pokedexList[sPokedexView->selectedPokemon], sPokedexView->selectedMonSpriteId);
         gTasks[taskId].func = Task_WaitForExitInfoScreen;
@@ -1755,6 +1792,8 @@ static void Task_HandleSearchResultsInput(u8 taskId)
 
             HandleDestroyStatBars_HGSS();
             UpdateSelectedMonSpriteId();
+            if (KURONIA_DEX_LIST)
+                KuroniaDexList_Leave();
             a = (1 << (gSprites[sPokedexView->selectedMonSpriteId].oam.paletteNum + 16));
             gSprites[sPokedexView->selectedMonSpriteId].callback = SpriteCB_MoveMonForInfoScreen;
             BeginNormalPaletteFade(~a, 0, 0, 0x10, RGB_BLACK);
@@ -1779,6 +1818,8 @@ static void Task_HandleSearchResultsInput(u8 taskId)
             sPokedexView->screenSwitchState = 0;
             gTasks[taskId].func = Task_WaitForExitSearch;
             PlaySE(SE_PC_LOGIN);
+            if (KURONIA_DEX_LIST)
+                KuroniaDexList_Leave();
             FreeWindowAndBgBuffers();
         }
         else if (JOY_NEW(B_BUTTON))
@@ -1808,6 +1849,41 @@ static void Task_WaitForSearchResultsScroll(u8 taskId)
 
 static void Task_HandleSearchResultsStartMenuInput(u8 taskId)
 {
+    if (KURONIA_DEX_LIST)
+    {
+        // Kuronia: the menu of every screen, with the same five choices
+        s32 choice = KuroniaDexList_Menu();
+
+        if (choice == KDEX_MENU_OPEN)
+            return;
+        sPokedexView->menuIsOpen = FALSE;
+        gTasks[taskId].func = Task_HandleSearchResultsInput;
+        switch (choice)
+        {
+        case 1: //LIST TOP
+            sPokedexView->selectedPokemon = 0;
+            sPokedexView->pokeBallRotation = POKEBALL_ROTATION_TOP;
+            CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
+            break;
+        case 2: //LIST BOTTOM
+            sPokedexView->selectedPokemon = sPokedexView->pokemonListCount - 1;
+            sPokedexView->pokeBallRotation = sPokedexView->pokemonListCount * 16 + POKEBALL_ROTATION_BOTTOM;
+            CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
+            break;
+        case 3: //BACK TO POKéDEX
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            gTasks[taskId].func = Task_ReturnToPokedexFromSearchResults;
+            PlaySE(SE_TRUCK_DOOR);
+            break;
+        case 4: //CLOSE POKéDEX
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            gTasks[taskId].func = Task_ClosePokedexFromSearchResultsStartMenu;
+            PlaySE(SE_PC_OFF);
+            break;
+        }
+        return;
+    }
+
     SetGpuReg(REG_OFFSET_BG0VOFS, sPokedexView->menuY);
 
     if (sPokedexView->menuY != 96)
@@ -1875,6 +1951,8 @@ void Task_OpenSearchResultsInfoScreenAfterMonMovement(u8 taskId)
 {
     if (gSprites[sPokedexView->selectedMonSpriteId].x == MON_PAGE_X && gSprites[sPokedexView->selectedMonSpriteId].y == MON_PAGE_Y)
     {
+        if (KURONIA_DEX_LIST)
+            gSprites[sPokedexView->selectedMonSpriteId].oam.priority = 3;   // Kuronia's list holds it over its own layer
         sPokedexView->currentPageBackup = sPokedexView->currentPage;
         gTasks[taskId].tLoadScreenTaskId = LoadInfoScreen(&sPokedexView->pokedexList[sPokedexView->selectedPokemon], sPokedexView->selectedMonSpriteId);
         sPokedexView->selectedMonSpriteId = -1;
@@ -2404,6 +2482,16 @@ void CreateMonSpritesAtPos(u16 selectedMon, u16 ignored)
     if (POKEDEX_PLUS_HGSS)
         scrollingMonX = 0x92;
 
+    if (KURONIA_DEX_LIST)
+    {
+        // Kuronia: the list does not scroll; it is drawn again around the chosen entry
+        ClearMonSprites();
+        KuroniaDexList_Show(selectedMon);
+        sPokedexView->listVOffset = 0;
+        sPokedexView->listMovingVOffset = 0;
+        return;
+    }
+
     gPaletteFade.bufferTransferDisabled = TRUE;
 
     for (i = 0; i < MAX_MONS_ON_SCREEN; i++)
@@ -2534,6 +2622,28 @@ static u16 TryDoPokedexScroll(u16 selectedMon, u16 ignored)
     u8 i;
     u16 startingPos;
     u8 scrollDir = 0;
+
+    if (KURONIA_DEX_LIST && (JOY_REPEAT(DPAD_UP) || JOY_REPEAT(DPAD_DOWN)))
+    {
+        // Kuronia: one entry up or down, drawn at once (left and right, below, already jump seven)
+        u16 next = selectedMon;
+
+        if (JOY_REPEAT(DPAD_UP) && selectedMon > 0)
+            next = GetNextPosition(1, selectedMon, 0, sPokedexView->pokemonListCount - 1);
+        else if (JOY_REPEAT(DPAD_DOWN) && selectedMon < sPokedexView->pokemonListCount - 1)
+            next = GetNextPosition(0, selectedMon, 0, sPokedexView->pokemonListCount - 1);
+        if (next != selectedMon)
+        {
+            sPokedexView->pokeBallRotation += 16 * (next - selectedMon);
+            CreateMonSpritesAtPos(next, 0xE);
+            sPokedexView->justScrolled = TRUE;
+            PlaySE(SE_DEX_SCROLL);
+        }
+        sPokedexView->scrollSpeed = 0;
+        return next;
+    }
+    if (KURONIA_DEX_LIST && (JOY_HELD(DPAD_UP) || JOY_HELD(DPAD_DOWN)))
+        return selectedMon;
 
     if (JOY_HELD(DPAD_UP) && (selectedMon > 0))
     {

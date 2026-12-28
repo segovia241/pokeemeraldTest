@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_pokedex.h"
 #include "kuronia_dex.h"
 #include "battle_main.h"
 #include "battle_util.h"
@@ -636,6 +637,16 @@ static bool8 LoadPokedexListPage(u8 page)
         SetBgTilemapBuffer(2, AllocZeroed(BG_SCREEN_SIZE));
         SetBgTilemapBuffer(1, AllocZeroed(BG_SCREEN_SIZE));
         SetBgTilemapBuffer(0, AllocZeroed(BG_SCREEN_SIZE));
+        if (KURONIA_DEX_LIST)
+        {
+            // Kuronia: the list is drawn anew (src/kuronia_pokedex.c); the tasks around it are these
+            ResetPaletteFade();
+            sPokedexView->isSearchResults = (page != PAGE_MAIN);
+            LoadPokedexBgPalette(sPokedexView->isSearchResults);
+            KuroniaDexList_LoadBgs();
+            gMain.state = 1;
+            break;
+        }
         if (!HGSS_DECAPPED)
             DecompressAndLoadBgGfxUsingHeap(3, sPokedexPlusHGSS_MenuList_Gfx, 0x2000, 0, 0);
         else
@@ -662,6 +673,12 @@ static bool8 LoadPokedexListPage(u8 page)
         ResetSpriteData();
         FreeAllSpritePalettes();
         gReservedSpritePaletteCount = 8;
+        if (KURONIA_DEX_LIST)
+        {
+            KuroniaDexList_LoadSprites();
+            gMain.state++;
+            break;
+        }
         LoadCompressedSpriteSheet(&sInterfaceSpriteSheet[HGSS_DECAPPED]);
         LoadSpritePalette(&sInterfaceSpritePalette[HGSS_DARK_MODE]);
         LoadSpritePalettes(sStatBarSpritePal);
@@ -685,9 +702,12 @@ static bool8 LoadPokedexListPage(u8 page)
         }
         CreateMonSpritesAtPos(sPokedexView->selectedPokemon, 0xE);
         sPokedexView->statBarsSpriteId = 0xFF;  //stat bars
-        CreateStatBars(&sPokedexView->pokedexList[sPokedexView->selectedPokemon]); //stat bars
         sPokedexView->statBarsBgSpriteId = 0xFF;  //stat bars background
-        CreateStatBarsBg(); //stat bars background
+        if (!KURONIA_DEX_LIST)
+        {
+            CreateStatBars(&sPokedexView->pokedexList[sPokedexView->selectedPokemon]); //stat bars
+            CreateStatBarsBg(); //stat bars background
+        }
         sPokedexView->menuIsOpen = FALSE;
         sPokedexView->menuY = 0;
         CopyBgTilemapBufferToVram(0);
@@ -716,6 +736,8 @@ static bool8 LoadPokedexListPage(u8 page)
         ShowBg(1);
         ShowBg(2);
         ShowBg(3);
+        if (KURONIA_DEX_LIST)
+            KuroniaDexList_Registers();
         gMain.state++;
         break;
     case 6:
@@ -4723,7 +4745,7 @@ void HandleDestroyStatBarsBg_HGSS(void)
 
 void HandleCreateStatBars_HGSS(void)
 {
-    if (!POKEDEX_PLUS_HGSS)
+    if (!POKEDEX_PLUS_HGSS || KURONIA_DEX_LIST)
         return;
 
     if (sPokedexView->menuIsOpen == FALSE && sPokedexView->menuY == 8)
@@ -4735,7 +4757,7 @@ void HandleCreateStatBars_HGSS(void)
 
 void HandleCreateStatBarsDPAD_HGSS(void)
 {
-    if (!POKEDEX_PLUS_HGSS)
+    if (!POKEDEX_PLUS_HGSS || KURONIA_DEX_LIST)
         return;
 
     if (!sPokedexView->scrollTimer && !sPokedexView->scrollSpeed &&sPokedexView->justScrolled)

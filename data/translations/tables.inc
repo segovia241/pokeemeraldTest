@@ -825,6 +825,16 @@ KTr_es_Start:
 	.4byte Route102_Text_Wurmple, KTr_es_817
 	.4byte Route102_Text_Poochyena, KTr_es_818
 	.4byte gKMapText_AreaUnknown, KTr_es_819
+	.4byte gKDexText_Seen, KTr_es_820
+	.4byte gKDexText_Caught, KTr_es_821
+	.4byte gKDexText_NoData, KTr_es_822
+	.4byte gKDexText_Menu, KTr_es_823
+	.4byte gKDexText_Search, KTr_es_824
+	.4byte gKDexText_BackToList, KTr_es_825
+	.4byte gKDexText_ListTop, KTr_es_826
+	.4byte gKDexText_ListBottom, KTr_es_827
+	.4byte gKDexText_BackToDex, KTr_es_828
+	.4byte gKDexText_Close, KTr_es_829
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2472,4 +2482,24 @@ KTr_es_818: @ Route102_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Pooch!$"
 KTr_es_819: @ gKMapText_AreaUnknown
 	.string "Zona desconocida$"
+KTr_es_820: @ gKDexText_Seen
+	.string "Vistos$"
+KTr_es_821: @ gKDexText_Caught
+	.string "Atrapados$"
+KTr_es_822: @ gKDexText_NoData
+	.string "Sin datos$"
+KTr_es_823: @ gKDexText_Menu
+	.string "Menú$"
+KTr_es_824: @ gKDexText_Search
+	.string "Buscar$"
+KTr_es_825: @ gKDexText_BackToList
+	.string "Volver a la lista$"
+KTr_es_826: @ gKDexText_ListTop
+	.string "Al principio$"
+KTr_es_827: @ gKDexText_ListBottom
+	.string "Al final$"
+KTr_es_828: @ gKDexText_BackToDex
+	.string "Volver a la Pokédex$"
+KTr_es_829: @ gKDexText_Close
+	.string "Cerrar$"
 

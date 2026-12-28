@@ -2433,3 +2433,24 @@ Poochyena: Grrr… ¡Pooch!
 
 [gKMapText_AreaUnknown]
 Zona desconocida
+
+[gKDexText_Seen]
+Vistos
+[gKDexText_Caught]
+Atrapados
+[gKDexText_NoData]
+Sin datos
+[gKDexText_Menu]
+Menú
+[gKDexText_Search]
+Buscar
+[gKDexText_BackToList]
+Volver a la lista
+[gKDexText_ListTop]
+Al principio
+[gKDexText_ListBottom]
+Al final
+[gKDexText_BackToDex]
+Volver a la Pokédex
+[gKDexText_Close]
+Cerrar

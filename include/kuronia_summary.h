@@ -22,4 +22,7 @@
 
 void KSummary_Open(u8 mode, void *mons, u8 monIndex, u8 maxMonIndex, MainCallback callback, u16 newMove);
 
+const u32 *KuroniaTypeChip_Tiles(u32 type);       // a type's chip: eight tiles, 32x16, for a sprite of another screen
+const u16 *KuroniaTypeChip_Palette(void);
+
 #endif // GUARD_KURONIA_SUMMARY_H

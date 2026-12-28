@@ -5195,8 +5195,37 @@ static void ClearSearchMenuRect(u32 x, u32 y, u32 width, u32 height)
 #define tCursorPos              data[14]
 #define tScrollOffset           data[15]
 
+// Kuronia: the search screen is drawn whole from the task's choices each time one changes (src/kuronia_dex_pages.c). The functions
+// below that drew a piece of the old screen each set what changed and call this.
+static EWRAM_DATA u8 sKSearchTask = 0;
+static EWRAM_DATA u8 sKSearchMode = 0;
+static EWRAM_DATA const u8 *sKSearchMessage = NULL;
+
+static void KuroniaSearch_Redraw(void)
+{
+    u8 taskId = sKSearchTask;
+    struct KSearchView view;
+    u32 i;
+
+    view.mode = sKSearchMode;
+    view.topBar = (gTasks[taskId].tTopBarItem != SEARCH_TOPBAR_SEARCH);
+    view.item = gTasks[taskId].tMenuItem;
+    view.national = IsNationalPokedexEnabled();
+    for (i = 0; i < SEARCH_OK; i++)
+        view.values[i] = gTasks[taskId].data[sSearchOptions[i].taskDataCursorPos] + gTasks[taskId].data[sSearchOptions[i].taskDataScrollOffset];
+    view.listTop = view.listCursor = 0;
+    if (view.item < SEARCH_OK)
+    {
+        view.listCursor = gTasks[taskId].data[sSearchOptions[view.item].taskDataCursorPos];
+        view.listTop = gTasks[taskId].data[sSearchOptions[view.item].taskDataScrollOffset];
+    }
+    view.message = sKSearchMessage;
+    KuroniaDexPage_Search(&view);
+}
+
 static void Task_LoadSearchMenu(u8 taskId)
 {
+    sKSearchTask = taskId;
     if (TryLoadSearchMenu_HGSS(taskId))
         return;
 
@@ -5334,7 +5363,8 @@ static void Task_HandleSearchTopBarInput(u8 taskId)
         CopyWindowToVram(0, COPYWIN_GFX);
         CopyBgTilemapBufferToVram(3);
     }
-    if (JOY_NEW(DPAD_RIGHT) && gTasks[taskId].tTopBarItem < SEARCH_TOPBAR_CANCEL)
+    // Kuronia: two tabs, search and sort; B is the way out
+    if (JOY_NEW(DPAD_RIGHT) && gTasks[taskId].tTopBarItem < (KURONIA_DEX_PAGES ? SEARCH_TOPBAR_SHIFT : SEARCH_TOPBAR_CANCEL))
     {
         PlaySE(SE_DEX_PAGE);
         gTasks[taskId].tTopBarItem++;
@@ -5411,6 +5441,40 @@ static void Task_HandleSearchMenuInput(u8 taskId)
         {
             PlaySE(SE_PIN);
             gTasks[taskId].func = Task_SelectSearchMenuItem;
+        }
+        return;
+    }
+
+    if (KURONIA_DEX_PAGES)
+    {
+        // Kuronia: the rows stand one under another, the button the last
+        u8 rows[5];
+        s32 count = 0, at = 0, i;
+
+        if (gTasks[taskId].tTopBarItem == SEARCH_TOPBAR_SEARCH)
+        {
+            rows[count++] = SEARCH_NAME;
+            rows[count++] = SEARCH_COLOR;
+            rows[count++] = SEARCH_TYPE_LEFT;
+            rows[count++] = SEARCH_TYPE_RIGHT;
+        }
+        else
+        {
+            rows[count++] = SEARCH_ORDER;
+            if (IsNationalPokedexEnabled())
+                rows[count++] = SEARCH_MODE;
+        }
+        rows[count++] = SEARCH_OK;
+        for (i = 0; i < count; i++)
+        {
+            if (rows[i] == gTasks[taskId].tMenuItem)
+                at = i;
+        }
+        if ((JOY_REPEAT(DPAD_UP) && at > 0) || (JOY_REPEAT(DPAD_DOWN) && at < count - 1))
+        {
+            PlaySE(SE_SELECT);
+            gTasks[taskId].tMenuItem = rows[at + (JOY_REPEAT(DPAD_UP) ? -1 : 1)];
+            HighlightSelectedSearchMenuItem(gTasks[taskId].tTopBarItem, gTasks[taskId].tMenuItem);
         }
         return;
     }
@@ -5742,12 +5806,26 @@ static void SetInitialSearchMenuBgHighlights(u8 topBarItem)
 
 void HighlightSelectedSearchTopBarItem(u8 topBarItem)
 {
+    if (KURONIA_DEX_PAGES)
+    {
+        sKSearchMode = KSEARCH_TOP;
+        sKSearchMessage = NULL;
+        KuroniaSearch_Redraw();
+        return;
+    }
     SetInitialSearchMenuBgHighlights(topBarItem);
     EraseAndPrintSearchTextBox(sSearchMenuTopBarItems[topBarItem].description);
 }
 
 static void HighlightSelectedSearchMenuItem(u8 topBarItem, u8 menuItem)
 {
+    if (KURONIA_DEX_PAGES)
+    {
+        sKSearchMode = KSEARCH_MENU;
+        sKSearchMessage = NULL;
+        KuroniaSearch_Redraw();
+        return;
+    }
     SetInitialSearchMenuBgHighlights(topBarItem);
     switch (menuItem)
     {
@@ -5783,6 +5861,9 @@ void PrintSelectedSearchParameters(u8 taskId)
 {
     u16 searchParamId;
 
+    if (KURONIA_DEX_PAGES)
+        return;
+
     ClearSearchMenuRect(40, 16, 96, 80);
 
     searchParamId = gTasks[taskId].tCursorPos_Name + gTasks[taskId].tScrollOffset_Name;
@@ -5812,6 +5893,12 @@ static void DrawOrEraseSearchParameterBox(bool8 erase)
     u16 i;
     u16 j;
     u16 *ptr = GetBgTilemapBuffer(3);
+
+    if (KURONIA_DEX_PAGES)
+    {
+        sKSearchMode = erase ? KSEARCH_MENU : KSEARCH_PARAM;    // what follows draws it
+        return;
+    }
 
     if (!erase)
     {
@@ -5850,6 +5937,12 @@ static void PrintSearchParameterText(u8 taskId)
     u16 i;
     u16 j;
 
+    if (KURONIA_DEX_PAGES)
+    {
+        sKSearchMode = KSEARCH_PARAM;
+        KuroniaSearch_Redraw();
+        return;
+    }
     ClearSearchParameterBoxText();
 
     for (i = 0, j = *scrollOffset; i < MAX_SEARCH_PARAM_ON_SCREEN && texts[j].title != NULL; i++, j++)
@@ -5989,6 +6082,9 @@ void CreateSearchParameterScrollArrows(u8 taskId)
 {
     u8 spriteId;
 
+    if (KURONIA_DEX_PAGES)
+        return;     // Kuronia: the list has its own bar
+
     spriteId = CreateSprite(&sScrollArrowSpriteTemplate, 184, 4, 0);
     gSprites[spriteId].sTaskId = taskId;
     gSprites[spriteId].sIsDownArrow = FALSE;
@@ -6006,17 +6102,38 @@ void CreateSearchParameterScrollArrows(u8 taskId)
 
 static void EraseAndPrintSearchTextBox(const u8 *str)
 {
+    if (KURONIA_DEX_PAGES)
+    {
+        // Kuronia: no box of explanations; what the search has to say goes to the bar
+        if (str == sText_SearchingPleaseWait)
+            sKSearchMessage = gKSearchText_Searching;
+        else if (str == sText_SearchCompleted)
+            sKSearchMessage = gKSearchText_Done;
+        else if (str == sText_NoMatchingPkmnWereFound)
+            sKSearchMessage = gKSearchText_NoneFound;
+        else
+            return;
+        KuroniaSearch_Redraw();
+        return;
+    }
     ClearSearchMenuRect(8, 120, 224, 32);
     PrintSearchText(str, 8, 121);
 }
 
 static void EraseSelectorArrow(u32 y)
 {
+    if (KURONIA_DEX_PAGES)
+        return;
     ClearSearchMenuRect(144, y * 16 + 8, 8, 16);
 }
 
 static void PrintSelectorArrow(u32 y)
 {
+    if (KURONIA_DEX_PAGES)
+    {
+        KuroniaSearch_Redraw();
+        return;
+    }
     PrintSearchText(gText_SelectorArrow, 144, y * 16 + 9);
 }
 
@@ -6027,6 +6144,8 @@ static void PrintSearchParameterTitle(u32 y, const u8 *str)
 
 static void ClearSearchParameterBoxText(void)
 {
+    if (KURONIA_DEX_PAGES)
+        return;
     ClearSearchMenuRect(144, 8, 96, 96);
 }
 

@@ -4935,6 +4935,13 @@ bool32 TryLoadSearchMenu_HGSS(u8 taskId)
             InitWindows(sSearchMenu_WindowTemplate);
             DeactivateAllTextPrinters();
             PutWindowTilemap(0);
+            if (KURONIA_DEX_PAGES)
+            {
+                // Kuronia: the pages' plain ground; the rest is drawn on the window (src/kuronia_dex_pages.c)
+                KuroniaDexPage_Ground(KPAGE_PLAIN, SPECIES_NONE);
+                gMain.state = 1;
+                break;
+            }
             if (!HGSS_DECAPPED)
                 DecompressAndLoadBgGfxUsingHeap(3, sPokedexPlusHGSS_MenuSearch_Gfx, 0x2000, 0, 0);
             else
@@ -4951,9 +4958,12 @@ bool32 TryLoadSearchMenu_HGSS(u8 taskId)
         }
         break;
     case 1:
+        if (!KURONIA_DEX_PAGES)
+        {
         LoadCompressedSpriteSheet(&sInterfaceSpriteSheet[HGSS_DECAPPED]);
         LoadSpritePalette(&sInterfaceSpritePalette[HGSS_DARK_MODE]);
         LoadSpritePalettes(sStatBarSpritePal);
+        }
         CreateSearchParameterScrollArrows(taskId);
         for (i = 0; i < NUM_TASK_DATA; i++)
             gTasks[taskId].data[i] = 0;
@@ -4969,7 +4979,8 @@ bool32 TryLoadSearchMenu_HGSS(u8 taskId)
     case 2:
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         sPokedexView->statBarsSpriteId = 0xFF;
-        CreateStatBars(&sPokedexView->pokedexList[sPokedexView->selectedPokemon]);
+        if (!KURONIA_DEX_PAGES)
+            CreateStatBars(&sPokedexView->pokedexList[sPokedexView->selectedPokemon]);
         gMain.state++;
         break;
     case 3:

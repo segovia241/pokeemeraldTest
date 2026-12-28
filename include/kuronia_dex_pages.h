@@ -49,6 +49,19 @@ void KuroniaDexPage_CryLeave(void);
 void KuroniaDexPage_Size(enum NationalDexOrder dexNum, u32 trainerScale, u32 monScale);
 void KuroniaDexPage_SizeSprite(u32 spriteId, bool32 trainer, enum Species species);
 
+// The search. The rows are the Pokédex's own search items, in its order (SEARCH_NAME to SEARCH_OK).
+enum { KSEARCH_NAME, KSEARCH_COLOR, KSEARCH_TYPE1, KSEARCH_TYPE2, KSEARCH_ORDER, KSEARCH_MODE, KSEARCH_OK };
+enum { KSEARCH_TOP, KSEARCH_MENU, KSEARCH_PARAM };      // choosing a tab; a row or the button; one of a row's choices
+struct KSearchView
+{
+    u8 mode, topBar, item, national;
+    u8 values[6];               // the choice each row has
+    u8 listTop, listCursor;     // of the row in hand: the first choice shown, and which of the six shown is chosen
+    const u8 *message;          // at the bar's left, or NULL
+};
+void KuroniaDexPage_Search(const struct KSearchView *view);
+extern const u8 gKSearchText_Searching[], gKSearchText_Done[], gKSearchText_NoneFound[];
+
 void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 owned, bool32 newEntry);
 
 #endif // GUARD_KURONIA_DEX_PAGES_H

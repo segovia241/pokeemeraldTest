@@ -2609,3 +2609,93 @@ Grito
 Volumen
 [gKPageText_Listen]
 Oír
+[gKSearchText_Sort]
+Ordenar
+[gKSearchText_Accept]
+Aceptar
+[gKSearchText_Name]
+Nombre
+[gKSearchText_Type1]
+Tipo 1
+[gKSearchText_Type2]
+Tipo 2
+[gKSearchText_Order]
+Orden
+[gKSearchText_Mode]
+Modo
+[gKSearchText_Any]
+Cualquiera
+[gKSearchText_Red]
+Rojo
+[gKSearchText_Blue]
+Azul
+[gKSearchText_Yellow]
+Amarillo
+[gKSearchText_Green]
+Verde
+[gKSearchText_Black]
+Negro
+[gKSearchText_Brown]
+Marrón
+[gKSearchText_Purple]
+Morado
+[gKSearchText_Gray]
+Gris
+[gKSearchText_White]
+Blanco
+[gKSearchText_Pink]
+Rosa
+[gKSearchText_Numerical]
+Numérico
+[gKSearchText_AToZ]
+De la A a la Z
+[gKSearchText_Heaviest]
+Más pesados
+[gKSearchText_Lightest]
+Más ligeros
+[gKSearchText_Tallest]
+Más altos
+[gKSearchText_Smallest]
+Más bajos
+[gKSearchText_National]
+Nacional
+[gKSearchText_Searching]
+Buscando…
+[gKSearchText_Done]
+Búsqueda completada.
+[gKSearchText_NoneFound]
+No se encontró ninguno.
+[gKTypeName_Fighting]
+Lucha
+[gKTypeName_Flying]
+Volador
+[gKTypeName_Poison]
+Veneno
+[gKTypeName_Ground]
+Tierra
+[gKTypeName_Rock]
+Roca
+[gKTypeName_Bug]
+Bicho
+[gKTypeName_Ghost]
+Fantasma
+[gKTypeName_Steel]
+Acero
+[gKTypeName_Fire]
+Fuego
+[gKTypeName_Water]
+Agua
+[gKTypeName_Grass]
+Planta
+[gKTypeName_Electric]
+Eléctrico
+[gKTypeName_Psychic]
+Psíquico
+[gKTypeName_Ice]
+Hielo
+[gKTypeName_Dragon]
+Dragón
+[gKTypeName_Dark]
+Siniestro
+[gKTypeName_Fairy]
+Hada

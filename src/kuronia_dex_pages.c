@@ -133,6 +133,54 @@ const u8 gKPageText_Forms[] = _("Forms");
 const u8 gKPageText_Evol[] = _("Evol.");
 const u8 gKPageText_FormBase[] = _("Base");
 const u8 gKPageText_FormOther[] = _("Form");
+const u8 gKSearchText_Sort[] = _("Sort");
+const u8 gKSearchText_Accept[] = _("OK");
+const u8 gKSearchText_Name[] = _("Name");
+const u8 gKSearchText_Color[] = _("Color");
+const u8 gKSearchText_Type1[] = _("Type 1");
+const u8 gKSearchText_Type2[] = _("Type 2");
+const u8 gKSearchText_Order[] = _("Order");
+const u8 gKSearchText_Mode[] = _("Mode");
+const u8 gKSearchText_Any[] = _("Any");
+const u8 gKSearchText_Red[] = _("Red");
+const u8 gKSearchText_Blue[] = _("Blue");
+const u8 gKSearchText_Yellow[] = _("Yellow");
+const u8 gKSearchText_Green[] = _("Green");
+const u8 gKSearchText_Black[] = _("Black");
+const u8 gKSearchText_Brown[] = _("Brown");
+const u8 gKSearchText_Purple[] = _("Purple");
+const u8 gKSearchText_Gray[] = _("Gray");
+const u8 gKSearchText_White[] = _("White");
+const u8 gKSearchText_Pink[] = _("Pink");
+const u8 gKSearchText_Numerical[] = _("Numerical");
+const u8 gKSearchText_AToZ[] = _("A to Z");
+const u8 gKSearchText_Heaviest[] = _("Heaviest");
+const u8 gKSearchText_Lightest[] = _("Lightest");
+const u8 gKSearchText_Tallest[] = _("Tallest");
+const u8 gKSearchText_Smallest[] = _("Smallest");
+const u8 gKSearchText_Hoenn[] = _("Hoenn");
+const u8 gKSearchText_National[] = _("National");
+const u8 gKSearchText_Searching[] = _("Searching…");
+const u8 gKSearchText_Done[] = _("Search completed.");
+const u8 gKSearchText_NoneFound[] = _("None found.");
+const u8 gKTypeName_Normal[] = _("Normal");
+const u8 gKTypeName_Fighting[] = _("Fighting");
+const u8 gKTypeName_Flying[] = _("Flying");
+const u8 gKTypeName_Poison[] = _("Poison");
+const u8 gKTypeName_Ground[] = _("Ground");
+const u8 gKTypeName_Rock[] = _("Rock");
+const u8 gKTypeName_Bug[] = _("Bug");
+const u8 gKTypeName_Ghost[] = _("Ghost");
+const u8 gKTypeName_Steel[] = _("Steel");
+const u8 gKTypeName_Fire[] = _("Fire");
+const u8 gKTypeName_Water[] = _("Water");
+const u8 gKTypeName_Grass[] = _("Grass");
+const u8 gKTypeName_Electric[] = _("Electric");
+const u8 gKTypeName_Psychic[] = _("Psychic");
+const u8 gKTypeName_Ice[] = _("Ice");
+const u8 gKTypeName_Dragon[] = _("Dragon");
+const u8 gKTypeName_Dark[] = _("Dark");
+const u8 gKTypeName_Fairy[] = _("Fairy");
 static const u8 sText_PP[] = _("PP");
 static const u8 sText_Dashes[] = _("---");
 extern const u8 gKSummaryText_HP[], gKSummaryText_Attack[], gKSummaryText_Defense[], gKSummaryText_SpAtk[], gKSummaryText_SpDef[], gKSummaryText_Speed[];
@@ -1288,4 +1336,158 @@ void KuroniaDexPage_SizeSprite(u32 spriteId, bool32 trainer, enum Species specie
     gSprites[spriteId].x = trainer ? SIZE_TRAINER_X : SIZE_MON_X;
     gSprites[spriteId].y = SIZE_GROUND - 32;
     FillPalette(color, OBJ_PLTT_ID(gSprites[spriteId].oam.paletteNum) + 1, PLTT_SIZEOF(15));
+}
+
+// --- The search (SELECT on the list): what to look for at the left, the choices of the row in hand at the right --------
+//
+// The Pokédex's own tasks keep every choice; this draws all of it from them each time something changes.
+
+#define PAL_SWATCH      6
+#define SEARCH_ROWS     6       // choices shown at once, as the Pokédex scrolls them
+
+extern const u8 gKDexText_Search[];
+
+// the swatches' ten colors, in the places of the window's palette that a swatch's tiles do not otherwise use
+static const u8 sSwatchPlace[] = {P_WHITE, P_SOFT, P_ACCENT, P_UNSEEN, P_SHADOW, P_RED, P_DARK, P_CELL, P_BAR, P_TYPE};
+static const u16 sSwatchColor[] = {RGB(27, 7, 7), RGB(8, 15, 28), RGB(30, 26, 8), RGB(10, 22, 11), RGB(5, 5, 6), RGB(18, 12, 7), RGB(20, 11, 25), RGB(17, 17, 18), RGB(30, 30, 30), RGB(31, 20, 25)};
+
+static const u8 *SearchOption(u32 row, u32 index)
+{
+    static const u8 sABC[][4] = {_("ABC"), _("DEF"), _("GHI"), _("JKL"), _("MNO"), _("PQR"), _("STU"), _("VWX"), _("YZ")};
+    static const u8 *const sColors[] = {gKSearchText_Red, gKSearchText_Blue, gKSearchText_Yellow, gKSearchText_Green, gKSearchText_Black, gKSearchText_Brown, gKSearchText_Purple, gKSearchText_Gray, gKSearchText_White, gKSearchText_Pink};
+    // in the order the Pokédex lists the types to search by
+    static const u8 *const sTypes[] = {gKTypeName_Normal, gKTypeName_Fighting, gKTypeName_Flying, gKTypeName_Poison, gKTypeName_Ground, gKTypeName_Rock, gKTypeName_Bug, gKTypeName_Ghost, gKTypeName_Steel,
+                                       gKTypeName_Fire, gKTypeName_Water, gKTypeName_Grass, gKTypeName_Electric, gKTypeName_Psychic, gKTypeName_Ice, gKTypeName_Dragon, gKTypeName_Dark, gKTypeName_Fairy};
+    static const u8 *const sOrders[] = {gKSearchText_Numerical, gKSearchText_AToZ, gKSearchText_Heaviest, gKSearchText_Lightest, gKSearchText_Tallest, gKSearchText_Smallest};
+    static const u8 *const sModes[] = {gKSearchText_Hoenn, gKSearchText_National};
+
+    switch (row)
+    {
+    case KSEARCH_NAME:
+        return index == 0 ? gKSearchText_Any : index <= ARRAY_COUNT(sABC) ? sABC[index - 1] : NULL;
+    case KSEARCH_COLOR:
+        return index == 0 ? gKSearchText_Any : index <= ARRAY_COUNT(sColors) ? sColors[index - 1] : NULL;
+    case KSEARCH_TYPE1:
+    case KSEARCH_TYPE2:
+        return index == 0 ? gKPageText_None : index <= ARRAY_COUNT(sTypes) ? sTypes[index - 1] : NULL;
+    case KSEARCH_ORDER:
+        return index < ARRAY_COUNT(sOrders) ? sOrders[index] : NULL;
+    case KSEARCH_MODE:
+        return index < ARRAY_COUNT(sModes) ? sModes[index] : NULL;
+    }
+    return NULL;
+}
+
+// One of the strip's two tabs, leaning as an entry's.
+static void SearchTab(s32 x, bool32 on, const u8 *word)
+{
+    s32 r;
+
+    for (r = 0; r <= 11 && on; r++)
+    {
+        s32 x0 = x + 5 - (5 * r + 5) / 11;
+
+        if (r == 0 || r == 11)
+        {
+            KuroniaFillRect(W0, P_GOLD, x0, 1 + r, 51, 1);
+        }
+        else
+        {
+            KuroniaFillRect(W0, P_LIT, x0 + 1, 1 + r, 49, 1);
+            KuroniaFillRect(W0, P_GOLD, x0, 1 + r, 1, 1);
+            KuroniaFillRect(W0, P_GOLD, x0 + 50, 1 + r, 1, 1);
+        }
+    }
+    Print(FONT_SMALL, x + 28 - GetStringWidth(FONT_SMALL, word, 0) / 2, 0, on ? P_WHITE : P_SOFT, P_NONE, word);
+}
+
+void KuroniaDexPage_Search(const struct KSearchView *view)
+{
+    static const u8 *const sLabels[] = {gKSearchText_Name, gKSearchText_Color, gKSearchText_Type1, gKSearchText_Type2, gKSearchText_Order, gKSearchText_Mode};
+    u8 rows[4];
+    u16 swatches[16];
+    u16 *map = GetBgTilemapBuffer(2);
+    const u8 *word;
+    u32 count = 0, i;
+    s32 right;
+    bool32 onButton = (view->mode != KSEARCH_TOP && view->item == KSEARCH_OK);
+
+    FillWindowPixelBuffer(W0, PIXEL_FILL(0));
+    PutWindowTilemap(W0);
+    SearchTab(0, view->topBar == 0, gKDexText_Search);
+    SearchTab(56, view->topBar != 0, gKSearchText_Sort);
+
+    // at the left: the rows of the tab that is open, and its button
+    if (view->topBar == 0)
+    {
+        rows[count++] = KSEARCH_NAME;
+        rows[count++] = KSEARCH_COLOR;
+        rows[count++] = KSEARCH_TYPE1;
+        rows[count++] = KSEARCH_TYPE2;
+    }
+    else
+    {
+        rows[count++] = KSEARCH_ORDER;
+        if (view->national)
+            rows[count++] = KSEARCH_MODE;
+    }
+    for (i = 0; i < count; i++)
+    {
+        s32 y = 18 + i * 17;
+        bool32 on = (view->mode != KSEARCH_TOP && view->item == rows[i]);
+        const u8 *value = SearchOption(rows[i], view->values[rows[i]]);
+
+        Plate(4, y, 14, on, 114, 5);
+        Print(FONT_SMALL, 15, y, on ? P_ACCENT : P_SOFT, P_SHADOW, sLabels[rows[i]]);
+        if (value != NULL)
+            PrintRight(FONT_SMALL, 109, y, P_WHITE, P_SHADOW, value);
+    }
+    word = view->topBar == 0 ? gKDexText_Search : gKSearchText_Accept;
+    KuroniaButton(W0, 28, 122, 60, 18, P_DARK, onButton ? P_GOLD : P_EDGE, onButton ? P_LIT : P_PLATE);
+    Print(FONT_NORMAL, 58 - GetStringWidth(FONT_NORMAL, word, 0) / 2, 123, P_WHITE, P_SHADOW, word);
+
+    // at the right: the choices of the row in hand
+    if (view->mode != KSEARCH_TOP && view->item < KSEARCH_OK)
+    {
+        u32 total = 0;
+
+        while (SearchOption(view->item, total) != NULL)
+            total++;
+        if (view->item == KSEARCH_COLOR)
+        {
+            CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(PAL_TEXT)], swatches, sizeof(swatches));
+            for (i = 0; i < ARRAY_COUNT(sSwatchPlace); i++)
+                swatches[sSwatchPlace[i]] = sSwatchColor[i];
+            LoadPalette(swatches, BG_PLTT_ID(PAL_SWATCH), PLTT_SIZE_4BPP);
+        }
+        for (i = 0; i < SEARCH_ROWS && view->listTop + i < total; i++)
+        {
+            s32 y = 18 + i * 15;
+            u32 index = view->listTop + i;
+            bool32 here = (i == view->listCursor), on = (here && view->mode == KSEARCH_PARAM);
+
+            Plate(122, y, 13, on, 234, 5);
+            Print(FONT_SMALL, 134, y, here ? P_WHITE : P_SOFT, P_SHADOW, SearchOption(view->item, index));
+            if (view->item == KSEARCH_COLOR && index != 0 && map != NULL)
+            {
+                // a swatch: a square of one of the ten colors, its tiles in the palette that has them
+                KuroniaFillRect(W0, sSwatchPlace[index - 1], 216, y + 3, 8, 8);
+                map[((y + 3) / 8) * 32 + 27] = (map[((y + 3) / 8) * 32 + 27] & 0xFFF) | (PAL_SWATCH << 12);
+                map[((y + 10) / 8) * 32 + 27] = (map[((y + 10) / 8) * 32 + 27] & 0xFFF) | (PAL_SWATCH << 12);
+            }
+        }
+        if (total > SEARCH_ROWS)
+        {
+            s32 length = 88 * SEARCH_ROWS / total;
+
+            KuroniaFillRect(W0, P_CELL, 237, 18, 2, 88);
+            KuroniaFillRect(W0, P_GOLD, 237, 18 + (88 - length) * view->listTop / (total - SEARCH_ROWS), 2, length);
+        }
+    }
+
+    right = Bar();
+    right = Key(right, gKKeyText_B, gKKeyText_Back);
+    if (view->message != NULL)
+        Print(GetFontIdToFit(view->message, FONT_NORMAL, 0, right - 8), 8, 145, P_WHITE, P_SHADOW, view->message);
+    CopyWindowToVram(W0, COPYWIN_FULL);
 }

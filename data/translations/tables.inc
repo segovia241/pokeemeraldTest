@@ -912,6 +912,51 @@ KTr_es_Start:
 	.4byte gKPageText_Cry, KTr_es_904
 	.4byte gKPageText_Volume, KTr_es_905
 	.4byte gKPageText_Listen, KTr_es_906
+	.4byte gKSearchText_Sort, KTr_es_907
+	.4byte gKSearchText_Accept, KTr_es_908
+	.4byte gKSearchText_Name, KTr_es_909
+	.4byte gKSearchText_Type1, KTr_es_910
+	.4byte gKSearchText_Type2, KTr_es_911
+	.4byte gKSearchText_Order, KTr_es_912
+	.4byte gKSearchText_Mode, KTr_es_913
+	.4byte gKSearchText_Any, KTr_es_914
+	.4byte gKSearchText_Red, KTr_es_915
+	.4byte gKSearchText_Blue, KTr_es_916
+	.4byte gKSearchText_Yellow, KTr_es_917
+	.4byte gKSearchText_Green, KTr_es_918
+	.4byte gKSearchText_Black, KTr_es_919
+	.4byte gKSearchText_Brown, KTr_es_920
+	.4byte gKSearchText_Purple, KTr_es_921
+	.4byte gKSearchText_Gray, KTr_es_922
+	.4byte gKSearchText_White, KTr_es_923
+	.4byte gKSearchText_Pink, KTr_es_924
+	.4byte gKSearchText_Numerical, KTr_es_925
+	.4byte gKSearchText_AToZ, KTr_es_926
+	.4byte gKSearchText_Heaviest, KTr_es_927
+	.4byte gKSearchText_Lightest, KTr_es_928
+	.4byte gKSearchText_Tallest, KTr_es_929
+	.4byte gKSearchText_Smallest, KTr_es_930
+	.4byte gKSearchText_National, KTr_es_931
+	.4byte gKSearchText_Searching, KTr_es_932
+	.4byte gKSearchText_Done, KTr_es_933
+	.4byte gKSearchText_NoneFound, KTr_es_934
+	.4byte gKTypeName_Fighting, KTr_es_935
+	.4byte gKTypeName_Flying, KTr_es_936
+	.4byte gKTypeName_Poison, KTr_es_937
+	.4byte gKTypeName_Ground, KTr_es_938
+	.4byte gKTypeName_Rock, KTr_es_939
+	.4byte gKTypeName_Bug, KTr_es_940
+	.4byte gKTypeName_Ghost, KTr_es_941
+	.4byte gKTypeName_Steel, KTr_es_942
+	.4byte gKTypeName_Fire, KTr_es_943
+	.4byte gKTypeName_Water, KTr_es_944
+	.4byte gKTypeName_Grass, KTr_es_945
+	.4byte gKTypeName_Electric, KTr_es_946
+	.4byte gKTypeName_Psychic, KTr_es_947
+	.4byte gKTypeName_Ice, KTr_es_948
+	.4byte gKTypeName_Dragon, KTr_es_949
+	.4byte gKTypeName_Dark, KTr_es_950
+	.4byte gKTypeName_Fairy, KTr_es_951
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2733,4 +2778,94 @@ KTr_es_905: @ gKPageText_Volume
 	.string "Volumen$"
 KTr_es_906: @ gKPageText_Listen
 	.string "Oír$"
+KTr_es_907: @ gKSearchText_Sort
+	.string "Ordenar$"
+KTr_es_908: @ gKSearchText_Accept
+	.string "Aceptar$"
+KTr_es_909: @ gKSearchText_Name
+	.string "Nombre$"
+KTr_es_910: @ gKSearchText_Type1
+	.string "Tipo 1$"
+KTr_es_911: @ gKSearchText_Type2
+	.string "Tipo 2$"
+KTr_es_912: @ gKSearchText_Order
+	.string "Orden$"
+KTr_es_913: @ gKSearchText_Mode
+	.string "Modo$"
+KTr_es_914: @ gKSearchText_Any
+	.string "Cualquiera$"
+KTr_es_915: @ gKSearchText_Red
+	.string "Rojo$"
+KTr_es_916: @ gKSearchText_Blue
+	.string "Azul$"
+KTr_es_917: @ gKSearchText_Yellow
+	.string "Amarillo$"
+KTr_es_918: @ gKSearchText_Green
+	.string "Verde$"
+KTr_es_919: @ gKSearchText_Black
+	.string "Negro$"
+KTr_es_920: @ gKSearchText_Brown
+	.string "Marrón$"
+KTr_es_921: @ gKSearchText_Purple
+	.string "Morado$"
+KTr_es_922: @ gKSearchText_Gray
+	.string "Gris$"
+KTr_es_923: @ gKSearchText_White
+	.string "Blanco$"
+KTr_es_924: @ gKSearchText_Pink
+	.string "Rosa$"
+KTr_es_925: @ gKSearchText_Numerical
+	.string "Numérico$"
+KTr_es_926: @ gKSearchText_AToZ
+	.string "De la A a la Z$"
+KTr_es_927: @ gKSearchText_Heaviest
+	.string "Más pesados$"
+KTr_es_928: @ gKSearchText_Lightest
+	.string "Más ligeros$"
+KTr_es_929: @ gKSearchText_Tallest
+	.string "Más altos$"
+KTr_es_930: @ gKSearchText_Smallest
+	.string "Más bajos$"
+KTr_es_931: @ gKSearchText_National
+	.string "Nacional$"
+KTr_es_932: @ gKSearchText_Searching
+	.string "Buscando…$"
+KTr_es_933: @ gKSearchText_Done
+	.string "Búsqueda completada.$"
+KTr_es_934: @ gKSearchText_NoneFound
+	.string "No se encontró ninguno.$"
+KTr_es_935: @ gKTypeName_Fighting
+	.string "Lucha$"
+KTr_es_936: @ gKTypeName_Flying
+	.string "Volador$"
+KTr_es_937: @ gKTypeName_Poison
+	.string "Veneno$"
+KTr_es_938: @ gKTypeName_Ground
+	.string "Tierra$"
+KTr_es_939: @ gKTypeName_Rock
+	.string "Roca$"
+KTr_es_940: @ gKTypeName_Bug
+	.string "Bicho$"
+KTr_es_941: @ gKTypeName_Ghost
+	.string "Fantasma$"
+KTr_es_942: @ gKTypeName_Steel
+	.string "Acero$"
+KTr_es_943: @ gKTypeName_Fire
+	.string "Fuego$"
+KTr_es_944: @ gKTypeName_Water
+	.string "Agua$"
+KTr_es_945: @ gKTypeName_Grass
+	.string "Planta$"
+KTr_es_946: @ gKTypeName_Electric
+	.string "Eléctrico$"
+KTr_es_947: @ gKTypeName_Psychic
+	.string "Psíquico$"
+KTr_es_948: @ gKTypeName_Ice
+	.string "Hielo$"
+KTr_es_949: @ gKTypeName_Dragon
+	.string "Dragón$"
+KTr_es_950: @ gKTypeName_Dark
+	.string "Siniestro$"
+KTr_es_951: @ gKTypeName_Fairy
+	.string "Hada$"
 

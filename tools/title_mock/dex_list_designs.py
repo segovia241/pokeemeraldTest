@@ -9,9 +9,15 @@ from ui_kit import *
 from PIL import ImageChops
 MONS = [('treecko', 'Treecko', 2, 'grass'), ('grovyle', 'Grovyle', 1, 'grass'), ('sceptile', None, 0, 'grass'), ('torchic', 'Torchic', 1, 'fire'), ('combusken', 'Combusken', 2, 'fire fighting'), ('blaziken', 'Blaziken', 1, 'fire'),
         ('mudkip', 'Mudkip', 2, 'water'), ('marshtomp', 'Marshtomp', 1, 'water'), ('swampert', None, 0, 'water'), ('poochyena', 'Poochyena', 2, 'dark'), ('mightyena', 'Mightyena', 1, 'dark'), ('zigzagoon', 'Zigzagoon', 2, 'normal'),
-        ('linoone', None, 0, 'normal'), ('wurmple', 'Wurmple', 2, 'bug'), ('silcoon', 'Silcoon', 1, 'bug'), ('beautifly', None, 0, 'bug'), ('cascoon', None, 0, 'bug'), ('dustox', None, 0, 'bug'), ('lotad', 'Lotad', 2, 'water'), ('lombre', None, 0, 'water')]
+        ('linoone', None, 0, 'normal'), ('wurmple', 'Wurmple', 2, 'bug'), ('silcoon', 'Silcoon', 1, 'bug'), ('beautifly', 'Beautifly', 2, 'bug flying'), ('cascoon', None, 0, 'bug'), ('dustox', None, 0, 'bug'), ('lotad', 'Lotad', 2, 'water'), ('lombre', None, 0, 'water')]
 BASE = 252
 JOHTO = [('totodile', 'Totodile', 2, 'water'), ('croconaw', 'Croconaw', 1, 'water'), ('feraligatr', 'Feraligatr', 2, 'water'), ('sentret', 'Sentret', 2, 'normal'), ('furret', None, 0, 'normal')]      # 158 to 162, to try a long name and a big picture
+import re as _re, glob as _glob
+ELEV = {}               # how high each one floats in battle (enemyMonElevation): with the game's Gen 3 shadows (B_ENEMY_MON_SHADOW_STYLE), only those that float cast one
+for f_ in _glob.glob('src/data/pokemon/species_info/*.h'):
+    for blk in open(f_, encoding='utf-8').read().split('[SPECIES_')[1:]:
+        m_ = _re.search(r'enemyMonElevation = (?:\w+ \? )?(\d+)', blk)
+        if m_: ELEV.setdefault(blk[:blk.index(']')].lower(), int(m_[1]))
 K = 6                                                       # the chosen one: Mudkip
 GOLD, SKY = (240, 196, 64), (84, 176, 240)
 def ball(d, x, y, on=True):
@@ -108,7 +114,9 @@ def left_type(im, k):
     soft = mix(col, W, .7); chips = [c.chip(a_) for a_ in ty.split()] if st else []; nm = name if st else 'Sin datos'; num = 'N.º %04d' % (BASE + k)
     def plate(y0):
         q = Image.new('RGBA', (240, 160), 0); ImageDraw.Draw(q).rectangle((0, y0, 120, 143), fill=mix(dark, col, .22) + (235,)); g = Image.new('RGBA', (240, 160), 0); g.paste(q, (0, 0), k_); im.alpha_composite(g); ImageDraw.Draw(im).line((0, y0, edge(y0) - 2, y0), fill=mix(col, W, .45))
-    def pic(y): ImageDraw.Draw(im).ellipse((16, y + 56, 72, y + 68), fill=mix(dark, col, .30)); _pic(im, k, 12, y, mix(col, W, .85) if st else None)
+    def pic(y):
+        if st and ELEV.get(n, 0) > 0: ImageDraw.Draw(im).ellipse((24, y + 58, 64, y + 67), fill=mix(dark, col, .30))        # a shadow only for one that has it in battle (it floats)
+        _pic(im, k, 12, y - min(ELEV.get(n, 0), 8) // 2 if st else y, mix(col, W, .85) if st else None)
     if DATA == 0:       # as it was: number, name, type, one under another
         pic(22); plate(96); _data(im, k, 7, 98, W, soft)
     if DATA == 1:       # the number a small tab in the corner above; below, the name alone and big, and the type beside the ball
@@ -127,7 +135,7 @@ LEFT = [left_plain, left_base, left_number, left_type, left_hex]
 def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0):
     global FIT, TEX, DATA; FIT = fit; TEX = tex; DATA = data
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
-    d.rectangle((0, 0, 239, 13), fill=BACK); t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)     # the strip above: the bar's own near-black
+    d.rectangle((0, 0, 239, 13), fill=BACK); t(im, 8, 1, 'Vistos 47'); t(im, 70, 1, 'Atrapados 23')     # the strip above: the bar's own near-black
     LEFT[left](im, k)
     x0 = 96; first = k - at
     for j in range(nr):
@@ -139,6 +147,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, 
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda', [('La 3 con Feraligatr', fe), ('La 3 con Mudkip', wheel(6, left=3, tex=1, data=3))]); FIT = 0
+    sheet('pokedex_lista_rueda', [('Feraligatr: sin sombra', fe), ('Mudkip: sin sombra', wheel(6, left=3, tex=1, data=3)), ('Beautifly flota en combate: con sombra', wheel(15, left=3, tex=1, data=3))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

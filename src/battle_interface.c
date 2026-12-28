@@ -43,6 +43,7 @@
 
 #include "type_icons.h"
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_mega.h"
 #include "kuronia_battle_targets.h"
 #include "data/kuronia_healthbox.h"
 
@@ -3904,6 +3905,7 @@ void KuroniaBattleFrame(void)
     if (!KuroniaEdgeIsThere())
         KuroniaMakeEdge();
     KuroniaUpdateTypeTabs();
+    KuroniaMega_Frame();
     KuroniaUpdateDataTab(gBattle_BG0_Y == DISPLAY_HEIGHT && !gKuroniaStatusOpen && !gKuroniaTargetsOpen && KuroniaPlayerChoosesAction());
 
     palette = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);

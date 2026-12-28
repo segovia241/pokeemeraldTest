@@ -42,14 +42,14 @@ enum { C_WORD = 8, C_INK, C_YELLOW, C_HP, C_LINE, C_GENDER, C_EFFECT, C_STATUS }
 
 #define CARD_PAL(slot)  (12 + (slot))
 #define CELL_COLUMN(slot) (((slot) & 1) ? 15 : 0)       // a plate's cell of tiles (see DrawKuroniaPlate)
-#define CELL_ROW(slot)    ((slot) < 2 ? 1 : 8)
+#define CELL_ROW(slot)    ((slot) < 2 ? 2 : 9)
 #define CELL_ROWS(slot)   ((slot) < 2 ? 7 : 6)
 #define PLATE_X(slot)     (((slot) & 1) ? 120 : 4)
-#define PLATE_Y(slot)     ((slot) < 2 ? 14 : 64)
+#define PLATE_Y(slot)     ((slot) < 2 ? 22 : 72)
 #define WORDS_COLUMN(slot) (((slot) & 1) ? 20 : 6)      // the window of words: 9x6 tiles
-#define WORDS_ROW(slot)    ((slot) < 2 ? 2 : 8)
+#define WORDS_ROW(slot)    ((slot) < 2 ? 3 : 9)
 #define MARK_COLUMN(slot)  (((slot) & 1) ? 16 : 2)      // the status' mark: 4x2 tiles, not a window
-#define MARK_ROW(slot)     ((slot) < 2 ? 6 : 12)
+#define MARK_ROW(slot)     ((slot) < 2 ? 7 : 13)
 
 static const u16 sWordsTiles[4] = {0x300, 0x336, 0x36C, 0x23C};
 static const u16 sMarkTiles[4] = {0x3A2, 0x3AA, 0x3B2, 0x272};
@@ -419,7 +419,7 @@ void KuroniaTargets_Close(void)
         sIcon[slot] = MAX_SPRITES;
         sWindow[slot] = WINDOW_NONE;
     }
-    FillBgTilemapBufferRect(0, 0, 0, 1, 30, 13, 0);
+    FillBgTilemapBufferRect(0, 0, 0, 1, 30, 14, 0);
     CopyBgTilemapBufferToVram(0);
     for (battler = 0; battler < gBattlersCount && battler < MAX_BATTLERS_COUNT; battler++)
     {

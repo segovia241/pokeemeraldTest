@@ -54,6 +54,7 @@
 #include "test/battle.h"
 
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_mega.h"
 #include "kuronia_battle_targets.h"
 #include "kuronia_gfx.h"
 
@@ -924,10 +925,20 @@ static bool32 CanSelectBattler(enum MoveTarget target)
     return FALSE;
 }
 
+// Kuronia: the Mega Evolution toggle above the plates says what START would do, and whether it is on.
+static void KuroniaMegaSync(enum BattlerId battler)
+{
+    bool32 can = gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_MEGA && !HasTrainerUsedGimmick(battler, GIMMICK_MEGA);
+
+    KuroniaMega_Set(can, can && gBattleStruct->gimmick.playerSelect, GetBattlerHoldEffectIgnoreNegation(battler) == HOLD_EFFECT_MEGA_STONE ? gBattleMons[battler].item : ITEM_NONE);
+}
+
 void HandleInputChooseMove(enum BattlerId battler)
 {
     u32 canSelectTarget = 0;
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
+
+    KuroniaMegaSync(battler);
 
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
@@ -1927,7 +1938,9 @@ static EWRAM_DATA u8 sKuroniaPlateType[MAX_MON_MOVES] = {0};
 #define PLATE_ROWS(slot)  ((slot) < 2 ? 7 : 6)
 
 // The four plates stand two by two with no gap, each in its own cell of tiles (15 wide; the upper two 7 tall from
-// the screen's row 1, the lower two 6 tall from row 8).
+// the screen's row 2, the lower two 6 tall from row 9: a row lower than they were, which leaves the three rows
+// above them to the Mega Evolution toggle, src/kuronia_battle_mega.c).
+#define PLATE_ROW(slot)   ((slot) < 2 ? 2 : 9)
 static const u8 *KuroniaPlateMap(u32 slot)
 {
     static const u8 *const sMaps[] = {sKuroniaPlateMap_TopLeft, sKuroniaPlateMap_TopRight, sKuroniaPlateMap_BottomLeft, sKuroniaPlateMap_BottomRight};
@@ -2009,7 +2022,7 @@ static void DrawKuroniaPlate(u32 slot, bool32 hasMove)
 
     for (i = 0; i < PLATE_COLUMNS * rows; i++)
         map[i] = hasMove ? KURONIA_PLATE_TILE + tiles[i] : 0;
-    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, 40 + (slot < 2 ? 1 : 8), PLATE_COLUMNS, rows, PLATE_PAL(slot));
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, 40 + PLATE_ROW(slot), PLATE_COLUMNS, rows, PLATE_PAL(slot));
 }
 
 // For the target cards (src/kuronia_battle_targets.c), which are these plates on the message page.
@@ -2026,7 +2039,7 @@ void KuroniaPlate_Put(u32 slot, u32 pageRow, bool32 there)
 
     for (i = 0; i < PLATE_COLUMNS * rows; i++)
         map[i] = there ? KURONIA_PLATE_TILE + tiles[i] : 0;
-    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, pageRow + (slot < 2 ? 1 : 8), PLATE_COLUMNS, rows, PLATE_PAL(slot));
+    CopyToBgTilemapBufferRect_ChangePalette(0, map, (slot & 1) ? PLATE_COLUMNS : 0, pageRow + PLATE_ROW(slot), PLATE_COLUMNS, rows, PLATE_PAL(slot));
 }
 
 // The pixels of the tile at a column and row of a plate's cell.
@@ -2058,6 +2071,7 @@ static void MoveSelectionDisplayMoveNames(enum BattlerId battler)
     struct ChooseMoveStruct *moveInfo = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     gNumberOfMovesToChoose = 0;
 
+    KuroniaMega_Invalidate();       // whoever was here since may have used its tiles and colors
     // the plate's tiles: loaded here each time, because other parts of the battle use this part of the tiles too
     LoadBgTiles(0, gKuroniaMovePlate_Gfx, KURONIA_PLATE_TILES * 32, KURONIA_PLATE_TILE);
     for (i = 0; i < MAX_MON_MOVES; i++)
@@ -2641,6 +2655,7 @@ void PlayerHandleChooseMove(enum BattlerId battler)
         if (!(gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_Z_MOVE && !gBattleStruct->zmove.viable))
             CreateGimmickTriggerSprite(battler);
 
+        KuroniaMegaSync(battler);       // before the page is seen: the bar of the Pokémon that chose before may be there
         gBattlerControllerFuncs[battler] = HandleChooseMoveAfterDma3;
     }
 }

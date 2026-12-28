@@ -1172,6 +1172,8 @@ Gratis
 
 [gKBattle_ChooseTarget]
 Elige un objetivo
+[gKBattle_MegaEvolve]
+Megaevolucionar
 [gKBattle_ChoosePokemon]
 Elige un Pokémon
 [gKKeyText_View]

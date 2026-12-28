@@ -6,6 +6,7 @@
 #include "battle_arena.h"
 #include "battle_controllers.h"
 #include "kuronia_battle_status.h"
+#include "kuronia_battle_mega.h"
 #include "kuronia_battle_targets.h"
 #include "battle_end_turn.h"
 #include "battle_hold_effects.h"
@@ -515,6 +516,7 @@ static void CB2_InitBattleInternal(void)
 {
     KuroniaStatus_BattleStart();
     gKuroniaTargetsOpen = FALSE;
+    KuroniaMega_BattleStart();
     s32 i;
 
     SetHBlankCallback(NULL);

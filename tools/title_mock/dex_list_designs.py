@@ -176,8 +176,22 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, 
         if FADE and j in (0, nr - 1): L.putalpha(L.getchannel('A').point(lambda v: int(v * FADE)))
         im.alpha_composite(L)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+
+# --- a palette to be the one of every screen: its roles, named, with the game's values (0 to 31 a channel), beside the screen drawn with it, bar included
+ROLES = (('back', 'Fondo'), ('grid', 'Rejilla'), ('plate', 'Placa'), ('edge', 'Borde'), ('lit', 'Elegido'), ('lit2', 'Elegido, fin'), ('lit_e', 'Borde elegido'), ('frame', 'Marco'), ('cell', 'Celda'), ('strip', 'Franja y barra'),
+         ('name', 'Texto'), ('num', 'Texto suave'), ('none', 'Texto apagado'), ('num_on', 'Acento'))
+def card_of(title, P_):
+    im = Image.new('RGBA', (240, 160), (16, 18, 24, 255)); d = ImageDraw.Draw(im); m.text(im, 6, 2, title, 'narrow', W, INK); L = [(k_, a_) for k_, a_ in ROLES if k_ in P_]
+    for n_, (k_, a_) in enumerate(L):
+        x = 6 + n_ // 7 * 118; y = 24 + n_ % 7 * 19; col = P_[k_]; d.rectangle((x, y, x + 17, y + 13), fill=col, outline=(200, 204, 214)); t(im, x + 22, y - 3, a_); t(im, x + 22, y + 7, 'RGB(%d, %d, %d)' % tuple(v >> 3 for v in col), SOFT)
+    return im
+def with_bar(P_, k=6):
+    import ui_kit; o = ui_kit.BACK, ui_kit.LINE; ui_kit.BACK, ui_kit.LINE = P_['strip'], P_['frame']
+    try: return wheel(k, left=3, tex=1, data=3, fade=.45, pal=P_)
+    finally: ui_kit.BACK, ui_kit.LINE = o
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))])
+    sheet('paleta_unica', [q for n_, (a_, P_) in enumerate(UNIDA.items()) for q in (('%d. %s' % (n_ + 1, a_.split(':')[0]), card_of(a_.split(':')[0], P_)), ('%d. En la Pokédex, con su barra' % (n_ + 1), with_bar(P_)))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

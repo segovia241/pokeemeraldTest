@@ -129,28 +129,38 @@ def left_type(im, k):
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
+OURS = dict(back=b.T['back'], grid=b.T['grid'], plate=(22, 28, 46), edge=(56, 72, 108), lit=(26, 70, 120), lit_e=(140, 205, 255), num=SOFT, num_on=BLUE, name=(222, 228, 240), name_on=W, none=(104, 112, 136), frame=SKY, cell=(12, 16, 28), strip=BACK)
+PALS_ = {   # the list's colors (the left side keeps the type's; the bar below is every screen's)
+    'Nuestra (azul)': OURS,
+    'Roja, como la Pokédex': dict(OURS, back=(120, 22, 28), grid=(136, 30, 34), plate=(44, 22, 26), edge=(196, 84, 84), lit=(16, 14, 18), lit_e=(240, 196, 64), num=(236, 190, 190), num_on=(240, 196, 64), name=(250, 236, 236), frame=(240, 196, 64), cell=(40, 12, 16), strip=(20, 10, 12), none=(168, 120, 120)),
+    'Grafito y dorado': dict(OURS, back=(26, 28, 34), grid=(34, 36, 44), plate=(44, 46, 56), edge=(92, 94, 108), lit=(88, 70, 22), lit_e=(250, 210, 90), num=(170, 172, 184), num_on=(250, 220, 120), name=(232, 232, 238), frame=(240, 196, 64), cell=(16, 17, 22), strip=(12, 12, 16), none=(112, 114, 126)),
+    'Verde Esmeralda': dict(OURS, back=(10, 40, 34), grid=(16, 50, 42), plate=(18, 58, 50), edge=(60, 130, 106), lit=(24, 110, 84), lit_e=(150, 250, 200), num=(150, 200, 180), num_on=(190, 255, 220), name=(226, 244, 236), frame=(110, 230, 170), cell=(8, 26, 22), strip=(4, 18, 16), none=(92, 132, 118)),
+    'Morada': dict(OURS, back=(30, 18, 52), grid=(40, 26, 66), plate=(44, 30, 74), edge=(110, 84, 160), lit=(96, 50, 150), lit_e=(220, 180, 255), num=(180, 164, 210), num_on=(232, 208, 255), name=(236, 228, 246), frame=(196, 150, 255), cell=(20, 12, 36), strip=(14, 8, 26), none=(118, 104, 146)),
+    'Clara': dict(OURS, back=(226, 232, 240), grid=(212, 220, 232), plate=(248, 250, 252), edge=(150, 168, 196), lit=(44, 110, 190), lit_e=(20, 60, 120), num=(96, 110, 136), num_on=(210, 232, 255), name=(36, 44, 64), name_on=W, frame=(44, 110, 190), cell=(240, 244, 250), strip=(36, 44, 64), none=(150, 160, 178)),
+}
+PAL = OURS
 FADE = 0                # how much of the list's first and last row is left (0: whole)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
 TEX = 0                 # what the type-colored side carries over its shading. 0: nothing. 1: the menus' grid. 2: rings
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
-def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0):
-    global FIT, TEX, DATA, FADE; FIT = fit; TEX = tex; DATA = data; FADE = fade
-    im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
-    d.rectangle((0, 0, 239, 13), fill=BACK); t(im, 8, 1, 'Vistos 47'); t(im, 70, 1, 'Atrapados 23')     # the strip above: the bar's own near-black
+def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0, pal=None):
+    global FIT, TEX, DATA, FADE, PAL; FIT = fit; TEX = tex; DATA = data; FADE = fade; PAL = pal or OURS
+    P_ = PAL; im = Image.new('RGBA', (240, 160), P_['back'] + (255,)); grid(im, P_['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
+    d.rectangle((0, 0, 239, 13), fill=P_['strip']); t(im, 8, 1, 'Vistos 47'); t(im, 70, 1, 'Atrapados 23')     # the strip above: the bar's own near-black
     LEFT[left](im, k)
     x0 = 96; first = k - at
     for j in range(nr):
         # each row on a layer of its own, so the outer two can be laid half faded, as the far rows of Black 2 and White 2's list
         L = Image.new('RGBA', im.size, 0); i = first + j; nm, s_ = MONS[i][1], MONS[i][2]; on = i == k; y = y0 + j * pitch; xx = x0 + off[j]; d = ImageDraw.Draw(L)
-        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=(26, 70, 120) if on else (22, 28, 46)); e = (140, 205, 255) if on else (56, 72, 108); d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
+        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=P_['lit'] if on else P_['plate']); e = P_['lit_e'] if on else P_['edge']; d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
         if s_: ball(d, xx + 37, y + 7, s_ == 2)
-        t(L, xx + 49, y + 4, '%04d' % (BASE + i), BLUE if on else SOFT); t(L, xx + 75, y + 4, nm or '-----', (W if on else (222, 228, 240)) if s_ else (104, 112, 136), limit=237 - xx - 75)
-        frame(L, xx, y, i, SKY)
+        t(L, xx + 49, y + 4, '%04d' % (BASE + i), P_['num_on'] if on else P_['num']); t(L, xx + 75, y + 4, nm or '-----', (P_['name_on'] if on else P_['name']) if s_ else P_['none'], limit=237 - xx - 75)
+        frame(L, xx, y, i, P_['frame'], P_['cell'])
         if FADE and j in (0, nr - 1): L.putalpha(L.getchannel('A').point(lambda v: int(v * FADE)))
         im.alpha_composite(L)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda', [('Con la de arriba y la de abajo medio desvanecidas', wheel(6, left=3, tex=1, data=3, fade=.45)), ('Con Feraligatr', fe), ('Más desvanecidas', wheel(6, left=3, tex=1, data=3, fade=.28)), ('Con Beautifly', wheel(15, left=3, tex=1, data=3, fade=.45))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    sheet('pokedex_lista_rueda_paletas', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(PALS_.items())]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

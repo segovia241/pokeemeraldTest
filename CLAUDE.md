@@ -197,6 +197,7 @@ con `git add -f`.
 | Ruta 104 | en la ROM: un mapa con dos layouts (lago y playa) que `ChooseMapLayoutPart()` elige según la fila; fundido con Férrica, Petalia y el bosque, por mar unida a la 105 | `tools/kuronia/valle/world/` |
 | NPC del mapa | en la ROM: 63 tipos de la hoja de Blanco y Negro que envió Noom, asignados por papel en todos los mapas; protagonista, rival, mamá y Abedul no cambian | `tools/kuronia/bw_people/LEEME.md` |
 | Movimientos, habilidades y objetos | nombres y textos en español, `translations/dex_es.tsv` (tablas de PokeAPI); quien muestra una descripción la parte con `KuroniaFitText()` | `kuronia_dex.c`, `tools/kuronia/dex_es.py` |
+| Mapa de la región (normal y Vuelo) | en la ROM (28 dic 2026) con el estilo de HeartGold y SoulSilver: pantalla nueva; las originales siguen para otras regiones, el PokéNav y la Pokédex. El mapa de cada región se arma con `tools/kuronia/region_map/hgss_map.py` (leer su `LEEME.md`). Sin probar: volar con R desde el mapa normal, destinos de dos nombres | `kuronia_region_map.c`, `tools/kuronia/region_map/` |
 | Ruta 103 | en la ROM, con la escena del rival y la cueva que se abre tras la Liga | `tools/kuronia/tilesets/ruta103_write.py` |
 
 ### Cajas del PC (en pausa)

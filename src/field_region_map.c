@@ -9,6 +9,7 @@
 #include "menu.h"
 #include "overworld.h"
 #include "palette.h"
+#include "kuronia_region_map.h"
 #include "region_map.h"
 #include "sound.h"
 #include "strings.h"
@@ -97,6 +98,11 @@ static const struct WindowTemplate sFieldRegionMapWindowTemplates[] =
 
 void FieldInitRegionMap(MainCallback callback)
 {
+    if (KuroniaRegionMap_Has())        // Kuronia: the region has a map of the new kind
+    {
+        KuroniaRegionMap_Open(callback);
+        return;
+    }
     SetVBlankCallback(NULL);
     sFieldRegionMapHandler = Alloc(sizeof(*sFieldRegionMapHandler));
     sFieldRegionMapHandler->state = 0;

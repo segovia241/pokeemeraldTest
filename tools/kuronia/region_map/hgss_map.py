@@ -4,13 +4,16 @@
     python3 tools/kuronia/region_map/hgss_map.py hoenn            # reads regions/hoenn/, writes regions/hoenn/map.png and map_x3.png
     python3 tools/kuronia/region_map/hgss_map.py hoenn --fly A,B   # the same with those towns (their letters in grid.txt) not yet visited: grey
     python3 tools/kuronia/region_map/hgss_map.py --new johto       # a new region's folder, with empty files to fill in
+    python3 tools/kuronia/region_map/hgss_map.py hoenn --rom       # what the game's map screen (src/kuronia_region_map.c) is built from: the ground as one
+                                                                   # picture cut in tiles, the roads as a layer of their own, the towns as a list
 
 A region's folder (see LEEME.md):
     terrain.png   240x160, painted flat with four colors: sea, land, high land, mountain (TERRAIN below). The coast's rims, the cliffs and the
                   mountain's tones are added here.
     grid.txt      the game's grid of 28x15 squares (each 8x8 pixels, from pixel (8, 16)): what each square is. `.` nothing, `r` a land route,
-                  `w` a sea route, `p` a small place (a dot), `P` a wide place (a green block), any other letter or digit a town: squares with
-                  the same sign that touch are one town.
+                  `w` a sea route, `R` and `W` the same with a green dot on that square (a place of interest on the route, not the route itself), `p` a
+                  small place off the roads (a dot), `P` a wide place (a green block), any other letter or digit a town: squares with the same sign that touch are one town.
+    names.txt     for the game: a line for each town's sign, `sign MAPSEC FLAG` (the flag set once the town is visited), without MAPSEC_.
     objects.txt   the trees, hills and mountains: a line each, `piece x y` (the piece's middle; PIECES below).
 
 The pieces are those of the sheet ripped by Mastered Realm (hgss_world_map_sheet.png) and the way of building roads is that of the guide ripped by
@@ -59,8 +62,8 @@ def roads(im, G):
     U = np.zeros((H, W), bool); kind = np.zeros((H, W), int)
     for cy in range(ROWS):
         for cx in range(COLS):
-            g = G[cy][cx]; near = any(0 <= cx + ax < COLS and 0 <= cy + ay < ROWS and G[cy + ay][cx + ax] in 'rw' for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if g in 'rw' or (g not in '.p' and near): box = (slice(Y0 + cy * 8, Y0 + cy * 8 + 8), slice(X0 + cx * 8, X0 + cx * 8 + 8)); U[box] = True; kind[box] = 2 if g == 'w' else 1
+            g = G[cy][cx]; near = any(0 <= cx + ax < COLS and 0 <= cy + ay < ROWS and G[cy + ay][cx + ax] in 'rwRW' for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if g in 'rwRW' or (g not in '.p' and near): box = (slice(Y0 + cy * 8, Y0 + cy * 8 + 8), slice(X0 + cx * 8, X0 + cx * 8 + 8)); U[box] = True; kind[box] = 2 if g in 'wW' else 1
     def rounded(M, n):
         P = np.pad(M, 2, constant_values=False); R = M.copy()
         for sy, sx in ((1, 1), (1, -1), (-1, 1), (-1, -1)):          # each kind of outer corner: nothing above and beside it
@@ -76,43 +79,124 @@ def roads(im, G):
     for k, fill, soft in ((1, WHITE, (148, 148, 148)), (2, BLUE, (24, 123, 222))): a[N & (kind == k)] = fill + (255,); a[U & ~N & (turn >= 2) & (kind == k)] = soft + (255,)
     return Image.fromarray(a)
 
-def towns(im, G, P, unvisited=()):
-    """the sheet's own block (12x12: red a town, grey one not yet visited, green a wide place) stretched from its middle over the town's squares; a small place is the dot"""
-    done = set()
+def town_block(q, w, h):
+    """a block of the sheet (12x12) stretched from its middle to w by h"""
+    b = Image.new('RGBA', (w, h))
+    for (sx0, sx1, dx0, dx1) in ((0, 5, 0, 5), (5, 7, 5, w - 5), (7, 12, w - 5, w)):
+        for (sy0, sy1, dy0, dy1) in ((0, 5, 0, 5), (5, 7, 5, h - 5), (7, 12, h - 5, h)): b.paste(q.crop((sx0, sy0, sx1, sy1)).resize((dx1 - dx0, dy1 - dy0), 0), (dx0, dy0))
+    return b
+
+def blocks(G, sign_test):
+    """the towns (or wide places): each sign's squares that touch, as (sign, first column, first row, columns, rows)"""
+    done, out = set(), []
     for cy in range(ROWS):
         for cx in range(COLS):
             g = G[cy][cx]
-            if g in '.rw' or (cx, cy) in done: continue
-            if g == 'p': im.alpha_composite(P['dot'], (X0 + cx * 8, Y0 + cy * 8)); continue
+            if not sign_test(g) or (cx, cy) in done: continue
             cells, todo = [], [(cx, cy)]
             while todo:
                 c = todo.pop()
                 if c in cells or not (0 <= c[0] < COLS and 0 <= c[1] < ROWS) or G[c[1]][c[0]] != g: continue
                 cells.append(c); todo += [(c[0] + 1, c[1]), (c[0] - 1, c[1]), (c[0], c[1] + 1), (c[0], c[1] - 1)]
-            done |= set(cells); x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells); x1, y1 = max(c[0] for c in cells), max(c[1] for c in cells)
-            q = P['place' if g == 'P' else 'town_grey' if g in unvisited else 'town']; w, h = (x1 - x0 + 1) * 8 + 4, (y1 - y0 + 1) * 8 + 4; b = Image.new('RGBA', (w, h))
-            for (sx0, sx1, dx0, dx1) in ((0, 5, 0, 5), (5, 7, 5, w - 5), (7, 12, w - 5, w)):
-                for (sy0, sy1, dy0, dy1) in ((0, 5, 0, 5), (5, 7, 5, h - 5), (7, 12, h - 5, h)): b.paste(q.crop((sx0, sy0, sx1, sy1)).resize((dx1 - dx0, dy1 - dy0), 0), (dx0, dy0))
-            im.alpha_composite(b, (X0 + x0 * 8 - 2, Y0 + y0 * 8 - 2))
+            done |= set(cells); x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells); out.append((g, x0, y0, max(c[0] for c in cells) - x0 + 1, max(c[1] for c in cells) - y0 + 1))
+    return out
+
+is_town = lambda g: g not in '.rwRWpP'
+
+def places(im, G, P):
+    """what stands on the roads and never changes: the green dots (places of interest, on a route or off it) and the wide places (the sheet's green block)"""
+    for cy in range(ROWS):
+        for cx in range(COLS):
+            if G[cy][cx] in 'RWp': im.alpha_composite(P['dot'], (X0 + cx * 8, Y0 + cy * 8))
+    for g, x, y, w, h in blocks(G, lambda g: g == 'P'): im.alpha_composite(town_block(P['place'], w * 8 + 4, h * 8 + 4), (X0 + x * 8 - 2, Y0 + y * 8 - 2))
     return im
 
-def render(folder, unvisited=()):
-    P = pieces(); im, land = terrain(folder + '/terrain.png'); G = grid(folder + '/grid.txt')
+def towns(im, G, P, unvisited=()):
+    """the sheet's own block, red a town and grey one not yet visited, over the town's squares and two pixels around them"""
+    for g, x, y, w, h in blocks(G, is_town): im.alpha_composite(town_block(P['town_grey' if g in unvisited else 'town'], w * 8 + 4, h * 8 + 4), (X0 + x * 8 - 2, Y0 + y * 8 - 2))
+    return im
+
+def ground(folder, P):
+    im, land = terrain(folder + '/terrain.png')
     if os.path.exists(folder + '/objects.txt'):
         for l in open(folder + '/objects.txt'):
             if l.strip() and not l.startswith('#'): n, x, y = l.split()[:3]; p = P[n]; im.alpha_composite(p, (int(x) - p.width // 2, int(y) - p.height // 2))
-    return towns(roads(im, G), G, P, unvisited).convert('RGB')
+    return im
+
+def render(folder, unvisited=()):
+    P = pieces(); G = grid(folder + '/grid.txt'); return towns(places(roads(ground(folder, P), G), G, P), G, P, unvisited).convert('RGB')
+
+def tiles_of(a):
+    """an array of palette numbers (160x240) as its different 8x8 tiles and the map of them, 32 squares a row"""
+    kinds, order, m = {}, [], np.zeros((H // 8, 32), int)
+    for y in range(H // 8):
+        for x in range(W // 8):
+            t = a[y * 8:y * 8 + 8, x * 8:x * 8 + 8]; k = t.tobytes()
+            if k not in kinds: kinds[k] = len(order); order.append(t)
+            m[y, x] = kinds[k]
+    return order, m
+
+def sheet(order, colors, first, path):
+    """the tiles sixteen a row as an indexed picture; `first`: the palette number of colors[0]"""
+    rows = -(-len(order) // 16); s = np.zeros((rows * 8, 128), np.uint8)
+    for i, t in enumerate(order): s[i // 16 * 8:i // 16 * 8 + 8, i % 16 * 8:i % 16 * 8 + 8] = t
+    i = Image.fromarray(s, 'P'); pal = [0] * 768
+    for n, c in enumerate(colors): pal[(first + n) * 3:(first + n) * 3 + 3] = c
+    i.putpalette(pal); i.save(path)
+
+def jasc(colors, path): open(path, 'w', newline='').write('JASC-PAL\r\n0100\r\n%d\r\n' % len(colors) + ''.join('%d %d %d\r\n' % tuple(c) for c in colors))
+
+def rom(name):
+    """graphics/kuronia/region_map/<name>/ and src/data/kuronia_region_map_<name>.h, for src/kuronia_region_map.c.
+    The ground: the whole picture (terrain and objects) in 256-color tiles whose colors start at palette entry 64. The roads: a layer of 16-color tiles of
+    its own (palette 1), with the places' dots and blocks. The towns: a list; the game draws them as sprites, red or grey."""
+    folder = AQUI + '/regions/' + name; out = 'graphics/kuronia/region_map/' + name; os.makedirs(out, exist_ok=True); P = pieces(); G = grid(folder + '/grid.txt')
+    g = np.array(ground(folder, P).convert('RGB')); cols = [tuple(int(v) for v in c) for c in np.unique(g.reshape(-1, 3), axis=0)]; assert len(cols) <= 96, 'too many colors in the ground'
+    idx = np.zeros((H, W), np.uint8)
+    for n, c in enumerate(cols): idx[(g == c).all(2)] = 64 + n
+    order, m = tiles_of(idx); assert len(order) <= 512, 'the ground has too many different tiles'; sheet(order, cols, 64, out + '/terrain.png'); m.astype('<u2').tofile(out + '/terrain.bin'); jasc(cols, out + '/terrain.pal')
+    r = np.array(places(roads(Image.new('RGBA', (W, H)), G), G, P)); rc = [tuple(int(v) for v in c[:3]) for c in np.unique(r.reshape(-1, 4), axis=0) if c[3] > 0]; assert len(rc) <= 15, 'too many colors on the roads'
+    ridx = np.zeros((H, W), np.uint8)
+    for n, c in enumerate(rc): ridx[(r[..., :3] == c).all(2) & (r[..., 3] > 0)] = 1 + n
+    ro, rm = tiles_of(ridx)
+    if ro[0].any(): ro = [np.zeros((8, 8), np.uint8)] + ro; rm += 1                      # tile 0 is the clear one
+    assert len(ro) <= 256; sheet(ro, [(255, 0, 255)] + rc, 0, out + '/roads.png'); (rm | 0x1000).astype('<u2').tofile(out + '/roads.bin'); jasc([(255, 0, 255)] + rc + [(0, 0, 0)] * (15 - len(rc)), out + '/roads.pal')
+    # the towns' sprites, the same for every region: one cell, two across, two down; each red and then grey
+    tc = sorted({tuple(int(v) for v in c[:3]) for k in ('town', 'town_grey') for c in np.array(P[k]).reshape(-1, 4) if c[3] > 0}); assert len(tc) <= 15
+    for shape, (w, h, sw, sh) in {'1x1': (12, 12, 16, 16), '2x1': (20, 12, 32, 16), '1x2': (12, 20, 16, 32)}.items():
+        s2 = np.zeros((sh * 2, sw), np.uint8)
+        for f, k in enumerate(('town', 'town_grey')):
+            b = np.array(town_block(P[k], w, h))
+            for n, c in enumerate(tc): s2[f * sh:f * sh + h, :w][(b[..., :3] == c).all(2) & (b[..., 3] > 0)] = 1 + n
+        i = Image.fromarray(s2, 'P'); i.putpalette([v for c in ([(255, 0, 255)] + tc + [(0, 0, 0)] * (15 - len(tc))) for v in c]); i.save('graphics/kuronia/region_map/town_%s.png' % shape, bits=4)
+    names = {l.split()[0]: l.split()[1:] for l in open(folder + '/names.txt') if l.strip() and not l.startswith('#')}; U = name.upper(); C = name.capitalize(); L = []
+    for sign, x, y, w, h in blocks(G, is_town):
+        assert (w, h) in ((1, 1), (2, 1), (1, 2)), 'a town of %dx%d squares: only 1x1, 2x1 and 1x2 have a sprite' % (w, h); assert sign in names, 'names.txt has no line for the town ' + sign
+        L.append('    {%d, %d, KMAP_TOWN_%dX%d, MAPSEC_%s, %s},' % (x, y, w, h, names[sign][0], names[sign][1] if len(names[sign]) > 1 else '0'))
+    open('src/data/kuronia_region_map_%s.h' % name, 'w').write('\n'.join([
+        '// Made by tools/kuronia/region_map/hgss_map.py %s --rom: the map of %s for src/kuronia_region_map.c.' % (name, C),
+        'static const u32 sKMap%s_TerrainGfx[] = INCGFX_U32("%s/terrain.png", ".8bpp.smol", "-num_tiles %d -Wnum_tiles");' % (C, out, len(order)),
+        'static const u16 sKMap%s_TerrainMap[] = INCBIN_U16("%s/terrain.bin");' % (C, out),
+        'static const u16 sKMap%s_TerrainPal[] = INCGFX_U16("%s/terrain.pal", ".gbapal");' % (C, out),
+        'static const u32 sKMap%s_RoadsGfx[] = INCGFX_U32("%s/roads.png", ".4bpp.smol", "-num_tiles %d -Wnum_tiles");' % (C, out, len(ro)),
+        'static const u16 sKMap%s_RoadsMap[] = INCBIN_U16("%s/roads.bin");' % (C, out),
+        'static const u16 sKMap%s_RoadsPal[] = INCGFX_U16("%s/roads.pal", ".gbapal");' % (C, out),
+        '// column and row on the grid, shape, the place, the flag set once it is visited',
+        'static const struct KuroniaMapTown sKMap%s_Towns[] =' % C, '{'] + L + ['};', '']))
+    print(f'{out}: the ground {len(order)} tiles and {len(cols)} colors, the roads {len(ro)} tiles and {len(rc)} colors, {len(L)} towns')
 
 def report(im):
     a = np.array(im); t = {a[y:y + 8, x:x + 8].tobytes() for y in range(0, H, 8) for x in range(0, W, 8)}; return len(t), len(np.unique(a.reshape(-1, 3), axis=0))
 
 def new(folder):
     os.makedirs(folder); Image.new('RGB', (W, H), TERRAIN['sea']).save(folder + '/terrain.png')
-    open(folder + '/grid.txt', 'w').write('# 15 rows of 28 signs. . nothing, r land route, w sea route, p small place, P wide place, another letter or digit a town\n' + ('.' * COLS + '\n') * ROWS)
+    open(folder + '/grid.txt', 'w').write('# 15 rows of 28 signs. . nothing, r land route, w sea route (R, W: with the dot of a place of interest), p small place, P wide place, another letter or digit a town\n' + ('.' * COLS + '\n') * ROWS)
     open(folder + '/objects.txt', 'w').write('# piece x y (the middle). Pieces: ' + ' '.join(PIECES[:14]) + '\n')
+    open(folder + '/names.txt', 'w').write('# sign MAPSEC FLAG, a line for each town (for the game)\n')
 
 if __name__ == '__main__':
     if sys.argv[1] == '--new': new(AQUI + '/regions/' + sys.argv[2]); print('made', AQUI + '/regions/' + sys.argv[2]); sys.exit()
+    if '--rom' in sys.argv: rom(sys.argv[1]); sys.exit()
     folder = AQUI + '/regions/' + sys.argv[1]; fly = tuple(sys.argv[sys.argv.index('--fly') + 1].split(',')) if '--fly' in sys.argv else ()
     im = render(folder, fly); name = 'map_fly' if fly else 'map'; im.save(f'{folder}/{name}.png'); im.resize((W * 3, H * 3), 0).save(f'{folder}/{name}_x3.png'); t, c = report(im)
     print(f'{folder}/{name}.png: {t} different tiles of 600 (the game\'s map layer holds 256), {c} colors (its palette holds 48)')

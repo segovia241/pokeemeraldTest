@@ -20,6 +20,7 @@
 #include "field_specials.h"
 #include "fldeff.h"
 #include "regions.h"
+#include "kuronia_region_map.h"
 #include "region_map.h"
 #include "decompress.h"
 #include "constants/region_map_sections.h"
@@ -741,6 +742,8 @@ bool8 LoadRegionMapGfx(void)
     switch (sRegionMap->initStep)
     {
     case 0:
+        if (gKuroniaRegionMapOwnGfx)        // Kuronia: the caller has its own picture of the region (src/kuronia_region_map.c)
+            break;
         regionMapType = GetRegionMapType(gMapHeader.regionMapSectionId);
         if (sRegionMap->bgManaged)
             DecompressAndCopyTileDataToVram(sRegionMap->bgNum, gRegionMapInfos[regionMapType].regionMapGfx, 0, 0, 0);
@@ -748,6 +751,8 @@ bool8 LoadRegionMapGfx(void)
             DecompressDataWithHeaderVram(gRegionMapInfos[regionMapType].regionMapGfx, (u16 *)BG_CHAR_ADDR(2));
         break;
     case 1:
+        if (gKuroniaRegionMapOwnGfx)
+            break;
         regionMapType = GetRegionMapType(gMapHeader.regionMapSectionId);
         if (sRegionMap->bgManaged)
         {
@@ -760,6 +765,8 @@ bool8 LoadRegionMapGfx(void)
         }
         break;
     case 2:
+        if (gKuroniaRegionMapOwnGfx)
+            break;
         regionMapType = GetRegionMapType(gMapHeader.regionMapSectionId);
         if (!FreeTempTileDataBuffersIfPossible())
             LoadPalette(gRegionMapInfos[regionMapType].regionMapPalette, BG_PLTT_ID(7), 3 * PLTT_SIZE_4BPP);
@@ -1964,6 +1971,11 @@ bool32 IsEventIslandMapSecId(mapsec_u8_t mapSecId)
 
 void CB2_OpenFlyMap(void)
 {
+    if (gMain.state == 0 && KuroniaRegionMap_Has())        // Kuronia: the region has a map of the new kind
+    {
+        KuroniaRegionMap_OpenFly();
+        return;
+    }
     switch (gMain.state)
     {
     case 0:

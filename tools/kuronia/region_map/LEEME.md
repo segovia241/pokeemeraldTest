@@ -1,7 +1,7 @@
 # Mapas de región con el estilo de HeartGold y SoulSilver
 
-`hgss_map.py` arma el mapa de una región (240×160, la pantalla del juego) a partir de tres archivos pequeños. Sirve para Hoenn y para cualquier
-región nueva. Por ahora produce la imagen; llevarla a la ROM es un paso aparte (ver «Límites»).
+`hgss_map.py` arma el mapa de una región (240×160, la pantalla del juego) a partir de unos archivos pequeños, y con `--rom` deja lo que la pantalla
+de mapa del juego (`src/kuronia_region_map.c`) necesita. Sirve para Hoenn y para cualquier región nueva.
 
 ## Hacer el mapa de una región nueva
 
@@ -23,7 +23,8 @@ región nueva. Por ahora produce la imagen; llevarla a la ROM es un paso aparte 
    | `.` | nada |
    | `r` | ruta de tierra (camino blanco) |
    | `w` | ruta de mar (agua accesible, azul) |
-   | `p` | lugar pequeño: cueva, torre, isla (punto verde) |
+   | `R`, `W` | la misma ruta con un punto verde encima: un lugar de interés que está en esa ruta (el punto no es la ruta) |
+| `p` | lugar de interés fuera de los caminos: cueva, torre, isla (punto verde) |
    | `P` | lugar ancho: Zona Safari y parecidos (bloque verde) |
    | otra letra o número | una ciudad o pueblo; las casillas con el mismo signo que se tocan son una sola ciudad |
 
@@ -39,11 +40,23 @@ región nueva. Por ahora produce la imagen; llevarla a la ROM es un paso aparte 
 `regions/hoenn/` se generó una vez con `hoenn_from_game.py` a partir del mapa del propio juego (silueta, zonas altas, rejilla). Desde ahí se edita a
 mano; volver a correr ese guion pisa los cambios. Los adornos están puestos a ojo.
 
-## Límites
+## En el juego
 
-- La capa del mapa en la ROM admite **256 tiles distintos** y Hoenn con este estilo da unos 330: para llevarlo al juego hay que pasar el mapa a una
-  capa normal (hasta 1024 tiles) y rehacer o quitar el zoom del PokéNav. Los colores caben (unos 32 de 48).
-- La rejilla es la del juego: si la región nueva también cambia la rejilla en la ROM, hay que escribir su `region_map_layout`.
+`python3 tools/kuronia/region_map/hgss_map.py <nombre> --rom` escribe `graphics/kuronia/region_map/<nombre>/` y `src/data/kuronia_region_map_<nombre>.h`:
+
+- **El fondo**, la imagen completa (terreno y adornos) cortada en tiles de 256 colores: hasta 512 tiles y 96 colores.
+- **Los caminos**, una capa aparte de tiles de 16 colores con las rutas y los lugares de interés (puntos y bloques verdes). Se arman igual para toda región.
+- **Las ciudades**, una lista (casilla, forma, lugar y bandera de «visitado») que sale de `grid.txt` y `names.txt`; el juego las dibuja como sprites,
+  rojas, o grises en Vuelo si aún no se visitaron. Formas: una casilla, dos a lo ancho o dos a lo alto.
+
+`names.txt`: una línea por ciudad, `signo MAPSEC BANDERA` (sin `MAPSEC_`).
+
+La pantalla nueva sirve al mapa normal (mapas de pared, objeto Mapa) y al de Vuelo. Las pantallas originales (`region_map.c`, `field_region_map.c`)
+siguen como estaban: llaman a la nueva solo si la región tiene mapa de este tipo (`KuroniaRegionMap_Has()`), y siguen sirviendo a las demás
+regiones, al PokéNav y a la Pokédex. De `region_map.c` se usa la rejilla, el cursor y el icono del jugador.
+
+**Para una región nueva en el juego** falta además: incluir su cabecera en `src/kuronia_region_map.c` y elegirla por región (hoy solo está Hoenn),
+y su rejilla y nombres en `src/data/region_map/`.
 
 ## Créditos
 

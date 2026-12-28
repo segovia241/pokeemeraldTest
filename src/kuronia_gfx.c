@@ -86,6 +86,7 @@ const u8 gKKeyText_A[] = _("A");
 const u8 gKKeyText_B[] = _("B");
 const u8 gKKeyText_Start[] = _("START");
 const u8 gKKeyText_Select[] = _("SELECT");
+const u8 gKKeyText_R[] = _("R");
 const u8 gKKeyText_Back[] = _("Back");
 const u8 gKKeyText_Move[] = _("Move");
 const u8 gKKeyText_Choose[] = _("Choose");

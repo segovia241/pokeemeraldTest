@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hoenn's region map in the look of HeartGold and SoulSilver's, from the sheet Noom sent (tools/title_mock/region_map/hgss_world_map_sheet.png,
-ripped by Mastered Realm: credit due). The sheet has Johto and Kanto: here the land is Hoenn's, taken from the game's own map (what is not sea
+ripped by Mastered Realm: credit due) and the guide of its pieces (hgss_mapmaking_guide.png, ripped by Pocram: credit wanted). The sheet has Johto and Kanto: here the land is Hoenn's, taken from the game's own map (what is not sea
 there), rounded, and painted with the sheet's colors and rims; the routes and towns are laid on the game's grid of 28x15 squares
 (src/data/region_map/region_map_layout.h), so that the cursor and the names still fit; the trees, hills and mountains are the sheet's own pieces.
 Run from the project's root: previews/menu/mapa_hgss_boceto.png"""
@@ -35,37 +35,46 @@ def piezas():
     for c in cortes:
         b = a[:, c[0]:c[-1] + 1]; f = fondo[:, c[0]:c[-1] + 1]; r = np.where(~f.all(1))[0]; L.append(Image.fromarray(np.dstack([b[r[0]:r[-1] + 1], ~f[r[0]:r[-1] + 1] * 255]).astype(np.uint8), 'RGBA'))
     return L
+def franja(im, celdas, relleno, suave):
+    """Roads as the sheet's guide builds them (hgss_mapmaking_guide.png, "Road" and "Accessible water"): each square of the grid is a whole 8x8 of road, joined
+    with its neighbors into one shape with a dark edge two pixels thick and rounded corners; where the inside turns, one pixel of a middle tone"""
+    U = np.zeros((160, 240), bool)
+    for cx, cy in celdas: U[(cy + 2) * 8:(cy + 3) * 8, (cx + 1) * 8:(cx + 2) * 8] = True
+    def redondea(M, n):
+        P = np.pad(M, 2, constant_values=False); R = M.copy()
+        for sy, sx in ((1, 1), (1, -1), (-1, 1), (-1, -1)):          # each kind of outer corner: nothing above and beside it
+            arr = lambda dy, dx: P[2 + dy:162 + dy, 2 + dx:242 + dx]; esq = M & ~arr(-sy, 0) & ~arr(0, -sx)
+            for y, x in zip(*np.where(esq)):
+                for dy, dx in ((0, 0), (0, 1), (1, 0))[:n]:
+                    yy, xx = y + dy * sy, x + dx * sx
+                    if 0 <= yy < 160 and 0 <= xx < 240: R[yy, xx] = False
+        return R
+    U = redondea(U, 3); P = np.pad(U, 2, constant_values=False); N = U.copy()
+    for dy in range(-2, 3):
+        for dx in range(-2, 3): N &= P[2 + dy:162 + dy, 2 + dx:242 + dx]
+    N = redondea(N, 1); Q = np.pad(N, 1, constant_values=False); vec = Q[:-2, 1:-1].astype(int) + Q[2:, 1:-1] + Q[1:-1, :-2] + Q[1:-1, 2:]
+    a = np.array(im); a[U] = INK + (255,); a[N] = relleno + (255,); a[U & ~N & (vec >= 2)] = suave + (255,); return Image.fromarray(a)
 def mapa(sin_visitar=()):
     G = rejilla(); A = np.array(actual()).astype(int); tierra = ~((A[..., 2] > A[..., 1]) & (A[..., 2] > A[..., 0]))
     t = Image.fromarray((tierra * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6)); tierra = np.array(t) > 120       # holes shut, corners rounded
-    dt = lejos(tierra, 4); dm = lejos(np.pad(~tierra, 8, constant_values=True), 7)[8:-8, 8:-8];      # the sea goes on past the screen's edges
-    o = np.zeros((160, 240, 3), np.uint8); o[:] = SEA; o[(dm >= 1) & (dm <= 6)] = SEA2; o[(dm >= 1) & (dm <= 2)] = SEA3; o[tierra] = GRN; o[(dt >= 1) & (dt <= 2)] = GRN2
-    # the dry highland around Mt. Chimney and the desert of Route 111: the sheet's tan ground, with its rims
-    yy, xx = np.mgrid[0:160, 0:240]; alta = np.zeros((160, 240), bool)
-    for cx, cy, r in ((60, 30, 22), (40, 26, 16), (74, 44, 14), (26, 22, 10)): alta |= (xx - cx) ** 2 + ((yy - cy) * 1.25) ** 2 < r * r
-    alta &= dt >= 4; da = lejos(alta, 4); o[alta] = TAN3; o[da >= 2] = TAN2; o[da >= 4] = TAN
-    im = Image.fromarray(o).convert('RGBA'); P = piezas(); d = ImageDraw.Draw(im)
+    dt = lejos(tierra, 4); dm = lejos(np.pad(~tierra, 10, constant_values=True), 9)[10:-10, 10:-10]      # the sea goes on past the screen's edges
+    # the guide's layers. Water: open, far coast, coast. Land: flat, high (darker), and the cliffs of the coast. Mountains: four tones
+    o = np.zeros((160, 240, 3), np.uint8); o[:] = (81, 186, 218); o[(dm >= 1) & (dm <= 8)] = (66, 181, 206); o[(dm >= 1) & (dm <= 3)] = (57, 165, 189); o[tierra] = (98, 195, 146)
+    alto = (A[..., 0] > 110) & (A[..., 1] > 150) & (A[..., 2] < 110)                                        # the old map's light highlands, as the guide's high land
+    alto = np.array(Image.fromarray((alto * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2))) > 110; o[alto & (dt >= 4)] = (81, 178, 130)
+    o[dt == 1] = (198, 148, 107)
+    yy, xx = np.mgrid[0:160, 0:240]; mont = np.zeros((160, 240), bool)
+    for cx, cy, r in ((60, 30, 22), (40, 26, 16), (74, 44, 14), (26, 22, 10)): mont |= (xx - cx) ** 2 + ((yy - cy) * 1.25) ** 2 < r * r
+    mont &= dt >= 4; da = lejos(mont, 9)
+    for n, c in ((1, (162, 130, 89)), (2, (198, 148, 107)), (4, (220, 162, 114)), (8, (242, 178, 130))): o[da >= n] = c
+    im = Image.fromarray(o).convert('RGBA'); P = piezas()
     def pon(i, x, y):
         p = P[i]; x -= p.width // 2; y -= p.height // 2
         if 0 <= x and x + p.width <= 240 and 0 <= y and y + p.height <= 160 and tierra[y + p.height // 2, x + p.width // 2]: im.alpha_composite(p, (x, y))
     for i, x, y in ((13, 62, 30), (12, 40, 24), (5, 78, 44), (4, 24, 28), (0, 22, 78), (1, 30, 84), (2, 16, 90), (6, 110, 22), (7, 120, 28), (8, 104, 30), (0, 150, 38), (1, 160, 44), (11, 138, 62), (3, 70, 96), (2, 60, 104), (1, 96, 70), (4, 132, 44)): pon(i, x, y)
-    centro = lambda cx, cy: ((cx + 1) * 8 + 4, (cy + 2) * 8 + 4); C = [[clase(n) for n in f] for f in G]
-    # the sea routes: Hoenn's are whole stretches of sea, several squares wide: their squares filled, with an edge around the stretch
-    for cy in range(15):
-        for cx in range(28):
-            if C[cy][cx] != 'mar': continue
-            x, y = (cx + 1) * 8, (cy + 2) * 8; d.rectangle((x, y, x + 7, y + 7), fill=BLUE)
-            for ax, ay, e in ((1, 0, (x + 7, y, x + 7, y + 7)), (-1, 0, (x, y, x, y + 7)), (0, 1, (x, y + 7, x + 7, y + 7)), (0, -1, (x, y, x + 7, y))):
-                nx, ny = cx + ax, cy + ay
-                if not (0 <= nx < 28 and 0 <= ny < 15) or C[ny][nx] not in ('mar', 'ciudad'): d.rectangle(e, fill=(24, 123, 222))
-    for paso, ancho in ((0, 6), (1, 4)):                                   # the land routes: the dark edge first, then the white line
-        for cy in range(15):
-            for cx in range(28):
-                if C[cy][cx] != 'ruta': continue
-                x, y = centro(cx, cy); col = INK if paso == 0 else WH; h = ancho // 2; d.rectangle((x - h, y - h, x + h - 1, y + h - 1), fill=col)
-                for ax, ay in ((1, 0), (0, 1), (-1, 0), (0, -1)):
-                    nx, ny = cx + ax, cy + ay
-                    if 0 <= nx < 28 and 0 <= ny < 15 and C[ny][nx] in ('ruta', 'mar', 'ciudad'): x2, y2 = x + ax * 4, y + ay * 4; d.rectangle((min(x, x2) - h, min(y, y2) - h, max(x, x2) + h - 1, max(y, y2) + h - 1), fill=col)
+    C = [[clase(n) for n in f] for f in G]
+    im = franja(im, [(x, y) for y in range(15) for x in range(28) if C[y][x] == 'mar'], BLUE, (24, 123, 222))
+    im = franja(im, [(x, y) for y in range(15) for x in range(28) if C[y][x] == 'ruta'], WH, (148, 148, 148))
     hecho = set()
     for cy in range(15):
         for cx in range(28):

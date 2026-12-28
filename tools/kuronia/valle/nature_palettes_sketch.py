@@ -11,6 +11,7 @@ NAT={tuple(int(v) for v in p) for a in (album('ruta102'),album('ruta103'),album(
 def familia(c):
     h,s,v=colorsys.rgb_to_hsv(*[x/255 for x in c]); h*=360; q=C5(c)
     if c not in NAT or v<.16 or s<.10: return None                                # buildings, outlines, white foam
+    if 40<=h<78 and v>.66 and s<.42: return 'camino'                              # sand, though one of its tones leans to green
     if 60<=h<190:
         d=lambda S:min(sum(abs(a-b) for a,b in zip(q,k)) for k in S); L=sorted((d(S),n) for n,S in enumerate((CE,CLA,OSC)))
         if L[0][0]<=3: return ('cesped','claro','oscuro')[L[0][1]]

@@ -103,16 +103,27 @@ def left_type(im, k):
         for r in range(150, 260, 14): fd.ellipse((176 - r, 79 - r, 176 + r, 79 + r), outline=mix(dark, col, .80) + (255,))
     edge = lambda y: 86 + .00555 * (y - 79) ** 2; P = [(0, 14)] + [(edge(y), y) for y in range(14, 145)] + [(0, 144)]; k_ = Image.new('L', (240, 160), 0); ImageDraw.Draw(k_).polygon(P, fill=255)
     g = Image.new('RGBA', (240, 160), 0); g.paste(f, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line(P[1:-1], fill=mix(col, W, .65), width=2)
-    d.ellipse((16, 78, 72, 90), fill=mix(dark, col, .30)); _pic(im, k, 12, 22, mix(col, W, .85) if st else None)
-    q = Image.new('RGBA', (240, 160), 0); ImageDraw.Draw(q).rectangle((0, 96, 120, 143), fill=mix(dark, col, .22) + (235,)); g = Image.new('RGBA', (240, 160), 0); g.paste(q, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line((0, 96, edge(96) - 2, 96), fill=mix(col, W, .45))
-    _data(im, k, 7, 98, W, mix(col, W, .7))
+    soft = mix(col, W, .7); chips = [c.chip(a_) for a_ in ty.split()] if st else []; nm = name if st else 'Sin datos'; num = 'N.º %04d' % (252 + k)
+    def plate(y0):
+        q = Image.new('RGBA', (240, 160), 0); ImageDraw.Draw(q).rectangle((0, y0, 120, 143), fill=mix(dark, col, .22) + (235,)); g = Image.new('RGBA', (240, 160), 0); g.paste(q, (0, 0), k_); im.alpha_composite(g); ImageDraw.Draw(im).line((0, y0, edge(y0) - 2, y0), fill=mix(col, W, .45))
+    def pic(y): ImageDraw.Draw(im).ellipse((16, y + 56, 72, y + 68), fill=mix(dark, col, .30)); _pic(im, k, 12, y, mix(col, W, .85) if st else None)
+    if DATA == 0:       # as it was: number, name, type, one under another
+        pic(22); plate(96); _data(im, k, 7, 98, W, soft)
+    if DATA == 1:       # the number a small tab in the corner above; below, the name alone and big, and the type beside the ball
+        pic(26); d = ImageDraw.Draw(im); d.polygon([(0, 14), (50, 14), (44, 27), (0, 27)], fill=mix(dark, col, .22)); d.line([(50, 14), (44, 27), (0, 27)], fill=mix(col, W, .45)); t(im, 5, 14, num, soft)
+        plate(106); t(im, 7, 107, nm, W if st else soft, 'narrow'); [im.alpha_composite(g, (7 + i_ * 34, 126)) for i_, g in enumerate(chips)]
+    if DATA == 2:       # all of it centered under the picture
+        pic(20); plate(94); cx = 44; t(im, cx, 95, num, soft, at='c'); t(im, cx, 106, nm, W if st else soft, 'narrow', 'c'); x0_ = cx - (len(chips) * 34 - 2) // 2; [im.alpha_composite(g, (x0_ + i_ * 34, 126)) for i_, g in enumerate(chips)]
+    if DATA == 3:       # two lines: number and name on one, the type under them; the picture gets the room
+        pic(28); plate(110); e = t(im, 7, 113, '%04d' % (252 + k), soft); t(im, e + 6, 111, nm, W if st else soft, 'narrow'); [im.alpha_composite(g, (7 + i_ * 34, 129)) for i_, g in enumerate(chips)]
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
+DATA = 0                # how the chosen one's data are laid out on the type-colored side
 TEX = 0                 # what the type-colored side carries over its shading. 0: nothing. 1: the menus' grid. 2: rings
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
-def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0):
-    global FIT, TEX; FIT = fit; TEX = tex
+def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0):
+    global FIT, TEX, DATA; FIT = fit; TEX = tex; DATA = data
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
     t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)
     LEFT[left](im, k)
@@ -125,6 +136,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, 
     for j in range(nr): frame(im, x0 + off[j], y0 + j * pitch, first + j, SKY)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
-    sheet('pokedex_lista_rueda', [('1. Liso, solo el degradado', wheel(6, left=3)), ('2. Con la cuadrícula del fondo', wheel(6, left=3, tex=1)), ('3. Con anillos que siguen la rueda', wheel(6, left=3, tex=2)), ('1. Liso, otro tipo', wheel(4, left=3))]); FIT = 0
+    sheet('pokedex_lista_rueda', [('1. Número en pestaña arriba, nombre y tipo abajo', wheel(6, left=3, tex=1, data=1)), ('2. Todo centrado bajo el sprite', wheel(6, left=3, tex=1, data=2)), ('3. Dos líneas: número y nombre, y el tipo', wheel(6, left=3, tex=1, data=3)), ('1. Con dos tipos', wheel(4, left=3, tex=1, data=1)), ('2. Con dos tipos', wheel(4, left=3, tex=1, data=2)), ('3. Con dos tipos', wheel(4, left=3, tex=1, data=3))], cols=3); FIT = 0
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

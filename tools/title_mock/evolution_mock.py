@@ -17,7 +17,8 @@ def room(glow=1.0):
     """the ground: navy at the edges, cyan toward the middle, in bands as a 16-color palette gives them"""
     y, x = np.mgrid[0:160, 0:240]; d = np.hypot((x - CX) / 150.0, (y - 70) / 95.0)
     v = np.clip(1 - d, 0, 1) ** 1.5 * glow; v = np.round(v * 9) / 9
-    a = np.zeros((160, 240, 3)); a[..., 0] = 4 + 20 * v; a[..., 1] = 14 + 150 * v; a[..., 2] = 48 + 190 * v
+    v = np.maximum(v, np.round(.62 * np.clip(1 - y / 64.0, 0, 1) * (.75 + .25 * np.cos((x - 60) / 38.0)) * glow * 9) / 9)      # the colors the ROM has now: teal and cyan, light from above too
+    a = np.zeros((160, 240, 3)); a[..., 0] = 2 + 66 * v ** 1.6; a[..., 1] = 34 + 204 * v; a[..., 2] = 56 + 192 * v
     return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGB').convert('RGBA')
 def beams(im, k=1.0):
     """the dome: upright bars of light, brighter near the Pokemon"""
@@ -63,7 +64,35 @@ def s5():
 def s6():
     im = room(.7); beams(im, .4); pad(im, 1); flecks(im, 14, 5); put(im, front('marshtomp')); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
 
+# --- the animation itself (Noom, 28 Dec 2026: "solo has cambiado fondo y efectos pero no la animacion de evolucion") ---
+# Now the ROM still does Emerald's: sparkles in a spiral, then the two shapes taking turns, growing and shrinking. Proposed: one shape of light
+# that swells and shrinks on its own, gathers into a ball, bursts, and the new shape grows out of the burst.
+def stage(glow, k, n, seed, lit=1):
+    im = room(glow); beams(im, k); pad(im, lit); flecks(im, n, seed, True); return im
+def ring_of_light(im, r, al):
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.ellipse((CX - r, CY + 22 - r // 4, CX + r, CY + 22 + r // 4), outline=(200, 252, 255, al), width=2); im.alpha_composite(o)
+def shape(im, g, scale, glowr=0):
+    if glowr:
+        o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+        for r, al in ((glowr, 60), (glowr * 2 // 3, 90), (glowr // 3, 140)): d.ellipse((CX - r, CY - 6 - r, CX + r, CY - 6 + r), fill=(190, 250, 255, al))
+        im.alpha_composite(o)
+    g = g.resize((max(2, int(64 * scale)), max(2, int(64 * scale))), 0); im.alpha_composite(g, (CX - g.width // 2, CY - 8 - g.height // 2))
+def half_white(g, k):
+    a = np.asarray(g).copy().astype(float); m_ = a[..., 3] > 0; a[m_, :3] = a[m_, :3] * (1 - k) + 255 * k; return Image.fromarray(a.astype('uint8'), 'RGBA')
+def a1(): im = stage(.5, 0, 0, 1, 0); shape(im, front('mudkip'), 1); return band(im, ['¡Anda!', '¡Mudkip está evolucionando!'])
+def a2(): im = stage(.8, .6, 22, 3); shape(im, half_white(front('mudkip'), .6), 1); ring_of_light(im, 40, 160); return im
+def a3(): im = stage(1.0, 1, 50, 7); shape(im, white(front('mudkip')), 1.25, 30); ring_of_light(im, 64, 120); return im
+def a4(): im = stage(1.0, 1, 60, 8); shape(im, white(front('mudkip')), .8, 20); return im
+def a5(): im = stage(1.1, 1, 70, 9); shape(im, white(front('mudkip')), .3, 26); ring_of_light(im, 30, 200); return im
+def a6(): im = room(1.0); im.alpha_composite(Image.new('RGBA', im.size, (255, 255, 255, 215))); return im
+def a7(): im = stage(1.0, 1, 60, 12); shape(im, white(front('marshtomp')), .6, 34); ring_of_light(im, 76, 110); return im
+def a8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
+
 if __name__ == '__main__':
+    sheet('evolucion_animacion', [('1. Su animación y su grito, sala apagada', a1()), ('2. Se va volviendo de luz; un aro sale de la base', a2()),
+                                  ('3. La silueta se hincha (late tres veces)', a3()), ('4. ...y se encoge; no alterna con la otra', a4()),
+                                  ('5. Se recoge en una bola de luz', a5()), ('6. Estalla: destello', a6()),
+                                  ('7. La forma nueva crece desde el destello', a7()), ('8. Recupera el color; animación y grito', a8())])
     sheet('evolucion', [('1. Empieza: sala oscura, la base apagada', s1()), ('2. La base se enciende, suben motas', s2()),
                         ('3. Silueta blanca, cúpula de luz', s3()), ('4. La silueta cambia de forma', s4()),
                         ('5. Destello', s5()), ('6. Evolucionó: la sala se calma', s6())])

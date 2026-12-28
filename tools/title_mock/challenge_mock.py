@@ -13,6 +13,13 @@ from dex_pages_designs import P, GOLD, SOFTW, NONE, ground, strip, plate
 L = D.L
 GOOD, LOST, AWAY = (120, 220, 140), (255, 120, 104), (240, 190, 96)      # caught, defeated, fled; pending is NONE (grey)
 
+# Noom (28 Dec 2026): "deja listo manera rapida de cambiar los fondos rojos usados porque eso era solo para la dex". These screens take
+# their ground (its color and its grid's) from here: FONDO names it, and one word changes it in every panel. The ROM will do the same:
+# one pair of colors in the screens' shared palette.
+FONDOS = {'rojo': (P['back'], P['grid']), 'azul': ((22, 52, 108), (16, 40, 88)), 'verde': ((18, 84, 76), (12, 66, 60)), 'gris': ((46, 50, 64), (36, 40, 52)), 'morado': ((66, 42, 108), (52, 32, 88))}
+FONDO = 'azul'
+def fondo(name): P['back'], P['grid'] = FONDOS[name]
+
 def lines(im, x, y, words, col=W, f='small', limit=None, pitch=11):
     for i, a in enumerate(words): t(im, x, y + i * pitch, a, col, f, limit=limit)
 
@@ -159,6 +166,9 @@ def fallen(on=2):
     bar(im, (('A', 'Datos'), ('B', 'Atrás')), left='Pico · Nv. 14'); return im
 
 if __name__ == '__main__':
+    F = []
+    for n, name in enumerate(FONDOS): fondo(name); F.append(('%d. %s' % (n + 1, name), routes()))
+    sheet('desafio_fondos', F); fondo(FONDO)
     sheet('desafio', [('a. Partida nueva: elegir modo', choose()), ('a2. Reglas del modo (antes de empezar)', rules()),
                       ('b. Zonas visitadas (perdidos: manera 1)', routes()), ('b2. Derrotado y Huyó: elegir una', lost_ways()),
                       ('c1. Pausa: la acción, abajo a la derecha', pause_action()), ('c2. Al usarla: lo ganado y el nivel', pause_done()),

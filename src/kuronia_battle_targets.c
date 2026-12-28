@@ -30,6 +30,10 @@
 // the icon at (10, 2), a sprite; the name at (44, 5) with the gender's sign; the HP line at (45, 25), 30 long; the
 // level, ending at 101; how well the move works, at (44, 29); and the status' mark of the HP boxes at (19, 34).
 //
+// The same cards serve the R Button at the commands (KuroniaTargets_OpenInfo): then all of them can be chosen, the
+// cursor is the cards' own, and a card says nothing in the line of how well a move works (Noom: no stat changes
+// there; those are in the status menu the card opens).
+//
 // The tiles are the move names' (0x300 on) and a free stretch (0x23C on): the move menu prints its names again
 // when the cards go (KuroniaMoves_Redraw).
 
@@ -66,6 +70,8 @@ static EWRAM_DATA u16 sColors[4][16] = {0};         // each card's colors when l
 static EWRAM_DATA u8 sMarkPixels[4][8 * 32] = {0};
 static EWRAM_DATA u8 sValid = 0;
 static EWRAM_DATA u8 sBoxesHidden = 0;
+static EWRAM_DATA bool8 sInfo = FALSE;              // the cards are up to choose whose battle data to see, not a target
+static EWRAM_DATA u8 sCursor = 0;                   // the battler chosen then
 
 static u32 SlotOf(enum BattlerId battler)
 {
@@ -120,11 +126,11 @@ static void MarkPut(u32 slot, s32 x, s32 y, u32 color)
         *byte = (*byte & 0xF0) | color;
 }
 
-static void DrawCard(u32 slot, enum BattlerId attacker, bool32 saysEffect)
+static void DrawCard(u32 slot, enum BattlerId attacker, bool32 saysEffect)       // attacker: MAX_BATTLERS_COUNT for the data cards
 {
     enum BattlerId battler = sBattlerAt[slot];
     struct Pokemon *mon = GetBattlerMon(battler), *illusion = GetIllusionMonPtr(battler);
-    u32 window = sWindow[slot], gender, row, column, i, j, hp = gBattleMons[battler].hp, maxHp = max(gBattleMons[battler].maxHP, 1), fill, letter;
+    u32 window = sWindow[slot], gender, row, column, i, j, length, hp = gBattleMons[battler].hp, maxHp = max(gBattleMons[battler].maxHP, 1), fill, letter;
     s32 x0 = WORDS_COLUMN(slot) * 8 - PLATE_X(slot), y0 = WORDS_ROW(slot) * 8 - PLATE_Y(slot);      // the window's corner on the plate
     s32 x, width;
     u8 *pixels = (u8 *)GetWindowAttribute(window, WINDOW_TILE_DATA), text[POKEMON_NAME_LENGTH + 4];
@@ -170,9 +176,10 @@ static void DrawCard(u32 slot, enum BattlerId attacker, bool32 saysEffect)
     }
 
     // the HP line: grey when empty, between two dark rows
-    FillWindowPixelRect(window, C_INK, 45 - x0, 25 - y0, 30, 3);
-    FillWindowPixelRect(window, C_LINE, 45 - x0, 26 - y0, 30, 1);
-    fill = hp * 30 / maxHp;
+    length = gBattleMons[battler].level >= 100 ? 27 : 30;       // three digits of level need the room
+    FillWindowPixelRect(window, C_INK, 45 - x0, 25 - y0, length, 3);
+    FillWindowPixelRect(window, C_LINE, 45 - x0, 26 - y0, length, 1);
+    fill = hp * length / maxHp;
     if (fill == 0 && hp != 0)
         fill = 1;
     FillWindowPixelRect(window, C_HP, 45 - x0, 26 - y0, fill, 2);
@@ -182,7 +189,7 @@ static void DrawCard(u32 slot, enum BattlerId attacker, bool32 saysEffect)
     Print(window, FONT_SMALL, 101 - width - x0, 17 - y0, C_WORD, text);
     Print(window, FONT_SMALL, 101 - width - 2 - GetStringWidth(FONT_SMALL, gKBattle_Lv, 0) - x0, 17 - y0, C_YELLOW, gKBattle_Lv);
 
-    if (saysEffect)
+    if (saysEffect && !sInfo)
     {
         switch (KuroniaMoveEffectOn(attacker, battler))
         {
@@ -241,6 +248,8 @@ static u32 ShownAsTargets(void)
 {
     u32 slot, shown = 0;
 
+    if (sInfo)
+        return 1u << sCursor;
     for (slot = 0; slot < 4; slot++)
     {
         if (sBattlerAt[slot] < MAX_BATTLERS_COUNT && IsSpriteShownAsMoveTarget(&gSprites[gBattlerSpriteIds[sBattlerAt[slot]]]))
@@ -249,13 +258,13 @@ static u32 ShownAsTargets(void)
     return shown;
 }
 
-bool32 KuroniaTargets_Open(enum BattlerId attacker, u32 valid)
+static bool32 OpenCards(enum BattlerId attacker, u32 valid)
 {
     static const struct WindowTemplate sTemplate = {.bg = 0, .width = 9, .height = 6};
     enum BattlerId battler;
     u32 slot, shown;
 
-    if (gKuroniaTargetsOpen || !IsDoubleBattle() || GetBgTilemapBuffer(0) == NULL)
+    if (gKuroniaTargetsOpen || GetBgTilemapBuffer(0) == NULL)
         return FALSE;
 
     for (slot = 0; slot < 4; slot++)
@@ -305,6 +314,16 @@ bool32 KuroniaTargets_Open(enum BattlerId attacker, u32 valid)
     gKuroniaTargetsOpen = TRUE;
     KuroniaTypeTabs_Free();
 
+    if (sInfo)
+    {
+        for (slot = 0; slot < 4; slot++)
+        {
+            if (sBattlerAt[slot] != MAX_BATTLERS_COUNT)
+                valid |= 1u << sBattlerAt[slot];
+        }
+        if (!(valid & (1u << sCursor)))
+            sCursor = sBattlerAt[2] != MAX_BATTLERS_COUNT ? sBattlerAt[2] : sBattlerAt[3];
+    }
     sValid = valid;
     shown = ShownAsTargets();
     KuroniaPlate_LoadTiles();
@@ -330,6 +349,33 @@ bool32 KuroniaTargets_Open(enum BattlerId attacker, u32 valid)
     CopyBgTilemapBufferToVram(0);
     KuroniaTargets_Update();
     return TRUE;
+}
+
+bool32 KuroniaTargets_Open(enum BattlerId attacker, u32 valid)
+{
+    if (!IsDoubleBattle())
+        return FALSE;
+    sInfo = FALSE;
+    return OpenCards(attacker, valid);
+}
+
+// The cards to choose whose battle data to see, with the cursor on `first`. Also in a single battle: the foe's card
+// above at the right, the player's below at the left, as they stand.
+bool32 KuroniaTargets_OpenInfo(enum BattlerId first)
+{
+    if (gKuroniaTargetsOpen)
+        return FALSE;
+    sInfo = TRUE;
+    sCursor = first;
+    if (OpenCards(MAX_BATTLERS_COUNT, 0))
+        return TRUE;
+    sInfo = FALSE;
+    return FALSE;
+}
+
+enum BattlerId KuroniaTargets_Cursor(void)
+{
+    return sCursor;
 }
 
 void KuroniaTargets_Update(void)
@@ -381,11 +427,12 @@ void KuroniaTargets_Close(void)
             SetHealthboxSpriteVisible(gHealthboxSpriteIds[battler]);
     }
     sBoxesHidden = 0;
+    sInfo = FALSE;
     gKuroniaTargetsOpen = FALSE;        // the type tabs come back by themselves (KuroniaUpdateTypeTabs)
 }
 
-// Left and right change the column; up and down the row, to the card straight above or below or else to the other
-// one of that row.
+// Left and right change the column; up and down the row. Each goes to the card straight that way or else to the
+// other one of that column or row (so that in a single battle any of them goes from one card to the other).
 enum BattlerId KuroniaTargets_Step(enum BattlerId from, u32 keys)
 {
     u32 slot = SlotOf(from), tries[2], i;
@@ -396,23 +443,27 @@ enum BattlerId KuroniaTargets_Step(enum BattlerId from, u32 keys)
     {
         if (((keys & DPAD_LEFT) != 0) != ((slot & 1) != 0))
             return from;
-        tries[0] = tries[1] = slot ^ 1;
+        tries[0] = slot ^ 1;
     }
     else if (keys & (DPAD_UP | DPAD_DOWN))
     {
         if (((keys & DPAD_UP) != 0) != (slot >= 2))
             return from;
         tries[0] = slot ^ 2;
-        tries[1] = slot ^ 3;
     }
     else
     {
         return from;
     }
+    tries[1] = slot ^ 3;
     for (i = 0; i < 2; i++)
     {
         if (sBattlerAt[tries[i]] < MAX_BATTLERS_COUNT && (sValid & (1u << sBattlerAt[tries[i]])))
+        {
+            if (sInfo)
+                sCursor = sBattlerAt[tries[i]];
             return sBattlerAt[tries[i]];
+        }
     }
     return from;
 }

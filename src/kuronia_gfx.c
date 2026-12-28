@@ -95,6 +95,7 @@ const u8 gKKeyText_Mode[] = _("Mode");
 const u8 gKKeyText_Party[] = _("Party");
 const u8 gKKeyText_Stats[] = _("Stats");
 const u8 gKKeyText_Effects[] = _("Effects");
+const u8 gKKeyText_View[] = _("View");
 const u8 gKKeyText_PC[] = _("PC");
 
 #define KEY_GAP     4       // from the bracket to the word

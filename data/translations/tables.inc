@@ -502,323 +502,325 @@ KTr_es_Start:
 	.4byte gKShopText_Free, KTr_es_494
 	.4byte gKShopText_BuyIt, KTr_es_495
 	.4byte gKBattle_ChooseTarget, KTr_es_496
-	.4byte gKBattle_EffSuper, KTr_es_497
-	.4byte gKBattle_EffNormal, KTr_es_498
-	.4byte gKBattle_EffNotVery, KTr_es_499
-	.4byte gKBattle_EffNone, KTr_es_500
-	.4byte gKBattle_Lv, KTr_es_501
-	.4byte LittlerootTown_Text_OurNewHomeLetsGoInside, KTr_es_502
-	.4byte LittlerootTown_Text_WaitPlayer, KTr_es_503
-	.4byte LittlerootTown_Text_WearTheseRunningShoes, KTr_es_504
-	.4byte LittlerootTown_Text_SwitchShoesWithRunningShoes, KTr_es_505
-	.4byte LittlerootTown_Text_ExplainRunningShoes, KTr_es_506
-	.4byte LittlerootTown_Text_ComeHomeIfAnythingHappens, KTr_es_507
-	.4byte LittlerootTown_Text_BirchSpendsDaysInLab, KTr_es_508
-	.4byte LittlerootTown_Text_CanYouGoSeeWhatsHappening, KTr_es_509
-	.4byte LittlerootTown_Text_YouSavedBirch, KTr_es_510
-	.4byte LittlerootTown_Text_GoodLuckCatchingPokemon, KTr_es_511
-	.4byte LittlerootTown_Text_TownSign, KTr_es_512
-	.4byte LittlerootTown_Text_ProfBirchsLab, KTr_es_513
-	.4byte LittlerootTown_Text_PlayersHouse, KTr_es_514
-	.4byte LittlerootTown_Text_ProfBirchsHouse, KTr_es_515
-	.4byte LittlerootTown_Text_BirchSomethingToShowYouAtLab, KTr_es_516
-	.4byte LittlerootTown_Text_Lotad, KTr_es_517
-	.4byte LittlerootTown_Text_Surskit, KTr_es_518
-	.4byte LittlerootTown_Text_Taillow, KTr_es_519
-	.4byte LittlerootTown_Text_Skitty, KTr_es_520
-	.4byte LittlerootTown_Text_Zigzagoon, KTr_es_521
-	.4byte LittlerootTown_Text_Beautifly, KTr_es_522
-	.4byte InsideOfTruck_Text_BoxPrintedWithMonLogo, KTr_es_523
-	.4byte Route101_Text_HelpMe, KTr_es_524
-	.4byte Route101_Text_PleaseHelp, KTr_es_525
-	.4byte Route101_Text_DontLeaveMe, KTr_es_526
-	.4byte Route101_Text_YouSavedMe, KTr_es_527
-	.4byte Route101_Text_TakeTiredPokemonToPokeCenter, KTr_es_528
-	.4byte Route101_Text_WildPokemonInTallGrass, KTr_es_529
-	.4byte Route101_Text_RouteSign, KTr_es_530
-	.4byte Route101_Text_Taillow, KTr_es_531
-	.4byte Route101_Text_Wurmple, KTr_es_532
-	.4byte Route101_Text_Lotad, KTr_es_533
-	.4byte Route101_Text_Zigzagoon, KTr_es_534
-	.4byte Route101_Text_Poochyena, KTr_es_535
-	.4byte Route101_Text_TipsSign, KTr_es_536
-	.4byte OldaleTown_Text_Zigzagoon, KTr_es_537
-	.4byte OldaleTown_Text_Taillow, KTr_es_538
-	.4byte OldaleTown_Text_Skitty, KTr_es_539
-	.4byte OldaleTown_Text_SavingMyProgress, KTr_es_540
-	.4byte OldaleTown_Text_IWorkAtPokemonMart, KTr_es_541
-	.4byte OldaleTown_Text_ThisIsAPokemonMart, KTr_es_542
-	.4byte OldaleTown_Text_PotionExplanation, KTr_es_543
-	.4byte OldaleTown_Text_WaitDontComeInHere, KTr_es_544
-	.4byte OldaleTown_Text_DiscoveredFootprints, KTr_es_545
-	.4byte OldaleTown_Text_FinishedSketchingFootprints, KTr_es_546
-	.4byte OldaleTown_Text_MayLetsGoBack, KTr_es_547
-	.4byte OldaleTown_Text_BrendanLetsGoBack, KTr_es_548
-	.4byte OldaleTown_Text_TownSign, KTr_es_549
-	.4byte OldaleTown_House1_Text_LeftPokemonGoesOutFirst, KTr_es_550
-	.4byte OldaleTown_House2_Text_PokemonLevelUp, KTr_es_551
-	.4byte OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon, KTr_es_552
-	.4byte OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC, KTr_es_553
-	.4byte OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex, KTr_es_554
-	.4byte OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat, KTr_es_555
-	.4byte OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable, KTr_es_556
-	.4byte OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub, KTr_es_557
-	.4byte OldaleTown_Mart_Text_PokeBallsAreSoldOut, KTr_es_558
-	.4byte OldaleTown_Mart_Text_ImGoingToBuyPokeBalls, KTr_es_559
-	.4byte OldaleTown_Mart_Text_RestoreHPWithPotion, KTr_es_560
-	.4byte PlayersHouse_1F_Text_IsntItNiceInHere, KTr_es_561
-	.4byte PlayersHouse_1F_Text_MoversPokemonGoSetClock, KTr_es_562
-	.4byte PlayersHouse_1F_Text_ArentYouInterestedInRoom, KTr_es_563
-	.4byte PlayersHouse_1F_Text_GoSetTheClock, KTr_es_564
-	.4byte PlayersHouse_1F_Text_OhComeQuickly, KTr_es_565
-	.4byte PlayersHouse_1F_Text_MaybeDadWillBeOn, KTr_es_566
-	.4byte PlayersHouse_1F_Text_ItsOverWeMissedHim, KTr_es_567
-	.4byte PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor, KTr_es_568
-	.4byte PlayersHouse_1F_Text_SeeYouHoney, KTr_es_569
-	.4byte PlayersHouse_1F_Text_DidYouMeetProfBirch, KTr_es_570
-	.4byte PlayersHouse_1F_Text_YouShouldRestABit, KTr_es_571
-	.4byte PlayersHouse_1F_Text_TakeCareHoney, KTr_es_572
-	.4byte PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom, KTr_es_573
-	.4byte PlayersHouse_1F_Text_DontPushYourselfTooHard, KTr_es_574
-	.4byte PlayersHouse_1F_Text_IsThatAPokenav, KTr_es_575
-	.4byte PlayersHouse_1F_Text_RegisteredMom, KTr_es_576
-	.4byte PlayersHouse_1F_Text_Vigoroth1, KTr_es_577
-	.4byte PlayersHouse_1F_Text_Vigoroth2, KTr_es_578
-	.4byte PlayersHouse_1F_Text_ReportFromPetalburgGym, KTr_es_579
-	.4byte PlayersHouse_1F_Text_TheresAMovieOnTV, KTr_es_580
-	.4byte PlayersHouse_1F_Text_RunningShoesManual, KTr_es_581
-	.4byte PlayersHouse_1F_Text_TicketFromBrineyCameForYou, KTr_es_582
-	.4byte PlayersHouse_1F_Text_PortsInSlateportLilycove, KTr_es_583
-	.4byte PlayersHouse_1F_Text_BetterGetBackToGym, KTr_es_584
-	.4byte PlayersHouse_1F_Text_DadShouldStayLonger, KTr_es_585
-	.4byte PlayersHouse_1F_Text_IsThatABreakingStory, KTr_es_586
-	.4byte PlayersHouse_1F_Text_LatiEmergencyNewsFlash, KTr_es_587
-	.4byte PlayersHouse_1F_Text_WhatColorDidTheySay, KTr_es_588
-	.4byte PlayersHouse_1F_Text_StillUnknownPokemon, KTr_es_589
-	.4byte PlayersHouse_2F_Text_ClockIsStopped, KTr_es_590
-	.4byte PlayersHouse_2F_Text_HowDoYouLikeYourRoom, KTr_es_591
-	.4byte PlayersHouse_2F_Text_Notebook, KTr_es_592
-	.4byte Common_Text_LookCloserAtMap, KTr_es_593
-	.4byte PlayersHouse_2F_Text_ItsAGameCube, KTr_es_594
-	.4byte RivalsHouse_1F_Text_OhYoureTheNewNeighbor, KTr_es_595
-	.4byte RivalsHouse_1F_Text_LikeChildLikeFather, KTr_es_596
-	.4byte RivalsHouse_1F_Text_TooBusyToNoticeVisit, KTr_es_597
-	.4byte RivalsHouse_1F_Text_WentOutToRoute103, KTr_es_598
-	.4byte RivalsHouse_1F_Text_ShouldGoHomeEverySoOften, KTr_es_599
-	.4byte RivalsHouse_1F_Text_MayWhoAreYou, KTr_es_600
-	.4byte RivalsHouse_1F_Text_BrendanWhoAreYou, KTr_es_601
-	.4byte RivalsHouse_1F_Text_DoYouHavePokemon, KTr_es_602
-	.4byte RivalsHouse_2F_Text_MayWhoAreYou, KTr_es_603
-	.4byte RivalsHouse_2F_Text_MayGettingReady, KTr_es_604
-	.4byte RivalsHouse_2F_Text_BrendanWhoAreYou, KTr_es_605
-	.4byte RivalsHouse_2F_Text_BrendanGettingReady, KTr_es_606
-	.4byte RivalsHouse_2F_Text_ItsRivalsPokeBall, KTr_es_607
-	.4byte RivalsHouse_2F_Text_MayJustCheckingMyPokedex, KTr_es_608
-	.4byte RivalsHouse_2F_Text_MayWhereShouldIGoNext, KTr_es_609
-	.4byte RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex, KTr_es_610
-	.4byte RivalsHouse_2F_Text_BrendanWhereShouldIGoNext, KTr_es_611
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, KTr_es_612
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork, KTr_es_613
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo, KTr_es_614
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon, KTr_es_615
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon, KTr_es_616
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival, KTr_es_617
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, KTr_es_618
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay, KTr_es_619
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome, KTr_es_620
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, KTr_es_621
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex, KTr_es_622
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, KTr_es_623
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait, KTr_es_624
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, KTr_es_625
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls, KTr_es_626
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, KTr_es_627
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext, KTr_es_628
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese, KTr_es_629
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls, KTr_es_630
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull, KTr_es_631
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext, KTr_es_632
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, KTr_es_633
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch, KTr_es_634
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon, KTr_es_635
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead, KTr_es_636
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational, KTr_es_637
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool, KTr_es_638
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanYouCanThankMe, KTr_es_639
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_OkayAllDone, KTr_es_640
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_PokedexUpgradedToNational, KTr_es_641
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2, KTr_es_642
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork, KTr_es_643
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork, KTr_es_644
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CompletedDexChoosePokemon, KTr_es_645
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon, KTr_es_646
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeCyndaquil, KTr_es_647
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeTotodile, KTr_es_648
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeChikorita, KTr_es_649
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_TakeYourTimeAllInvaluable, KTr_es_650
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_PickedFinePokemon, KTr_es_651
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_ReceivedJohtoStarter, KTr_es_652
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_NicknameJohtoStarter, KTr_es_653
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting, KTr_es_654
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BetterLeaveOthersAlone, KTr_es_655
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_DontHaveAnyRoomForPokemon, KTr_es_656
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere, KTr_es_657
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly, KTr_es_658
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier, KTr_es_659
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier, KTr_es_660
-	.4byte LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall, KTr_es_661
-	.4byte gText_PlayerHouseBootPC, KTr_es_662
-	.4byte gText_PokemonTrainerSchoolEmail, KTr_es_663
-	.4byte MatchCall_Text_BirchRegisterCall, KTr_es_664
-	.4byte MatchCall_Text_RegisteredBirch, KTr_es_665
-	.4byte gText_NicknameThisPokemon, KTr_es_666
-	.4byte gText_TooBadBagIsFull, KTr_es_667
-	.4byte gText_HowMayIServeYou, KTr_es_668
-	.4byte gText_PleaseComeAgain, KTr_es_669
-	.4byte gText_PokemartSign, KTr_es_670
-	.4byte gText_PokemonCenterSign, KTr_es_671
-	.4byte Route102_Text_RouteSignPetalburg, KTr_es_672
-	.4byte gText_WouldYouLikeToRestYourPkmn, KTr_es_673
-	.4byte gText_WelcomeCutShort, KTr_es_674
-	.4byte gText_IllTakeYourPkmn, KTr_es_675
-	.4byte gText_IllTakeYourPkmn2, KTr_es_676
-	.4byte gText_RestoredPkmnToFullHealth, KTr_es_677
-	.4byte gText_ThankYouForWaiting, KTr_es_678
-	.4byte gText_WeHopeToSeeYouAgain, KTr_es_679
-	.4byte gText_WeHopeToSeeYouAgain2, KTr_es_680
-	.4byte gText_YouWantTheUsual, KTr_es_681
-	.4byte gText_PokerusExplanation, KTr_es_682
-	.4byte gText_ObtainedTheItem, KTr_es_683
-	.4byte gText_ObtainedTheItems, KTr_es_684
-	.4byte gText_PutItemInPocket, KTr_es_685
-	.4byte gText_PlayerPutItemInBag, KTr_es_686
-	.4byte gText_BirchInTrouble, KTr_es_687
-	.4byte gText_ExpandedPlaceholder_Brendan, KTr_es_688
-	.4byte gText_ExpandedPlaceholder_May, KTr_es_689
-	.4byte gKMapName_LittlerootTown, KTr_es_690
-	.4byte gKMapName_Route101, KTr_es_691
-	.4byte gKMapName_OldaleTown, KTr_es_692
-	.4byte gKText_RivalDaughter, KTr_es_693
-	.4byte gKText_RivalSon, KTr_es_694
-	.4byte gText_NoticesGoldCard, KTr_es_695
-	.4byte Text_BootUpPC, KTr_es_696
-	.4byte gText_WhichPCShouldBeAccessed, KTr_es_697
-	.4byte gText_AccessedSomeonesPC, KTr_es_698
-	.4byte gText_StorageSystemOpened, KTr_es_699
-	.4byte gText_AccessedPlayersPC, KTr_es_700
-	.4byte gText_AccessedLanettesPC, KTr_es_701
-	.4byte gText_SomeonesPC, KTr_es_702
-	.4byte gText_LanettesPC, KTr_es_703
-	.4byte gText_PlayersPC, KTr_es_704
-	.4byte gText_HallOfFame, KTr_es_705
-	.4byte gText_LogOff, KTr_es_706
-	.4byte Text_PictureBookShelf, KTr_es_707
-	.4byte Text_BookShelf, KTr_es_708
-	.4byte Text_PokemonCenterBookShelf, KTr_es_709
-	.4byte Text_EmptyTrashCan, KTr_es_710
-	.4byte Text_ShopShelf, KTr_es_711
-	.4byte gText_ShopBuy, KTr_es_712
-	.4byte gText_ShopSell, KTr_es_713
-	.4byte gText_ShopQuit, KTr_es_714
-	.4byte gText_InBagVar1, KTr_es_715
-	.4byte gText_QuitShopping, KTr_es_716
-	.4byte gText_Var1CertainlyHowMany, KTr_es_717
-	.4byte gText_Var1CertainlyHowMany2, KTr_es_718
-	.4byte gText_Var1AndYouWantedVar2, KTr_es_719
-	.4byte gText_HereYouGoThankYou, KTr_es_720
-	.4byte gText_YouDontHaveMoney, KTr_es_721
-	.4byte gText_NoMoreRoomForThis, KTr_es_722
-	.4byte gText_AnythingElseICanHelp, KTr_es_723
-	.4byte gText_CanIHelpWithAnythingElse, KTr_es_724
-	.4byte gText_ThrowInPremierBall, KTr_es_725
-	.4byte gText_ThrowInPremierBalls, KTr_es_726
-	.4byte Route103_Text_MayRoute103Pokemon, KTr_es_727
-	.4byte Route103_Text_MayLetsBattle, KTr_es_728
-	.4byte Route103_Text_MayDefeated, KTr_es_729
-	.4byte Route103_Text_MayTimeToHeadBack, KTr_es_730
-	.4byte Route103_Text_BrendanRoute103Pokemon, KTr_es_731
-	.4byte Route103_Text_BrendanLetsBattle, KTr_es_732
-	.4byte Route103_Text_BrendanDefeated, KTr_es_733
-	.4byte Route103_Text_BrendanTimeToHeadBack, KTr_es_734
-	.4byte Route103_Text_ShouldHaveBroughtPotion, KTr_es_735
-	.4byte Route103_Text_ShortcutToOldale, KTr_es_736
-	.4byte Route103_Text_RouteSign, KTr_es_737
-	.4byte Route103_Text_Taillow, KTr_es_738
-	.4byte Route103_Text_Zigzagoon, KTr_es_739
-	.4byte Route103_Text_Wingull, KTr_es_740
-	.4byte Route103_Text_Poochyena, KTr_es_741
-	.4byte Route103_Text_Tentacool, KTr_es_742
-	.4byte Route103_Text_DaisyIntro, KTr_es_743
-	.4byte Route103_Text_DaisyDefeated, KTr_es_744
-	.4byte Route103_Text_DaisyPostBattle, KTr_es_745
-	.4byte Route103_Text_AmyIntro, KTr_es_746
-	.4byte Route103_Text_AmyDefeated, KTr_es_747
-	.4byte Route103_Text_AmyPostBattle, KTr_es_748
-	.4byte Route103_Text_AmyNotEnoughPokemon, KTr_es_749
-	.4byte Route103_Text_LivIntro, KTr_es_750
-	.4byte Route103_Text_LivDefeated, KTr_es_751
-	.4byte Route103_Text_LivPostBattle, KTr_es_752
-	.4byte Route103_Text_AmyLivRegister, KTr_es_753
-	.4byte Route103_Text_LivNotEnoughPokemon, KTr_es_754
-	.4byte Route103_Text_AmyRematchIntro, KTr_es_755
-	.4byte Route103_Text_AmyRematchDefeated, KTr_es_756
-	.4byte Route103_Text_AmyRematchPostBattle, KTr_es_757
-	.4byte Route103_Text_AmyRematchNotEnoughPokemon, KTr_es_758
-	.4byte Route103_Text_LivRematchIntro, KTr_es_759
-	.4byte Route103_Text_LivRematchDefeated, KTr_es_760
-	.4byte Route103_Text_LivRematchPostBattle, KTr_es_761
-	.4byte Route103_Text_LivRematchNotEnoughPokemon, KTr_es_762
-	.4byte Route103_Text_AndrewIntro, KTr_es_763
-	.4byte Route103_Text_AndrewDefeated, KTr_es_764
-	.4byte Route103_Text_AndrewPostBattle, KTr_es_765
-	.4byte Route103_Text_MiguelIntro, KTr_es_766
-	.4byte Route103_Text_MiguelDefeated, KTr_es_767
-	.4byte Route103_Text_MiguelPostBattle, KTr_es_768
-	.4byte Route103_Text_MiguelRegister, KTr_es_769
-	.4byte Route103_Text_MiguelRematchIntro, KTr_es_770
-	.4byte Route103_Text_MiguelRematchDefeated, KTr_es_771
-	.4byte Route103_Text_MiguelRematchPostBattle, KTr_es_772
-	.4byte Route103_Text_PeteIntro, KTr_es_773
-	.4byte Route103_Text_PeteDefeated, KTr_es_774
-	.4byte Route103_Text_PetePostBattle, KTr_es_775
-	.4byte Route103_Text_IsabelleIntro, KTr_es_776
-	.4byte Route103_Text_IsabelleDefeated, KTr_es_777
-	.4byte Route103_Text_IsabellePostBattle, KTr_es_778
-	.4byte Route103_Text_RhettIntro, KTr_es_779
-	.4byte Route103_Text_RhettDefeated, KTr_es_780
-	.4byte Route103_Text_RhettPostBattle, KTr_es_781
-	.4byte Route103_Text_MarcosIntro, KTr_es_782
-	.4byte Route103_Text_MarcosDefeated, KTr_es_783
-	.4byte Route103_Text_MarcosPostBattle, KTr_es_784
-	.4byte Route102_Text_CalvinIntro, KTr_es_785
-	.4byte Route102_Text_CalvinDefeated, KTr_es_786
-	.4byte Route102_Text_CalvinPostBattle, KTr_es_787
-	.4byte Route102_Text_CalvinRegister, KTr_es_788
-	.4byte Route102_Text_CalvinRegisterShort, KTr_es_789
-	.4byte Route102_Text_CalvinRematchIntro, KTr_es_790
-	.4byte Route102_Text_CalvinRematchDefeated, KTr_es_791
-	.4byte Route102_Text_CalvinRematchPostBattle, KTr_es_792
-	.4byte Route102_Text_AllenIntro, KTr_es_793
-	.4byte Route102_Text_AllenDefeated, KTr_es_794
-	.4byte Route102_Text_AllenPostBattle, KTr_es_795
-	.4byte Route102_Text_RickIntro, KTr_es_796
-	.4byte Route102_Text_RickDefeated, KTr_es_797
-	.4byte Route102_Text_RickPostBattle, KTr_es_798
-	.4byte Route102_Text_TianaIntro, KTr_es_799
-	.4byte Route102_Text_TianaDefeated, KTr_es_800
-	.4byte Route102_Text_TianaPostBattle, KTr_es_801
-	.4byte Route102_Text_WatchMeCatchPokemon, KTr_es_802
-	.4byte Route102_Text_WallyIDidIt, KTr_es_803
-	.4byte Route102_Text_LetsGoBack, KTr_es_804
-	.4byte Route102_Text_ImNotVeryTall, KTr_es_805
-	.4byte Route102_Text_CatchWholeBunchOfPokemon, KTr_es_806
-	.4byte Route102_Text_RouteSignOldale, KTr_es_807
-	.4byte Route102_Text_Surskit, KTr_es_808
-	.4byte Route102_Text_Lotad, KTr_es_809
-	.4byte Route102_Text_Zigzagoon, KTr_es_810
-	.4byte Route102_Text_Taillow, KTr_es_811
-	.4byte Route102_Text_Wurmple, KTr_es_812
-	.4byte Route102_Text_Poochyena, KTr_es_813
+	.4byte gKBattle_ChoosePokemon, KTr_es_497
+	.4byte gKKeyText_View, KTr_es_498
+	.4byte gKBattle_EffSuper, KTr_es_499
+	.4byte gKBattle_EffNormal, KTr_es_500
+	.4byte gKBattle_EffNotVery, KTr_es_501
+	.4byte gKBattle_EffNone, KTr_es_502
+	.4byte gKBattle_Lv, KTr_es_503
+	.4byte LittlerootTown_Text_OurNewHomeLetsGoInside, KTr_es_504
+	.4byte LittlerootTown_Text_WaitPlayer, KTr_es_505
+	.4byte LittlerootTown_Text_WearTheseRunningShoes, KTr_es_506
+	.4byte LittlerootTown_Text_SwitchShoesWithRunningShoes, KTr_es_507
+	.4byte LittlerootTown_Text_ExplainRunningShoes, KTr_es_508
+	.4byte LittlerootTown_Text_ComeHomeIfAnythingHappens, KTr_es_509
+	.4byte LittlerootTown_Text_BirchSpendsDaysInLab, KTr_es_510
+	.4byte LittlerootTown_Text_CanYouGoSeeWhatsHappening, KTr_es_511
+	.4byte LittlerootTown_Text_YouSavedBirch, KTr_es_512
+	.4byte LittlerootTown_Text_GoodLuckCatchingPokemon, KTr_es_513
+	.4byte LittlerootTown_Text_TownSign, KTr_es_514
+	.4byte LittlerootTown_Text_ProfBirchsLab, KTr_es_515
+	.4byte LittlerootTown_Text_PlayersHouse, KTr_es_516
+	.4byte LittlerootTown_Text_ProfBirchsHouse, KTr_es_517
+	.4byte LittlerootTown_Text_BirchSomethingToShowYouAtLab, KTr_es_518
+	.4byte LittlerootTown_Text_Lotad, KTr_es_519
+	.4byte LittlerootTown_Text_Surskit, KTr_es_520
+	.4byte LittlerootTown_Text_Taillow, KTr_es_521
+	.4byte LittlerootTown_Text_Skitty, KTr_es_522
+	.4byte LittlerootTown_Text_Zigzagoon, KTr_es_523
+	.4byte LittlerootTown_Text_Beautifly, KTr_es_524
+	.4byte InsideOfTruck_Text_BoxPrintedWithMonLogo, KTr_es_525
+	.4byte Route101_Text_HelpMe, KTr_es_526
+	.4byte Route101_Text_PleaseHelp, KTr_es_527
+	.4byte Route101_Text_DontLeaveMe, KTr_es_528
+	.4byte Route101_Text_YouSavedMe, KTr_es_529
+	.4byte Route101_Text_TakeTiredPokemonToPokeCenter, KTr_es_530
+	.4byte Route101_Text_WildPokemonInTallGrass, KTr_es_531
+	.4byte Route101_Text_RouteSign, KTr_es_532
+	.4byte Route101_Text_Taillow, KTr_es_533
+	.4byte Route101_Text_Wurmple, KTr_es_534
+	.4byte Route101_Text_Lotad, KTr_es_535
+	.4byte Route101_Text_Zigzagoon, KTr_es_536
+	.4byte Route101_Text_Poochyena, KTr_es_537
+	.4byte Route101_Text_TipsSign, KTr_es_538
+	.4byte OldaleTown_Text_Zigzagoon, KTr_es_539
+	.4byte OldaleTown_Text_Taillow, KTr_es_540
+	.4byte OldaleTown_Text_Skitty, KTr_es_541
+	.4byte OldaleTown_Text_SavingMyProgress, KTr_es_542
+	.4byte OldaleTown_Text_IWorkAtPokemonMart, KTr_es_543
+	.4byte OldaleTown_Text_ThisIsAPokemonMart, KTr_es_544
+	.4byte OldaleTown_Text_PotionExplanation, KTr_es_545
+	.4byte OldaleTown_Text_WaitDontComeInHere, KTr_es_546
+	.4byte OldaleTown_Text_DiscoveredFootprints, KTr_es_547
+	.4byte OldaleTown_Text_FinishedSketchingFootprints, KTr_es_548
+	.4byte OldaleTown_Text_MayLetsGoBack, KTr_es_549
+	.4byte OldaleTown_Text_BrendanLetsGoBack, KTr_es_550
+	.4byte OldaleTown_Text_TownSign, KTr_es_551
+	.4byte OldaleTown_House1_Text_LeftPokemonGoesOutFirst, KTr_es_552
+	.4byte OldaleTown_House2_Text_PokemonLevelUp, KTr_es_553
+	.4byte OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon, KTr_es_554
+	.4byte OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC, KTr_es_555
+	.4byte OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex, KTr_es_556
+	.4byte OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat, KTr_es_557
+	.4byte OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable, KTr_es_558
+	.4byte OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub, KTr_es_559
+	.4byte OldaleTown_Mart_Text_PokeBallsAreSoldOut, KTr_es_560
+	.4byte OldaleTown_Mart_Text_ImGoingToBuyPokeBalls, KTr_es_561
+	.4byte OldaleTown_Mart_Text_RestoreHPWithPotion, KTr_es_562
+	.4byte PlayersHouse_1F_Text_IsntItNiceInHere, KTr_es_563
+	.4byte PlayersHouse_1F_Text_MoversPokemonGoSetClock, KTr_es_564
+	.4byte PlayersHouse_1F_Text_ArentYouInterestedInRoom, KTr_es_565
+	.4byte PlayersHouse_1F_Text_GoSetTheClock, KTr_es_566
+	.4byte PlayersHouse_1F_Text_OhComeQuickly, KTr_es_567
+	.4byte PlayersHouse_1F_Text_MaybeDadWillBeOn, KTr_es_568
+	.4byte PlayersHouse_1F_Text_ItsOverWeMissedHim, KTr_es_569
+	.4byte PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor, KTr_es_570
+	.4byte PlayersHouse_1F_Text_SeeYouHoney, KTr_es_571
+	.4byte PlayersHouse_1F_Text_DidYouMeetProfBirch, KTr_es_572
+	.4byte PlayersHouse_1F_Text_YouShouldRestABit, KTr_es_573
+	.4byte PlayersHouse_1F_Text_TakeCareHoney, KTr_es_574
+	.4byte PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom, KTr_es_575
+	.4byte PlayersHouse_1F_Text_DontPushYourselfTooHard, KTr_es_576
+	.4byte PlayersHouse_1F_Text_IsThatAPokenav, KTr_es_577
+	.4byte PlayersHouse_1F_Text_RegisteredMom, KTr_es_578
+	.4byte PlayersHouse_1F_Text_Vigoroth1, KTr_es_579
+	.4byte PlayersHouse_1F_Text_Vigoroth2, KTr_es_580
+	.4byte PlayersHouse_1F_Text_ReportFromPetalburgGym, KTr_es_581
+	.4byte PlayersHouse_1F_Text_TheresAMovieOnTV, KTr_es_582
+	.4byte PlayersHouse_1F_Text_RunningShoesManual, KTr_es_583
+	.4byte PlayersHouse_1F_Text_TicketFromBrineyCameForYou, KTr_es_584
+	.4byte PlayersHouse_1F_Text_PortsInSlateportLilycove, KTr_es_585
+	.4byte PlayersHouse_1F_Text_BetterGetBackToGym, KTr_es_586
+	.4byte PlayersHouse_1F_Text_DadShouldStayLonger, KTr_es_587
+	.4byte PlayersHouse_1F_Text_IsThatABreakingStory, KTr_es_588
+	.4byte PlayersHouse_1F_Text_LatiEmergencyNewsFlash, KTr_es_589
+	.4byte PlayersHouse_1F_Text_WhatColorDidTheySay, KTr_es_590
+	.4byte PlayersHouse_1F_Text_StillUnknownPokemon, KTr_es_591
+	.4byte PlayersHouse_2F_Text_ClockIsStopped, KTr_es_592
+	.4byte PlayersHouse_2F_Text_HowDoYouLikeYourRoom, KTr_es_593
+	.4byte PlayersHouse_2F_Text_Notebook, KTr_es_594
+	.4byte Common_Text_LookCloserAtMap, KTr_es_595
+	.4byte PlayersHouse_2F_Text_ItsAGameCube, KTr_es_596
+	.4byte RivalsHouse_1F_Text_OhYoureTheNewNeighbor, KTr_es_597
+	.4byte RivalsHouse_1F_Text_LikeChildLikeFather, KTr_es_598
+	.4byte RivalsHouse_1F_Text_TooBusyToNoticeVisit, KTr_es_599
+	.4byte RivalsHouse_1F_Text_WentOutToRoute103, KTr_es_600
+	.4byte RivalsHouse_1F_Text_ShouldGoHomeEverySoOften, KTr_es_601
+	.4byte RivalsHouse_1F_Text_MayWhoAreYou, KTr_es_602
+	.4byte RivalsHouse_1F_Text_BrendanWhoAreYou, KTr_es_603
+	.4byte RivalsHouse_1F_Text_DoYouHavePokemon, KTr_es_604
+	.4byte RivalsHouse_2F_Text_MayWhoAreYou, KTr_es_605
+	.4byte RivalsHouse_2F_Text_MayGettingReady, KTr_es_606
+	.4byte RivalsHouse_2F_Text_BrendanWhoAreYou, KTr_es_607
+	.4byte RivalsHouse_2F_Text_BrendanGettingReady, KTr_es_608
+	.4byte RivalsHouse_2F_Text_ItsRivalsPokeBall, KTr_es_609
+	.4byte RivalsHouse_2F_Text_MayJustCheckingMyPokedex, KTr_es_610
+	.4byte RivalsHouse_2F_Text_MayWhereShouldIGoNext, KTr_es_611
+	.4byte RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex, KTr_es_612
+	.4byte RivalsHouse_2F_Text_BrendanWhereShouldIGoNext, KTr_es_613
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork, KTr_es_614
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork, KTr_es_615
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo, KTr_es_616
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon, KTr_es_617
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon, KTr_es_618
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival, KTr_es_619
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou, KTr_es_620
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay, KTr_es_621
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome, KTr_es_622
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex, KTr_es_623
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex, KTr_es_624
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex, KTr_es_625
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait, KTr_es_626
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, KTr_es_627
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls, KTr_es_628
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull, KTr_es_629
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext, KTr_es_630
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese, KTr_es_631
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls, KTr_es_632
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull, KTr_es_633
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext, KTr_es_634
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine, KTr_es_635
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch, KTr_es_636
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon, KTr_es_637
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead, KTr_es_638
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational, KTr_es_639
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool, KTr_es_640
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanYouCanThankMe, KTr_es_641
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_OkayAllDone, KTr_es_642
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_PokedexUpgradedToNational, KTr_es_643
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2, KTr_es_644
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork, KTr_es_645
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork, KTr_es_646
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CompletedDexChoosePokemon, KTr_es_647
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon, KTr_es_648
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeCyndaquil, KTr_es_649
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeTotodile, KTr_es_650
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_YoullTakeChikorita, KTr_es_651
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_TakeYourTimeAllInvaluable, KTr_es_652
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_PickedFinePokemon, KTr_es_653
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_ReceivedJohtoStarter, KTr_es_654
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_NicknameJohtoStarter, KTr_es_655
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting, KTr_es_656
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BetterLeaveOthersAlone, KTr_es_657
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_DontHaveAnyRoomForPokemon, KTr_es_658
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere, KTr_es_659
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly, KTr_es_660
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier, KTr_es_661
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier, KTr_es_662
+	.4byte LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall, KTr_es_663
+	.4byte gText_PlayerHouseBootPC, KTr_es_664
+	.4byte gText_PokemonTrainerSchoolEmail, KTr_es_665
+	.4byte MatchCall_Text_BirchRegisterCall, KTr_es_666
+	.4byte MatchCall_Text_RegisteredBirch, KTr_es_667
+	.4byte gText_NicknameThisPokemon, KTr_es_668
+	.4byte gText_TooBadBagIsFull, KTr_es_669
+	.4byte gText_HowMayIServeYou, KTr_es_670
+	.4byte gText_PleaseComeAgain, KTr_es_671
+	.4byte gText_PokemartSign, KTr_es_672
+	.4byte gText_PokemonCenterSign, KTr_es_673
+	.4byte Route102_Text_RouteSignPetalburg, KTr_es_674
+	.4byte gText_WouldYouLikeToRestYourPkmn, KTr_es_675
+	.4byte gText_WelcomeCutShort, KTr_es_676
+	.4byte gText_IllTakeYourPkmn, KTr_es_677
+	.4byte gText_IllTakeYourPkmn2, KTr_es_678
+	.4byte gText_RestoredPkmnToFullHealth, KTr_es_679
+	.4byte gText_ThankYouForWaiting, KTr_es_680
+	.4byte gText_WeHopeToSeeYouAgain, KTr_es_681
+	.4byte gText_WeHopeToSeeYouAgain2, KTr_es_682
+	.4byte gText_YouWantTheUsual, KTr_es_683
+	.4byte gText_PokerusExplanation, KTr_es_684
+	.4byte gText_ObtainedTheItem, KTr_es_685
+	.4byte gText_ObtainedTheItems, KTr_es_686
+	.4byte gText_PutItemInPocket, KTr_es_687
+	.4byte gText_PlayerPutItemInBag, KTr_es_688
+	.4byte gText_BirchInTrouble, KTr_es_689
+	.4byte gText_ExpandedPlaceholder_Brendan, KTr_es_690
+	.4byte gText_ExpandedPlaceholder_May, KTr_es_691
+	.4byte gKMapName_LittlerootTown, KTr_es_692
+	.4byte gKMapName_Route101, KTr_es_693
+	.4byte gKMapName_OldaleTown, KTr_es_694
+	.4byte gKText_RivalDaughter, KTr_es_695
+	.4byte gKText_RivalSon, KTr_es_696
+	.4byte gText_NoticesGoldCard, KTr_es_697
+	.4byte Text_BootUpPC, KTr_es_698
+	.4byte gText_WhichPCShouldBeAccessed, KTr_es_699
+	.4byte gText_AccessedSomeonesPC, KTr_es_700
+	.4byte gText_StorageSystemOpened, KTr_es_701
+	.4byte gText_AccessedPlayersPC, KTr_es_702
+	.4byte gText_AccessedLanettesPC, KTr_es_703
+	.4byte gText_SomeonesPC, KTr_es_704
+	.4byte gText_LanettesPC, KTr_es_705
+	.4byte gText_PlayersPC, KTr_es_706
+	.4byte gText_HallOfFame, KTr_es_707
+	.4byte gText_LogOff, KTr_es_708
+	.4byte Text_PictureBookShelf, KTr_es_709
+	.4byte Text_BookShelf, KTr_es_710
+	.4byte Text_PokemonCenterBookShelf, KTr_es_711
+	.4byte Text_EmptyTrashCan, KTr_es_712
+	.4byte Text_ShopShelf, KTr_es_713
+	.4byte gText_ShopBuy, KTr_es_714
+	.4byte gText_ShopSell, KTr_es_715
+	.4byte gText_ShopQuit, KTr_es_716
+	.4byte gText_InBagVar1, KTr_es_717
+	.4byte gText_QuitShopping, KTr_es_718
+	.4byte gText_Var1CertainlyHowMany, KTr_es_719
+	.4byte gText_Var1CertainlyHowMany2, KTr_es_720
+	.4byte gText_Var1AndYouWantedVar2, KTr_es_721
+	.4byte gText_HereYouGoThankYou, KTr_es_722
+	.4byte gText_YouDontHaveMoney, KTr_es_723
+	.4byte gText_NoMoreRoomForThis, KTr_es_724
+	.4byte gText_AnythingElseICanHelp, KTr_es_725
+	.4byte gText_CanIHelpWithAnythingElse, KTr_es_726
+	.4byte gText_ThrowInPremierBall, KTr_es_727
+	.4byte gText_ThrowInPremierBalls, KTr_es_728
+	.4byte Route103_Text_MayRoute103Pokemon, KTr_es_729
+	.4byte Route103_Text_MayLetsBattle, KTr_es_730
+	.4byte Route103_Text_MayDefeated, KTr_es_731
+	.4byte Route103_Text_MayTimeToHeadBack, KTr_es_732
+	.4byte Route103_Text_BrendanRoute103Pokemon, KTr_es_733
+	.4byte Route103_Text_BrendanLetsBattle, KTr_es_734
+	.4byte Route103_Text_BrendanDefeated, KTr_es_735
+	.4byte Route103_Text_BrendanTimeToHeadBack, KTr_es_736
+	.4byte Route103_Text_ShouldHaveBroughtPotion, KTr_es_737
+	.4byte Route103_Text_ShortcutToOldale, KTr_es_738
+	.4byte Route103_Text_RouteSign, KTr_es_739
+	.4byte Route103_Text_Taillow, KTr_es_740
+	.4byte Route103_Text_Zigzagoon, KTr_es_741
+	.4byte Route103_Text_Wingull, KTr_es_742
+	.4byte Route103_Text_Poochyena, KTr_es_743
+	.4byte Route103_Text_Tentacool, KTr_es_744
+	.4byte Route103_Text_DaisyIntro, KTr_es_745
+	.4byte Route103_Text_DaisyDefeated, KTr_es_746
+	.4byte Route103_Text_DaisyPostBattle, KTr_es_747
+	.4byte Route103_Text_AmyIntro, KTr_es_748
+	.4byte Route103_Text_AmyDefeated, KTr_es_749
+	.4byte Route103_Text_AmyPostBattle, KTr_es_750
+	.4byte Route103_Text_AmyNotEnoughPokemon, KTr_es_751
+	.4byte Route103_Text_LivIntro, KTr_es_752
+	.4byte Route103_Text_LivDefeated, KTr_es_753
+	.4byte Route103_Text_LivPostBattle, KTr_es_754
+	.4byte Route103_Text_AmyLivRegister, KTr_es_755
+	.4byte Route103_Text_LivNotEnoughPokemon, KTr_es_756
+	.4byte Route103_Text_AmyRematchIntro, KTr_es_757
+	.4byte Route103_Text_AmyRematchDefeated, KTr_es_758
+	.4byte Route103_Text_AmyRematchPostBattle, KTr_es_759
+	.4byte Route103_Text_AmyRematchNotEnoughPokemon, KTr_es_760
+	.4byte Route103_Text_LivRematchIntro, KTr_es_761
+	.4byte Route103_Text_LivRematchDefeated, KTr_es_762
+	.4byte Route103_Text_LivRematchPostBattle, KTr_es_763
+	.4byte Route103_Text_LivRematchNotEnoughPokemon, KTr_es_764
+	.4byte Route103_Text_AndrewIntro, KTr_es_765
+	.4byte Route103_Text_AndrewDefeated, KTr_es_766
+	.4byte Route103_Text_AndrewPostBattle, KTr_es_767
+	.4byte Route103_Text_MiguelIntro, KTr_es_768
+	.4byte Route103_Text_MiguelDefeated, KTr_es_769
+	.4byte Route103_Text_MiguelPostBattle, KTr_es_770
+	.4byte Route103_Text_MiguelRegister, KTr_es_771
+	.4byte Route103_Text_MiguelRematchIntro, KTr_es_772
+	.4byte Route103_Text_MiguelRematchDefeated, KTr_es_773
+	.4byte Route103_Text_MiguelRematchPostBattle, KTr_es_774
+	.4byte Route103_Text_PeteIntro, KTr_es_775
+	.4byte Route103_Text_PeteDefeated, KTr_es_776
+	.4byte Route103_Text_PetePostBattle, KTr_es_777
+	.4byte Route103_Text_IsabelleIntro, KTr_es_778
+	.4byte Route103_Text_IsabelleDefeated, KTr_es_779
+	.4byte Route103_Text_IsabellePostBattle, KTr_es_780
+	.4byte Route103_Text_RhettIntro, KTr_es_781
+	.4byte Route103_Text_RhettDefeated, KTr_es_782
+	.4byte Route103_Text_RhettPostBattle, KTr_es_783
+	.4byte Route103_Text_MarcosIntro, KTr_es_784
+	.4byte Route103_Text_MarcosDefeated, KTr_es_785
+	.4byte Route103_Text_MarcosPostBattle, KTr_es_786
+	.4byte Route102_Text_CalvinIntro, KTr_es_787
+	.4byte Route102_Text_CalvinDefeated, KTr_es_788
+	.4byte Route102_Text_CalvinPostBattle, KTr_es_789
+	.4byte Route102_Text_CalvinRegister, KTr_es_790
+	.4byte Route102_Text_CalvinRegisterShort, KTr_es_791
+	.4byte Route102_Text_CalvinRematchIntro, KTr_es_792
+	.4byte Route102_Text_CalvinRematchDefeated, KTr_es_793
+	.4byte Route102_Text_CalvinRematchPostBattle, KTr_es_794
+	.4byte Route102_Text_AllenIntro, KTr_es_795
+	.4byte Route102_Text_AllenDefeated, KTr_es_796
+	.4byte Route102_Text_AllenPostBattle, KTr_es_797
+	.4byte Route102_Text_RickIntro, KTr_es_798
+	.4byte Route102_Text_RickDefeated, KTr_es_799
+	.4byte Route102_Text_RickPostBattle, KTr_es_800
+	.4byte Route102_Text_TianaIntro, KTr_es_801
+	.4byte Route102_Text_TianaDefeated, KTr_es_802
+	.4byte Route102_Text_TianaPostBattle, KTr_es_803
+	.4byte Route102_Text_WatchMeCatchPokemon, KTr_es_804
+	.4byte Route102_Text_WallyIDidIt, KTr_es_805
+	.4byte Route102_Text_LetsGoBack, KTr_es_806
+	.4byte Route102_Text_ImNotVeryTall, KTr_es_807
+	.4byte Route102_Text_CatchWholeBunchOfPokemon, KTr_es_808
+	.4byte Route102_Text_RouteSignOldale, KTr_es_809
+	.4byte Route102_Text_Surskit, KTr_es_810
+	.4byte Route102_Text_Lotad, KTr_es_811
+	.4byte Route102_Text_Zigzagoon, KTr_es_812
+	.4byte Route102_Text_Taillow, KTr_es_813
+	.4byte Route102_Text_Wurmple, KTr_es_814
+	.4byte Route102_Text_Poochyena, KTr_es_815
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -1820,638 +1822,642 @@ KTr_es_495: @ gKShopText_BuyIt
 	.string "¿Lo compras?$"
 KTr_es_496: @ gKBattle_ChooseTarget
 	.string "Elige un objetivo$"
-KTr_es_497: @ gKBattle_EffSuper
+KTr_es_497: @ gKBattle_ChoosePokemon
+	.string "Elige un Pokémon$"
+KTr_es_498: @ gKKeyText_View
+	.string "Ver$"
+KTr_es_499: @ gKBattle_EffSuper
 	.string "Muy eficaz$"
-KTr_es_498: @ gKBattle_EffNormal
+KTr_es_500: @ gKBattle_EffNormal
 	.string "Eficaz$"
-KTr_es_499: @ gKBattle_EffNotVery
+KTr_es_501: @ gKBattle_EffNotVery
 	.string "Poco eficaz$"
-KTr_es_500: @ gKBattle_EffNone
+KTr_es_502: @ gKBattle_EffNone
 	.string "No afecta$"
-KTr_es_501: @ gKBattle_Lv
+KTr_es_503: @ gKBattle_Lv
 	.string "Lv$"
-KTr_es_502: @ LittlerootTown_Text_OurNewHomeLetsGoInside
+KTr_es_504: @ LittlerootTown_Text_OurNewHomeLetsGoInside
 	.string "MAMÁ: ¡{PLAYER}, cariño, ya llegamos!\pDebe de cansar mucho viajar con\nnuestras cosas en el camión.\pBueno, esta es VILLA RAÍZ.\p¿Qué te parece? ¡Es nuestro nuevo\nhogar!\pTiene su encanto y parece un sitio\ncómodo para vivir, ¿no crees?\pY tendrás tu propia habitación,\n{PLAYER}. ¡Vamos adentro!$"
-KTr_es_503: @ LittlerootTown_Text_WaitPlayer
+KTr_es_505: @ LittlerootTown_Text_WaitPlayer
 	.string "MAMÁ: ¡Espera, {PLAYER}!$"
-KTr_es_504: @ LittlerootTown_Text_WearTheseRunningShoes
+KTr_es_506: @ LittlerootTown_Text_WearTheseRunningShoes
 	.string "MAMÁ: ¡{PLAYER}! ¡{PLAYER}! ¿Te\npresentaste al PROF. ABEDUL?\p¡Oh! ¡Qué POKéMON tan adorable! ¿Te lo\ndio el PROF. ABEDUL? ¡Qué amable!\pSe nota que sales a tu padre. ¡Los\nPOKéMON y tú hacen buena pareja!\p¡Toma, cariño! Si vas a salir de\naventura, ponte estas DEPORTIVAS.\p¡Irás mucho más rápido con ellas!$"
-KTr_es_505: @ LittlerootTown_Text_SwitchShoesWithRunningShoes
+KTr_es_507: @ LittlerootTown_Text_SwitchShoesWithRunningShoes
 	.string "{PLAYER} se puso las DEPORTIVAS.$"
-KTr_es_506: @ LittlerootTown_Text_ExplainRunningShoes
+KTr_es_508: @ LittlerootTown_Text_ExplainRunningShoes
 	.string "MAMÁ: {PLAYER}, los zapatos traen\ninstrucciones.\p“¡Mantén pulsado el botón B con las\nDEPORTIVAS puestas para correr a toda\lvelocidad!\p“¡Póntelas y sal a recorrer el mundo!”$"
-KTr_es_507: @ LittlerootTown_Text_ComeHomeIfAnythingHappens
+KTr_es_509: @ LittlerootTown_Text_ComeHomeIfAnythingHappens
 	.string "… … … … … … … …\pQuién diría que ya tienes tu propio\nPOKéMON… Tu padre se pondrá muy\lcontento.\p… Pero ten cuidado, por favor. Si pasa\nalgo, vuelve a casa.\p¡Ánimo, cariño, ve por ellos!$"
-KTr_es_508: @ LittlerootTown_Text_BirchSpendsDaysInLab
+KTr_es_510: @ LittlerootTown_Text_BirchSpendsDaysInLab
 	.string "El PROF. ABEDUL pasa días enteros en su\nLABORATORIO y de pronto se va al campo\la seguir investigando…\p¿Cuándo pasa tiempo en su casa?$"
-KTr_es_509: @ LittlerootTown_Text_CanYouGoSeeWhatsHappening
+KTr_es_511: @ LittlerootTown_Text_CanYouGoSeeWhatsHappening
 	.string "¡Eh, hola!\p¡Hay POKéMON que dan miedo ahí fuera!\n¡Se oyen sus gritos!\pQuiero ir a ver qué ocurre, pero no\ntengo ningún POKéMON…\p¿Puedes ir tú a ver qué pasa?$"
-KTr_es_510: @ LittlerootTown_Text_YouSavedBirch
+KTr_es_512: @ LittlerootTown_Text_YouSavedBirch
 	.string "¡Salvaste al PROF. ABEDUL! ¡Qué alegría!$"
-KTr_es_511: @ LittlerootTown_Text_GoodLuckCatchingPokemon
+KTr_es_513: @ LittlerootTown_Text_GoodLuckCatchingPokemon
 	.string "¿Vas a atrapar POKéMON? ¡Buena suerte!$"
-KTr_es_512: @ LittlerootTown_Text_TownSign
+KTr_es_514: @ LittlerootTown_Text_TownSign
 	.string "VILLA RAÍZ\n“Un pueblo que no se tiñe de ningún\lcolor.”$"
-KTr_es_513: @ LittlerootTown_Text_ProfBirchsLab
+KTr_es_515: @ LittlerootTown_Text_ProfBirchsLab
 	.string "LABORATORIO POKéMON DEL PROF. ABEDUL$"
-KTr_es_514: @ LittlerootTown_Text_PlayersHouse
+KTr_es_516: @ LittlerootTown_Text_PlayersHouse
 	.string "CASA DE {PLAYER}$"
-KTr_es_515: @ LittlerootTown_Text_ProfBirchsHouse
+KTr_es_517: @ LittlerootTown_Text_ProfBirchsHouse
 	.string "CASA DEL PROF. ABEDUL$"
-KTr_es_516: @ LittlerootTown_Text_BirchSomethingToShowYouAtLab
+KTr_es_518: @ LittlerootTown_Text_BirchSomethingToShowYouAtLab
 	.string "PROF. ABEDUL: ¡Vaya, vaya, {PLAYER}! ¡Qué\nbuen trabajo hiciste!\pDesde que te vi supe que tenías algo\nespecial, pero esto no me lo esperaba.\pAh, sí. ¿Aún tienes la POKéDEX que te\ndi?\pQuiero enseñarte algo. Vamos a mi\nLABORATORIO.$"
-KTr_es_517: @ LittlerootTown_Text_Lotad
+KTr_es_519: @ LittlerootTown_Text_Lotad
 	.string "Lotad: ¡Lo-lotad!$"
-KTr_es_518: @ LittlerootTown_Text_Surskit
+KTr_es_520: @ LittlerootTown_Text_Surskit
 	.string "Surskit: Skiiit…$"
-KTr_es_519: @ LittlerootTown_Text_Taillow
+KTr_es_521: @ LittlerootTown_Text_Taillow
 	.string "Taillow: ¡Taii, taillow!$"
-KTr_es_520: @ LittlerootTown_Text_Skitty
+KTr_es_522: @ LittlerootTown_Text_Skitty
 	.string "Skitty: ¡Miaaa!$"
-KTr_es_521: @ LittlerootTown_Text_Zigzagoon
+KTr_es_523: @ LittlerootTown_Text_Zigzagoon
 	.string "Zigzagoon: ¡Zigzaag!$"
-KTr_es_522: @ LittlerootTown_Text_Beautifly
+KTr_es_524: @ LittlerootTown_Text_Beautifly
 	.string "Beautifly: Biu, biu.$"
-KTr_es_523: @ InsideOfTruck_Text_BoxPrintedWithMonLogo
+KTr_es_525: @ InsideOfTruck_Text_BoxPrintedWithMonLogo
 	.string "La caja lleva impreso un logotipo\nPOKéMON.\pEs de una empresa de mudanzas y\nreparto POKéMON.$"
-KTr_es_524: @ Route101_Text_HelpMe
+KTr_es_526: @ Route101_Text_HelpMe
 	.string "¡So-socorro!$"
-KTr_es_525: @ Route101_Text_PleaseHelp
+KTr_es_527: @ Route101_Text_PleaseHelp
 	.string "¡Hola! ¡Tú, ahí! ¡Por favor, ayúdame!\p¡En mi BOLSA! ¡Hay una POKé BALL!$"
-KTr_es_526: @ Route101_Text_DontLeaveMe
+KTr_es_528: @ Route101_Text_DontLeaveMe
 	.string "¿A-Adónde vas? ¡No me dejes aquí!$"
-KTr_es_527: @ Route101_Text_YouSavedMe
+KTr_es_529: @ Route101_Text_YouSavedMe
 	.string "PROF. ABEDUL: Uf…\pEstudiaba a los POKéMON salvajes entre\nla hierba alta cuando ese me atacó.\pMe has salvado. ¡Muchas gracias!\p¿Eh?\p¡Anda, si eres {PLAYER}!\pEste no es sitio para charlar. Pásate\nluego por mi LABORATORIO POKéMON, ¿de\lacuerdo?$"
-KTr_es_528: @ Route101_Text_TakeTiredPokemonToPokeCenter
+KTr_es_530: @ Route101_Text_TakeTiredPokemonToPokeCenter
 	.string "Si tus POKéMON se cansan, llévalos a un\nCENTRO POKéMON.\pHay uno muy cerca, en PUEBLO ESCASO.$"
-KTr_es_529: @ Route101_Text_WildPokemonInTallGrass
+KTr_es_531: @ Route101_Text_WildPokemonInTallGrass
 	.string "En la hierba alta te saldrán POKéMON\nsalvajes.\pSi quieres atrapar POKéMON, tienes que\nmeterte en la hierba alta y buscar.$"
-KTr_es_530: @ Route101_Text_RouteSign
+KTr_es_532: @ Route101_Text_RouteSign
 	.string "RUTA 101\n{UP_ARROW} PUEBLO ESCASO$"
-KTr_es_531: @ Route101_Text_Taillow
+KTr_es_533: @ Route101_Text_Taillow
 	.string "Taillow: ¡Taii, taillow!$"
-KTr_es_532: @ Route101_Text_Wurmple
+KTr_es_534: @ Route101_Text_Wurmple
 	.string "Wurmple: Wurm…$"
-KTr_es_533: @ Route101_Text_Lotad
+KTr_es_535: @ Route101_Text_Lotad
 	.string "Lotad: ¡Lo-lotad!$"
-KTr_es_534: @ Route101_Text_Zigzagoon
+KTr_es_536: @ Route101_Text_Zigzagoon
 	.string "Zigzagoon: ¡Zigzaag!$"
-KTr_es_535: @ Route101_Text_Poochyena
+KTr_es_537: @ Route101_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Puch!$"
-KTr_es_536: @ Route101_Text_TipsSign
+KTr_es_538: @ Route101_Text_TipsSign
 	.string "PISTAS PARA ENTRENADORES\pLas repisas se saltan desde arriba. ¡A\nla vuelta te ahorras la hierba alta!$"
-KTr_es_537: @ OldaleTown_Text_Zigzagoon
+KTr_es_539: @ OldaleTown_Text_Zigzagoon
 	.string "Zigzagoon: ¡Zigzaa!$"
-KTr_es_538: @ OldaleTown_Text_Taillow
+KTr_es_540: @ OldaleTown_Text_Taillow
 	.string "Taillow: ¡Taillow!$"
-KTr_es_539: @ OldaleTown_Text_Skitty
+KTr_es_541: @ OldaleTown_Text_Skitty
 	.string "Skitty: ¡Miaa!$"
-KTr_es_540: @ OldaleTown_Text_SavingMyProgress
+KTr_es_542: @ OldaleTown_Text_SavingMyProgress
 	.string "Quiero descansar un rato, así que estoy\nguardando mi partida.$"
-KTr_es_541: @ OldaleTown_Text_IWorkAtPokemonMart
+KTr_es_543: @ OldaleTown_Text_IWorkAtPokemonMart
 	.string "¡Hola! Trabajo en la TIENDA POKéMON.$"
-KTr_es_542: @ OldaleTown_Text_ThisIsAPokemonMart
+KTr_es_544: @ OldaleTown_Text_ThisIsAPokemonMart
 	.string "Ahora estamos dentro del CENTRO\nPOKéMON, a la derecha.\pVendemos de todo, incluidas las POKé\nBALLS para atrapar POKéMON.\pToma, te regalo esto de promoción.$"
-KTr_es_543: @ OldaleTown_Text_PotionExplanation
+KTr_es_545: @ OldaleTown_Text_PotionExplanation
 	.string "La POCIÓN se usa en cualquier momento.\nA veces resulta más útil que un CENTRO\lPOKéMON.$"
-KTr_es_544: @ OldaleTown_Text_WaitDontComeInHere
+KTr_es_546: @ OldaleTown_Text_WaitDontComeInHere
 	.string "¡Aaah! ¡Espera! ¡No pases por aquí, por\nfavor!\p¡Acabo de encontrar las huellas de un\nPOKéMON muy raro!\pEspera a que termine de dibujarlas,\n¿sí?$"
-KTr_es_545: @ OldaleTown_Text_DiscoveredFootprints
+KTr_es_547: @ OldaleTown_Text_DiscoveredFootprints
 	.string "¡Acabo de encontrar las huellas de un\nPOKéMON muy raro!\pEspera a que termine de dibujarlas,\n¿sí?$"
-KTr_es_546: @ OldaleTown_Text_FinishedSketchingFootprints
+KTr_es_548: @ OldaleTown_Text_FinishedSketchingFootprints
 	.string "Ya terminé de dibujar las huellas de ese\nPOKéMON tan raro.\pPero resulta que eran mías…$"
-KTr_es_547: @ OldaleTown_Text_MayLetsGoBack
+KTr_es_549: @ OldaleTown_Text_MayLetsGoBack
 	.string "AURA: ¡{PLAYER}! ¡Por aquí! ¡Volvamos\nrápido a casa!$"
-KTr_es_548: @ OldaleTown_Text_BrendanLetsGoBack
+KTr_es_550: @ OldaleTown_Text_BrendanLetsGoBack
 	.string "BRUNO: Ya vuelvo al LABORATORIO de mi\npadre. {PLAYER}, tú también deberías\ldarte prisa.$"
-KTr_es_549: @ OldaleTown_Text_TownSign
+KTr_es_551: @ OldaleTown_Text_TownSign
 	.string "PUEBLO ESCASO\n“Donde todo empieza con poco.”$"
-KTr_es_550: @ OldaleTown_House1_Text_LeftPokemonGoesOutFirst
+KTr_es_552: @ OldaleTown_House1_Text_LeftPokemonGoesOutFirst
 	.string "Al empezar un combate sale primero el\nPOKéMON que está a la izquierda de la\llista.\pCuando tengas más POKéMON, prueba\ncambiar el orden de tu equipo.\pPuede darte ventaja.$"
-KTr_es_551: @ OldaleTown_House2_Text_PokemonLevelUp
+KTr_es_553: @ OldaleTown_House2_Text_PokemonLevelUp
 	.string "Los POKéMON que combaten acaban\nsubiendo de nivel y se hacen más\lfuertes.$"
-KTr_es_552: @ OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon
+KTr_es_554: @ OldaleTown_House2_Text_YoullGoFurtherWithStrongPokemon
 	.string "Si tus POKéMON se hacen más fuertes,\npodrás llegar más lejos.$"
-KTr_es_553: @ OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC
+KTr_es_555: @ OldaleTown_PokemonCenter_1F_Text_TrainersCanUsePC
 	.string "Los CENTROS ya no necesitan un PC.\n¡Ahora lo llevas contigo!\pAbre tu menú y pulsa SELECT para ver\ntus CAJAS POKéMON.\pPero no en los GIMNASIOS ni en la LIGA.\n¡Y solo un CENTRO cura a tus POKéMON!$"
-KTr_es_554: @ OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex
+KTr_es_556: @ OldaleTown_PokemonCenter_1F_Text_BoxesWithPokedex
 	.string "Los CENTROS ya no necesitan un PC.\pCuando el PROF. ABEDUL te dé una\nPOKéDEX, llevarás tus CAJAS contigo.$"
-KTr_es_555: @ OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat
+KTr_es_557: @ OldaleTown_PokemonCenter_1F_Text_PokemonCentersAreGreat
 	.string "¡Los CENTROS POKéMON son geniales!\pPuedes venir cuanto quieras y todo es\ngratis. ¡No hay de qué preocuparse!$"
-KTr_es_556: @ OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable
+KTr_es_558: @ OldaleTown_PokemonCenter_1F_Text_WirelessClubNotAvailable
 	.string "Hace poco abrieron el CLUB INALÁMBRICO\nPOKéMON en el piso de arriba.\pPero dicen que aún lo están ajustando.$"
-KTr_es_557: @ OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub
+KTr_es_559: @ OldaleTown_PokemonCenter_1F_Text_TradedInWirelessClub
 	.string "Hace poco abrieron el CLUB INALÁMBRICO\nPOKéMON en el piso de arriba.\pYo ya intercambié POKéMON allí.$"
-KTr_es_558: @ OldaleTown_Mart_Text_PokeBallsAreSoldOut
+KTr_es_560: @ OldaleTown_Mart_Text_PokeBallsAreSoldOut
 	.string "El dependiente dice que no queda\nninguna. No puedo comprar POKé BALLS.$"
-KTr_es_559: @ OldaleTown_Mart_Text_ImGoingToBuyPokeBalls
+KTr_es_561: @ OldaleTown_Mart_Text_ImGoingToBuyPokeBalls
 	.string "¡Voy a comprar un montón de POKé BALLS\ny a atrapar un montón de POKéMON!$"
-KTr_es_560: @ OldaleTown_Mart_Text_RestoreHPWithPotion
+KTr_es_562: @ OldaleTown_Mart_Text_RestoreHPWithPotion
 	.string "Si un POKéMON se queda sin PS, se\ndebilita y no puede combatir.\pPara evitarlo, recupera sus PS con una\nPOCIÓN.$"
-KTr_es_561: @ PlayersHouse_1F_Text_IsntItNiceInHere
+KTr_es_563: @ PlayersHouse_1F_Text_IsntItNiceInHere
 	.string "MAMÁ: ¿Ves, {PLAYER}? ¿No es bonita\ntambién por dentro?$"
-KTr_es_562: @ PlayersHouse_1F_Text_MoversPokemonGoSetClock
+KTr_es_564: @ PlayersHouse_1F_Text_MoversPokemonGoSetClock
 	.string "Los POKéMON de la mudanza lo cargan\ntodo y luego limpian. ¡Qué cómodo!\p{PLAYER}, tu habitación está arriba. ¡Ve\na verla, cariño!\pPAPÁ te compró un reloj nuevo para\ncelebrar la mudanza. ¡No olvides ponerlo\len hora!$"
-KTr_es_563: @ PlayersHouse_1F_Text_ArentYouInterestedInRoom
+KTr_es_565: @ PlayersHouse_1F_Text_ArentYouInterestedInRoom
 	.string "MAMÁ: ¿Y bien, {PLAYER}?\p¿No tienes ganas de ver tu propia\nhabitación?$"
-KTr_es_564: @ PlayersHouse_1F_Text_GoSetTheClock
+KTr_es_566: @ PlayersHouse_1F_Text_GoSetTheClock
 	.string "MAMÁ: {PLAYER}.\pVe a poner en hora el reloj de tu\nhabitación, cariño.$"
-KTr_es_565: @ PlayersHouse_1F_Text_OhComeQuickly
+KTr_es_567: @ PlayersHouse_1F_Text_OhComeQuickly
 	.string "MAMÁ: ¡Oh! ¡{PLAYER}, {PLAYER}! ¡Corre,\nven!$"
-KTr_es_566: @ PlayersHouse_1F_Text_MaybeDadWillBeOn
+KTr_es_568: @ PlayersHouse_1F_Text_MaybeDadWillBeOn
 	.string "MAMÁ: ¡Mira! ¡Es el GIMNASIO de CIUDAD\nPETALIA! ¡Quizá salga PAPÁ!$"
-KTr_es_567: @ PlayersHouse_1F_Text_ItsOverWeMissedHim
+KTr_es_569: @ PlayersHouse_1F_Text_ItsOverWeMissedHim
 	.string "MAMÁ: Oh… Ya terminó.\pCreo que salió PAPÁ, pero nos lo\nperdimos. Qué pena.$"
-KTr_es_568: @ PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor
+KTr_es_570: @ PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor
 	.string "Ah, sí. Un amigo de PAPÁ vive en el\npueblo.\pEs el PROF. ABEDUL.\pVive en la casa de al lado, así que ve a\npresentarte.$"
-KTr_es_569: @ PlayersHouse_1F_Text_SeeYouHoney
+KTr_es_571: @ PlayersHouse_1F_Text_SeeYouHoney
 	.string "MAMÁ: ¡Hasta luego, cariño!$"
-KTr_es_570: @ PlayersHouse_1F_Text_DidYouMeetProfBirch
+KTr_es_572: @ PlayersHouse_1F_Text_DidYouMeetProfBirch
 	.string "MAMÁ: ¿Ya te presentaste al PROF.\nABEDUL?$"
-KTr_es_571: @ PlayersHouse_1F_Text_YouShouldRestABit
+KTr_es_573: @ PlayersHouse_1F_Text_YouShouldRestABit
 	.string "MAMÁ: ¿Cómo te va, {PLAYER}? Se te nota\nel cansancio.\pCreo que deberías descansar un poco.$"
-KTr_es_572: @ PlayersHouse_1F_Text_TakeCareHoney
+KTr_es_574: @ PlayersHouse_1F_Text_TakeCareHoney
 	.string "MAMÁ: ¡Cuídate mucho, cariño!$"
-KTr_es_573: @ PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom
+KTr_es_575: @ PlayersHouse_1F_Text_GotDadsBadgeHeresSomethingFromMom
 	.string "MAMÁ: ¿Y eso? ¿PAPÁ te dio esa MEDALLA?\p¡Pues aquí tienes algo de tu MAMÁ!$"
-KTr_es_574: @ PlayersHouse_1F_Text_DontPushYourselfTooHard
+KTr_es_576: @ PlayersHouse_1F_Text_DontPushYourselfTooHard
 	.string "No te esfuerces demasiado, cariño.\nSiempre puedes volver a casa.\p¡Ánimo!$"
-KTr_es_575: @ PlayersHouse_1F_Text_IsThatAPokenav
+KTr_es_577: @ PlayersHouse_1F_Text_IsThatAPokenav
 	.string "MAMÁ: ¿Qué es eso, cariño? ¿Un POKéNAV?\n¿Te lo dio alguien de DEVON?\pPues oye, ¿por qué no registras a tu\nmadre?\p… … …$"
-KTr_es_576: @ PlayersHouse_1F_Text_RegisteredMom
+KTr_es_578: @ PlayersHouse_1F_Text_RegisteredMom
 	.string "MAMÁ quedó registrada en el POKéNAV.$"
-KTr_es_577: @ PlayersHouse_1F_Text_Vigoroth1
+KTr_es_579: @ PlayersHouse_1F_Text_Vigoroth1
 	.string "¡Fuguiiiih!$"
-KTr_es_578: @ PlayersHouse_1F_Text_Vigoroth2
+KTr_es_580: @ PlayersHouse_1F_Text_Vigoroth2
 	.string "Hugoh, ugo ugo…$"
-KTr_es_579: @ PlayersHouse_1F_Text_ReportFromPetalburgGym
+KTr_es_581: @ PlayersHouse_1F_Text_ReportFromPetalburgGym
 	.string "REPORTERA: … Y hasta aquí nuestro\nreportaje desde el GIMNASIO de CIUDAD\lPETALIA.$"
-KTr_es_580: @ PlayersHouse_1F_Text_TheresAMovieOnTV
+KTr_es_582: @ PlayersHouse_1F_Text_TheresAMovieOnTV
 	.string "En la tele ponen una película.\pDos hombres bailan sobre las teclas de\nun piano enorme.\p¡Mejor me pongo en marcha!$"
-KTr_es_581: @ PlayersHouse_1F_Text_RunningShoesManual
+KTr_es_583: @ PlayersHouse_1F_Text_RunningShoesManual
 	.string "Son las instrucciones de las\nDEPORTIVAS.\p“Mantén pulsado el botón B para correr\ncon las DEPORTIVAS puestas.\p“¡Átate bien los cordones y échate a\ncorrer por los caminos!”$"
-KTr_es_582: @ PlayersHouse_1F_Text_TicketFromBrineyCameForYou
+KTr_es_584: @ PlayersHouse_1F_Text_TicketFromBrineyCameForYou
 	.string "PAPÁ: ¿Mmm?\p¡Pero si es {PLAYER}!\pHacía mucho que no te veía. Pareces…\nmás fuerte, no sé.\pEsa impresión me das. ¡Pero tu viejo aún\nno se rinde!\pAh, sí, tengo algo para ti. Te lo manda\nun tal SR. ARENQUE.$"
-KTr_es_583: @ PlayersHouse_1F_Text_PortsInSlateportLilycove
+KTr_es_585: @ PlayersHouse_1F_Text_PortsInSlateportLilycove
 	.string "PAPÁ: Mmm, ¿un TICKET para un ferri?\pSi no recuerdo mal, hay puertos en\nCIUDAD PORTUAL y CIUDAD CALAGUA.$"
-KTr_es_584: @ PlayersHouse_1F_Text_BetterGetBackToGym
+KTr_es_586: @ PlayersHouse_1F_Text_BetterGetBackToGym
 	.string "Será mejor que vuelva al GIMNASIO de\nCIUDAD PETALIA.\pMAMÁ, gracias por cuidar de la casa\nmientras no estoy.$"
-KTr_es_585: @ PlayersHouse_1F_Text_DadShouldStayLonger
+KTr_es_587: @ PlayersHouse_1F_Text_DadShouldStayLonger
 	.string "MAMÁ: Ay, tu PAPÁ…\pVuelve a casa después de tanto tiempo\ny solo habla de POKéMON.\pDebería relajarse y quedarse un poco\nmás.$"
-KTr_es_586: @ PlayersHouse_1F_Text_IsThatABreakingStory
+KTr_es_588: @ PlayersHouse_1F_Text_IsThatABreakingStory
 	.string "MAMÁ: ¿Es una noticia de última hora?$"
-KTr_es_587: @ PlayersHouse_1F_Text_LatiEmergencyNewsFlash
+KTr_es_589: @ PlayersHouse_1F_Text_LatiEmergencyNewsFlash
 	.string "¡Interrumpimos la programación por una\nnoticia de última hora!\pEn varios lugares de HOENN han visto\nvolar un POKéMON de color BZZT…\pPor ahora se desconoce qué POKéMON es.\pContinuamos con la película.$"
-KTr_es_588: @ PlayersHouse_1F_Text_WhatColorDidTheySay
+KTr_es_590: @ PlayersHouse_1F_Text_WhatColorDidTheySay
 	.string "MAMÁ: {PLAYER}, ¿lo oíste?\p¿De qué color dijo el locutor que era\nese POKéMON?$"
-KTr_es_589: @ PlayersHouse_1F_Text_StillUnknownPokemon
+KTr_es_591: @ PlayersHouse_1F_Text_StillUnknownPokemon
 	.string "MAMÁ: ¡Qué cosas! Todavía quedan\nPOKéMON desconocidos.$"
-KTr_es_590: @ PlayersHouse_2F_Text_ClockIsStopped
+KTr_es_592: @ PlayersHouse_2F_Text_ClockIsStopped
 	.string "El reloj está parado…\p¡Mejor lo pongo en hora!$"
-KTr_es_591: @ PlayersHouse_2F_Text_HowDoYouLikeYourRoom
+KTr_es_593: @ PlayersHouse_2F_Text_HowDoYouLikeYourRoom
 	.string "MAMÁ: {PLAYER}, ¿te gusta tu nueva\nhabitación?\p¡Bien! ¡Está todo muy ordenado!\pAbajo también terminaron de colocarlo\ntodo.\p¡Qué prácticos son los POKéMON de\nmudanzas!\pAh, comprueba que no falte nada en tu\nescritorio.$"
-KTr_es_592: @ PlayersHouse_2F_Text_Notebook
+KTr_es_594: @ PlayersHouse_2F_Text_Notebook
 	.string "{PLAYER} abrió el cuaderno.\pREGLA DE AVENTURA N.º 1\nAbre el MENÚ con START.\pREGLA DE AVENTURA N.º 2\nAnota tu progreso con GUARDAR.\pEl resto de las páginas está en blanco…$"
-KTr_es_593: @ Common_Text_LookCloserAtMap
+KTr_es_595: @ Common_Text_LookCloserAtMap
 	.string "{PLAYER} miró de cerca el mapa de\n{REGION}.$"
-KTr_es_594: @ PlayersHouse_2F_Text_ItsAGameCube
+KTr_es_596: @ PlayersHouse_2F_Text_ItsAGameCube
 	.string "Es una Nintendo GameCube.\pTiene conectada una Game Boy Advance\nque hace de mando.$"
-KTr_es_595: @ RivalsHouse_1F_Text_OhYoureTheNewNeighbor
+KTr_es_597: @ RivalsHouse_1F_Text_OhYoureTheNewNeighbor
 	.string "Oh, hola. ¿Y tú eres…?\p… … … … … … … … …\p¡Ah, eres {PLAYER}, de la casa de al lado!\n¡Hola!\p{STR_VAR_1} tiene más o menos tu edad.\pLe hacía mucha ilusión conocer a\nalguien nuevo.\pCreo que está arriba.$"
-KTr_es_596: @ RivalsHouse_1F_Text_LikeChildLikeFather
+KTr_es_598: @ RivalsHouse_1F_Text_LikeChildLikeFather
 	.string "De tal palo, tal astilla.\pA mi marido le vuelven loco los POKéMON,\nigual que a {RIVAL}.\pSi no está en su LABORATORIO, andará\ngateando por la hierba.$"
-KTr_es_597: @ RivalsHouse_1F_Text_TooBusyToNoticeVisit
+KTr_es_599: @ RivalsHouse_1F_Text_TooBusyToNoticeVisit
 	.string "¡Ay, {RIVAL}!\pCon tantos POKéMON en la cabeza, ni se\nha enterado de tu visita, {PLAYER}.$"
-KTr_es_598: @ RivalsHouse_1F_Text_WentOutToRoute103
+KTr_es_600: @ RivalsHouse_1F_Text_WentOutToRoute103
 	.string "Vaya, {RIVAL} se fue hace un momento a\nla RUTA 103.\pDe tal palo, tal astilla. {RIVAL} no\naguanta en casa.$"
-KTr_es_599: @ RivalsHouse_1F_Text_ShouldGoHomeEverySoOften
+KTr_es_601: @ RivalsHouse_1F_Text_ShouldGoHomeEverySoOften
 	.string "Me parece maravilloso viajar con\nPOKéMON.\pPero pasa por casa de vez en cuando\npara que tu madre sepa que estás bien.\pQuizá no lo diga, pero seguro que se\npreocupa por ti, {PLAYER}.$"
-KTr_es_600: @ RivalsHouse_1F_Text_MayWhoAreYou
+KTr_es_602: @ RivalsHouse_1F_Text_MayWhoAreYou
 	.string "¿Eh? ¿Qui-Quién eres?\p… … … … … … … …\pAh, eres {PLAYER}. Así que la mudanza\nera hoy.\pEsto… Yo soy AURA. ¡Encantada!\pYo… Sueño con hacerme amiga de POKéMON\nde todo el mundo.\pMi padre, el PROF. ABEDUL, me habló de ti,\n{PLAYER}.\pEsperaba que fueras amable y que\npudiéramos llevarnos bien.\pQué tonta, ¿verdad? Si acabamos de\nconocernos, {PLAYER}.\pJejeje…\p¡Oh, no! ¡Se me olvidaba!\p¡Tenía que ayudar a papá a atrapar\nPOKéMON salvajes!\p¡Nos vemos luego, {PLAYER}!$"
-KTr_es_601: @ RivalsHouse_1F_Text_BrendanWhoAreYou
+KTr_es_603: @ RivalsHouse_1F_Text_BrendanWhoAreYou
 	.string "¡Eh! Tú…\p¿Quién eres?\pAh, eres {PLAYER}, ¿no? Se mudaron aquí\nal lado, ¿verdad?\pNo sabía que fueras una chica.\pMi padre, el PROF. ABEDUL, dijo que venía\nla familia de un LÍDER DE GIMNASIO. Me\limaginé a un chico.\pYo me llamo BRUNO. ¡Hola, vecina!\p¿Eh? Oye, {PLAYER}, ¿no tienes ningún\nPOKéMON?\p¿Quieres que vaya a atraparte uno?\pAy, se me olvidaba…\pTengo que ayudar a mi padre a atrapar\nPOKéMON salvajes.\pOtro día será, ¿sí?$"
-KTr_es_602: @ RivalsHouse_1F_Text_DoYouHavePokemon
+KTr_es_604: @ RivalsHouse_1F_Text_DoYouHavePokemon
 	.string "¡Hola, somos vecinos!\p¿Ya tienes tu propio POKéMON?$"
-KTr_es_603: @ RivalsHouse_2F_Text_MayWhoAreYou
+KTr_es_605: @ RivalsHouse_2F_Text_MayWhoAreYou
 	.string "¿Eh? ¿Qui-Quién eres?\p… … … … … … … …\pAh, eres {PLAYER}. Así que la mudanza\nera hoy.\pEsto… Yo soy AURA. ¡Encantada!\pYo… Sueño con hacerme amiga de POKéMON\nde todo el mundo.\pMi padre, el PROF. ABEDUL, me habló de ti,\n{PLAYER}.\pEsperaba que fueras amable y que\npudiéramos llevarnos bien.\pQué tonta, ¿verdad? Si acabamos de\nconocernos, {PLAYER}.\pJejeje…\p¡Oh, no! ¡Se me olvidaba!\p¡Tenía que ayudar a papá a atrapar\nPOKéMON salvajes!\p¡Nos vemos luego, {PLAYER}!$"
-KTr_es_604: @ RivalsHouse_2F_Text_MayGettingReady
+KTr_es_606: @ RivalsHouse_2F_Text_MayGettingReady
 	.string "¡POKéMON recuperados! Los objetos,\nlistos, y…$"
-KTr_es_605: @ RivalsHouse_2F_Text_BrendanWhoAreYou
+KTr_es_607: @ RivalsHouse_2F_Text_BrendanWhoAreYou
 	.string "¡Eh! Tú…\p¿Quién eres?\pAh, eres {PLAYER}, ¿no? Se mudaron aquí\nal lado, ¿verdad?\pNo sabía que fueras una chica.\pMi padre, el PROF. ABEDUL, dijo que venía\nla familia de un LÍDER DE GIMNASIO. Me\limaginé a un chico.\pYo me llamo BRUNO. ¡Hola, vecina!\p¿Eh? Oye, {PLAYER}, ¿no tienes ningún\nPOKéMON?\p¿Quieres que vaya a atraparte uno?\pAy, se me olvidaba…\pTengo que ayudar a mi padre a atrapar\nPOKéMON salvajes.\pOtro día será, ¿sí?$"
-KTr_es_606: @ RivalsHouse_2F_Text_BrendanGettingReady
+KTr_es_608: @ RivalsHouse_2F_Text_BrendanGettingReady
 	.string "POKéMON recuperados… Los objetos,\nguardados, y…$"
-KTr_es_607: @ RivalsHouse_2F_Text_ItsRivalsPokeBall
+KTr_es_609: @ RivalsHouse_2F_Text_ItsRivalsPokeBall
 	.string "¡Es la POKé BALL de {RIVAL}!\pMejor la dejo donde está.$"
-KTr_es_608: @ RivalsHouse_2F_Text_MayJustCheckingMyPokedex
+KTr_es_610: @ RivalsHouse_2F_Text_MayJustCheckingMyPokedex
 	.string "AURA: ¡{PLAYER}!\pEstaba revisando mi POKéDEX.\pAún hay muchos POKéMON que he visto,\npero no he atrapado.\pY creo que otros muchos van a\nevolucionar.\p¿Adónde podría ir ahora a atrapar\nPOKéMON?$"
-KTr_es_609: @ RivalsHouse_2F_Text_MayWhereShouldIGoNext
+KTr_es_611: @ RivalsHouse_2F_Text_MayWhereShouldIGoNext
 	.string "AURA: ¿Adónde podría ir ahora a atrapar\nPOKéMON?\pSería gracioso que nos encontráramos\npor ahí, ¿eh, {PLAYER}?$"
-KTr_es_610: @ RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex
+KTr_es_612: @ RivalsHouse_2F_Text_BrendanJustCheckingMyPokedex
 	.string "BRUNO: Anda, si es {PLAYER}.\pEstaba echando un vistazo a mi\nPOKéDEX.\pYa sé que me faltan muchos POKéMON,\npero no tiene mala pinta.\pAl verla me entran ganas de volver a los\ncaminos.$"
-KTr_es_611: @ RivalsHouse_2F_Text_BrendanWhereShouldIGoNext
+KTr_es_613: @ RivalsHouse_2F_Text_BrendanWhereShouldIGoNext
 	.string "BRUNO: No sé adónde ir ahora a atrapar\nPOKéMON.\pOye, {PLAYER}, si te veo por ahí mientras\nlos busco, podemos tener un combate.$"
-KTr_es_612: @ LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork
+KTr_es_614: @ LittlerootTown_ProfessorBirchsLab_Text_BirchAwayOnFieldwork
 	.string "¿Eh? ¿El PROF. ABEDUL?\pEstá haciendo trabajo de campo, o sea\nque no está aquí.\pAh, te explico lo que es eso.\pConsiste en estudiar las cosas en la\nnaturaleza, en prados y montañas, y no\len un laboratorio.\pAl PROF. no le va el papeleo. Prefiere\nsalir y vivir las cosas antes que leerlas\laquí.$"
-KTr_es_613: @ LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork
+KTr_es_615: @ LittlerootTown_ProfessorBirchsLab_Text_BirchIsntOneForDeskWork
 	.string "Al PROF. no le va el papeleo. Prefiere\nsalir y vivir las cosas antes que leerlas\laquí.$"
-KTr_es_614: @ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo
+KTr_es_616: @ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo
 	.string "El PROF. ABEDUL estudia dónde y cómo\nviven los POKéMON.\pTambién le encanta que {RIVAL} le ayude.\nSe quieren mucho.$"
-KTr_es_615: @ LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
+KTr_es_617: @ LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon
 	.string "PROF. ABEDUL: Bueno, {PLAYER}.\pTu padre me ha hablado mucho de ti.\pMe dijo que aún no tienes tu propio\nPOKéMON.\p¡Pero en el combate de antes te\ndesenvolviste de maravilla!\p¡Está claro que llevas la sangre de tu\npadre!\pAh, sí. Para darte las gracias por el\nrescate, quiero que te quedes con el\lPOKéMON que usaste.\p¡{PLAYER} recibió a {STR_VAR_1}!$"
-KTr_es_616: @ LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon
+KTr_es_618: @ LittlerootTown_ProfessorBirchsLab_Text_WhyNotGiveNicknameToMon
 	.string "PROF. ABEDUL: Ya que estamos, ¿por qué\nno le pones un mote a {STR_VAR_1}?$"
-KTr_es_617: @ LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival
+KTr_es_619: @ LittlerootTown_ProfessorBirchsLab_Text_MightBeGoodIdeaToGoSeeRival
 	.string "PROF. ABEDUL: Si te esfuerzas y ganas\nexperiencia, llegarás muy lejos como\lENTRENADOR.\p{RIVAL} también estudia a los POKéMON\nmientras me ayuda.\p{PLAYER}, ¿no crees que sería buena\nidea ir a ver a {RIVAL}?$"
-KTr_es_618: @ LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou
+KTr_es_620: @ LittlerootTown_ProfessorBirchsLab_Text_GetRivalToTeachYou
 	.string "PROF. ABEDUL: ¡Genial! {RIVAL} también\nse alegrará.\pQue {RIVAL} te enseñe lo que significa\nser ENTRENADOR.$"
-KTr_es_619: @ LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay
+KTr_es_621: @ LittlerootTown_ProfessorBirchsLab_Text_DontBeThatWay
 	.string "PROF. ABEDUL: Vamos, no seas así.\nDeberías ir a ver a {RIVAL}.$"
-KTr_es_620: @ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome
+KTr_es_622: @ LittlerootTown_ProfessorBirchsLab_Text_BirchRivalGoneHome
 	.string "PROF. ABEDUL: ¿{RIVAL}? Creo que se fue\na casa.\pO quizá ande otra vez gateando por la\nhierba alta…\pSi tú o tus POKéMON se cansan,\ndescansen un poco en casa.$"
-KTr_es_621: @ LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex
+KTr_es_623: @ LittlerootTown_ProfessorBirchsLab_Text_HeardYouBeatRivalTakePokedex
 	.string "PROF. ABEDUL: ¡Ah, hola, {PLAYER}!\pMe enteré de que venciste a {RIVAL} a la\nprimera. ¡Excelente!\p{RIVAL} me ayuda con mi investigación\ndesde hace mucho tiempo.\pYa tiene mucha experiencia como\nENTRENADOR.\pToma, {PLAYER}. Encargué esta POKéDEX\npara investigar, pero creo que debe ser\ltuya.$"
-KTr_es_622: @ LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex
+KTr_es_624: @ LittlerootTown_ProfessorBirchsLab_Text_ReceivedPokedex
 	.string "¡{PLAYER} recibió la POKéDEX!$"
-KTr_es_623: @ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex
+KTr_es_625: @ LittlerootTown_ProfessorBirchsLab_Text_ExplainPokedex
 	.string "PROF. ABEDUL: La POKéDEX es un aparato\nmuy avanzado que registra solo cada\lPOKéMON que ves o atrapas.\p{RIVAL} la lleva siempre encima.\pCuando atrapa un POKéMON raro y lo\nregistra, viene a buscarme al campo\lpara enseñármelo.$"
-KTr_es_624: @ LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait
+KTr_es_626: @ LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait
 	.string "PROF. ABEDUL: ¡Te esperan incontables\nPOKéMON!\p¡Ay, ya me pica otra vez el gusanillo de\nsalir al campo!$"
-KTr_es_625: @ LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese
+KTr_es_627: @ LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese
 	.string "AURA: ¡Guau, {PLAYER}! ¡Tú también\ntienes una POKéDEX!\p¡Qué bien! ¡Como yo! ¡También tengo algo\npara ti!$"
-KTr_es_626: @ LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls
+KTr_es_628: @ LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls
 	.string "AURA: ¡Es divertido tener muchos\nPOKéMON!\pVoy a buscar por todas partes, porque\nquiero tener POKéMON distintos.\p¡Si encuentro alguno lindo, lo atraparé\ncon una POKé BALL!$"
-KTr_es_627: @ LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull
+KTr_es_629: @ LittlerootTown_ProfessorBirchsLab_Text_OhYourBagsFull
 	.string "¿Oh? Tienes la BOLSA llena.$"
-KTr_es_628: @ LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext
+KTr_es_630: @ LittlerootTown_ProfessorBirchsLab_Text_MayWhereShouldIGoNext
 	.string "AURA: ¿Adónde podría ir ahora a buscar\nPOKéMON?$"
-KTr_es_629: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese
+KTr_es_631: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese
 	.string "BRUNO: Vaya… Así que tú también tienes\nuna POKéDEX.\pPues toma, te doy esto.$"
-KTr_es_630: @ LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls
+KTr_es_632: @ LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls
 	.string "BRUNO: Es más divertido tener un montón\nde POKéMON, ¿sabes?\pVoy a explorar por todas partes para\nencontrar POKéMON distintos.\pSi encuentro alguno genial, intentaré\natraparlo con una POKé BALL.$"
-KTr_es_631: @ LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull
+KTr_es_633: @ LittlerootTown_ProfessorBirchsLab_Text_HeyYourBagsFull
 	.string "Oye, tienes la BOLSA llena.$"
-KTr_es_632: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext
+KTr_es_634: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanWhereShouldIGoNext
 	.string "BRUNO: ¿Dónde busco POKéMON ahora…?$"
-KTr_es_633: @ LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine
+KTr_es_635: @ LittlerootTown_ProfessorBirchsLab_Text_SeriousLookingMachine
 	.string "Es una máquina muy seria. El PROF. la\nusará para investigar.$"
-KTr_es_634: @ LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch
+KTr_es_636: @ LittlerootTown_ProfessorBirchsLab_Text_PCUsedForResearch
 	.string "Es un PC para investigar. Mejor no\ntocarlo.$"
-KTr_es_635: @ LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon
+KTr_es_637: @ LittlerootTown_ProfessorBirchsLab_Text_CrammedWithBooksOnPokemon
 	.string "Está lleno de libros sobre POKéMON.$"
-KTr_es_636: @ LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead
+KTr_es_638: @ LittlerootTown_ProfessorBirchsLab_Text_BookTooHardToRead
 	.string "Es un libro demasiado difícil.$"
-KTr_es_637: @ LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational
+KTr_es_639: @ LittlerootTown_ProfessorBirchsLab_Text_OtherRegionsUpgradeToNational
 	.string "PROF. ABEDUL: Bien…\p{PLAYER} y {RIVAL}, los dos me han\nayudado a estudiar a los POKéMON.\pGracias a ustedes están saliendo a la\nluz datos nuevos.\pParece que en HOENN también hay\nPOKéMON de otras regiones.\pEso demuestra lo rica y variada que es\nla naturaleza de HOENN.\pPor eso creo que debo actualizar sus\nPOKéDEX al MODO NACIONAL.\pA ver, déjenme sus POKéDEX.$"
-KTr_es_638: @ LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool
+KTr_es_640: @ LittlerootTown_ProfessorBirchsLab_Text_MayUpgradeSoCool
 	.string "AURA: ¡Jejeje!\p¡Qué bien que también actualicen mi\nPOKéDEX!\p¡Es gracias a todos los POKéMON que has\natrapado, {PLAYER}!$"
-KTr_es_639: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanYouCanThankMe
+KTr_es_641: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanYouCanThankMe
 	.string "BRUNO: Recorrí todo HOENN buscando\nPOKéMON.\pDame las gracias por el MODO NACIONAL\nde la POKéDEX.\p¡Sí, qué suerte tienes, {PLAYER}!$"
-KTr_es_640: @ LittlerootTown_ProfessorBirchsLab_Text_OkayAllDone
+KTr_es_642: @ LittlerootTown_ProfessorBirchsLab_Text_OkayAllDone
 	.string "PROF. ABEDUL: ¡Muy bien, listo!$"
-KTr_es_641: @ LittlerootTown_ProfessorBirchsLab_Text_PokedexUpgradedToNational
+KTr_es_643: @ LittlerootTown_ProfessorBirchsLab_Text_PokedexUpgradedToNational
 	.string "¡La POKéDEX de {PLAYER} pasó al MODO\nNACIONAL!$"
-KTr_es_642: @ LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2
+KTr_es_644: @ LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting2
 	.string "PROF. ABEDUL: Pero escucha. Ganaste la\nLIGA, pero tu viaje POKéMON no ha\lterminado.\pEl camino de los POKéMON no tiene final.\p¡En algún lugar hay un trozo de hierba\nque te espera!$"
-KTr_es_643: @ LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork
+KTr_es_645: @ LittlerootTown_ProfessorBirchsLab_Text_MayTakeBreakFromFieldwork
 	.string "AURA: Creo que voy a dejar un tiempo el\ntrabajo de campo.\pMe quedaré aquí ayudando al PROF.$"
-KTr_es_644: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork
+KTr_es_646: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanTakeBreakFromFieldwork
 	.string "BRUNO: Por ahora voy a descansar del\ntrabajo de campo.\pMe quedaré un tiempo aquí ayudando al\nPROF.$"
-KTr_es_645: @ LittlerootTown_ProfessorBirchsLab_Text_CompletedDexChoosePokemon
+KTr_es_647: @ LittlerootTown_ProfessorBirchsLab_Text_CompletedDexChoosePokemon
 	.string "PROF. ABEDUL: ¡Ah, {PLAYER}! Veamos tu\nPOKéDEX.\p… … … … … …\pSí, no cabe duda.\pDe verdad completaste la POKéDEX de\nHOENN.\pEs más que impresionante.\pTengo un regalo para ti.\pEs mi forma de agradecerte este\ntrabajo fantástico.\p¡Es un POKéMON raro que solo vive en\notra región!\p¡Puedes quedarte con uno de estos tres\nPOKéMON!$"
-KTr_es_646: @ LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon
+KTr_es_648: @ LittlerootTown_ProfessorBirchsLab_Text_CanHaveAnyOneOfRarePokemon
 	.string "PROF. ABEDUL: ¡Son POKéMON raros que\nsolo viven en otra región!\p¡Puedes quedarte con uno de estos tres\nPOKéMON!$"
-KTr_es_647: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeCyndaquil
+KTr_es_649: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeCyndaquil
 	.string "PROF. ABEDUL: ¡Te fijaste en CYNDAQUIL,\nel POKéMON de FUEGO!\p¡Tienes tan buen ojo como siempre!\pEntonces, ¿eliges a CYNDAQUIL?$"
-KTr_es_648: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeTotodile
+KTr_es_650: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeTotodile
 	.string "PROF. ABEDUL: ¡Eliges a TOTODILE, el\nPOKéMON de AGUA!\pSabes escoger bien.\pEntonces, ¿te quedas con TOTODILE?$"
-KTr_es_649: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeChikorita
+KTr_es_651: @ LittlerootTown_ProfessorBirchsLab_Text_YoullTakeChikorita
 	.string "PROF. ABEDUL: ¡Eliges a CHIKORITA, el\nPOKéMON de PLANTA!\pSe nota que sabes lo que haces.\pEntonces, ¿te quedas con CHIKORITA?$"
-KTr_es_650: @ LittlerootTown_ProfessorBirchsLab_Text_TakeYourTimeAllInvaluable
+KTr_es_652: @ LittlerootTown_ProfessorBirchsLab_Text_TakeYourTimeAllInvaluable
 	.string "PROF. ABEDUL: Piénsalo con calma.\pLos tres son POKéMON muy valiosos.$"
-KTr_es_651: @ LittlerootTown_ProfessorBirchsLab_Text_PickedFinePokemon
+KTr_es_653: @ LittlerootTown_ProfessorBirchsLab_Text_PickedFinePokemon
 	.string "PROF. ABEDUL: ¡Ya veo! ¡Elegiste un\nPOKéMON estupendo!$"
-KTr_es_652: @ LittlerootTown_ProfessorBirchsLab_Text_ReceivedJohtoStarter
+KTr_es_654: @ LittlerootTown_ProfessorBirchsLab_Text_ReceivedJohtoStarter
 	.string "¡{PLAYER} recibió a {STR_VAR_1} del PROF.\nABEDUL!$"
-KTr_es_653: @ LittlerootTown_ProfessorBirchsLab_Text_NicknameJohtoStarter
+KTr_es_655: @ LittlerootTown_ProfessorBirchsLab_Text_NicknameJohtoStarter
 	.string "¿Quieres ponerle un mote a {STR_VAR_1}?$"
-KTr_es_654: @ LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting
+KTr_es_656: @ LittlerootTown_ProfessorBirchsLab_Text_GrassyPatchWaiting
 	.string "PROF. ABEDUL: Escucha, {PLAYER}.\nCompletaste la POKéDEX de HOENN, pero\ltu viaje POKéMON no ha terminado.\pEl camino de los POKéMON no tiene final.\p¡En algún lugar hay un trozo de hierba\nque te espera!$"
-KTr_es_655: @ LittlerootTown_ProfessorBirchsLab_Text_BetterLeaveOthersAlone
+KTr_es_657: @ LittlerootTown_ProfessorBirchsLab_Text_BetterLeaveOthersAlone
 	.string "Ya recibiste el POKéMON prometido.\nMejor deja en paz a los demás.$"
-KTr_es_656: @ LittlerootTown_ProfessorBirchsLab_Text_DontHaveAnyRoomForPokemon
+KTr_es_658: @ LittlerootTown_ProfessorBirchsLab_Text_DontHaveAnyRoomForPokemon
 	.string "Oh, no tienes sitio para este POKéMON.$"
-KTr_es_657: @ LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere
+KTr_es_659: @ LittlerootTown_ProfessorBirchsLab_Text_MayWhatNextImStayingHere
 	.string "AURA: {PLAYER}, después de esto… ¿Qué\nvas a hacer?\p¿Vas a seguir combatiendo para\nmejorar?\p¿O intentarás completar la POKéDEX\nNACIONAL?\pYo me quedo aquí ayudando al PROF.$"
-KTr_es_658: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly
+KTr_es_660: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanPreferCollectingSlowly
 	.string "BRUNO: Más que coleccionar POKéMON,\nprefiero criar con calma al que elegí.$"
-KTr_es_659: @ LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier
+KTr_es_661: @ LittlerootTown_ProfessorBirchsLab_Text_MayHaveYouGoneToBattleFrontier
 	.string "AURA: ¡Ah, hola, {PLAYER}! ¿Ya fuiste a\nese sitio, el FRENTE BATALLA?$"
-KTr_es_660: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier
+KTr_es_662: @ LittlerootTown_ProfessorBirchsLab_Text_BrendanHaveYouGoneToBattleFrontier
 	.string "BRUNO: ¡Eh, {PLAYER}! ¿Ya fuiste a ese\nsitio, el FRENTE BATALLA?$"
-KTr_es_661: @ LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall
+KTr_es_663: @ LittlerootTown_ProfessorBirchsLab_Text_ScottAboardSSTidalCall
 	.string "… … … … … … ¡Bip!\pSCOTT: ¡Hola, hola, {PLAYER}! Soy yo,\nSCOTT.\pEstoy a bordo del S.S. MAREA. ¡Qué bien\nse está en el mar!\pPor cierto…\pHay un sitio al que me gustaría\ninvitarte.\pSi te interesa, toma un ferri en CIUDAD\nPORTUAL o en CIUDAD CALAGUA.\pTe contaré los detalles cuando nos\nveamos. ¡Te espero!\p… … … … … … ¡Clic!$"
-KTr_es_662: @ gText_PlayerHouseBootPC
+KTr_es_664: @ gText_PlayerHouseBootPC
 	.string "{PLAYER} encendió el PC.$"
-KTr_es_663: @ gText_PokemonTrainerSchoolEmail
+KTr_es_665: @ gText_PokemonTrainerSchoolEmail
 	.string "Hay un correo de la ESCUELA DE\nENTRENADORES POKéMON.\p… … … … … …\pUn POKéMON puede aprender hasta\ncuatro movimientos.\pLa habilidad de un ENTRENADOR se ve en\nlos movimientos que elige.\p… … … … … …$"
-KTr_es_664: @ MatchCall_Text_BirchRegisterCall
+KTr_es_666: @ MatchCall_Text_BirchRegisterCall
 	.string "PROF. ABEDUL: ¡Ah, {PLAYER}! ¡Ya me\ncontaron!\pParece que a tu POKéNAV le añadieron el\nBUSCAPERSONAS.\p¡Pues yo también me registro!\pAsí podré revisar tu POKéDEX aunque\nestés lejos.\p… … … … … …$"
-KTr_es_665: @ MatchCall_Text_RegisteredBirch
+KTr_es_667: @ MatchCall_Text_RegisteredBirch
 	.string "El PROF. ABEDUL quedó registrado en el\nPOKéNAV.$"
-KTr_es_666: @ gText_NicknameThisPokemon
+KTr_es_668: @ gText_NicknameThisPokemon
 	.string "¿Quieres ponerle un mote a {STR_VAR_1}?$"
-KTr_es_667: @ gText_TooBadBagIsFull
+KTr_es_669: @ gText_TooBadBagIsFull
 	.string "¡Qué pena! La BOLSA está llena…$"
-KTr_es_668: @ gText_HowMayIServeYou
+KTr_es_670: @ gText_HowMayIServeYou
 	.string "¡Hola!\p¿En qué puedo ayudarte?$"
-KTr_es_669: @ gText_PleaseComeAgain
+KTr_es_671: @ gText_PleaseComeAgain
 	.string "¡Vuelve cuando quieras!$"
-KTr_es_670: @ gText_PokemartSign
+KTr_es_672: @ gText_PokemartSign
 	.string "“¡Todo lo que necesitas!”\nTIENDA POKéMON$"
-KTr_es_671: @ gText_PokemonCenterSign
+KTr_es_673: @ gText_PokemonCenterSign
 	.string "“¡Un descanso para tus compañeros!”\nCENTRO POKéMON$"
-KTr_es_672: @ Route102_Text_RouteSignPetalburg
+KTr_es_674: @ Route102_Text_RouteSignPetalburg
 	.string "RUTA 102\n{LEFT_ARROW} CIUDAD PETALIA$"
-KTr_es_673: @ gText_WouldYouLikeToRestYourPkmn
+KTr_es_675: @ gText_WouldYouLikeToRestYourPkmn
 	.string "¡Hola! Te damos la bienvenida al CENTRO\nPOKéMON.\pAquí curamos a tus POKéMON cansados.\p¿Quieres que descansen tus POKéMON?$"
-KTr_es_674: @ gText_WelcomeCutShort
+KTr_es_676: @ gText_WelcomeCutShort
 	.string "¡Hola! Te damos la bienvenida al CENTRO\nPOKéMON.\pAquí curamos a tus POKéMON cansados.\p¿Quieres que…?$"
-KTr_es_675: @ gText_IllTakeYourPkmn
+KTr_es_677: @ gText_IllTakeYourPkmn
 	.string "Muy bien, déjame tus POKéMON unos\nsegundos.$"
-KTr_es_676: @ gText_IllTakeYourPkmn2
+KTr_es_678: @ gText_IllTakeYourPkmn2
 	.string "Muy bien, déjame tus POKéMON unos\nsegundos.$"
-KTr_es_677: @ gText_RestoredPkmnToFullHealth
+KTr_es_679: @ gText_RestoredPkmnToFullHealth
 	.string "Gracias por esperar.\pTus POKéMON ya están en plena forma.$"
-KTr_es_678: @ gText_ThankYouForWaiting
+KTr_es_680: @ gText_ThankYouForWaiting
 	.string "Gracias por esperar.$"
-KTr_es_679: @ gText_WeHopeToSeeYouAgain
+KTr_es_681: @ gText_WeHopeToSeeYouAgain
 	.string "¡Esperamos volver a verte!$"
-KTr_es_680: @ gText_WeHopeToSeeYouAgain2
+KTr_es_682: @ gText_WeHopeToSeeYouAgain2
 	.string "¡Esperamos volver a verte!$"
-KTr_es_681: @ gText_YouWantTheUsual
+KTr_es_683: @ gText_YouWantTheUsual
 	.string "¡Qué alegría verte, {PLAYER}! Lo de\nsiempre, ¿verdad?$"
-KTr_es_682: @ gText_PokerusExplanation
+KTr_es_684: @ gText_PokerusExplanation
 	.string "Puede que tus POKéMON tengan el\nPOKéRUS.\pSe sabe muy poco de él, solo que son\nseres microscópicos que se pegan a los\lPOKéMON.\pDicen que los POKéMON infectados\ncrecen muy bien.$"
-KTr_es_683: @ gText_ObtainedTheItem
+KTr_es_685: @ gText_ObtainedTheItem
 	.string "¡Conseguiste {STR_VAR_2}!$"
-KTr_es_684: @ gText_ObtainedTheItems
+KTr_es_686: @ gText_ObtainedTheItems
 	.string "¡Conseguiste {STR_VAR_1} {STR_VAR_2}!$"
-KTr_es_685: @ gText_PutItemInPocket
+KTr_es_687: @ gText_PutItemInPocket
 	.string "{PLAYER} guardó {STR_VAR_2} en el bolsillo\n{STR_VAR_3}.$"
-KTr_es_686: @ gText_PlayerPutItemInBag
+KTr_es_688: @ gText_PlayerPutItemInBag
 	.string "{PLAYER} guardó {STR_VAR_2} en la BOLSA.$"
-KTr_es_687: @ gText_BirchInTrouble
+KTr_es_689: @ gText_BirchInTrouble
 	.string "¡El PROF. ABEDUL está en apuros!\n¡Saca un POKéMON y rescátalo!$"
-KTr_es_688: @ gText_ExpandedPlaceholder_Brendan
+KTr_es_690: @ gText_ExpandedPlaceholder_Brendan
 	.string "BRUNO$"
-KTr_es_689: @ gText_ExpandedPlaceholder_May
+KTr_es_691: @ gText_ExpandedPlaceholder_May
 	.string "AURA$"
-KTr_es_690: @ gKMapName_LittlerootTown
+KTr_es_692: @ gKMapName_LittlerootTown
 	.string "VILLA RAÍZ$"
-KTr_es_691: @ gKMapName_Route101
+KTr_es_693: @ gKMapName_Route101
 	.string "RUTA 101$"
-KTr_es_692: @ gKMapName_OldaleTown
+KTr_es_694: @ gKMapName_OldaleTown
 	.string "PUEBLO ESCASO$"
-KTr_es_693: @ gKText_RivalDaughter
+KTr_es_695: @ gKText_RivalDaughter
 	.string "Mi hija$"
-KTr_es_694: @ gKText_RivalSon
+KTr_es_696: @ gKText_RivalSon
 	.string "Mi hijo$"
-KTr_es_695: @ gText_NoticesGoldCard
+KTr_es_697: @ gText_NoticesGoldCard
 	.string "E-esa tarjeta… ¡¿No será la TARJETA\nORO?!\p¡Oh, qué brillo tan bonito! ¡Las cuatro\nestrellas parecen relucir!\pHe visto a varios ENTRENADORES con la\nTARJETA PLATA, pero, {PLAYER}, eres el\lprimer caso que veo con la TARJETA ORO.\p{PLAYER}, ¡será un honor cuidar de tus\nPOKéMON!$"
-KTr_es_696: @ Text_BootUpPC
+KTr_es_698: @ Text_BootUpPC
 	.string "{PLAYER} encendió el PC.$"
-KTr_es_697: @ gText_WhichPCShouldBeAccessed
+KTr_es_699: @ gText_WhichPCShouldBeAccessed
 	.string "¿A qué PC quieres acceder?$"
-KTr_es_698: @ gText_AccessedSomeonesPC
+KTr_es_700: @ gText_AccessedSomeonesPC
 	.string "Accediste al PC DE ALGUIEN.$"
-KTr_es_699: @ gText_StorageSystemOpened
+KTr_es_701: @ gText_StorageSystemOpened
 	.string "Se abrió el Sistema de Almacenamiento\nde POKéMON.$"
-KTr_es_700: @ gText_AccessedPlayersPC
+KTr_es_702: @ gText_AccessedPlayersPC
 	.string "Accediste al PC de {PLAYER}.$"
-KTr_es_701: @ gText_AccessedLanettesPC
+KTr_es_703: @ gText_AccessedLanettesPC
 	.string "Accediste al PC DE AREDIA.$"
-KTr_es_702: @ gText_SomeonesPC
+KTr_es_704: @ gText_SomeonesPC
 	.string "PC DE ALGUIEN$"
-KTr_es_703: @ gText_LanettesPC
+KTr_es_705: @ gText_LanettesPC
 	.string "PC DE AREDIA$"
-KTr_es_704: @ gText_PlayersPC
+KTr_es_706: @ gText_PlayersPC
 	.string "PC DE {PLAYER}$"
-KTr_es_705: @ gText_HallOfFame
+KTr_es_707: @ gText_HallOfFame
 	.string "HALL DE LA FAMA$"
-KTr_es_706: @ gText_LogOff
+KTr_es_708: @ gText_LogOff
 	.string "DESCONECTAR$"
-KTr_es_707: @ Text_PictureBookShelf
+KTr_es_709: @ Text_PictureBookShelf
 	.string "Hay una colección de cuentos\nilustrados de POKéMON.$"
-KTr_es_708: @ Text_BookShelf
+KTr_es_710: @ Text_BookShelf
 	.string "Está lleno de libros de todo tipo.$"
-KTr_es_709: @ Text_PokemonCenterBookShelf
+KTr_es_711: @ Text_PokemonCenterBookShelf
 	.string "¡Son revistas POKéMON!\nAMIGO POKéMON…\pMANUAL POKéMON…\nPOKéMON ADORABLES…$"
-KTr_es_710: @ Text_EmptyTrashCan
+KTr_es_712: @ Text_EmptyTrashCan
 	.string "Está vacío.$"
-KTr_es_711: @ Text_ShopShelf
+KTr_es_713: @ Text_ShopShelf
 	.string "Los estantes están llenos de artículos\nPOKéMON de todo tipo.$"
-KTr_es_712: @ gText_ShopBuy
+KTr_es_714: @ gText_ShopBuy
 	.string "Comprar$"
-KTr_es_713: @ gText_ShopSell
+KTr_es_715: @ gText_ShopSell
 	.string "Vender$"
-KTr_es_714: @ gText_ShopQuit
+KTr_es_716: @ gText_ShopQuit
 	.string "Salir$"
-KTr_es_715: @ gText_InBagVar1
+KTr_es_717: @ gText_InBagVar1
 	.string "TIENES: {STR_VAR_1}$"
-KTr_es_716: @ gText_QuitShopping
+KTr_es_718: @ gText_QuitShopping
 	.string "Salir de la tienda.$"
-KTr_es_717: @ gText_Var1CertainlyHowMany
+KTr_es_719: @ gText_Var1CertainlyHowMany
 	.string "¿{STR_VAR_1}? Claro.\n¿Cuántas unidades quieres?$"
-KTr_es_718: @ gText_Var1CertainlyHowMany2
+KTr_es_720: @ gText_Var1CertainlyHowMany2
 	.string "¿{STR_VAR_1}? Claro.\n¿Cuántas unidades quieres?$"
-KTr_es_719: @ gText_Var1AndYouWantedVar2
+KTr_es_721: @ gText_Var1AndYouWantedVar2
 	.string "¿{STR_VAR_1}? ¿Y quieres {STR_VAR_2}?\nSerán ¥{STR_VAR_3}.$"
-KTr_es_720: @ gText_HereYouGoThankYou
+KTr_es_722: @ gText_HereYouGoThankYou
 	.string "¡Aquí tienes!\n¡Muchas gracias!$"
-KTr_es_721: @ gText_YouDontHaveMoney
+KTr_es_723: @ gText_YouDontHaveMoney
 	.string "No tienes suficiente dinero.{PAUSE_UNTIL_PRESS}$"
-KTr_es_722: @ gText_NoMoreRoomForThis
+KTr_es_724: @ gText_NoMoreRoomForThis
 	.string "No te queda sitio para\neste objeto.{PAUSE_UNTIL_PRESS}$"
-KTr_es_723: @ gText_AnythingElseICanHelp
+KTr_es_725: @ gText_AnythingElseICanHelp
 	.string "¿Puedo ayudarte en algo más?$"
-KTr_es_724: @ gText_CanIHelpWithAnythingElse
+KTr_es_726: @ gText_CanIHelpWithAnythingElse
 	.string "¿Puedo ayudarte en algo más?$"
-KTr_es_725: @ gText_ThrowInPremierBall
+KTr_es_727: @ gText_ThrowInPremierBall
 	.string "Te regalo también una PREMIER BALL.{PAUSE_UNTIL_PRESS}$"
-KTr_es_726: @ gText_ThrowInPremierBalls
+KTr_es_728: @ gText_ThrowInPremierBalls
 	.string "Te regalo también {STR_VAR_1} PREMIER\nBALLS.{PAUSE_UNTIL_PRESS}$"
-KTr_es_727: @ Route103_Text_MayRoute103Pokemon
+KTr_es_729: @ Route103_Text_MayRoute103Pokemon
 	.string "AURA: A ver… Los POKéMON que viven en la\nRUTA 103 son…$"
-KTr_es_728: @ Route103_Text_MayLetsBattle
+KTr_es_730: @ Route103_Text_MayLetsBattle
 	.string "¡Ah, hola, {PLAYER}!\p… Ya veo, mi padre te regaló un POKéMON.\pYa que estamos aquí, ¡hagamos un\ncombate rápido!\pAsí sabrás lo que se siente al ser\nENTRENADOR.$"
-KTr_es_729: @ Route103_Text_MayDefeated
+KTr_es_731: @ Route103_Text_MayDefeated
 	.string "¡Vaya! ¡Es genial! ¡{PLAYER}, se te da muy\nbien!$"
-KTr_es_730: @ Route103_Text_MayTimeToHeadBack
+KTr_es_732: @ Route103_Text_MayTimeToHeadBack
 	.string "AURA: Creo que ya sé por qué mi padre se\nfija tanto en ti.\pAcaban de darte ese POKéMON y ya te\ntiene cariño.\pSeguro que puedes hacerte amigo de\ncualquier POKéMON.\pBueno, es hora de volver al\nLABORATORIO.$"
-KTr_es_731: @ Route103_Text_BrendanRoute103Pokemon
+KTr_es_733: @ Route103_Text_BrendanRoute103Pokemon
 	.string "BRUNO: Vale, así que en la RUTA 103\nviven este y ese otro…$"
-KTr_es_732: @ Route103_Text_BrendanLetsBattle
+KTr_es_734: @ Route103_Text_BrendanLetsBattle
 	.string "¡Eh, si es {PLAYER}!\p… Ah, claro, papá te dio un POKéMON.\pYa que estamos aquí, ¿qué tal un\ncombate rápido?\p¡Te enseñaré lo que es ser ENTRENADOR!$"
-KTr_es_733: @ Route103_Text_BrendanDefeated
+KTr_es_735: @ Route103_Text_BrendanDefeated
 	.string "Vaya, {PLAYER}, no se te da nada mal.$"
-KTr_es_734: @ Route103_Text_BrendanTimeToHeadBack
+KTr_es_736: @ Route103_Text_BrendanTimeToHeadBack
 	.string "BRUNO: Creo que ya lo entiendo. Ya sé\npor qué mi padre se fija tanto en ti.\pMira, tu POKéMON ya te tiene cariño, y\neso que te lo acaban de dar.\p{PLAYER}, me da que podrías hacerte\namigo de cualquier POKéMON.\pDeberíamos volver al LABORATORIO.$"
-KTr_es_735: @ Route103_Text_ShouldHaveBroughtPotion
+KTr_es_737: @ Route103_Text_ShouldHaveBroughtPotion
 	.string "Mi POKéMON está agotadísimo… Tendría\nque haber traído una POCIÓN…$"
-KTr_es_736: @ Route103_Text_ShortcutToOldale
+KTr_es_738: @ Route103_Text_ShortcutToOldale
 	.string "Si cruzas el mar desde aquí, llegas\nantes a PUEBLO ESCASO.\pJe, je, je, qué práctico, ¿verdad?$"
-KTr_es_737: @ Route103_Text_RouteSign
+KTr_es_739: @ Route103_Text_RouteSign
 	.string "RUTA 103\n{DOWN_ARROW} PUEBLO ESCASO$"
-KTr_es_738: @ Route103_Text_Taillow
+KTr_es_740: @ Route103_Text_Taillow
 	.string "Taillow: ¡Taii, taillow!$"
-KTr_es_739: @ Route103_Text_Zigzagoon
+KTr_es_741: @ Route103_Text_Zigzagoon
 	.string "Zigzagoon: ¡Zigzaag!$"
-KTr_es_740: @ Route103_Text_Wingull
+KTr_es_742: @ Route103_Text_Wingull
 	.string "Wingull: ¡Uiin-gull!$"
-KTr_es_741: @ Route103_Text_Poochyena
+KTr_es_743: @ Route103_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Puch!$"
-KTr_es_742: @ Route103_Text_Tentacool
+KTr_es_744: @ Route103_Text_Tentacool
 	.string "Tentacool: Tenta… cul.$"
-KTr_es_743: @ Route103_Text_DaisyIntro
+KTr_es_745: @ Route103_Text_DaisyIntro
 	.string "¿Te atrajo nuestro aroma, que calma el\nalma?$"
-KTr_es_744: @ Route103_Text_DaisyDefeated
+KTr_es_746: @ Route103_Text_DaisyDefeated
 	.string "Nuestro aroma no te despistó…$"
-KTr_es_745: @ Route103_Text_DaisyPostBattle
+KTr_es_747: @ Route103_Text_DaisyPostBattle
 	.string "La aromaterapia usa las fragancias\npara sanar la mente.$"
-KTr_es_746: @ Route103_Text_AmyIntro
+KTr_es_748: @ Route103_Text_AmyIntro
 	.string "EVA: Yo soy EVA y esta es mi hermana\npequeña, LIS. ¡Combatimos juntas!$"
-KTr_es_747: @ Route103_Text_AmyDefeated
+KTr_es_749: @ Route103_Text_AmyDefeated
 	.string "EVA: Oh, oh… Perdimos.$"
-KTr_es_748: @ Route103_Text_AmyPostBattle
+KTr_es_750: @ Route103_Text_AmyPostBattle
 	.string "EVA: Hay que pensar en muchas cosas\ncuando combates contra dos\lENTRENADORES.$"
-KTr_es_749: @ Route103_Text_AmyNotEnoughPokemon
+KTr_es_751: @ Route103_Text_AmyNotEnoughPokemon
 	.string "EVA: Oh, oh… Solo llevas un POKéMON. Así\nno puedes combatir con nosotras.$"
-KTr_es_750: @ Route103_Text_LivIntro
+KTr_es_752: @ Route103_Text_LivIntro
 	.string "LIS: Combatimos las dos en equipo.$"
-KTr_es_751: @ Route103_Text_LivDefeated
+KTr_es_753: @ Route103_Text_LivDefeated
 	.string "LIS: Oh, hermana, perdimos…$"
-KTr_es_752: @ Route103_Text_LivPostBattle
+KTr_es_754: @ Route103_Text_LivPostBattle
 	.string "LIS: Mi hermana mayor y yo nos\nentendemos de maravilla…\pPero aun así perdimos…$"
-KTr_es_753: @ Route103_Text_AmyLivRegister
+KTr_es_755: @ Route103_Text_AmyLivRegister
 	.string "LIS: En realidad somos mucho mejores…\n¡Es verdad! ¡Ya lo verás la próxima vez!$"
-KTr_es_754: @ Route103_Text_LivNotEnoughPokemon
+KTr_es_756: @ Route103_Text_LivNotEnoughPokemon
 	.string "LIS: ¡Para combatir con nosotras hay\nque llevar dos POKéMON! ¡Si no, no es\ljusto!$"
-KTr_es_755: @ Route103_Text_AmyRematchIntro
+KTr_es_757: @ Route103_Text_AmyRematchIntro
 	.string "EVA: Yo soy EVA y esta es mi hermana\npequeña, LIS. ¡Combatimos juntas!$"
-KTr_es_756: @ Route103_Text_AmyRematchDefeated
+KTr_es_758: @ Route103_Text_AmyRematchDefeated
 	.string "EVA: ¡Jo! Otra vez no pudimos ganar…$"
-KTr_es_757: @ Route103_Text_AmyRematchPostBattle
+KTr_es_759: @ Route103_Text_AmyRematchPostBattle
 	.string "EVA: Hay que pensar en muchas cosas\ncuando combates contra dos\lENTRENADORES.$"
-KTr_es_758: @ Route103_Text_AmyRematchNotEnoughPokemon
+KTr_es_760: @ Route103_Text_AmyRematchNotEnoughPokemon
 	.string "EVA: Oh, oh… Solo llevas un POKéMON. Así\nno puedes combatir con nosotras.$"
-KTr_es_759: @ Route103_Text_LivRematchIntro
+KTr_es_761: @ Route103_Text_LivRematchIntro
 	.string "LIS: Combatimos las dos en equipo.$"
-KTr_es_760: @ Route103_Text_LivRematchDefeated
+KTr_es_762: @ Route103_Text_LivRematchDefeated
 	.string "LIS: Jooo, hermana, perdimos otra vez…$"
-KTr_es_761: @ Route103_Text_LivRematchPostBattle
+KTr_es_763: @ Route103_Text_LivRematchPostBattle
 	.string "LIS: Mi hermana mayor y yo nos\nentendemos de maravilla…\p¿Y por qué volvimos a perder?$"
-KTr_es_762: @ Route103_Text_LivRematchNotEnoughPokemon
+KTr_es_764: @ Route103_Text_LivRematchNotEnoughPokemon
 	.string "LIS: ¡Para combatir con nosotras hay\nque llevar dos POKéMON! ¡Si no, no es\ljusto!$"
-KTr_es_763: @ Route103_Text_AndrewIntro
+KTr_es_765: @ Route103_Text_AndrewIntro
 	.string "¡Agh! ¡Se me enredó todo el sedal! ¡Me\nestoy poniendo de mal humor! ¡Se acabó!\l¡A combatir!$"
-KTr_es_764: @ Route103_Text_AndrewDefeated
+KTr_es_766: @ Route103_Text_AndrewDefeated
 	.string "¡Agh! ¡Perdí! ¡Ahora estoy todavía más\nenfadado!$"
-KTr_es_765: @ Route103_Text_AndrewPostBattle
+KTr_es_767: @ Route103_Text_AndrewPostBattle
 	.string "Agh, sigo que echo humo… Grrrrr…$"
-KTr_es_766: @ Route103_Text_MiguelIntro
+KTr_es_768: @ Route103_Text_MiguelIntro
 	.string "¡Mi POKéMON es una monada! ¡Ven, que te\nlo enseño!$"
-KTr_es_767: @ Route103_Text_MiguelDefeated
+KTr_es_769: @ Route103_Text_MiguelDefeated
 	.string "¡Ay, madre! ¡Mi POKéMON querido!$"
-KTr_es_768: @ Route103_Text_MiguelPostBattle
+KTr_es_770: @ Route103_Text_MiguelPostBattle
 	.string "¡Mi POKéMON es adorable hasta cuando\nse debilita!$"
-KTr_es_769: @ Route103_Text_MiguelRegister
+KTr_es_771: @ Route103_Text_MiguelRegister
 	.string "¡Haré que vuelvas a ver a mi adorable\nPOKéMON!$"
-KTr_es_770: @ Route103_Text_MiguelRematchIntro
+KTr_es_772: @ Route103_Text_MiguelRematchIntro
 	.string "¡Hola! ¡Mi adorable POKéMON está\ntodavía más mono!$"
-KTr_es_771: @ Route103_Text_MiguelRematchDefeated
+KTr_es_773: @ Route103_Text_MiguelRematchDefeated
 	.string "¡Oh! ¡Mi POKéMON querido!$"
-KTr_es_772: @ Route103_Text_MiguelRematchPostBattle
+KTr_es_774: @ Route103_Text_MiguelRematchPostBattle
 	.string "Cuanto más tiempo paso con mi POKéMON,\nmás adorable me parece.$"
-KTr_es_773: @ Route103_Text_PeteIntro
+KTr_es_775: @ Route103_Text_PeteIntro
 	.string "Una distancia así… ¡se cruza a nado!$"
-KTr_es_774: @ Route103_Text_PeteDefeated
+KTr_es_776: @ Route103_Text_PeteDefeated
 	.string "¡Oh, qué bien lo hiciste!$"
-KTr_es_775: @ Route103_Text_PetePostBattle
+KTr_es_777: @ Route103_Text_PetePostBattle
 	.string "Ah, ahora te entiendo.\pSi yo tuviera un POKéMON tan fiable,\n¡también haría SURF con él!$"
-KTr_es_776: @ Route103_Text_IsabelleIntro
+KTr_es_778: @ Route103_Text_IsabelleIntro
 	.string "¡Mira por dónde vas! ¡Que chocamos!$"
-KTr_es_777: @ Route103_Text_IsabelleDefeated
+KTr_es_779: @ Route103_Text_IsabelleDefeated
 	.string "Ay…$"
-KTr_es_778: @ Route103_Text_IsabellePostBattle
+KTr_es_780: @ Route103_Text_IsabellePostBattle
 	.string "No nado muy bien y estaba practicando…\nPerdona, casi choco contigo.$"
-KTr_es_779: @ Route103_Text_RhettIntro
+KTr_es_781: @ Route103_Text_RhettIntro
 	.string "¡Hala! ¿Cómo te metiste en un sitio tan\npequeño?$"
-KTr_es_780: @ Route103_Text_RhettDefeated
+KTr_es_782: @ Route103_Text_RhettDefeated
 	.string "¡Hala! ¡Qué manera de combatir!$"
-KTr_es_781: @ Route103_Text_RhettPostBattle
+KTr_es_783: @ Route103_Text_RhettPostBattle
 	.string "¿A ti también te gustan los sitios\nestrechos?$"
-KTr_es_782: @ Route103_Text_MarcosIntro
+KTr_es_784: @ Route103_Text_MarcosIntro
 	.string "¿Te atrajo el lamento de mi guitarra?$"
-KTr_es_783: @ Route103_Text_MarcosDefeated
+KTr_es_785: @ Route103_Text_MarcosDefeated
 	.string "Mi concierto en solitario, arruinado…$"
-KTr_es_784: @ Route103_Text_MarcosPostBattle
+KTr_es_786: @ Route103_Text_MarcosPostBattle
 	.string "Tocaba la guitarra donde no hay casi\nnadie, pero se juntaron muchos fans.\pJe, quizá debería hacerme profesional.$"
-KTr_es_785: @ Route102_Text_CalvinIntro
+KTr_es_787: @ Route102_Text_CalvinIntro
 	.string "¡Si llevas POKéMON contigo, eres\nENTRENADOR POKéMON de verdad!\p¡No puedes rechazar mi desafío!$"
-KTr_es_786: @ Route102_Text_CalvinDefeated
+KTr_es_788: @ Route102_Text_CalvinDefeated
 	.string "Aj, perdí… Tendría que haber entrenado\nmás a los míos…$"
-KTr_es_787: @ Route102_Text_CalvinPostBattle
+KTr_es_789: @ Route102_Text_CalvinPostBattle
 	.string "Oye, tú. Si eres tan fuerte, ¡haberlo\ndicho antes!$"
-KTr_es_788: @ Route102_Text_CalvinRegister
+KTr_es_790: @ Route102_Text_CalvinRegister
 	.string "He entrenado mucho desde la última vez\nque te vi.\pQuiero volver a luchar contra ti. ¿Me\nregistras en tu POKéNAV?$"
-KTr_es_789: @ Route102_Text_CalvinRegisterShort
+KTr_es_791: @ Route102_Text_CalvinRegisterShort
 	.string "Quiero volver a luchar contra ti. ¿Me\nregistras en tu POKéNAV?$"
-KTr_es_790: @ Route102_Text_CalvinRematchIntro
+KTr_es_792: @ Route102_Text_CalvinRematchIntro
 	.string "Desde que perdí contra ti, he entrenado\nsin parar a mis POKéMON.\p¡No puedes rechazar mi desafío!$"
-KTr_es_791: @ Route102_Text_CalvinRematchDefeated
+KTr_es_793: @ Route102_Text_CalvinRematchDefeated
 	.string "Aj, perdí… ¿Será que entreno mal?$"
-KTr_es_792: @ Route102_Text_CalvinRematchPostBattle
+KTr_es_794: @ Route102_Text_CalvinRematchPostBattle
 	.string "Si tú te haces más fuerte, yo también.$"
-KTr_es_793: @ Route102_Text_AllenIntro
+KTr_es_795: @ Route102_Text_AllenIntro
 	.string "¿Acabas de empezar como ENTRENADOR?\n¡Yo también soy principiante!$"
-KTr_es_794: @ Route102_Text_AllenDefeated
+KTr_es_796: @ Route102_Text_AllenDefeated
 	.string "Te llamé porque creía que podía\nganarte…$"
-KTr_es_795: @ Route102_Text_AllenPostBattle
+KTr_es_797: @ Route102_Text_AllenPostBattle
 	.string "Aún no he ganado ni una vez… A ver si\ngano pronto…$"
-KTr_es_796: @ Route102_Text_RickIntro
+KTr_es_798: @ Route102_Text_RickIntro
 	.string "¡Jajá! ¡Nuestras miradas se cruzaron!\n¡Mis POKéMON BICHO se encargan de ti!$"
-KTr_es_797: @ Route102_Text_RickDefeated
+KTr_es_799: @ Route102_Text_RickDefeated
 	.string "¡Ay! ¡Por los suelos!$"
-KTr_es_798: @ Route102_Text_RickPostBattle
+KTr_es_800: @ Route102_Text_RickPostBattle
 	.string "Si cruzas la mirada con un ENTRENADOR,\ntienes que luchar. ¡Es la regla!$"
-KTr_es_799: @ Route102_Text_TianaIntro
+KTr_es_801: @ Route102_Text_TianaIntro
 	.string "Voy a seguir ganando hasta ser la mejor\nENTRENADORA.\p¡Ayúdame a subir!$"
-KTr_es_800: @ Route102_Text_TianaDefeated
+KTr_es_802: @ Route102_Text_TianaDefeated
 	.string "Al final te ayudé yo a ti…$"
-KTr_es_801: @ Route102_Text_TianaPostBattle
+KTr_es_803: @ Route102_Text_TianaPostBattle
 	.string "Para seguir subiendo tengo que atrapar\nmás POKéMON.$"
-KTr_es_802: @ Route102_Text_WatchMeCatchPokemon
+KTr_es_804: @ Route102_Text_WatchMeCatchPokemon
 	.string "BLASCO: {PLAYER}…\nLos POKéMON se esconden en la hierba\lalta, ¿verdad?\pMira a ver si consigo atrapar uno como\nes debido.\p… ¡Anda!$"
-KTr_es_803: @ Route102_Text_WallyIDidIt
+KTr_es_805: @ Route102_Text_WallyIDidIt
 	.string "BLASCO: Lo conseguí… Es mi…\n¡Mi POKéMON!$"
-KTr_es_804: @ Route102_Text_LetsGoBack
+KTr_es_806: @ Route102_Text_LetsGoBack
 	.string "¡Gracias, {PLAYER}! ¡Volvamos al\nGIMNASIO!$"
-KTr_es_805: @ Route102_Text_ImNotVeryTall
+KTr_es_807: @ Route102_Text_ImNotVeryTall
 	.string "No soy… muy alto, así que me hundo en la\nhierba alta.\pLa hierba se me mete en la nariz y…\nFua, fua, fua, fua…\p¡Achííís!$"
-KTr_es_806: @ Route102_Text_CatchWholeBunchOfPokemon
+KTr_es_808: @ Route102_Text_CatchWholeBunchOfPokemon
 	.string "¡Voy a atrapar un montón de POKéMON!$"
-KTr_es_807: @ Route102_Text_RouteSignOldale
+KTr_es_809: @ Route102_Text_RouteSignOldale
 	.string "RUTA 102\n{RIGHT_ARROW} PUEBLO ESCASO$"
-KTr_es_808: @ Route102_Text_Surskit
+KTr_es_810: @ Route102_Text_Surskit
 	.string "Surskit: ¡Surr… skit!$"
-KTr_es_809: @ Route102_Text_Lotad
+KTr_es_811: @ Route102_Text_Lotad
 	.string "Lotad: Lo-lo-lotad.$"
-KTr_es_810: @ Route102_Text_Zigzagoon
+KTr_es_812: @ Route102_Text_Zigzagoon
 	.string "Zigzagoon: ¡Zigzaag!$"
-KTr_es_811: @ Route102_Text_Taillow
+KTr_es_813: @ Route102_Text_Taillow
 	.string "Taillow: ¡Taii, taillow!$"
-KTr_es_812: @ Route102_Text_Wurmple
+KTr_es_814: @ Route102_Text_Wurmple
 	.string "Wurmple: Wuur… wurmple.$"
-KTr_es_813: @ Route102_Text_Poochyena
+KTr_es_815: @ Route102_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Pooch!$"
 

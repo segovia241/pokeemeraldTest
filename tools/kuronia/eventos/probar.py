@@ -481,6 +481,16 @@ def objetivo():
     G.run(30); k('A'); es(G.e.emu_r16(y), 320, 'movimientos'); k('A'); es((r8(ab), G.e.emu_r16(y)), (1, 0), 'salen las cartas'); e = sorted(r8(st + i) for i in range(4)); es(e, [1, 2, 2, 3], 'una encendida, la propia apagada')
     G.foto().convert('RGB').save('/tmp/ref/objetivo.png'); k('B'); es((r8(ab), G.e.emu_r16(y)), (0, 320), 'B vuelve a los movimientos'); k('A'); es(r8(ab), 1, 'otra vez'); k('A', 10); es(r8(ab), 0, 'A las quita')
 T['dobles objetivo'] = (objetivo,)
+def datos():
+    """the R Button at the commands: the cards of all four, A opens the data of the chosen one, B goes back a step each time"""
+    k = lambda q, n=50: (G.run(3, q), G.run(n)); r8 = G.e.emu_r8; y = simbolo('gBattle_BG0_Y'); ab = simbolo('gKuroniaTargetsOpen'); st = simbolo('sState'); pa = simbolo('gKuroniaStatusOpen'); pon('Route103', O3['Amy'][0] - 1, O3['Amy'][1] - 1); G.paso('R')
+    for i in range(6000):
+        G.run(1, K['A'] if i % 14 < 2 and not (not G.en_mapa() and G.e.emu_r16(y) == 160) else 0)
+        if not G.en_mapa() and G.e.emu_r16(y) == 160 and i % 14 == 13: break
+    else: raise Fallo('no llega a las órdenes')
+    G.run(30); k(256); es((r8(ab), r8(pa), G.e.emu_r16(y)), (1, 0, 0), 'R: las cartas'); es(sorted(r8(st + i) for i in range(4)), [2, 2, 2, 3], 'todas se pueden elegir'); G.foto().convert('RGB').save('/tmp/ref/datos.png')
+    k(K['A']); es((r8(ab), r8(pa)), (0, 1), 'A: los datos'); k(K['B']); es((r8(ab), r8(pa)), (1, 0), 'B: las cartas'); k(K['B']); es((r8(ab), r8(pa), G.e.emu_r16(y)), (0, 0, 160), 'B: las órdenes')
+T['dobles datos con R'] = (datos,)
 def correr(m, x, y):
     """B runs without the Running Shoes (flag 0x8C0 off): half the frames for each cell"""
     r = []

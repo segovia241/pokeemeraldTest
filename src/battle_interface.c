@@ -3060,8 +3060,8 @@ static const struct SpriteTemplate sSpriteTemplate_BattleStatusHint =
     .callback = SpriteCB_BattleStatusHint
 };
 
-// Two frames: alone, and with the arrows that show while R is held
-static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/kuronia/battle/last_ball_r.png", ".4bpp");
+// Two frames: alone, and with the arrows that show while L is held (Noom: L is the ball's button, R the battle data's)
+static const u8 ALIGNED(4) sLastUsedBallWindowGfx[] = INCGFX_U8("graphics/kuronia/battle/last_ball_l.png", ".4bpp");
 static const struct SpriteSheet sSpriteSheet_LastUsedBallWindow =
 {
     sLastUsedBallWindowGfx, sizeof(sLastUsedBallWindowGfx), TAG_LAST_BALL_WINDOW
@@ -3731,7 +3731,63 @@ void HideWeatherIndicator(bool32 instant)
 #define KURONIA_MOVES_PAGE    320               // gBattle_BG0_Y while the moves are shown
 
 static const u32 sKuroniaBandEdge_Gfx[] = INCGFX_U32("graphics/battle_interface/kuronia_band_edge.png", ".4bpp");
-static const u16 sKuroniaBandEdge_Pal[16] = {0, KURONIA_EDGE_GREY, RGB(18, 19, 20), RGB(7, 7, 8), RGB(1, 1, 1)};
+// 8 to 13 are the data tab's (tools/kuronia/battle_look/windows.py): shadow, plate, white, grey, red, blue
+static const u16 sKuroniaBandEdge_Pal[16] = {0, KURONIA_EDGE_GREY, RGB(18, 19, 20), RGB(7, 7, 8), RGB(1, 1, 1), [8] = RGB(1, 1, 1), RGB(3, 3, 3), RGB(28, 28, 28), RGB(15, 15, 15), RGB(29, 6, 14), RGB(7, 18, 28)};
+
+// The R Button's tab, at the upper right while the player chooses what to do: it says that R shows the battle data.
+// It comes out of the right edge as the L Button's tab of the ball does out of the left one, and has the band
+// edge's palette, which is always there.
+#define TAG_KURONIA_DATA_TAB 0xD7F6
+#define DATA_TAB_OUT 40
+static const u8 ALIGNED(4) sKuroniaDataTabGfx[] = INCGFX_U8("graphics/kuronia/battle/data_tab_r.png", ".4bpp");
+static EWRAM_DATA u8 sKuroniaDataTab = 0;
+
+static void SpriteCB_KuroniaDataTab(struct Sprite *sprite)
+{
+}
+
+static void KuroniaUpdateDataTab(bool32 shown)
+{
+    static const struct SpriteSheet sSheet = {sKuroniaDataTabGfx, sizeof(sKuroniaDataTabGfx), TAG_KURONIA_DATA_TAB};
+    static const struct OamData sOam = {.shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .priority = 1};
+    static const struct SpriteTemplate sTemplate =
+    {
+        .tileTag = TAG_KURONIA_DATA_TAB,
+        .paletteTag = TAG_KURONIA_BAND_EDGE,
+        .oam = &sOam,
+        .anims = gDummySpriteAnimTable,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCB_KuroniaDataTab,
+    };
+    struct Sprite *sprite = &gSprites[sKuroniaDataTab];
+    bool32 there = sKuroniaDataTab < MAX_SPRITES && sprite->inUse && sprite->callback == SpriteCB_KuroniaDataTab
+                && GetSpriteTileStartByTag(TAG_KURONIA_DATA_TAB) != 0xFFFF;
+
+    if (!there)
+    {
+        if (!shown)
+            return;
+        if (GetSpriteTileStartByTag(TAG_KURONIA_DATA_TAB) == 0xFFFF)
+            LoadSpriteSheet(&sSheet);
+        sKuroniaDataTab = CreateSprite(&sTemplate, DISPLAY_WIDTH - 32, 10, 5);      // the plate is rows 8 to 24 of the sprite: at y 2
+        if (sKuroniaDataTab >= MAX_SPRITES)
+            return;
+        sprite = &gSprites[sKuroniaDataTab];
+        sprite->x2 = DATA_TAB_OUT;
+    }
+    sprite->oam.paletteNum = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);
+    if (shown && sprite->x2 > 0)
+        sprite->x2 -= 4;
+    else if (!shown && sprite->x2 < DATA_TAB_OUT)
+        sprite->x2 += 4;
+    if (!shown && sprite->x2 >= DATA_TAB_OUT)           // gone: its tiles are given back
+    {
+        DestroySprite(sprite);
+        FreeSpriteTilesByTag(TAG_KURONIA_DATA_TAB);
+        sKuroniaDataTab = MAX_SPRITES;
+    }
+}
 EWRAM_DATA u16 gKuroniaBandAccent = 0;
 static EWRAM_DATA u8 sKuroniaEdgeSprites[8] = {0};
 static EWRAM_DATA bool8 sKuroniaDimmed = FALSE;
@@ -3832,6 +3888,12 @@ void KuroniaBattleFrame(void)
 
     if (gKuroniaBandHidden)
     {
+        if (sKuroniaDataTab < MAX_SPRITES && gSprites[sKuroniaDataTab].inUse && gSprites[sKuroniaDataTab].callback == SpriteCB_KuroniaDataTab)
+        {
+            DestroySprite(&gSprites[sKuroniaDataTab]);
+            FreeSpriteTilesByTag(TAG_KURONIA_DATA_TAB);
+        }
+        sKuroniaDataTab = MAX_SPRITES;
         for (i = 0; i < ARRAY_COUNT(sKuroniaEdgeSprites); i++)
         {
             if (sKuroniaEdgeSprites[i] < MAX_SPRITES && gSprites[sKuroniaEdgeSprites[i]].callback == SpriteCB_KuroniaBandEdge)
@@ -3842,6 +3904,7 @@ void KuroniaBattleFrame(void)
     if (!KuroniaEdgeIsThere())
         KuroniaMakeEdge();
     KuroniaUpdateTypeTabs();
+    KuroniaUpdateDataTab(gBattle_BG0_Y == DISPLAY_HEIGHT && !gKuroniaStatusOpen && !gKuroniaTargetsOpen && KuroniaPlayerChoosesAction());
 
     palette = IndexOfSpritePaletteTag(TAG_KURONIA_BAND_EDGE);
     if (palette != 0xFF)
@@ -4271,7 +4334,7 @@ static void KuroniaUpdateTypeTabs(void)
 {
     enum BattlerId battler;
 
-    if (gKuroniaTargetsOpen)
+    if (gKuroniaTargetsOpen || gKuroniaStatusOpen)
         return;
     sKuroniaTabClock++;
     for (battler = 0; battler < gBattlersCount && battler < MAX_BATTLERS_COUNT; battler++)

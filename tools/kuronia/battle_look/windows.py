@@ -1,4 +1,4 @@
-"""The battle's small windows: Tessera's row of Poke Balls, its ability plate brought to the size of the game's window, and the ball of the R button.
+"""The battle's small windows: Tessera's row of Poke Balls, its ability plate brought to the size of the game's window, and the ball of the L button and the R button's tab of the battle data.
 Writes graphics/kuronia/battle/. The plates and the R window share graphics/battle_interface/ability_pop_up.pal with the hint of the L button, which keeps 5, 7, 10, 11, 13 and 14."""
 import os, re, sys
 import numpy as np
@@ -20,16 +20,22 @@ t = open('graphics/battle_interface/ability_pop_up.pal').read().split('\n'); L =
 for k, c in COL.items(): L[3 + k] = '%d %d %d' % c
 open('graphics/battle_interface/ability_pop_up.pal', 'w', newline='').write('\r\n'.join(L) + '\r\n'); PAL = [tuple(map(int, l.split())) for l in L[3:19]]
 guarda(placa(0), PAL, 'ability_plate_player.png'); guarda(placa(1), PAL, 'ability_plate_foe.png')
-# the R window: a plate of 36x17 at the left of a sprite of 64x32; the second frame has the arrows that show while R is held
+# the L window (the ball to throw): a plate of 36x17 at the left of a sprite of 64x32; the second frame has the arrows that show while L is held
 from PIL import ImageDraw
 sys.path.insert(0, 'tools/title_mock'); sys.argv = [sys.argv[0], '.', '/tmp/_f0.png', '/tmp/_menu_old']; Image.new('RGB', (240, 160)).save('/tmp/_f0.png'); import menu_mock as U
 F = U.Font('latin_small', 'gFontSmallLatinGlyphWidths'); o = []
 for flechas in (0, 1):
-    i = Image.new('L', (64, 32)); d = ImageDraw.Draw(i); d.polygon([(-2, 8), (30, 8), (35, 16), (30, 24), (-2, 24)], fill=INK, outline=SH); d.line([(29, 10), (33, 16), (29, 22)], fill=G); a = np.array(i).astype(int); c = Image.new('RGBA', (240, 160)); F.draw(c, 20, 9, 'R', (230, 230, 230), (8, 8, 8)); c = np.array(c).astype(int)[:32, :64]
+    i = Image.new('L', (64, 32)); d = ImageDraw.Draw(i); d.polygon([(-2, 8), (30, 8), (35, 16), (30, 24), (-2, 24)], fill=INK, outline=SH); d.line([(29, 10), (33, 16), (29, 22)], fill=G); a = np.array(i).astype(int); c = Image.new('RGBA', (240, 160)); F.draw(c, 20, 9, 'L', (230, 230, 230), (8, 8, 8)); c = np.array(c).astype(int)[:32, :64]
     a[(c[..., 3] > 0) & (c[..., 0] > 100)] = WH; a[(c[..., 3] > 0) & (c[..., 0] < 100)] = SH
     if flechas:
         for y0, s in ((1, 1), (31, -1)):
             for k in range(6): w = min(k, 4); a[y0 + s * k, 10 - w:11 + w] = SH
             for k in range(1, 4): a[y0 + s * k, 10 - k + 1:10 + k] = WH
     o.append(a)
-guarda(np.concatenate(o), PAL, 'last_ball_r.png')
+guarda(np.concatenate(o), PAL, 'last_ball_l.png')
+# the R Button's tab (the battle data): the same plate from the right edge, with the letter and the two marks of a stat gained and lost.
+# Its colors are the band edge's palette's 8 to 13 (src/battle_interface.c): shadow, plate, white, grey, red, blue.
+i = Image.new('L', (64, 32)); d = ImageDraw.Draw(i); d.polygon([(65, 8), (33, 8), (28, 16), (33, 24), (65, 24)], fill=9, outline=8); d.line([(34, 10), (30, 16), (34, 22)], fill=11); a = np.array(i).astype(int)
+c = Image.new('RGBA', (240, 160)); F.draw(c, 37, 9, 'R', (230, 230, 230), (8, 8, 8)); c = np.array(c).astype(int)[:32, :64]; a[(c[..., 3] > 0) & (c[..., 0] > 100)] = 10; a[(c[..., 3] > 0) & (c[..., 0] < 100)] = 8
+for r in range(4): a[12 + r, 49 - r:51 + r] = 12; a[17 + r, 52 + r:60 - r] = 13
+guarda(a, [(255, 0, 255)] + [(0, 0, 0)] * 7 + [(8, 8, 8), (24, 24, 24), (230, 230, 230), (120, 120, 120), (232, 48, 112), (56, 144, 224)], 'data_tab_r.png')

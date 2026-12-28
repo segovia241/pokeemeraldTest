@@ -11,6 +11,8 @@ extern bool8 gKuroniaTargetsOpen;       // the cards are on screen
 
 // `valid`: the battlers (one bit each) that can be chosen; those shown as targets are lit whatever it says.
 bool32 KuroniaTargets_Open(enum BattlerId battler, u32 valid);
+bool32 KuroniaTargets_OpenInfo(enum BattlerId first);           // the same cards, to choose whose battle data to see
+enum BattlerId KuroniaTargets_Cursor(void);                     // the one chosen there
 void KuroniaTargets_Update(void);                               // each frame while open: which cards are lit
 void KuroniaTargets_Close(void);
 enum BattlerId KuroniaTargets_Step(enum BattlerId from, u32 keys);     // the card the D-pad leads to, or `from`

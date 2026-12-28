@@ -399,6 +399,7 @@ bool32 KuroniaStatus_Open(enum BattlerId battler)
     if (sCount == 0 || GetBgTilemapBuffer(0) == NULL)
         return FALSE;
 
+    KuroniaTypeTabs_Free();         // the tabs of the HP boxes, which the panel covers: their palettes are few, and the icon needs one
     sHead = AddWindow(&sHeadWindow);
     sBody = AddWindow(&sBodyWindow);
     sKeys = AddWindow(&sKeysWindow);
@@ -453,9 +454,15 @@ static void Close(void)
     gKuroniaStatusOpen = FALSE;
 }
 
+// The battler whose data are shown (or were, when the menu was closed).
+enum BattlerId KuroniaStatus_Battler(void)
+{
+    return sBattlers[sIndex];
+}
+
 bool32 KuroniaStatus_HandleInput(void)
 {
-    if (JOY_NEW(B_BUTTON) || JOY_NEW(L_BUTTON))
+    if (JOY_NEW(B_BUTTON) || JOY_NEW(R_BUTTON))
     {
         PlaySE(SE_SELECT);
         Close();
@@ -467,7 +474,7 @@ bool32 KuroniaStatus_HandleInput(void)
         sEffects = !sEffects;
         DrawBattler();
     }
-    else if (sCount > 1 && JOY_NEW(DPAD_LEFT | DPAD_RIGHT | R_BUTTON))
+    else if (sCount > 1 && JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
     {
         PlaySE(SE_SELECT);
         sIndex = (sIndex + (JOY_NEW(DPAD_LEFT) ? sCount - 1 : 1)) % sCount;

@@ -59,16 +59,89 @@
 
 static void HandleInputChooseAction(enum BattlerId battler);
 
-static void HandleInputKuroniaStatus(enum BattlerId battler)
+// Kuronia: the R Button at the commands puts up the cards of every Pokémon on the field (src/kuronia_battle_targets.c);
+// A on one opens Tessera's battle status menu for it, and B there comes back to the cards.
+const u8 gKBattle_ChoosePokemon[] = _("Choose a Pokémon");
+
+static void KuroniaInfoPrompt(bool32 on)
 {
-    if (KuroniaStatus_HandleInput())
+    static const struct KuroniaKeyColors sKeyColors = {12, 1, 6};       // the message palette's grey, white and shadow
+    static EWRAM_DATA u8 sText[32] = {0};
+    u32 i;
+    s32 right;
+
+    if (on)
+        StringCopy(sText, gKBattle_ChoosePokemon);      // StringCopy gives it in the game's language
+    else
+        sText[0] = EOS;
+    BattlePutTextOnWindow(sText, B_WIN_MSG);
+    for (i = 0; i < 200 && IsTextPrinterActiveOnWindow(B_WIN_MSG); i++)
+        RunTextPrinters();
+    if (on)
     {
+        right = KuroniaKeyRight(B_WIN_MSG, 222, 12, &sKeyColors, gKKeyText_B, gKKeyText_Back);
+        KuroniaKeyRight(B_WIN_MSG, right, 12, &sKeyColors, gKKeyText_A, gKKeyText_View);
+        CopyWindowToVram(B_WIN_MSG, COPYWIN_GFX);
+    }
+}
+
+static void HandleInputKuroniaStatus(enum BattlerId battler);
+
+static void HandleInputKuroniaInfoCards(enum BattlerId battler)
+{
+    if (JOY_NEW(A_BUTTON))
+    {
+        enum BattlerId chosen = KuroniaTargets_Cursor();
+
+        PlaySE(SE_SELECT);
+        KuroniaTargets_Close();
+        if (KuroniaStatus_Open(chosen))
+            gBattlerControllerFuncs[battler] = HandleInputKuroniaStatus;
+        else
+            KuroniaTargets_OpenInfo(chosen);
+    }
+    else if (JOY_NEW(B_BUTTON) || JOY_NEW(R_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        KuroniaTargets_Close();
+        KuroniaInfoPrompt(FALSE);
         gBattle_BG0_X = 0;
         gBattle_BG0_Y = DISPLAY_HEIGHT;       // back to the commands' page
         TryRestoreLastUsedBall();
         ShowWeatherIndicator(B_INSTANT_WEATHER_INDICATORS);
         gBattlerControllerFuncs[battler] = HandleInputChooseAction;
     }
+    else if (JOY_NEW(DPAD_ANY))
+    {
+        enum BattlerId from = KuroniaTargets_Cursor();
+
+        if (KuroniaTargets_Step(from, gMain.newKeys) != from)
+            PlaySE(SE_SELECT);
+        KuroniaTargets_Update();
+    }
+}
+
+static void HandleInputKuroniaStatus(enum BattlerId battler)
+{
+    if (KuroniaStatus_HandleInput())
+    {
+        KuroniaTargets_OpenInfo(KuroniaStatus_Battler());       // on whoever was being looked at
+        gBattle_BG0_X = 0;
+        gBattle_BG0_Y = 0;
+        gBattlerControllerFuncs[battler] = HandleInputKuroniaInfoCards;
+    }
+}
+
+bool32 KuroniaPlayerChoosesAction(void)
+{
+    enum BattlerId i;
+
+    for (i = 0; i < gBattlersCount && i < MAX_BATTLERS_COUNT; i++)
+    {
+        if (gBattlerControllerFuncs[i] == HandleInputChooseAction)
+            return TRUE;
+    }
+    return FALSE;
 }
 
 static const u32 sKuroniaCategories[] = INCBIN_U32("graphics/battle_interface/kuronia_categories.bin");
@@ -329,14 +402,16 @@ static void HandleInputChooseAction(enum BattlerId battler)
         }
     }
 
-    // Kuronia: the L Button opens Tessera's battle status menu over the scene
-    if (gKuroniaActionPills && JOY_NEW(L_BUTTON) && gSaveBlock2Ptr->optionsButtonMode != OPTIONS_BUTTON_MODE_L_EQUALS_A
-     && KuroniaStatus_Open(battler))
+    // Kuronia: the R Button puts up the cards to choose whose battle data to see
+    if (gKuroniaActionPills && JOY_NEW(R_BUTTON) && KuroniaTargets_OpenInfo(battler))
     {
         PlaySE(SE_SELECT);
         TryHideLastUsedBallAndBattleInfoMenu();
-        HideWeatherIndicator(TRUE);          // it would stand on the panel
-        gBattlerControllerFuncs[battler] = HandleInputKuroniaStatus;
+        HideWeatherIndicator(TRUE);          // it would stand on the cards
+        KuroniaInfoPrompt(TRUE);
+        gBattle_BG0_X = 0;
+        gBattle_BG0_Y = 0;
+        gBattlerControllerFuncs[battler] = HandleInputKuroniaInfoCards;
         return;
     }
 

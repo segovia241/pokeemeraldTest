@@ -1172,6 +1172,10 @@ Gratis
 
 [gKBattle_ChooseTarget]
 Elige un objetivo
+[gKBattle_ChoosePokemon]
+Elige un Pokémon
+[gKKeyText_View]
+Ver
 [gKBattle_EffSuper]
 Muy eficaz
 [gKBattle_EffNormal]

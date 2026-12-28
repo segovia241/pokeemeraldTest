@@ -550,6 +550,7 @@ const u8 *KuroniaPlate_Tile(u32 slot, u32 column, u32 row);
 const u16 *KuroniaPlate_Colors(enum Type type, bool32 lit);
 void KuroniaMoves_Redraw(enum BattlerId battler);
 u32 KuroniaMoveEffectOn(enum BattlerId battlerAtk, enum BattlerId battlerDef);
+bool32 KuroniaPlayerChoosesAction(void);     // a Pokémon of the player's is at its commands
 void KuroniaTypeTabs_Free(void);        // the type tabs of the HP boxes give their palettes up (src/battle_interface.c)
 
 #endif // GUARD_BATTLE_CONTROLLERS_H

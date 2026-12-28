@@ -98,10 +98,12 @@ def zone_row(im, j, z, on, kind=1):
     elif mon: lost_frame(im, 4, y, mon, st, kind)
     else: h = L.hexa(4, y); d.polygon(h, fill=P['cell']); t(im, 20, y + 5, '?', NONE, at='c'); ImageDraw.Draw(im).line(h + [h[0]], fill=P['edge'])
 def routes(on=1):
+    return routes_new(3, on)      # Noom, 28 Dec 2026: way 3 (a ball at the corner), and no 'x de y' on the bar
+def routes_old(on=1):
     im = ground(); totals(im, (('Capturados', 7, GOOD), ('Perdidos', 2, LOST), ('Pendientes', 3, W)))
     for j, z in enumerate(ZONES): zone_row(im, j, z, j == on)
     d = ImageDraw.Draw(im); d.rectangle((237, 18, 238, 140), fill=P['cell']); d.rectangle((237, 18, 238, 68), fill=GOLD)
-    bar(im, (('SELECT', 'Solo pendientes'), ('B', 'Atrás')), left='2 de 12'); return im
+    bar(im, (('SELECT', 'Solo pendientes'), ('B', 'Atrás'))); return im
 def lost_ways():
     """the four ways to draw a defeated and a fled first encounter, each pair on a line with its number"""
     im = ground(); strip(im, title='Derrotado y Huyó: cuatro maneras')
@@ -194,9 +196,9 @@ def frame_new(im, x, y, mon, st, kind):
         else:                                                                                            # a silhouette: filled, or only its outline
             im.alpha_composite(g if st == 'caught' else silhouette(g, (58, 62, 78)) if st == 'beaten' else outline_only(g, (150, 160, 190)), at)
     ImageDraw.Draw(im).line(h + [h[0]], fill=edge)
-def routes_new(kind, on=1):
+def routes_new(kind, on=1, zones=None, key='Solo pendientes'):
     im = ground(); totals(im, (('Capturados', 7, GOOD), ('Perdidos', 2, LOST), ('Pendientes', 3, W)))
-    for j, (name, mon, species, st) in enumerate(ZONES):
+    for j, (name, mon, species, st) in enumerate(zones or ZONES):
         y = 17 + j * 25; word, col = STATE[st]; d = ImageDraw.Draw(im); q = [(26, y + 2), (233, y + 2), (233, y + 21), (20, y + 21)]
         d.polygon(q, fill=P['lit'] if j == on else P['plate']); d.line(q + [q[0]], fill=P['lit_e'] if j == on else P['edge'])
         if kind == 5: d.polygon([(229, y + 3), (232, y + 3), (232, y + 20), (229, y + 20)], fill=col if st != 'none' else P['edge'])
@@ -204,7 +206,8 @@ def routes_new(kind, on=1):
         if species: t(im, 130, y + 5, species, P['name'] if st == 'caught' else NONE, limit=52)
         t(im, 226 if kind == 5 else 228, y + 5, word, col, at='r'); frame_new(im, 4, y, mon, st, kind)
     d = ImageDraw.Draw(im); d.rectangle((237, 18, 238, 140), fill=P['cell']); d.rectangle((237, 18, 238, 68), fill=GOLD)
-    bar(im, (('SELECT', 'Solo pendientes'), ('B', 'Atrás')), left='2 de 12'); return im
+    bar(im, (('SELECT', key), ('B', 'Atrás'))); return im
+PENDING = [('Ruta 116', None, None, 'none'), ('Ruta 104', None, None, 'none'), ('Túnel Fervergal', None, None, 'none')]
 
 if __name__ == '__main__':
     fondo(FONDO)
@@ -215,7 +218,7 @@ if __name__ == '__main__':
     for n, name in enumerate(FONDOS): fondo(name); F.append(('%d. %s' % (n + 1, name), routes()))
     sheet('desafio_fondos', F); fondo(FONDO)
     sheet('desafio', [('a. Partida nueva: elegir modo', choose()), ('a2. Reglas del modo (antes de empezar)', rules()),
-                      ('b. Zonas visitadas (perdidos: manera 1)', routes()), ('b2. Derrotado y Huyó: elegir una', lost_ways()),
+                      ('b. Zonas visitadas', routes()), ('b2. Solo pendientes (SELECT)', routes_new(3, 0, PENDING, 'Todas')),
                       ('c1. Pausa: la acción, abajo a la derecha', pause_action()), ('c2. Al usarla: lo ganado y el nivel', pause_done()),
                       ('c3. Después: nuestro menú de equipo', learn()), ('c4. El orden, por cada Pokémon', order()),
                       ('d. Caja Caídos: se ven, no salen', fallen())])

@@ -6,6 +6,7 @@ the name and the big picture. Sketches only; example data."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui_kit import *
+from PIL import ImageChops
 MONS = [('treecko', 'Treecko', 2, 'grass'), ('grovyle', 'Grovyle', 1, 'grass'), ('sceptile', None, 0, 'grass'), ('torchic', 'Torchic', 1, 'fire'), ('combusken', 'Combusken', 2, 'fire'), ('blaziken', 'Blaziken', 1, 'fire'),
         ('mudkip', 'Mudkip', 2, 'water'), ('marshtomp', 'Marshtomp', 1, 'water'), ('swampert', None, 0, 'water'), ('poochyena', 'Poochyena', 2, 'dark'), ('mightyena', 'Mightyena', 1, 'dark'), ('zigzagoon', 'Zigzagoon', 2, 'normal'),
         ('linoone', None, 0, 'normal'), ('wurmple', 'Wurmple', 2, 'bug'), ('silcoon', 'Silcoon', 1, 'bug'), ('beautifly', None, 0, 'bug'), ('cascoon', None, 0, 'bug'), ('dustox', None, 0, 'bug'), ('lotad', 'Lotad', 2, 'water'), ('lombre', None, 0, 'water')]
@@ -14,10 +15,17 @@ GOLD, SKY = (240, 196, 64), (84, 176, 240)
 def ball(d, x, y, on=True):
     d.ellipse((x, y, x + 8, y + 8), fill=(232, 60, 60) if on else (40, 48, 68), outline=(8, 8, 16)); d.pieslice((x, y, x + 8, y + 8), 0, 180, fill=W if on else (60, 68, 92), outline=(8, 8, 16)); d.rectangle((x + 3, y + 3, x + 5, y + 5), fill=W, outline=(8, 8, 16))
 def hexa(x, y, w=32, h=23, tip=7): m_ = y + h // 2; return [(x, m_), (x + tip, y), (x + w - tip, y), (x + w, m_), (x + w - tip, y + h), (x + tip, y + h)]
+FIT = 0                 # how an icon is kept inside its frame. 0: not at all (it stands out). 1: every icon at three quarters of its size. 2: whole size, cut by the frame
 def frame(im, x, y, i, col, fill=(12, 16, 28)):
     """the icon in its frame; a species not seen yet: a question mark"""
     d = ImageDraw.Draw(im); q = hexa(x, y); d.polygon(q, fill=fill); n, name, st, ty = MONS[i]
-    if st: g = icon(n); bb = g.getbbox(); g = g.crop(bb); im.alpha_composite(g, (x + 16 - g.width // 2, y + 21 - g.height))
+    if st:
+        g = icon(n)
+        if FIT == 1: g = g.resize((24, 24), 0)
+        g = g.crop(g.getbbox())
+        if FIT == 2:
+            L = Image.new('RGBA', im.size, 0); L.alpha_composite(g, (x + 16 - g.width // 2, y + 11 - g.height // 2)); k = Image.new('L', im.size, 0); ImageDraw.Draw(k).polygon(hexa(x + 1, y + 1, 30, 21, 6), fill=255); L.putalpha(ImageChops.multiply(L.getchannel('A'), k)); im.alpha_composite(L)
+        else: im.alpha_composite(g, (x + 16 - g.width // 2, (y + 11 - g.height // 2) if FIT else (y + 21 - g.height)))
     else: t(im, x + 16, y + 4, '?', (90, 100, 126), at='c')
     ImageDraw.Draw(im).line(q + [q[0]], fill=col)
 def grid(im, col):
@@ -67,7 +75,8 @@ def d_():
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 
 # --- The one Noom chose, polished: the wheel, in our palette (the menus' dark blue, sky-blue frames), with no Poké Ball behind the picture
-def wheel(k):
+def wheel(k, fit=1):
+    global FIT; FIT = fit
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
     t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)
     if st: im.alpha_composite(front(n), (12, 22)); t(im, 8, 92, 'N.º %04d' % (252 + k), SOFT); t(im, 8, 104, name, W, 'narrow'); im.alpha_composite(c.chip(ty), (8, 122))
@@ -81,6 +90,6 @@ def wheel(k):
     for j in range(5): frame(im, x0 + off[j], 19 + j * 24, first + j, SKY)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
-    sheet('pokedex_lista_rueda', [('La rueda, pulida y con nuestra paleta', wheel(6)), ('La misma, uno sin ver', wheel(8))])
+    sheet('pokedex_lista_rueda', [('1. Iconos a tres cuartos de tamaño', wheel(6, 1)), ('2. Iconos enteros, recortados por el marco', wheel(6, 2)), ('1. Con otros Pokémon', wheel(10, 1)), ('2. Con otros Pokémon', wheel(10, 2))]); FIT = 0
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

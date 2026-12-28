@@ -43,6 +43,9 @@ class Juego:
     def run(s, n=1, k=0): s.e.emu_run(k, n); s.t += n
     def carga(s, sav):
         s.e.emu_save(sav, len(sav))
+        for _ in range(240):                                   # the reset keeps the old game's memory until the new one clears it:
+            if not s.en_mapa(): break                          # a test that follows one ended on the map must not take that map for its own
+            s.run()
         for i in range(160):                                   # through the title and the menu to the map
             if s.en_mapa(): break
             s.run(3, K['START'] if i % 4 == 0 else K['A'] if i % 2 else 0); s.run(12)

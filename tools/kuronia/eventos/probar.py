@@ -785,6 +785,53 @@ def caja_pc():
     """from a Center's PC: in, B asks, "No" leaves to the PC's menu and from it to the map"""
     c = cj(0); c.va('B:60 D:20 A:200'); es((G.en_mapa(), c.tarea('Task_PCMainMenu')), (True, True), 'de vuelta en el menu del PC'); G.habla(); es(G.libre(), True, 'control')
 T['cajas desde el PC'] = (caja_pc,)
+def dexnav_abre(m, x, y, vistos=(), capturados=()):
+    """the DexNav from the pause menu, where it is the first card while the game has no Pokedex"""
+    pon(m, x, y, vs={0x4021: 250}, fs={0x21: 1}); b = G.e.emu_r32(G.S['gSaveBlock1Ptr'])
+    for o, q in ((13720, tuple(vistos) + tuple(capturados)), (13849, capturados)):
+        for n in q: G.e.emu_w8(b + o + (n - 1) // 8, G.e.emu_r8(b + o + (n - 1) // 8) | 1 << (n - 1) % 8)
+    pausa(); G.run(3, K['A']); G.run(120); es((G.en_mapa(), G.e.emu_r32(simbolo('sDexNavUiDataPtr')) != 0), (False, True), 'el DexNav abierto')
+def dexnav():
+    """the DexNav on Route 101 (src/dexnav.c): opens from the pause menu with its flag set, the cursor walks every row, R registers the species, B goes
+    back to the tabs, to the menu and to the map; then A searches: the Pokemon hides in the grass, the player creeps up to it (A held) and its battle begins"""
+    k = lambda x, w=12: (G.run(3, x if isinstance(x, int) else K[x]), G.run(w)); ui = simbolo('sDexNavUiDataPtr'); busca = simbolo('sDexNavSearchDataPtr'); POOCHYENA = 261
+    for intento in range(8):
+        dexnav_abre('Route101', 10, 10, vistos=(265,), capturados=(POOCHYENA, 263)); k('A'); [k('D') for _ in range(4)]; [k('U') for _ in range(4)]; k('D'); k(256, 60); es(G.var(0x404E), POOCHYENA, 'especie registrada con R')
+        k('B'); k('B', 150); es((G.en_mapa(), G.e.emu_r32(G.S['sPause']) != 0), (True, True), 'B vuelve al menu de pausa'); k('A', 120); k('A'); k('D'); k('A')
+        G.espera(lambda: G.en_mapa() and (G.libre() or not G.e.emu_r8(G.S['gPaletteFade'] + 7) & 0x80 and G.e.emu_r8(G.S['sGlobalScriptContextStatus']) != 2), 600, 'el mapa tras elegir Buscar'); G.run(30)
+        p = G.e.emu_r32(busca)
+        if not p: continue                                      # "it couldn't be found nearby": the expansion picks the cell at random and may find none
+        es(G.e.emu_r16(p), POOCHYENA, 'especie buscada'); meta = (G.e.emu_r16(p + 18) - 7, G.e.emu_r16(p + 20) - 7)
+        for _ in range(40):
+            a = G.donde()[1]
+            if not G.libre() or not G.e.emu_r32(busca): break
+            w = R1.camino(a, {meta}, set())
+            if not w: break
+            for _ in range(90):                                 # one slow step: the direction with A held
+                G.run(1, K[LADO[w[0]]] | K['A'])
+                if G.donde()[1] != a or not G.libre(): break
+            G.run(36, K['A'])                                   # the step ends (a slow one takes 32 frames); A stays down, or pressing it anew would read a sign
+        if G.libre() or not G.e.emu_r16(simbolo('gDexNavSpecies')): continue      # no way to it, or it went away (a message): once more
+        es(G.e.emu_r16(simbolo('gDexNavSpecies')), POOCHYENA, 'el encuentro'); G.espera(lambda: not G.en_mapa(), 900, 'el combate'); return
+    raise Fallo('ocho busquedas sin llegar al Pokemon')
+T['dexnav busca'] = (dexnav,)
+def dexnav_vacio():
+    """on a map without wild Pokemon the DexNav opens, says so, and B goes back"""
+    dexnav_abre('LittlerootTown', 10, 10); G.run(3, K['A']); G.run(20); G.run(3, K['B']); G.run(150); es((G.en_mapa(), G.e.emu_r32(G.S['sPause']) != 0), (True, True), 'B vuelve al menu de pausa')
+T['dexnav sin Pokemon'] = (dexnav_vacio,)
+def dexnav_r():
+    """R on the map looks for the registered species: the search begins, or the DexNav says that it found no cell for it"""
+    pon('Route101', 10, 10, vs={0x4021: 250, 0x404E: 261}, fs={0x21: 1}); G.run(60); G.run(3, 256); G.run(40)
+    es(bool(G.e.emu_r32(simbolo('sDexNavSearchDataPtr'))) or not G.libre(), True, 'la busqueda con R')
+T['dexnav R en el mapa'] = (dexnav_r,)
+def dexnav_npc():
+    """the test man of Littleroot: no to his five other offers, yes to the DexNav, and its flag is set. A is held while a text is printed (that only
+    hurries it: a choice wants a new press), and let go before every answer"""
+    flag = lambda i: G.e.emu_r8(G.e.emu_r32(G.S['gSaveBlock1Ptr']) + 4720 + i // 8) >> i % 8 & 1
+    pon('LittlerootTown', 11, 24); G.run(4, K['U']); G.run(20); es(flag(0x21), 0, 'la bandera antes'); G.run(400, K['A']); G.run(6); G.run(400, K['A']); G.run(6)
+    for _ in range(5): G.run(3, K['D']); G.run(20); G.run(400, K['A']); G.run(6)
+    G.run(3, K['A']); G.run(120); es(flag(0x21), 1, 'la bandera del DexNav'); G.habla()
+T['dexnav cientifico'] = (dexnav_npc,)
 def corre(n):
     global G
     t = time.time(); m = ''

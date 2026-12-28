@@ -1,0 +1,19 @@
+Tarea: DEXNAV (fases A y B)
+Rama y último commit: `ag/dexnav2` en `/home/claude/ag-dexnav`; el hash va en la respuesta al integrador. Sin push.
+Mirar: `previews/menu/dexnav_tessera_boceto.png` (boceto), `previews/menu/dexnav_real.png` (16 capturas de la ROM), `docs/agentes/informes/DEXNAV_comparacion.md` (las dos tablas: qué se ve y «expansión / Tessera / lo que dejé»).
+Hecho:
+- El DexNav de Tessera está en la rama `maps-3d-followers` de Tessera, no en `main`; de ahí salió todo. `src/dexnav.c` revestido, con su lógica: pestañas por clase de encuentro con «vistos/total», filas de la Pokédex (capturada en color con Poké Ball, vista en silueta, no vista «?»), panel de la sección o de la especie (sprite, nivel de búsqueda, cadena, habilidad oculta, movimiento huevo, IV perfectos), barra común, fondo celeste. Dos niveles como Tessera: izquierda/derecha y A para entrar; dentro, arriba/abajo, A busca, R registra, B vuelve.
+- Búsqueda en el mapa: Tessera la tiene, pero más simple; conservé la de la expansión (flecha, nivel, movimiento, habilidad, objeto, estrellas) dentro de la placa de Tessera, con su pista («Buscando…» / «¡Cerca! Mantén A para ir despacio.»).
+- Español e inglés (`translations/es.txt`, 31 entradas al final), avisos de `data/scripts/dexnav.inc` incluidos. Arte: `tools/kuronia/dexnav_screen.py` → `graphics/kuronia/dexnav/`, `src/data/kuronia_dexnav.h`.
+- NPC de pruebas de Villa Raíz: sexta pregunta, «¿Y activar el DexNav en el menú?» (pone la bandera y marca como vistas las tres especies de la Ruta 101). Solo guion, sin tocar `overworld.c`.
+- Cuándo darlo en la historia (propuesta, no hecho): con la Pokédex, en el laboratorio de Abedul; es una línea, `setflag DN_FLAG_DEXNAV_GET`, en ese guion.
+Probado: `probar.py dexnav` (4 pruebas: abrir desde la pausa, recorrer filas, registrar con R, B hasta el mapa, buscar en la Ruta 101 y llegar al combate; mapa sin Pokémon; R en el mapa; el científico) y `probar.py pausa cajas`: 17 de 17. Capturas con `ui_fotos.py dexnav`, miradas una a una contra el boceto.
+Sin probar: agua y cuevas buscando de verdad (solo la pantalla), la pestaña Oculto y el modo detector (ningún mapa tiene ocultos), nivel de búsqueda mayor que 0 (está apagado: no se ven movimiento, habilidad, objeto ni estrellas en la placa), cadena de 100, nombres muy largos, más de cinco especies con la flecha de arriba.
+Distinto del boceto: el lugar sale en mayúsculas como lo da el juego («ROUTE 102» no tiene traducción); los puntos suspensivos de la letra pequeña son dos puntos; no cabe el número de Pokédex en la fila.
+Archivos compartidos tocados: `src/start_menu.c` (dos líneas menos: la pausa ya no bloquea el DexNav sin datos), `translations/es.txt` (al final), `data/scripts/kuronia_test.inc` (un salto cambiado y un bloque al final), `tools/kuronia/eventos/probar.py` y `ui_fotos.py` (bloques nuevos). Banderas y variables: ninguna nueva; paleta 13 de fondo del mapa durante la búsqueda.
+Para el integrador: `Plate` y `Frame` están copiadas de `kuronia_dex_pages.c` (allí son privadas) y convendría pasarlas a `kuronia_gfx.c`. Fila para `CLAUDE.md` e `inventario_ui.md`: «DexNav | en la ROM (28 dic 2026), como `dexnav_tessera_boceto.png`; lógica de la expansión | `dexnav.c`, `tools/kuronia/dexnav_screen.py`».
+Decisiones que necesita Noom:
+1. Niveles de búsqueda: hoy apagados (`USE_DEXNAV_SEARCH_LEVELS FALSE`), así que la pantalla dice siempre «Nv. 0» y 0 %. Encenderlos cuesta 1573 bytes de guardado; caben (quedarían 47 libres de 1624), pero es dato guardado y es de DESAFIO. Recomiendo encenderlos: sin ellos medio DexNav no hace nada.
+2. Reglas de Tessera que no puse (120 s en vez de 15, andar normal en vez de mantener A, la cadena sube aunque huya, sin encuentros al azar mientras se busca). Recomiendo al menos subir el tiempo: 15 s se quedan cortos.
+3. Aprobar el boceto, que fue directo a la ROM como pedía el encargo.
+4. Dónde se entrega: recomiendo junto con la Pokédex.

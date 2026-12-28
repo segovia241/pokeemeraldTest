@@ -87,6 +87,31 @@ def cajas():
     pon('RustboroCity_PokemonCenter_1F', 10, 2); c.llena(); a = NM['gParties'] + 100; d = c.lee(a, 80); S = CJ.partes(d); struct.pack_into('<H', S['G'], 2, 28); c.pon(a, CJ.cierra(d, S))
     c.menu_pc(); c.f('menu_del_PC'); c.va('D*3:20 A:30'); G.espera(lambda: not G.en_mapa(), 300, 'las cajas'); G.run(200); c.va('R*2 !modo_objetos A D*2:20 A:90 !ver_objeto A:60 START:60 R !objeto_en_el_equipo')
     pon('RustboroCity_PokemonCenter_1F', 10, 2, 1); c.llena(); c.pc(0); c.va('R !en_ingles'); hoja('cajas', c.L, 4)
+def dex(vistos=(), capturados=()):
+    """marks species as seen or caught, by National number"""
+    b = G.e.emu_r32(NM['gSaveBlock1Ptr'])
+    for o, L in ((13720, tuple(vistos) + tuple(capturados)), (13849, capturados)):
+        for n in L: G.e.emu_w8(b + o + (n - 1) // 8, G.e.emu_r8(b + o + (n - 1) // 8) | 1 << (n - 1) % 8)
+DEXNAV = 0x21; POOCHYENA, ZIGZAGOON, WURMPLE, LOTAD, SEEDOT, RALTS, MARILL, GOLDEEN = 261, 263, 265, 270, 273, 280, 183, 118
+def dexnav_abre(m, x, y, idioma=2, vistos=(), capturados=()):
+    """the DexNav from the pause menu, where it is the first card when the game has no Pokedex yet"""
+    G.carga(partida(BASE, *mapa(m), x, y, 0, HIST, {**FL, DEXNAV: 1})); G.idioma(idioma); dex(vistos, capturados); G.run(300); G.run(4, K['START']); G.run(130); toca('A', 120)
+def dexnav():
+    """the DexNav: a tab's counts, a species caught, seen and not seen, the water, a place without wild Pokemon, the English, and the search on the map"""
+    L = []; f = lambda t: L.append((t, G.foto())); R = 256
+    dexnav_abre('Route102', 30, 10, vistos=(WURMPLE, SEEDOT, GOLDEEN), capturados=(POOCHYENA, ZIGZAGOON, LOTAD, MARILL)); f('1. al abrir: se elige seccion'); toca('A'); f('2. dentro: capturada'); toca('D'); toca('D'); toca('D'); G.run(3, R); G.run(60); f('3. registrada con R')
+    toca('U'); f('capturada, con su habilidad oculta'); [toca('D') for _ in range(4)]; f('3b. vista, no capturada (abajo del todo)'); toca('U'); f('4. no vista'); toca('B'); f('B: de vuelta a las secciones'); toca('R'); f('5. agua'); toca('A'); f('agua, dentro')
+    toca('B'); toca('B', 150); f('B: al menu de pausa')
+    dexnav_abre('LittlerootTown', 10, 10); f('7. zona sin Pokemon'); toca('B', 150)
+    dexnav_abre('Route102', 30, 10, 1, vistos=(WURMPLE, SEEDOT, GOLDEEN), capturados=(POOCHYENA, ZIGZAGOON, LOTAD, MARILL)); f('en ingles'); toca('A'); toca('D'); f('en ingles, dentro'); toca('U'); toca('D'); toca('D'); f('en ingles, vista'); toca('B'); toca('B', 150)
+    S = {}                                                      # the search as it starts: once far and once near (four cells or less, counted as steps)
+    for intento in range(30):
+        dexnav_abre('Route101', 10, 10, vistos=(WURMPLE,), capturados=(POOCHYENA, ZIGZAGOON)); toca('A'); toca('D'); toca('A', 260); p = G.e.emu_r32(NM['sDexNavSearchDataPtr'])
+        if not p or not G.libre(): continue
+        dx, dy = G.e.emu_r16(p + 18) - 7 - G.donde()[1][0], G.e.emu_r16(p + 20) - 7 - G.donde()[1][1]; S.setdefault(('9. busqueda: cerca' if abs(dx) + abs(dy) <= 4 else '8. busqueda: lejos') + (' (se esconde abajo: placa arriba)' if dy > 0 else ''), G.foto())
+        if len({t[:2] for t in S}) == 2: break
+    L += sorted(S.items())[:3]
+    hoja('dexnav', L, 3)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
 def idioma():

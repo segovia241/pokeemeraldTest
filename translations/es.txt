@@ -2849,3 +2849,69 @@ Mueve los objetos que llevan los\nPokémon de las Cajas o de tu equipo.
 Vuelve al menú anterior.
 [gKBoxText_Box]
 CAJA
+[gKDexNavText_Grass]
+Hierba
+[gKDexNavText_Cave]
+Cueva
+[gKDexNavText_Water]
+Agua
+[gKDexNavText_Hidden]
+Oculto
+[gKDexNavText_Seen]
+Vistos: 
+[gKDexNavText_Caught]
+Capturados: 
+[gKDexNavText_OnMapR]
+En el mapa, R busca a
+[gKDexNavText_NoneYet]
+ninguno aún
+[gKDexNavText_Enter]
+Entrar
+[gKDexNavText_Search]
+Buscar
+[gKDexNavText_Register]
+Registrar
+[gKDexNavText_SearchLevel]
+Búsqueda
+[gKDexNavText_Lv]
+Nv.
+[gKDexNavText_Chain]
+Cadena
+[gKDexNavText_HiddenAbility]
+Habilidad oculta
+[gKDexNavText_CatchToSee]
+Captúralo para verla
+[gKDexNavText_NoAbility]
+Ninguna
+[gKDexNavText_EggMove]
+Movimiento huevo
+[gKDexNavText_PerfectIVs]
+IV perfectos
+[gKDexNavText_NotSeen1]
+Aún no lo has visto:
+[gKDexNavText_NotSeen2]
+encuéntralo primero.
+[gKDexNavText_Empty]
+Aquí no hay Pokémon salvajes.
+[gKDexNavText_Searching]
+Buscando…
+[gKDexNavText_Close]
+¡Cerca! Mantén A para ir despacio.
+[DexNav_Text_NotFoundNearby]
+No aparece por aquí cerca.\n
+¡Prueba a buscar en otra zona!
+[DexNav_Text_TryMovingSlower]
+¡El Pokémon se ha escapado!\n
+Prueba a acercarte más despacio.
+[DexNav_Text_PokemonGotAway]
+¡El Pokémon se ha escapado!
+[DexNav_Text_LostSignal]
+No hay reacción.\n
+¡Se ha perdido la señal!
+[DexNav_Text_TooDark]
+¡Está demasiado oscuro para\n
+buscar a un Pokémon!
+[Kuronia_Text_TestGiverDexNav]
+¿Y activar el DexNav en el menú?
+[Kuronia_Text_TestGiverDexNavDone]
+Listo: ya sale en el menú de pausa.

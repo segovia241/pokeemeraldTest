@@ -79,4 +79,26 @@ def share():
     sheet('entreno_repartir', [('1. Sobre el hexágono', share_meter('mudkip', MB, old, new, 1)),
                                ('2. Hexágono y filas con barra', share_split('mudkip', MB, old, new, 1)),
                                ('3. Solo filas, con el stat resultante', share_table('mudkip', MB, old, new, 1, st))])
-if __name__ == '__main__': share()
+
+# --- with effort tokens (Noom, 28 Dec 2026: "asi como tenemos dinero podemos tener fichas de intercambio evs") ------------------------------
+RED = (248, 120, 112)
+def plate_tokens(im, n, col=W): t(im, 42, 2, 'Fichas %d' % n, col, 'small', at='c')
+def train_tokens(tokens, left, kind=12, evs=(6, 252, 0, 200, 0, 4)):
+    im = base('mudkip', 'Mudkip', 40, kind, (50, 70, 50, 40, 50, 50), evs, left=left); plate_tokens(im, tokens); return im
+def share_tokens(old, evs, on, tokens, stat, note=None):
+    c = (60, 68, 38); base_ = (50, 70, 50, 40, 50, 50); im = A.background(hexc=c, effort=False, tray=False).convert('RGBA'); shapes(im, c, base_, evs, old)
+    t(im, 120, 4, 'Mudkip', W, at='c'); t(im, 198, 2, 'Nv. 40', W, 'small', at='c'); moved = sum(max(o - e, 0) for o, e in zip(old, evs)); cost = -(-moved // 4); free = sum(old) - sum(evs)
+    plate_tokens(im, tokens, RED if cost > tokens else W)
+    for k, (n, col, at, dx, dy) in enumerate(LAB): t(im, c[0] + (dx * 26 // 24), c[1] + (dy * 38 // 36), ('PS', 'Atq', 'Def', 'Vel', 'DfE', 'AtE')[k], A.TEXT[col], 'small', at)
+    rows(im, 124, 236, 24, 17, base_, old, evs, on); d = ImageDraw.Draw(im); d.rectangle((124, 127, 236, 141), fill=A.G0, outline=A.G1)
+    t(im, 128, 128, 'Libres %d' % free, A.TEXT[5] if free else (192, 200, 208), 'small'); t(im, 233, 128, 'Cuesta %d' % cost, RED if cost > tokens else W, 'small', 'r')
+    t(im, 8, 128, stat, W, 'small'); bar(im, [('A', 'Aceptar'), ('B', 'Atrás')] if note is None else [('B', 'Atrás')], note); return im
+def tokens():
+    old = (6, 252, 0, 200, 0, 4)
+    sheet('entreno_fichas', [('1. Entreno: las fichas, arriba a la izquierda', train_tokens(37, 'Velocidad L  49/50')),
+                             ('2. Saco roto: esfuerzo y fichas', train_tokens(41, '¡Vel. +12!  Fichas +4', 0, (6, 252, 0, 212, 0, 4))),
+                             ('3. SELECT: repartir. Sin mover nada no cuesta', share_tokens(old, old, 1, 41, 'Ataque 132')),
+                             ('4. Quitar de Ataque: quedan libres', share_tokens(old, (6, 200, 0, 200, 0, 4), 1, 41, 'Ataque 132 > 126')),
+                             ('5. Ponerlos en Defensa: listo para aceptar', share_tokens(old, (6, 200, 52, 200, 0, 4), 2, 41, 'Defensa 48 > 54')),
+                             ('6. No alcanzan las fichas: no deja aceptar', share_tokens(old, (6, 52, 200, 200, 0, 4), 2, 41, 'Defensa 48 > 71', 'Faltan 9 fichas'))])
+if __name__ == '__main__': share(); tokens()

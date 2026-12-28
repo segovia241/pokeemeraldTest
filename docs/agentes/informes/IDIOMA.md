@@ -1,25 +1,24 @@
-Tarea: IDIOMA (rehacer el aspecto de la pantalla que pregunta el idioma). Fase de boceto; la ROM no se tocó.
-Rama y último commit: `ag/idioma` en `/home/claude/ag-idioma` (hash al final de este informe en la respuesta al integrador).
-Mirar: `previews/menu/idioma_boceto.png` (hoja a 2×: hoy + alternativas 1 a 4 + tres paneles de apoyo), `previews/menu/idioma_real.png` (captura real de hoy).
+Tarea: IDIOMA. Pantalla de idioma al arrancar, alternativa 3 («tarjetas») que eligió Noom, ya en la ROM.
+Rama y último commit: `ag/idioma` en `/home/claude/ag-idioma` (hash en la respuesta al integrador). Sin push. Al día con `expansion-test`.
+Mirar: `previews/menu/idioma_real.png` (capturas reales: cursor en cada tarjeta, la vuelta y la intro) junto a `previews/menu/idioma_boceto.png` (panel 3).
 Hecho:
-- `tools/title_mock/language_mock.py` → la hoja. Fondo celeste, franja y placas de `challenge_mock.py`, barra común con `[A] Elegir`.
-- `ui_fotos.py idioma`: abre la pantalla real (hay que mantener SELECT, porque la partida de pruebas ya tiene idioma) y guarda además
-  `previews/menu/idioma_fondo_titulo.png`, el cielo del título que usa la alternativa 4.
-- Las cuatro alternativas (todas con el texto entero en el idioma bajo el cursor: título, muestra y la palabra de la tecla A):
-  1. Dos placas grandes inclinadas con bandera (60×40). Caben 2 así; 3 estrechando a 72 px; 6 en rejilla 3×2 con bandera de 30×20.
-  2. Lista de placas inclinadas (la de «Modo de juego») y a la derecha una frase de muestra. Caben 4 a 26 px; 6 a 20 px; más, con desplazamiento.
-  3. Dos tarjetas lado a lado, cada una con saludo y nombres de menú en su idioma. Caben 2; con 3 la frase pasa a 4 líneas; más, no caben.
-  4. Una sola línea («◀ Español ▶») en la banda de diálogo sobre el cielo del título, con puntos de página. Caben los que sean (unos 20 puntos).
-- Textos reales: «Language / Idioma», «Choose / Elegir», «Hello! Welcome to the world of Pokémon! / ¡Hola! ¡Te doy la bienvenida al mundo de
-  los Pokémon!», «Change it later in Options. / Cámbialo en Opciones.» (Opciones ya tiene la fila de idioma). Todos caben; la letra tiene todos los signos.
-Probado: el guion corre sin avisos de ancho; hoja mirada por mitades. `ui_fotos.py idioma`: cursor arriba/abajo da la vuelta y A sigue a la intro.
-Sin probar / sin referencia: Tessera no tiene pantalla de idioma (solo `i18n/pokebw2.csv`), así que no hay modelo suyo. Las banderas y el globo
-  de la franja están dibujados por mí de memoria. En la 4, el borde del logo que ya entraba por la derecha está tapado con un degradado (se nota
-  un poco); en la ROM habría que cargar el fondo del título antes de la intro, que es lo más caro de las cuatro. Français/Italiano son relleno.
-Archivos compartidos tocados: `tools/kuronia/eventos/ui_fotos.py` (función `idioma`, añadida antes del `__main__`). Ninguno de `src/`.
-Fila para `docs/inventario_ui.md`: Idioma al arrancar | boceto, cuatro alternativas | `language_mock.py`, `idioma_boceto.png`.
+- `src/kuronia_lang.c`: una ventana a pantalla completa dibujada por código. Fondo celeste con rejilla, franja con globo y título, dos tarjetas
+  (la del cursor casi negra con borde dorado doble; la otra apagada) con nombre, código EN / ES, saludo y nombres de menú, y la barra común
+  con `[A] Choose / Elegir` (`KuroniaKeyRight`). Título y palabra de la barra, en el idioma bajo el cursor.
+- Cada tarjeta habla siempre su idioma: son constantes locales, no pasan por la traducción y no añaden nada a `translations/es.txt`.
+- Izquierda/derecha mueven el cursor y dan la vuelta; arriba/abajo también. A o START eligen. Sin `[B] Atrás` (hoy tampoco había; con SELECT igual).
+- Lógica intacta: `CB2_KuroniaLanguageGate` decide cuándo sale, se guarda en `gKuroniaLanguage` y en la partida, y sigue `KuroniaStartIntro`.
+- Sin arte nuevo: no hizo falta `tools/kuronia/lang_screen.py` ni `graphics/kuronia/lang/`. Una paleta de 15 colores, ningún sprite.
+- `ui_fotos.py idioma` y siete pruebas nuevas en `probar.py` (`idioma ...`).
+Probado: `probar.py idioma`, 7 de 7 bien: sin mover queda español; izquierda, derecha, arriba y abajo eligen inglés; ida y vuelta y dos veces
+  al mismo lado vuelven a español; el idioma no cambia hasta pulsar A; después manda `MainCB2_Intro`. Comparación píxel a píxel con el
+  boceto: marcos, colores y posiciones coinciden; solo difiere 1 px el espaciado de algunas letras (la letra real manda) y todo cabe.
+Sin probar: el primer arranque sin partida guardada (cursor en English por defecto; la base de pruebas ya tiene idioma, así que se abrió con
+  SELECT); que lo elegido quede en el archivo tras guardar (esa línea no se tocó); el resto de `probar.py` no se volvió a pasar.
+Archivos compartidos tocados: `tools/kuronia/eventos/ui_fotos.py` (función `idioma`) y `tools/kuronia/eventos/probar.py` (función `idioma` y
+  sus siete entradas, juntas antes de `colision auditoria`). Ninguno más; `tables.inc` y la ROM no se commitean.
+Fila para `CLAUDE.md` / `docs/inventario_ui.md`: Idioma al arrancar | en la ROM (28 dic 2026), tarjetas lado a lado | `kuronia_lang.c`, boceto `language_mock.py`.
 Decisiones que necesita Noom:
-1. ¿Cuál de las cuatro? Recomiendo la **2**: es la misma pantalla que «Modo de juego», enseña cómo se lee el idioma y crece hasta 6 sin rehacer nada.
-2. ¿Banderas sí o no? Recomiendo no usarlas como pieza principal (inglés y español no son de un solo país); en la 2 es un adorno que se puede quitar.
-3. Sin `[B] Atrás`: al arrancar no hay nada detrás. Recomiendo dejarlo así, y que B no haga nada.
-4. ¿La palabra de la barra sigue al cursor (Choose/Elegir)? Recomiendo que sí: quien no lee un idioma tampoco lee su barra.
+1. Un tercer idioma no cabe con este tamaño de tarjeta (caben 2). Recomiendo, cuando llegue, tarjetas de 76 px con el saludo en 4 líneas.
+2. ¿B debe salir sin cambiar nada cuando se abre con SELECT? Hoy no hace nada. Recomiendo que sí, con `[B] Atrás` solo en ese caso.
+3. El globo de la franja lo dibujé de memoria. Recomiendo dejarlo; quitarlo es una línea.

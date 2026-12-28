@@ -10,6 +10,8 @@ void KuroniaEvo_Load(u32 set);              // the room, the map's message band 
 void KuroniaEvo_Set(u32 set);               // the room's colors at once, as what a fade of the screen ends at
 void KuroniaEvo_Glow(u32 set);              // the room's colors little by little
 void KuroniaEvo_Flecks(u32 level);          // the flecks that go up: 0 none, 1 a few and slow, 2 many and fast
+u8 KuroniaEvo_Wrap(u8 preSprite, u8 postSprite);     // a task: stars, the Pokemon turns to light, the egg of light grows over it; data[8] stops it
+u8 KuroniaEvo_Burst(u8 preSprite, u8 postSprite);    // a task: the light fills the screen, and the new Pokemon comes out of it
 void KuroniaEvo_Update(void);               // every frame
 void KuroniaEvo_VBlank(void);               // every vertical blank
 

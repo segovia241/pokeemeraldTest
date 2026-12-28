@@ -30,8 +30,9 @@ def mix(a, b, t): return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 def palettes(glow, bars, lit, arc):
     """the three palettes of a set"""
     room = [(255, 0, 255)] + [ring(k, glow) for k in range(10)]; dome = mix(ring(1, glow), (150, 240, 255), arc)
-    a = room + [dome] + [(0, 0, 0)] * 4
-    b = [room[0]] + [mix(c, (120, 232, 255), bars) for c in room[1:]] + [mix(dome, (200, 250, 255), bars)] + [(0, 0, 0)] * 4
+    extra = [mix(ring(3, glow), (56, 150, 96), .5), mix(ring(4, glow), (120, 206, 130), .55), mix(ring(6, glow), (170, 240, 255), .35 + .65 * arc), mix(ring(2, glow), (120, 110, 210), .25 + .5 * arc)]
+    a = room + [dome] + extra
+    b = [room[0]] + [mix(c, (120, 232, 255), bars) for c in room[1:]] + [mix(dome, (200, 250, 255), bars)] + extra
     pad = [(36, 84, 94), (104, 164, 160), (66, 122, 130), (150, 214, 226) if not lit else (190, 250, 255), (214, 244, 248) if not lit else (255, 255, 255)]
     if not lit: pad = [mix(c, ring(2, glow), .35) for c in pad]
     return a, b, room + pad
@@ -41,16 +42,52 @@ def room():
     v = np.maximum(np.clip(1 - d, 0, 1) ** 1.5, .62 * np.clip(1 - y / 64.0, 0, 1) * (.75 + .25 * np.cos((x - 60) / 38.0)))      # the Pokemon's light, and the light that comes from above
     a = (np.round(v * 9) + 1).astype(np.uint8); im = Image.fromarray(a, 'P'); dr = ImageDraw.Draw(im)
     dr.arc((CX - 92, -40, CX + 92, 200), 180, 360, fill=11, width=2)
+    # from the captures of Omega Ruby and Alpha Sapphire: edges of the dome's six-sided panels, bands of green low in the room (dithered,
+    # so that the light shows through), and a thin beam down to the Pokemon
+    for line in (((150, 0), (176, 22), (228, 22)), ((176, 22), (166, 62)), ((62, 0), (50, 30), (8, 34))): dr.line(line, fill=15)
+    a0 = np.asarray(im).copy()
+    for y0, h, col in ((50, 5, 12), (58, 9, 13), (69, 5, 12), (76, 3, 12)):
+        for yy in range(y0, y0 + h):
+            for xx in range(240):
+                wave = int(3 * math.sin(xx / 21.0 + y0)); edge = yy in (y0, y0 + h - 1)
+                if a0[min(159, yy + wave), xx] <= 7 and (xx + yy) % 2 == 0 and not (edge and (xx // 2) % 2): a0[min(159, yy + wave), xx] = col
+    im = Image.fromarray(a0, 'P'); dr = ImageDraw.Draw(im); dr.line((119, 0, 119, 40), fill=14); dr.line((120, 0, 120, 40), fill=14)
     pal = np.full((20, 30), 2, np.uint8)
     for c in BARS: pal[0:10, c] = 3
     a = np.asarray(im).copy(); padim = Image.new('P', (240, 160), 0); dr = ImageDraw.Draw(padim)
     for rx, ry, col in PAD: dr.ellipse((PX - rx, PY - ry, PX + rx, PY + ry), fill=col)
+    # the pad's engraving: a ring of dots and a Poke Ball's line and button
+    for k in range(40):
+        t_ = k * math.pi / 20; dr.point((PX + 49 * math.cos(t_), PY + 10.4 * math.sin(t_)), fill=15)
+    dr.line((PX - 37, PY, PX - 8, PY), fill=12); dr.line((PX + 8, PY, PX + 37, PY), fill=12); dr.ellipse((PX - 8, PY - 2, PX + 8, PY + 2), outline=12)
     p = np.asarray(padim)
     for r in range(20):
         for c in range(30):
             if p[r * 8:r * 8 + 8, c * 8:c * 8 + 8].any():
                 assert pal[r, c] == 2 and not (a[r * 8:r * 8 + 8, c * 8:c * 8 + 8] == 11).any(), (r, c); pal[r, c] = 4
     a[p > 0] = p[p > 0]; return a, pal
+
+def sprites():
+    """the animation's own sprites, one sheet of 128x64 and one palette: the aura (64x64, turned and stretched around the egg of light), a ring
+    (64x64, three of them turn inside the light), a streak (32x8) and a star of four points in two sizes (16x16 each)"""
+    im = Image.new('P', (128, 64), 0); d = ImageDraw.Draw(im); a = np.zeros((64, 64), np.uint8)
+    for y in range(64):
+        for x in range(64):
+            dx, dy = x - 31.5, y - 31.5; r = math.hypot(dx, dy); t_ = math.atan2(dy, dx); rim = 28.5 + 1.2 * math.sin(5 * t_) + .8 * math.sin(9 * t_ + 1)
+            if r < rim - 7: a[y, x] = 1
+            elif r < rim - 4: a[y, x] = 1 if (x + y) % 2 else 2
+            elif r < rim - 2: a[y, x] = 2
+            elif r < rim: a[y, x] = 2 if (x + y) % 2 else 3
+            elif r < rim + 2 and (x + y) % 2 == 0: a[y, x] = 3
+    im.paste(Image.fromarray(a, 'P'), (0, 0)); d.ellipse((66, 2, 125, 61), outline=4); d.ellipse((67, 3, 124, 60), outline=None)
+    w = np.asarray(im).copy(); w[60:62, 64:96] = 0; im = Image.fromarray(w, 'P'); d = ImageDraw.Draw(im)
+    return im, [(255, 0, 255), (255, 255, 255), (190, 250, 240), (110, 226, 200), (120, 214, 200), (255, 255, 255), (150, 240, 250)] + [(0, 0, 0)] * 9
+def small():
+    """32x24: a streak of 32x8, and under it the star in two sizes, 16x16 each"""
+    im = Image.new('P', (32, 24), 0); d = ImageDraw.Draw(im); d.line((0, 3, 31, 3), fill=6); d.line((6, 3, 26, 3), fill=5); d.line((2, 4, 20, 4), fill=6)
+    for k, r in enumerate((3, 6)):
+        cx, cy = k * 16 + 7, 8 + 7; d.line((cx - r, cy, cx + r, cy), fill=5); d.line((cx, cy - r, cx, cy + r), fill=5); d.point((cx - 1, cy - 1), fill=6); d.point((cx + 1, cy + 1), fill=6); d.point((cx - 1, cy + 1), fill=6); d.point((cx + 1, cy - 1), fill=6)
+    return im
 
 def flecks():
     """two pieces of 32x32, each a handful of ovals that go up together"""
@@ -79,6 +116,10 @@ def main():
     for r in range(20):
         for c in range(30): m[r, c] = int(idx[r, c]) | int(pal[r, c]) << 12
     m.astype('<u2').tofile(OUT + '/room.bin')
+    sp, spal = sprites(); flat = [v for c in spal for v in c]; sp.putpalette(flat + [0] * (768 - len(flat))); jasc(OUT + '/light.pal', spal)
+    def keep(im_, name): im_ = im_.copy(); im_.putpalette(flat + [0] * (768 - len(flat))); im_.save(OUT + '/' + name)
+    sm = small(); keep(sp.crop((0, 0, 64, 64)), 'aura.png'); keep(sp.crop((64, 0, 128, 64)), 'ring.png'); keep(sm.crop((0, 0, 32, 8)), 'streak.png')
+    st = Image.new('P', (16, 32), 0); st.paste(sm.crop((0, 8, 16, 24)), (0, 0)); st.paste(sm.crop((16, 8, 32, 24)), (0, 16)); keep(st, 'stars.png')
     f, fp = flecks(); flat = [v for c in fp for v in c]; f.putpalette(flat + [0] * (768 - len(flat))); f.save(OUT + '/flecks.png'); jasc(OUT + '/flecks.pal', fp)
     rows = ['// Generated by tools/kuronia/evolution_screen.py: do not edit by hand.', '', 
             '#define KEVO_ROOM_TILES %d' % n, '', '// palettes 2, 3 and 4 of each set', 'static const u16 sKEvoSets[4][48] = {']

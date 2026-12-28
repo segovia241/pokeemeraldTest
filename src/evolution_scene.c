@@ -719,9 +719,12 @@ static void Task_EvolutionScene(u8 taskId)
     case EVOSTATE_START_BG_AND_SPARKLE_SPIRAL:
         if (!gPaletteFade.active)
         {
-            sBgAnimPal = NULL;      // Kuronia: no rings turning behind; the room is the ground
-            sEvoGraphicsTaskId = EvolutionSparkles_SpiralUpward(17);
-            gTasks[taskId].tState++;
+            // Kuronia: Omega Ruby and Alpha Sapphire's change instead of the sparkles and the two shapes taking turns.
+            // Its first part is the one B can stop.
+            sBgAnimPal = NULL;
+            sEvoGraphicsTaskId = KuroniaEvo_Wrap(sEvoStructPtr->preEvoSpriteId, sEvoStructPtr->postEvoSpriteId);
+            sEvoStructPtr->delayTimer = 1;
+            gTasks[taskId].tState = EVOSTATE_WAIT_CYCLE_MON_SPRITE;
         }
         break;
     case EVOSTATE_SPARKLE_ARC:
@@ -749,13 +752,12 @@ static void Task_EvolutionScene(u8 taskId)
         }
         break;
     case EVOSTATE_SPARKLE_CIRCLE:
-        sEvoGraphicsTaskId = EvolutionSparkles_CircleInward();
+        sEvoGraphicsTaskId = KuroniaEvo_Burst(sEvoStructPtr->preEvoSpriteId, sEvoStructPtr->postEvoSpriteId);
         gTasks[taskId].tState++;
         break;
     case EVOSTATE_SPARKLE_SPRAY:
         if (!gTasks[sEvoGraphicsTaskId].isActive)
         {
-            sEvoGraphicsTaskId = EvolutionSparkles_SprayAndFlash(gTasks[taskId].tPostEvoSpecies);
             gTasks[taskId].tState++;
         }
         break;
@@ -770,10 +772,7 @@ static void Task_EvolutionScene(u8 taskId)
         if (IsSEPlaying())
         {
             m4aMPlayAllStop();
-            KuroniaEvo_Set(KEVO_CALM);      // Kuronia: out of the flash into the room, calmer
-            RestoreBgAfterAnim();
-            KuroniaEvo_Flecks(1);
-            BeginNormalPaletteFade(0x1C, 0, 0x10, 0, RGB_WHITE);
+            // Kuronia: the room is already as it stays
             gTasks[taskId].tState++;
         }
         break;

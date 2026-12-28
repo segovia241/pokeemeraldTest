@@ -68,6 +68,19 @@ static const struct CompressedSpriteSheet sSpriteSheets_DoublesOpponentHealthbox
     {gHealthboxDoublesOpponentGfx, 0x800, TAG_HEALTHBOX_OPPONENT2_TILE}
 };
 
+// Kuronia: in a double battle the four boxes are the singles ones, each with tiles of its own
+static const struct CompressedSpriteSheet sSpriteSheets_KuroniaDoublesPlayerHealthbox[2] =
+{
+    {gHealthboxSinglesPlayerGfx, 0x1000, TAG_HEALTHBOX_PLAYER1_TILE},
+    {gHealthboxSinglesPlayerGfx, 0x1000, TAG_HEALTHBOX_PLAYER2_TILE}
+};
+
+static const struct CompressedSpriteSheet sSpriteSheets_KuroniaDoublesOpponentHealthbox[2] =
+{
+    {gHealthboxSinglesOpponentGfx, 0x800, TAG_HEALTHBOX_OPPONENT1_TILE},
+    {gHealthboxSinglesOpponentGfx, 0x800, TAG_HEALTHBOX_OPPONENT2_TILE}
+};
+
 static const struct CompressedSpriteSheet sSpriteSheet_SafariHealthbox =
 {
     gHealthboxSafariGfx, 0x1000, TAG_HEALTHBOX_SAFARI_TILE
@@ -736,11 +749,11 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             }
             else
             {
-                spriteSheet = &sSpriteSheets_DoublesPlayerHealthbox[0];
+                spriteSheet = &sSpriteSheets_KuroniaDoublesPlayerHealthbox[0];
             }
             break;
         case 3:
-            spriteSheet = &sSpriteSheets_DoublesPlayerHealthbox[1];
+            spriteSheet = &sSpriteSheets_KuroniaDoublesPlayerHealthbox[1];
             break;
         case 4:
             if (GetBattlerCoordsIndex(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)) == BATTLE_COORDS_SINGLES)
@@ -749,11 +762,11 @@ bool8 BattleLoadAllHealthBoxesGfx(u8 state)
             }
             else
             {
-                spriteSheet = &sSpriteSheets_DoublesOpponentHealthbox[0];
+                spriteSheet = &sSpriteSheets_KuroniaDoublesOpponentHealthbox[0];
             }
             break;
         case 5:
-            spriteSheet = &sSpriteSheets_DoublesOpponentHealthbox[1];
+            spriteSheet = &sSpriteSheets_KuroniaDoublesOpponentHealthbox[1];
             break;
         case 6 ... 9:
         {

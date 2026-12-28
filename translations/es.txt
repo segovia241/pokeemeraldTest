@@ -1170,6 +1170,8 @@ Gratis
 [gKShopText_BuyIt]
 ¿Lo compras?
 
+[gKBattle_ChooseTarget]
+Elige el objetivo.
 # === textos.py: primeros pueblos ===
 [LittlerootTown_Text_OurNewHomeLetsGoInside]
 MAMÁ: ¡{PLAYER}, cariño, ya llegamos!\p

@@ -494,6 +494,30 @@ static void WaitForBattleStatusMenu(enum BattlerId battler)
         PlayerHandleChooseAction(battler);
 }
 
+// Kuronia: the move plates cover the scene, and whoever is pointed at could not be seen behind them. While a target is chosen they stand
+// aside: the band's own page comes up, asking, and the plates come back with B.
+const u8 gKBattle_ChooseTarget[] = _("Choose a target.");
+
+static void KuroniaTargetsPage(bool32 on)
+{
+    if (!on)
+    {
+        gBattle_BG0_Y = DISPLAY_HEIGHT * 2;
+    }
+    else if (gBattle_BG0_Y != 0)
+    {
+        static EWRAM_DATA u8 sText[32] = {0};
+        u32 i;
+
+        StringCopy(sText, gKBattle_ChooseTarget);       // StringCopy gives it in the game's language
+        BattlePutTextOnWindow(sText, B_WIN_MSG);
+        // all at once: a printer still at work here was carried into the turn's first message, and wrote over it
+        for (i = 0; i < 200 && IsTextPrinterActiveOnWindow(B_WIN_MSG); i++)
+            RunTextPrinters();
+        gBattle_BG0_Y = 0;
+    }
+}
+
 void HandleInputChooseTarget(enum BattlerId battler)
 {
     enum BattlerId i;
@@ -507,6 +531,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     enum Move move = GetMonData(GetBattlerMon(battler), MON_DATA_MOVE1 + gMoveSelectionCursor[battler]);
     enum MoveTarget moveTarget = GetBattlerMoveSelectionTargetType(battler, move);
 
+    KuroniaTargetsPage(TRUE);
     DoBounceEffect(gMultiUsePlayerCursor, BOUNCE_HEALTHBOX, 15, 1);
     for (i = 0; i < gBattlersCount; i++)
     {
@@ -522,6 +547,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
+        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
         gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -535,6 +561,7 @@ void HandleInputChooseTarget(enum BattlerId battler)
     else if (JOY_NEW(B_BUTTON) || gPlayerDpadHoldFrames > 59)
     {
         PlaySE(SE_SELECT);
+        KuroniaTargetsPage(FALSE);
         gSprites[gBattlerSpriteIds[gMultiUsePlayerCursor]].callback = SpriteCB_HideAsMoveTarget;
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         if (gBattleStruct->gimmick.playerSelect == 1 && gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_Z_MOVE)
@@ -673,6 +700,7 @@ static void HideAllTargets(void)
 
 void HandleInputShowEntireFieldTargets(enum BattlerId battler)
 {
+    KuroniaTargetsPage(TRUE);
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
     else
@@ -681,6 +709,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
+        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
         HideAllTargets();
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -693,6 +722,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
     {
         PlaySE(SE_SELECT);
         HideAllTargets();
+        KuroniaTargetsPage(FALSE);
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
         DoBounceEffect(battler, BOUNCE_MON, 7, 1);
@@ -701,6 +731,7 @@ void HandleInputShowEntireFieldTargets(enum BattlerId battler)
 
 void HandleInputShowTargets(enum BattlerId battler)
 {
+    KuroniaTargetsPage(TRUE);
     if (JOY_HELD(DPAD_ANY) && gSaveBlock2Ptr->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
         gPlayerDpadHoldFrames++;
     else
@@ -709,6 +740,7 @@ void HandleInputShowTargets(enum BattlerId battler)
     if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_SELECT);
+        BattlePutTextOnWindow(gText_EmptyString3, B_WIN_MSG);      // the question goes; the band stays for what comes next
         HideAllTargets();
         if (gBattleStruct->gimmick.playerSelect)
             BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_EXEC_SCRIPT, gMoveSelectionCursor[battler] | RET_GIMMICK | (gMultiUsePlayerCursor << 8));
@@ -722,6 +754,7 @@ void HandleInputShowTargets(enum BattlerId battler)
     {
         PlaySE(SE_SELECT);
         HideAllTargets();
+        KuroniaTargetsPage(FALSE);
         gBattlerControllerFuncs[battler] = HandleInputChooseMove;
         DoBounceEffect(battler, BOUNCE_HEALTHBOX, 7, 1);
         DoBounceEffect(battler, BOUNCE_MON, 7, 1);
@@ -1481,7 +1514,7 @@ static void Task_GiveExpToMon(u8 taskId)
     enum BattlerId battler = gTasks[taskId].tExpTask_battler;
     s32 gainedExp = GetTaskExpValue(taskId);
 
-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES || monId != gBattlerPartyIndexes[battler]) // Give exp without moving the expbar.
+    if (monId != gBattlerPartyIndexes[battler]) // Give exp without moving the expbar. Kuronia: the boxes of a double battle have the EXP line too
     {
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][monId];
         enum Species species = GetMonData(mon, MON_DATA_SPECIES);

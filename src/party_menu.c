@@ -1473,6 +1473,10 @@ static void Task_ClosePartyMenuAndSetCB2(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        // Kuronia: the screen is black from here on. With the fade over, the colors that follow the chosen Pokemon are written straight to the screen's,
+        // and putting the party back in its order changes them: the background came back for three frames, and stayed under the battle's as it was rebuilt.
+        SetVBlankCallback(NULL);
+
         if (gPartyMenu.menuType == PARTY_MENU_TYPE_IN_BATTLE)
             UpdatePartyToFieldOrder();
 

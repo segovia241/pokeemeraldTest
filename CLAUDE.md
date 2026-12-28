@@ -170,7 +170,7 @@ con `git add -f`.
 | Interfaz | Estado | Dónde |
 |---|---|---|
 | Título, menú principal, idioma | hecho | `kuronia_main_menu.c`, `kuronia_lang.c` |
-| Combate (barras, estados) | hecho en individuales; en dobles las cajas de vida siguen siendo las de Emerald | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
+| Combate (barras, estados) | hecho; en dobles las cuatro cajas son las de individuales (`BoxLook()`, 28 dic 2026), con EXP y números de PS, y al elegir objetivo las placas de movimientos se apartan (`KuroniaTargetsPage()`) | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
 | Combate: fondos, fila de Poké Balls, placa de habilidad y botón R | en la ROM (28 dic 2026): fondos de Diamante y Perla en tres horas, elegidos por `GetScene()`; Magma, Aqua, Liga, legendarios y fondo marino siguen con los de Emerald. La placa, en el sitio y tamaño de la original | `src/kuronia_battle_bg.c`, `tools/kuronia/battle_look/{backgrounds,windows}.py` |
 | Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú. Reglas de las últimas generaciones: desde la Pokédex, cerrado en gimnasios, salas de la Liga y desafíos del Frente (`BoxesHere`), y guardar no cura | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
 | Mochila | hecho | `kuronia_bag.c` |

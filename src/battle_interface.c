@@ -638,6 +638,13 @@ enum BattleCoordTypes GetBattlerCoordsIndex(enum BattlerId battler)
         return BATTLE_COORDS_SINGLES;
 }
 
+// Kuronia: in a double battle each of the four has the singles box too (Noom, 28 Dec 2026: "the same HUDs as singles"): Tessera's plate with the
+// name over it, and for the player's the HP numbers and the EXP line. Only where the boxes stand is different.
+static enum BattleCoordTypes BoxLook(enum BattlerId battler)
+{
+    return BATTLE_COORDS_SINGLES;
+}
+
 u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
 {
     s16 data6 = 0;
@@ -645,15 +652,16 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
     u8 healthbarSpriteId;
     struct Sprite *healthBarSpritePtr;
 
-    switch (GetBattlerCoordsIndex(battler))
+    switch (BoxLook(battler))
     {
     default:
     case BATTLE_COORDS_SINGLES:
     {
         if (IsOnPlayerSide(battler))
         {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxPlayerSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxPlayerSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+            // each battler has its own tiles: the second of a side, the second template's
+            healthboxLeftSpriteId = CreateSprite(&sHealthboxPlayerSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxPlayerSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
 
             gSprites[healthboxLeftSpriteId].oam.shape = ST_OAM_SQUARE;
             gSprites[healthboxRightSpriteId].oam.shape = ST_OAM_SQUARE;
@@ -661,8 +669,8 @@ u8 CreateBattlerHealthboxSprites(enum BattlerId battler)
         }
         else
         {
-            healthboxLeftSpriteId = CreateSprite(&sHealthboxOpponentSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
-            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxOpponentSpriteTemplates[0], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+            healthboxLeftSpriteId = CreateSprite(&sHealthboxOpponentSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
+            healthboxRightSpriteId = CreateSpriteAtEnd(&sHealthboxOpponentSpriteTemplates[GetBattlerPosition(battler) / 2], DISPLAY_WIDTH, DISPLAY_HEIGHT, 1);
 
             if (B_HP_PERCENTAGE_DISPLAY)
             {
@@ -878,10 +886,11 @@ static const s16 sBattlerHealthboxCoords[BATTLE_COORDS_COUNT][MAX_BATTLERS_COUNT
     },
     [BATTLE_COORDS_DOUBLES] =
     {
-        [B_POSITION_PLAYER_LEFT]    = { 159, 76 + KURONIA_BAND_DROP },
-        [B_POSITION_PLAYER_RIGHT]   = { 171, 101 + KURONIA_BAND_DROP },
-        [B_POSITION_OPPONENT_LEFT]  = { 44,  19 },
-        [B_POSITION_OPPONENT_RIGHT] = { 32,  44 },
+        // Kuronia: the singles plates, one over the other and a step apart: 28 lines for each of the player's, 21 for each of the foe's
+        [B_POSITION_PLAYER_LEFT]    = { 140, 60 + KURONIA_BAND_DROP },
+        [B_POSITION_PLAYER_RIGHT]   = { 150, 87 + KURONIA_BAND_DROP },
+        [B_POSITION_OPPONENT_LEFT]  = { 46,  11 },
+        [B_POSITION_OPPONENT_RIGHT] = { 36,  32 },
     },
 };
 
@@ -948,7 +957,7 @@ static void UpdateLvlInHealthbox(u8 healthboxSpriteId, u8 lvl)
 
     u32 width = GetStringWidth(FONT_SMALL, text, 0);
 
-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+    if (BoxLook(battler) == BATTLE_COORDS_SINGLES)
     {
         sKuroniaShownLevel[battler] = lvl;
         KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));
@@ -1115,7 +1124,7 @@ UNUSED static void UpdateOpponentHpTextSingles(u32 healthboxSpriteId, s16 value,
 
 static bool32 ShouldShowHealthbar(enum BattlerId battler)
 {
-    enum BattleCoordTypes coords = GetBattlerCoordsIndex(battler);
+    enum BattleCoordTypes coords = BoxLook(battler);
     bool32 showHpText = gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars;
     bool32 isPlayer = IsOnPlayerSide(battler);
 
@@ -1136,7 +1145,7 @@ void UpdateHpTextInHealthbox(u32 healthboxSpriteId, u32 maxOrCurrent, s16 currHp
 {
     enum BattlerId battler = gSprites[healthboxSpriteId].hMain_Battler;
     u32 barSpriteId = gSprites[healthboxSpriteId].data[5];
-    switch (GetBattlerCoordsIndex(battler))
+    switch (BoxLook(battler))
     {
     default:
     {
@@ -1294,7 +1303,7 @@ void SwapHpBarsWithHpText(void)
             noBars = gBattleSpritesDataPtr->battlerData[i].hpNumbersNoBars;
             if (IsOnPlayerSide(i))
             {
-                if (GetBattlerCoordsIndex(i) == BATTLE_COORDS_SINGLES)
+                if (BoxLook(i) == BATTLE_COORDS_SINGLES)
                     continue;
                 if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI))
                     continue;
@@ -1317,7 +1326,7 @@ void SwapHpBarsWithHpText(void)
             }
             else
             {
-                if (GetBattlerCoordsIndex(i) == BATTLE_COORDS_SINGLES)
+                if (BoxLook(i) == BATTLE_COORDS_SINGLES)
                     continue;
                 if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI))
                     continue;
@@ -1906,7 +1915,7 @@ void UpdateNickInHealthbox(u8 healthboxSpriteId, struct Pokemon *mon)
 
     u32 fontId = GetFontIdToFit(gDisplayedStringBattle, FONT_SMALL, 0, 55);
 
-    if (GetBattlerCoordsIndex(gSprites[healthboxSpriteId].hMain_Battler) == BATTLE_COORDS_SINGLES)
+    if (BoxLook(gSprites[healthboxSpriteId].hMain_Battler) == BATTLE_COORDS_SINGLES)
     {
         gSprites[healthboxSpriteId].data[1] = savedValue1;
         gSprites[healthboxSpriteId2].data[1] = savedValue2;
@@ -1967,7 +1976,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     battler = gSprites[healthboxSpriteId].hMain_Battler;
     healthBarSpriteId = gSprites[healthboxSpriteId].hMain_HealthBarSpriteId;
     status = GetMonData(GetBattlerMon(battler), MON_DATA_STATUS);
-    if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+    if (BoxLook(battler) == BATTLE_COORDS_SINGLES)
     {
         KuroniaDrawStatusMark(healthboxSpriteId, status);
         KuroniaDrawNameStrip(healthboxSpriteId, GetBattlerMon(battler));       // a name's tails reach the mark's first row
@@ -1979,7 +1988,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
 
     if (IsOnPlayerSide(battler))
     {
-        switch (GetBattlerCoordsIndex(battler))
+        switch (BoxLook(battler))
         {
         case BATTLE_COORDS_SINGLES:
             tileNumAdder = 0x1A;
@@ -1991,9 +2000,9 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     }
     else
     {
-        if (B_HP_PERCENTAGE_DISPLAY && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+        if (B_HP_PERCENTAGE_DISPLAY && BoxLook(battler) == BATTLE_COORDS_SINGLES)
             tileNumAdder = 0x19;
-        else if (GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES)
+        else if (BoxLook(battler) == BATTLE_COORDS_SINGLES)
             tileNumAdder = 0x11;
         else
             tileNumAdder = 0x11;
@@ -2051,7 +2060,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
     FillPalette(sStatusIconColors[statusPalId], OBJ_PLTT_OFFSET + pltAdder, PLTT_SIZEOF(1));
     CpuCopy16(&gPlttBufferUnfaded[OBJ_PLTT_OFFSET + pltAdder], (u16 *)OBJ_PLTT + pltAdder, PLTT_SIZEOF(1));
     CpuCopy32(statusGfxPtr, (void *)(OBJ_VRAM0 + (gSprites[healthboxSpriteId].oam.tileNum + tileNumAdder) * TILE_SIZE_4BPP), 96);
-    if ((!B_HP_PERCENTAGE_DISPLAY && !IsOnPlayerSide(battler)) || GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES)
+    if ((!B_HP_PERCENTAGE_DISPLAY && !IsOnPlayerSide(battler)) || BoxLook(battler) == BATTLE_COORDS_DOUBLES)
     {
         if (!gBattleSpritesDataPtr->battlerData[battler].hpNumbersNoBars)
         {
@@ -2059,7 +2068,7 @@ static void UpdateStatusIconInHealthbox(u8 healthboxSpriteId)
             CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_65), (void *)(OBJ_VRAM0 + (gSprites[healthBarSpriteId].oam.tileNum + 1) * TILE_SIZE_4BPP), 32);
         }
     }
-    TryAddPokeballIconToHealthbox(healthboxSpriteId, (B_HP_PERCENTAGE_DISPLAY && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES));
+    TryAddPokeballIconToHealthbox(healthboxSpriteId, (B_HP_PERCENTAGE_DISPLAY && BoxLook(battler) == BATTLE_COORDS_SINGLES));
 }
 
 static u8 GetStatusIconForBattlerId(u8 statusElementId, enum BattlerId battler)
@@ -2178,7 +2187,7 @@ void UpdateHealthboxAttribute(u8 healthboxSpriteId, struct Pokemon *mon, u8 elem
 
     if (IsOnPlayerSide(battler))
     {
-        u8 isDoubles = GetBattlerCoordsIndex(battler) == BATTLE_COORDS_DOUBLES;
+        u8 isDoubles = BoxLook(battler) == BATTLE_COORDS_DOUBLES;
 
         if (elementId == HEALTHBOX_LEVEL || elementId == HEALTHBOX_ALL)
             UpdateLvlInHealthbox(healthboxSpriteId, GetMonData(mon, MON_DATA_LEVEL));
@@ -4009,9 +4018,9 @@ static void KuroniaDrawNameStrip(u32 healthboxSpriteId, struct Pokemon *mon)
     {
         for (x = nameX - 1; x < (u32)right + 2; x++)
         {
-            if (y < 16)
+            if (y < 18)     // above the plate all goes: the last rows of a gender sign too, which a Pokemon with none left behind as a red dot
                 KuroniaPutPixel(healthboxSpriteId, x, y, 0);
-            else        // from row 16 a status mark may stand here too: only the letters go
+            else        // on the plate a status mark may stand here too: only the letters go
             {
                 u32 color = KuroniaGetPixel(healthboxSpriteId, x, y);
                 if (KuroniaIsLetter(color) || color == KURONIA_LETTER_EDGE)
@@ -4105,8 +4114,9 @@ static bool32 KuroniaIsSinglesBox(enum BattlerId battler)
     struct Sprite *box = &gSprites[gHealthboxSpriteIds[battler]];
 
     return gHealthboxSpriteIds[battler] < MAX_SPRITES && box->inUse && box->hMain_Battler == battler
-        && (box->template == &sHealthboxPlayerSpriteTemplates[0] || box->template == &sHealthboxOpponentSpriteTemplates[0])
-        && GetBattlerCoordsIndex(battler) == BATTLE_COORDS_SINGLES;
+        && (box->template == &sHealthboxPlayerSpriteTemplates[0] || box->template == &sHealthboxOpponentSpriteTemplates[0]
+         || box->template == &sHealthboxPlayerSpriteTemplates[1] || box->template == &sHealthboxOpponentSpriteTemplates[1])
+        && BoxLook(battler) == BATTLE_COORDS_SINGLES;
 }
 
 static void SpriteCB_KuroniaTypeTab(struct Sprite *sprite)

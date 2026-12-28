@@ -59,7 +59,7 @@ const u8 gKChallengeText_Randomlocke[] = _("Randomlocke");
 const u8 gKChallengeText_AboutNormal[] = _("The adventure as ever,\nwith no added rules.");
 const u8 gKChallengeText_AboutNuzlocke[] = _("Only the first Pokémon\nof each zone.\nOne that faints is\nlost for good.\nIt goes to the Fallen box,\nits item to the bag.\nNames are a must.");
 const u8 gKChallengeText_AboutRandomlocke[] = _("The Nuzlocke's rules,\nand at random: wild\nPokémon, starters and\nthe rivals' teams.");
-const u8 gKChallengeText_NoChange[] = _("It cannot be changed later.");
+const u8 gKChallengeText_NoChange[] = _("It can't be changed later.");
 const u8 gKChallengeText_Rules[] = _("{STR_VAR_1}: rules");
 const u8 gKChallengeText_Lives[] = _("Lives");
 const u8 gKChallengeText_Dupes[] = _("Duplicates clause");
@@ -306,7 +306,7 @@ static void DrawMode(void)
     Print(FONT_NARROW, 118, 25, C_GOLD, sModeNames[sS.mode]);
     Rect(C_EDGE, 113, 40, 118, 1);
     PrintLines(FONT_SMALL, 115, 42, C_WHITE, sModeAbout[sS.mode], 11);
-    Print(FONT_SMALL, 115, 122, C_SOFT, gKChallengeText_NoChange);
+    Print(GetFontIdToFit(gKChallengeText_NoChange, FONT_SMALL, 0, 116), 115, 122, C_SOFT, gKChallengeText_NoChange);
     Bar();
     Key(Key(KBAR_RIGHT, gKKeyText_B, gKKeyText_Back), gKKeyText_A, gKKeyText_Choose);
     CopyWindowToVram(WIN_MAIN, COPYWIN_GFX);

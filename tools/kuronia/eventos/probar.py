@@ -683,6 +683,35 @@ def reto_entra():
     """walking into a map with wild Pokemon leaves its zone pending; a town does not count"""
     pon('OldaleTown', *O1.E['union norte'][0]); r = Reto(G); r.pon(NUZLOCKE); es(r.zona('MAPSEC_ROUTE_103')[0], 0, 'antes'); cambia_mapa('U', 'Route103'); es((r.zona('MAPSEC_ROUTE_103'), r.zona('MAPSEC_OLDALE_TOWN')), ((PENDIENTE, 0), (0, 0)), 'la ruta y el pueblo')
 T['reto zona pendiente al entrar'] = (reto_entra,)
+def reto_partida_nueva():
+    """a new game from an empty save: the professor's talk reaches the mode's screen after the name; B there asks about the name again; Nuzlocke
+    with its rules as they come is kept, the talk goes on to the map, and the game begins with its lives, a seed and the box of the fallen named"""
+    G.e.emu_save(bytes([255]) * 131072, 131072); abierto = reto_simbolo('sChoiceReturn'); r = Reto(G)
+    def hasta_el_modo():
+        for i in range(900):
+            G.run(3, K[('START', 'A', 'A', 'A')[i % 4]]); G.run(12)
+            if G.e.emu_r32(abierto): return G.run(60)
+        raise Fallo('la charla no llega a la pantalla de modo')
+    hasta_el_modo(); G.run(3, K['B']); G.run(90); [G.e.emu_w8(abierto + i, 0) for i in range(4)]; hasta_el_modo()      # back, and the name's yes or no opens it again
+    G.run(3, K['A']); G.run(20); G.run(3, K['START']); G.run(120); es((r.modo(), r.vidas()), (NUZLOCKE, 3), 'modo y vidas elegidos')
+    for i in range(500):
+        G.run(3, K['A']); G.run(12)
+        if G.en_mapa(): break
+    else: raise Fallo('la charla no llega al mapa')
+    G.run(200); nombre = bytes(G.e.emu_r8(r.pc + 4 + 80 * 420 + 9 * 13 + i) for i in range(6))
+    es((r.modo(), r.vidas(), G.e.emu_r8(r.b2 + 0x48) >> 2, nombre), (NUZLOCKE, 3, 0b1011, bytes([0xC0, 0xD5, 0xE0, 0xE0, 0xD9, 0xE2])), 'modo, vidas, reglas (duplicados, shiny, estilo fijo) y nombre de la caja (Fallen)')
+    es(G.e.emu_r32(r.b2 + 0x44) != 0, True, 'hay semilla'); es(r.caidos(), [], 'caja Caidos vacia')
+T['reto partida nueva'] = (reto_partida_nueva,)
+def reto_rivales():
+    """Randomlocke: a trainer's Pokemon is another species, the same one in every battle of a game (the rival on Route 103)"""
+    visto = []; x, y = O3['rival']; mons = reto_simbolo('gBattleMons')
+    for modo in (NORMAL, RANDOMLOCKE, RANDOMLOCKE):
+        pon('Route103', x - 1, y, 0, vs={0x4023: 0, 0x4084: 3}, fs={HR: 0, 0x4000: 0}); r = Reto(G); r.pon(modo); q = []; G.run(4, K['R']); G.run(20); G.run(3, K['A'])
+        def mira():
+            if not G.en_mapa() and G.e.emu_r16(mons + 0x8C): q.append(G.e.emu_r16(mons + 0x8C))
+        combate(mira); visto.append(q[-1] if q else None)
+    es(None in visto, False, f'se ve al rival {visto}'); es(visto[0] != visto[1], True, f'otra especie {visto}'); es(visto[1], visto[2], 'la misma cada vez')
+T['reto randomlocke rival'] = (reto_rivales,)
 def reto_tope():
     """the story's level cap: in a challenge nobody passes it by battling; in a Normal game it does not bind"""
     for modo, sube in ((NORMAL, True), (NUZLOCKE, False)):

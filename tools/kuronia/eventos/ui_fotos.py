@@ -68,7 +68,9 @@ def desafio():
     pon('LittlerootTown', 10, 10); R = Reto(G); R.pon(NUZLOCKE, vidas=2); R.zona('MAPSEC_ROUTE_101', CAPTURADO, 263); G.run(60); G.run(4, K['START']); G.run(130); f('pausa: la tecla L'); G.run(4, 512); G.run(120); f('L abre las zonas')
     pon('LittlerootTown', 10, 10, 1); R = Reto(G); R.pon(NUZLOCKE, vidas=0)
     for z, e, q in (('ROUTE_101', CAPTURADO, 263), ('ROUTE_102', DERROTADO, 280), ('PETALBURG_WOODS', HUYO, 285), ('ROUTE_116', PENDIENTE, 0)): R.zona('MAPSEC_' + z, e, q)
-    w32(NM['sZonesReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_KChallengeZones'); f('en ingles, sin la regla de vidas'); toca('B', 120); w32(NM['sChoiceReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_OpenChoice'); f('en ingles: modo'); toca('A'); f('en ingles: reglas'); hoja('desafio', L, 3)
+    w32(NM['sZonesReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_KChallengeZones'); f('en ingles, sin la regla de vidas'); toca('B', 120); w32(NM['sChoiceReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_OpenChoice'); f('en ingles: modo'); toca('A'); f('en ingles: reglas')
+    pon('LittlerootTown', 10, 10); R = Reto(G); R.pon(0); G.e.emu_w8(R.b2 + 0x4A, 3); G.e.emu_w8(R.b2 + 0x48, 0x80); G.run(420); f('e. sin vidas: el aviso, en la banda del mapa'); toca('A', 60)
+    pon('LittlerootTown', 10, 10); R = Reto(G); R.pon(2, semilla=0x1234); llama('CB2_ChooseStarter'); f('Randomlocke: los iniciales'); toca('R'); f('Randomlocke: otro inicial'); hoja('desafio', L, 4)
 if __name__ == '__main__':
     G = Juego()
     for n in sys.argv[1:] or ('tienda', 'inicial', 'reloj'): globals()[n]()

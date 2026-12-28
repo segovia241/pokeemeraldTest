@@ -1,4 +1,7 @@
 #include "global.h"
+#include "kuronia_challenge.h"
+#include "kuronia_dex.h"
+#include "constants/characters.h"
 #include "kuronia_starter.h"
 #include "kuronia_gfx.h"
 #include "kuronia_lang.h"
@@ -165,7 +168,21 @@ static void ShowCard(void)
     FillWindowPixelBuffer(WIN_CARD, PIXEL_FILL(0));
     KuroniaCard(WIN_CARD, x, 0, CARD_WIDTH, 34, 15, C_HEAD, C_DARK, C_ACCENT);
     Print(WIN_CARD, FONT_NORMAL, x + 7, 0, C_WHITE, GetSpeciesName(species));
-    Print(WIN_CARD, GetFontIdToFit(sCategories[sStarter->chosen], FONT_SMALL, 0, 52), x + 7, 18, C_SOFT, sCategories[sStarter->chosen]);
+    {
+        // in a Randomlocke the three are other species (kuronia_challenge.h): the category is the species' own
+        const u8 *category = sCategories[sStarter->chosen];
+
+        if (KChallenge_Random())
+        {
+            category = KuroniaSpeciesText(SpeciesToNationalPokedexNum(species), KDEX_NAME);
+            if (category == NULL)
+                category = GetSpeciesCategory(species);
+            else if (category[0] == CHAR_P && category[7] == CHAR_SPACE)     // "Pokémon Luminiscente": its kind alone, as the three of always have it
+                category += 8;
+        }
+
+        Print(WIN_CARD, GetFontIdToFit(category, FONT_SMALL, 0, 52), x + 7, 18, C_SOFT, category);
+    }
     CopyWindowToVram(WIN_CARD, COPYWIN_GFX);
 
     if (type >= NUM_TYPE_CHIPS)

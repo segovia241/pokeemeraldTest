@@ -144,6 +144,11 @@ SINNOH = {  # after the Sinnoh games' own colors, from memory of their covers: D
     'Platino: metal gris, dorado y negro': dict(OURS, back=(34, 34, 40), grid=(44, 44, 52), plate=(58, 58, 68), edge=(150, 150, 164), lit=(202, 204, 212), lit_e=(250, 214, 96), num=(184, 184, 196), num_on=(150, 104, 16), name=(238, 238, 244), name_on=(24, 24, 30), frame=(236, 198, 84), cell=(18, 18, 22), strip=(12, 12, 16), none=(122, 122, 136)),
     'Sinnoh: las tres juntas': dict(OURS, back=(22, 36, 70), grid=(30, 46, 84), plate=(40, 52, 96), edge=(150, 160, 190), lit=(228, 232, 240), lit_e=(255, 176, 214), num=(176, 200, 236), num_on=(196, 72, 132), name=(236, 242, 252), name_on=(24, 36, 72), frame=(140, 208, 255), cell=(12, 22, 46), strip=(10, 16, 34), none=(116, 134, 170)),
 }
+UNIDA = {   # one palette for the three Sinnoh games at once, and letters always light on dark: Diamond's blue, Pearl's pink, Platinum's silver and gold
+    'Índigo: azul y rosa mezclados, marcos plata': dict(OURS, back=(30, 28, 72), grid=(40, 38, 88), plate=(44, 42, 96), edge=(150, 154, 190), lit=(40, 88, 168), lit2=(170, 62, 128), lit_e=(255, 214, 236), num=(190, 196, 226), num_on=(255, 226, 150), name=(238, 240, 250), name_on=W, frame=(206, 212, 228), cell=(16, 16, 40), strip=(12, 12, 30), none=(124, 126, 162)),
+    'Fondo de azul a rosa, fila en platino oscuro': dict(OURS, back=(20, 52, 104), back2=(104, 36, 86), grid=(0, 0, 0), plate=(26, 30, 56), edge=(170, 176, 200), lit=(70, 72, 84), lit_e=(250, 214, 96), num=(196, 206, 232), num_on=(250, 220, 120), name=(240, 242, 250), name_on=W, frame=(214, 220, 234), cell=(14, 18, 38), strip=(10, 12, 26), none=(132, 138, 168)),
+    'Platino de base, fila de azul a rosa': dict(OURS, back=(36, 38, 48), grid=(46, 48, 60), plate=(56, 58, 72), edge=(140, 144, 162), lit=(44, 104, 184), lit2=(190, 74, 138), lit_e=(255, 255, 255), num=(184, 188, 204), num_on=(255, 226, 150), name=(238, 240, 246), name_on=W, frame=(236, 198, 84), cell=(18, 19, 26), strip=(12, 12, 18), none=(122, 126, 142)),
+}
 PAL = OURS
 FADE = 0                # how much of the list's first and last row is left (0: whole)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
@@ -151,14 +156,20 @@ TEX = 0                 # what the type-colored side carries over its shading. 0
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
 def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0, fade=0, pal=None):
     global FIT, TEX, DATA, FADE, PAL; FIT = fit; TEX = tex; DATA = data; FADE = fade; PAL = pal or OURS
-    P_ = PAL; im = Image.new('RGBA', (240, 160), P_['back'] + (255,)); grid(im, P_['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
+    P_ = PAL; im = Image.new('RGBA', (240, 160), P_['back'] + (255,))
+    if 'back2' in P_: [ImageDraw.Draw(im).line((0, y_, 239, y_), fill=mix(P_['back'], P_['back2'], y_ / 143)) for y_ in range(144)]; g_ = Image.new('RGBA', im.size, 0); grid(g_, (255, 255, 255, 14)); im.alpha_composite(g_)
+    else: grid(im, P_['grid'])
+    d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
     d.rectangle((0, 0, 239, 13), fill=P_['strip']); t(im, 8, 1, 'Vistos 47'); t(im, 70, 1, 'Atrapados 23')     # the strip above: the bar's own near-black
     LEFT[left](im, k)
     x0 = 96; first = k - at
     for j in range(nr):
         # each row on a layer of its own, so the outer two can be laid half faded, as the far rows of Black 2 and White 2's list
         L = Image.new('RGBA', im.size, 0); i = first + j; nm, s_ = MONS[i][1], MONS[i][2]; on = i == k; y = y0 + j * pitch; xx = x0 + off[j]; d = ImageDraw.Draw(L)
-        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=P_['lit'] if on else P_['plate']); e = P_['lit_e'] if on else P_['edge']; d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
+        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=P_['lit'] if on else P_['plate'])
+        if on and 'lit2' in P_:
+            G_ = Image.new('RGBA', im.size, 0); [ImageDraw.Draw(G_).line((x_, y, x_, y + 23), fill=mix(P_['lit'], P_['lit2'], (x_ - xx) / (240 - xx)) + (255,)) for x_ in range(xx, 240)]; k_ = Image.new('L', im.size, 0); ImageDraw.Draw(k_).polygon(q, fill=255); L.paste(G_, (0, 0), k_); d = ImageDraw.Draw(L)
+        e = P_['lit_e'] if on else P_['edge']; d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
         if s_: ball(d, xx + 37, y + 7, s_ == 2)
         t(L, xx + 49, y + 4, '%04d' % (BASE + i), P_['num_on'] if on else P_['num']); t(L, xx + 75, y + 4, nm or '-----', (P_['name_on'] if on else P_['name']) if s_ else P_['none'], limit=237 - xx - 75)
         frame(L, xx, y, i, P_['frame'], P_['cell'])
@@ -167,6 +178,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, 
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(SINNOH.items())]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(UNIDA.items())] + [('1. Con otro tipo', wheel(4, left=3, tex=1, data=3, fade=.45, pal=list(UNIDA.values())[0]))]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

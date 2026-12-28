@@ -110,7 +110,30 @@ def b6(): im = room(1.0); im.alpha_composite(Image.new('RGBA', im.size, (255, 25
 def b7(): im = stage(1.0, 1, 60, 12); shape_at(im, white(front('marshtomp')), 1, 44, 36); return im
 def b8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); ring_of_light(im, 70, 120); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
 
+# --- as Noom remembers Omega Ruby and Alpha Sapphire's (28 Dec 2026): "se envuelve en una luz haciendo como una bolita... sube la bolita,
+# luego baja la bolita y estalla y sale evolucionado" ---
+def ball(im, y, r=7, trail=0):
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    for k in range(trail): yy = y + trail_dir * (6 + k * 7); rr = max(1, r - 2 - k); d.ellipse((CX - rr, yy - rr, CX + rr, yy + rr), fill=(170, 248, 255, 150 - k * 30))
+    for rr, al in ((r * 3, 50), (r * 2, 90), (r + 3, 150)): d.ellipse((CX - rr, y - rr, CX + rr, y + rr), fill=(190, 250, 255, al))
+    d.ellipse((CX - r, y - r, CX + r, y + r), fill=(255, 255, 255, 255)); im.alpha_composite(o)
+trail_dir = 1
+def b1(): im = stage(.5, 0, 0, 1, 0); shape(im, front('mudkip'), 1); return band(im, ['¡Anda!', '¡Mudkip está evolucionando!'])
+def b2(): im = stage(.9, .8, 30, 3); shape(im, white(front('mudkip')), 1, 34); return im
+def b3(): im = stage(1.0, 1, 50, 7); shape(im, white(front('mudkip')), .45, 22); return im
+def b4():
+    global trail_dir; trail_dir = 1; im = stage(1.0, 1, 60, 8); ball(im, 28, 7, 4); return im
+def b5():
+    global trail_dir; trail_dir = -1; im = stage(1.0, 1, 60, 9); ball(im, 70, 7, 4); return im
+def b6(): im = stage(1.1, 1, 30, 10); im.alpha_composite(Image.new('RGBA', im.size, (255, 255, 255, 170))); ring_of_light(im, 84, 230); ring_of_light(im, 50, 255); ball(im, CY, 16); return im
+def b7(): im = stage(1.0, .8, 40, 12); shape(im, half_white(front('marshtomp'), .7), 1, 30); ring_of_light(im, 100, 90); return im
+def b8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
+
 if __name__ == '__main__':
+    sheet('evolucion_bolita', [('1. Su animación y su grito', b1()), ('2. Se envuelve en luz', b2()),
+                               ('3. Se encoge hasta ser una bolita', b3()), ('4. La bolita sube', b4()),
+                               ('5. La bolita baja', b5()), ('6. Estalla sobre la base', b6()),
+                               ('7. Sale el evolucionado, aún con luz', b7()), ('8. Su animación, su grito y el mensaje', b8())])
     sheet('evolucion_bolita', [('1. Su animación y su grito', b1()), ('2. La luz lo envuelve', b2()),
                                ('3. Se encoge dentro de la luz', b3()), ('4. Queda una bolita de luz', b4()),
                                ('5. La bolita sube', b5()), ('6. Arriba, destello', b6()),

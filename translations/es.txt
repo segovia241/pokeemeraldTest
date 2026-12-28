@@ -2454,3 +2454,12 @@ Al final
 Volver a la Pokédex
 [gKDexText_Close]
 Cerrar
+
+[gKPageText_Height]
+Altura
+[gKPageText_Weight]
+Peso
+[gKPageText_Next]
+Seguir
+[gKPageText_NewEntry]
+¡Datos añadidos a la Pokédex!

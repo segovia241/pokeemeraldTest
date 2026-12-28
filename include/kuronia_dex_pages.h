@@ -1,0 +1,28 @@
+#ifndef GUARD_KURONIA_DEX_PAGES_H
+#define GUARD_KURONIA_DEX_PAGES_H
+
+// The Pokédex's other screens in the look of its list (previews/menu/pokedex_ficha_boceto.png, pokedex_stats_bw2_boceto.png): the pages of
+// an entry and the new entry after a catch. The red with its grid, near-black leaning plates with grey edges that follow the list's arc,
+// gold for what is chosen, the species' picture at the left over the color of its type, the strip above with the six pages, every screen's
+// bar below.
+//
+// The Pokédex's own tasks (src/pokedex.c, src/pokedex_plus_hgss.c) still run every page: what is shown, the keys, the change of page.
+// They call these where they loaded their pictures and printed their letters. Art: tools/kuronia/dex_pages_screen.py.
+#define KURONIA_DEX_PAGES   TRUE
+
+// where the species' picture stands (its center): on INFO, higher, over the description; on the others, where the list has it
+#define KPAGE_PIC_X         44
+#define KPAGE_PIC_Y         70
+#define KPAGE_INFO_PIC_Y    54
+
+enum { KPAGE_FULL, KPAGE_INFO, KPAGE_MOVES, KPAGE_PLAIN };          // the grounds: how much of the left side there is
+enum { KTAB_INFO, KTAB_AREA, KTAB_STATS, KTAB_EVO, KTAB_CRY, KTAB_SIZE };
+
+void KuroniaDexPage_Ground(u32 kind, enum Species species);         // layer 3 and every palette; SPECIES_NONE: the side in grey
+void KuroniaDexPage_Tabs(s32 open);                                 // layer 1
+void KuroniaDexPage_Pic(u32 spriteId, enum Species species, bool32 info);
+void KuroniaDexPage_Leave(void);
+
+void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 owned, bool32 newEntry);
+
+#endif // GUARD_KURONIA_DEX_PAGES_H

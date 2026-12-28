@@ -20,4 +20,14 @@ void KuroniaDexList_Registers(void);
 enum { KDEX_MENU_OPEN = -2, KDEX_MENU_CLOSED = -1 };
 s32 KuroniaDexList_Menu(void);
 
+// The left side's sprites, shared with the entry's pages (src/kuronia_dex_pages.c): see each in src/kuronia_pokedex.c.
+void KuroniaDexSide_Load(u32 priority);
+void KuroniaDexSide_Free(void);
+void KuroniaDexSide_Chip(u32 which, u32 type, s32 x, s32 y);
+void KuroniaDexSide_NoChips(void);
+void KuroniaDexSide_Pic(u32 spriteId, enum Species species, s32 x, s32 y, bool32 floats);
+void KuroniaDexSide_NoPic(void);
+u32 KuroniaDexSide_Colors(enum Species species, u32 bgPalette);
+void KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette);
+
 #endif // GUARD_KURONIA_POKEDEX_H

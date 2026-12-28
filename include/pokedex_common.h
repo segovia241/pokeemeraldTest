@@ -91,8 +91,9 @@ enum
 #define MAX_MONS_ON_SCREEN              4
 
 // Coordinates of the Pokémon sprite on its page (info/cry screens)
-#define MON_PAGE_X                      48
-#define MON_PAGE_Y                      56
+// Kuronia: over the side of its type's color, as in the list (KPAGE_PIC_X, KPAGE_INFO_PIC_Y in include/kuronia_dex_pages.h); they were 48 and 56
+#define MON_PAGE_X                      44
+#define MON_PAGE_Y                      54
 
 // Number of background templates in different screens.
 #define NUM_POKEDEX_BG_TEMPLATES        4

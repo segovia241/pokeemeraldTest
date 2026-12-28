@@ -835,6 +835,10 @@ KTr_es_Start:
 	.4byte gKDexText_ListBottom, KTr_es_827
 	.4byte gKDexText_BackToDex, KTr_es_828
 	.4byte gKDexText_Close, KTr_es_829
+	.4byte gKPageText_Height, KTr_es_830
+	.4byte gKPageText_Weight, KTr_es_831
+	.4byte gKPageText_Next, KTr_es_832
+	.4byte gKPageText_NewEntry, KTr_es_833
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2502,4 +2506,12 @@ KTr_es_828: @ gKDexText_BackToDex
 	.string "Volver a la Pokédex$"
 KTr_es_829: @ gKDexText_Close
 	.string "Cerrar$"
+KTr_es_830: @ gKPageText_Height
+	.string "Altura$"
+KTr_es_831: @ gKPageText_Weight
+	.string "Peso$"
+KTr_es_832: @ gKPageText_Next
+	.string "Seguir$"
+KTr_es_833: @ gKPageText_NewEntry
+	.string "¡Datos añadidos a la Pokédex!$"
 

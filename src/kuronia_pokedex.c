@@ -159,6 +159,8 @@ void KuroniaDexList_LoadBgs(void)
     LoadBgTiles(2, sBg_Gfx, sizeof(sBg_Gfx), 0);
     CopyToBgTilemapBuffer(2, sBg_Map, sizeof(sBg_Map), 0);
     FillBgTilemapBufferRect_Palette0(3, 0, 0, 0, 32, 32);
+    FillBgTilemapBufferRect_Palette0(1, 0, 0, 0, 32, 32);       // an entry's pages leave their tabs on this layer
+    CopyBgTilemapBufferToVram(1);
     ChangeBgX(2, 0, BG_COORD_SET);
     ChangeBgY(2, 0, BG_COORD_SET);
     SetGpuReg(REG_OFFSET_BG2VOFS, 0);
@@ -176,19 +178,23 @@ void KuroniaDexList_LoadBgs(void)
     sSpritesReady = FALSE;
 }
 
-void KuroniaDexList_LoadSprites(void)
+// --- The left side's sprites, for the list and for every page of an entry: the two type chips, the picture's edge, its shadow ---
+
+static EWRAM_DATA bool8 sSideReady = FALSE;
+
+// `priority`: 2 under the list's menu, 0 over a page's window.
+void KuroniaDexSide_Load(u32 priority)
 {
-    static const struct SpriteSheet sChipSheet = {sSpot_Gfx, 2 * 8 * TILE_SIZE_4BPP, TAG_CHIPS};     // the spot's picture only to have the tiles: Show() writes the chips
+    static const struct SpriteSheet sChipSheet = {sSpot_Gfx, 2 * 8 * TILE_SIZE_4BPP, TAG_CHIPS};     // the spot's picture only to have the tiles: the chips are written over them
     static const struct SpriteSheet sSpotSheet = {sSpot_Gfx, sizeof(sSpot_Gfx), TAG_SPOT};
     struct SpritePalette palette = {KuroniaTypeChip_Palette(), TAG_CHIPS};
     u32 i;
 
-    LoadMonIconPalettes();
+    if (sSideReady)
+        return;
     sChipTile = LoadSpriteSheet(&sChipSheet);
     LoadSpriteSheet(&sSpotSheet);
     LoadSpritePalette(&palette);
-    for (i = 0; i < ROWS; i++)
-        sIconIds[i] = MAX_SPRITES;
     for (i = 0; i < 4; i++)
         sEdgeIds[i] = MAX_SPRITES;
     for (i = 0; i < 2; i++)
@@ -198,6 +204,7 @@ void KuroniaDexList_LoadSprites(void)
         {
             gSprites[sChipIds[i]].oam.tileNum = sChipTile + i * 8;
             gSprites[sChipIds[i]].sheetTileStart = sChipTile + i * 8;
+            gSprites[sChipIds[i]].oam.priority = priority;
             gSprites[sChipIds[i]].invisible = TRUE;
         }
     }
@@ -209,6 +216,126 @@ void KuroniaDexList_LoadSprites(void)
         gSprites[sSpotId].invisible = TRUE;
     }
     FillPalette(RGB_BLACK, OBJ_PLTT_ID(OBJ_PAL_SPOT), PLTT_SIZE_4BPP);
+    sSideReady = TRUE;
+}
+
+void KuroniaDexSide_Free(void)
+{
+    u32 i;
+
+    if (!sSideReady)
+        return;
+    for (i = 0; i < 4; i++)
+        NoSprite(&sEdgeIds[i]);
+    for (i = 0; i < 2; i++)
+        NoSprite(&sChipIds[i]);
+    NoSprite(&sSpotId);
+    FreeSpriteTilesByTag(TAG_CHIPS);
+    FreeSpriteTilesByTag(TAG_SPOT);
+    FreeSpritePaletteByTag(TAG_CHIPS);
+    sSideReady = FALSE;
+}
+
+// A type's chip with its upper left corner at (x, y).
+void KuroniaDexSide_Chip(u32 which, u32 type, s32 x, s32 y)
+{
+    struct Sprite *sprite;
+
+    if (!sSideReady || sChipIds[which] >= MAX_SPRITES)
+        return;
+    sprite = &gSprites[sChipIds[which]];
+    CpuCopy32(KuroniaTypeChip_Tiles(type), (void *)(OBJ_VRAM0 + (sChipTile + which * 8) * TILE_SIZE_4BPP), 8 * TILE_SIZE_4BPP);
+    sprite->x = x + 16;
+    sprite->y = y + 6;
+    sprite->invisible = FALSE;
+}
+
+void KuroniaDexSide_NoChips(void)
+{
+    u32 i;
+
+    for (i = 0; i < 2 && sSideReady; i++)
+    {
+        if (sChipIds[i] < MAX_SPRITES)
+            gSprites[sChipIds[i]].invisible = TRUE;
+    }
+}
+
+// Takes the edge and the shadow away from the picture they were on (the picture itself is its owner's).
+void KuroniaDexSide_NoPic(void)
+{
+    u32 i;
+
+    if (!sSideReady)
+        return;
+    for (i = 0; i < 4; i++)
+        NoSprite(&sEdgeIds[i]);
+    if (sSpotId < MAX_SPRITES)
+        gSprites[sSpotId].invisible = TRUE;
+}
+
+static const struct KDexTypeLook *LookOf(enum Species species)
+{
+    return species == SPECIES_NONE ? &sKDexUnseen : &sKDexTypes[GetSpeciesType(species, 0)];
+}
+
+// A species' picture, already made, centered at (x, y) (with `floats`, a little higher if it floats in battle), with its edge in its type's light
+// tone (four copies of it in one flat color, a pixel to each side) and a shadow only if it casts one in battle.
+void KuroniaDexSide_Pic(u32 spriteId, enum Species species, s32 x, s32 y, bool32 floats)
+{
+    static const s8 sAround[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    struct Sprite *pic;
+    u32 lift = floats ? min(gSpeciesInfo[species].enemyMonElevation, 8) / 2 : 0, i;
+
+    KuroniaDexSide_NoPic();
+    if (!sSideReady || spriteId >= MAX_SPRITES)
+        return;
+    pic = &gSprites[spriteId];
+    pic->x = x;
+    pic->y = y - lift;
+    pic->subpriority = 4;
+    FillPalette(LookOf(species)->outline, OBJ_PLTT_ID(OBJ_PAL_EDGE), PLTT_SIZE_4BPP);
+    for (i = 0; i < 4; i++)
+    {
+        sEdgeIds[i] = CreateSprite(&sEdgeTemplate, x + sAround[i][0], y - lift + sAround[i][1], 6);
+        if (sEdgeIds[i] < MAX_SPRITES)
+        {
+            gSprites[sEdgeIds[i]].oam.tileNum = pic->oam.tileNum;
+            gSprites[sEdgeIds[i]].sheetTileStart = pic->oam.tileNum;
+            gSprites[sEdgeIds[i]].oam.paletteNum = OBJ_PAL_EDGE;
+            gSprites[sEdgeIds[i]].oam.priority = pic->oam.priority;
+        }
+    }
+    if (sSpotId < MAX_SPRITES)
+    {
+        gSprites[sSpotId].x = x;
+        gSprites[sSpotId].y = y + 30;
+        gSprites[sSpotId].oam.priority = pic->oam.priority;
+        gSprites[sSpotId].invisible = gSpeciesInfo[species].enemyMonElevation == 0;
+    }
+}
+
+// The side's sixteen colors for a species' first type (SPECIES_NONE: never seen) into a background palette; gives the tone of its number.
+u32 KuroniaDexSide_Colors(enum Species species, u32 bgPalette)
+{
+    LoadPalette(LookOf(species)->pal, BG_PLTT_ID(bgPalette), PLTT_SIZE_4BPP);
+    return LookOf(species)->soft;
+}
+
+void KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette)
+{
+    LoadPalette(sKDexTypes[type].pal, BG_PLTT_ID(bgPalette), PLTT_SIZE_4BPP);
+}
+
+void KuroniaDexList_LoadSprites(void)
+{
+    u32 i;
+
+    LoadMonIconPalettes();
+    sSideReady = FALSE;     // the sprites were just reset
+    KuroniaDexSide_Load(2);
+    for (i = 0; i < ROWS; i++)
+        sIconIds[i] = MAX_SPRITES;
     SetOamMatrix(ICON_MATRIX, 0x155, 0, 0, 0x155);      // three quarters of the size
     sShown = NOT_SHOWN;
     sSlideStep = SLIDE_OFF;
@@ -345,23 +472,9 @@ static void DrawRows(u32 selected)
     }
 }
 
-static void SetChip(u32 which, u32 type, s32 x, s32 y)
-{
-    struct Sprite *sprite;
-
-    if (sChipIds[which] >= MAX_SPRITES)
-        return;
-    sprite = &gSprites[sChipIds[which]];
-    CpuCopy32(KuroniaTypeChip_Tiles(type), (void *)(OBJ_VRAM0 + (sChipTile + which * 8) * TILE_SIZE_4BPP), 8 * TILE_SIZE_4BPP);
-    sprite->x = x + 16;
-    sprite->y = y + 6;
-    sprite->invisible = FALSE;
-}
-
 // The left side: the chosen one's picture with its edge, its number and name, its types; its colors are its first type's.
 static void DrawChosen(u32 selected)
 {
-    static const s8 sAround[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
     static const u16 sDataPal[] = {[D_WHITE] = RGB(30, 30, 30), [D_SHADOW] = RGB(1, 1, 3), [D_GREY] = RGB(11, 12, 15)};
     struct PokedexListItem *item = &sPokedexView->pokedexList[selected];
     const struct KDexTypeLook *look = &sKDexUnseen;
@@ -372,15 +485,8 @@ static void DrawChosen(u32 selected)
     for (i = 0; i < MAX_MONS_ON_SCREEN; i++)
         sPokedexView->monSpriteIds[i] = 0xFFFF;
     sPokedexView->selectedMonSpriteId = 0xFFFF;
-    for (i = 0; i < 4; i++)
-        NoSprite(&sEdgeIds[i]);
-    for (i = 0; i < 2; i++)
-    {
-        if (sChipIds[i] < MAX_SPRITES)
-            gSprites[sChipIds[i]].invisible = TRUE;
-    }
-    if (sSpotId < MAX_SPRITES)
-        gSprites[sSpotId].invisible = TRUE;
+    KuroniaDexSide_NoPic();
+    KuroniaDexSide_NoChips();
 
     FillWindowPixelBuffer(WIN_LEFT, PIXEL_FILL(0));
     if (Listed(selected))
@@ -414,8 +520,7 @@ static void DrawChosen(u32 selected)
 
     if (species != SPECIES_NONE && sSpritesReady)
     {
-        u32 lift = min(gSpeciesInfo[species].enemyMonElevation, 8) / 2;
-        u32 spriteId = CreateMonSpriteFromNationalDexNumber(item->dexNum, PIC_X, PIC_Y - lift, 0);
+        u32 spriteId = CreateMonSpriteFromNationalDexNumber(item->dexNum, PIC_X, PIC_Y, 0);
 
         if (spriteId < MAX_SPRITES)
         {
@@ -424,31 +529,17 @@ static void DrawChosen(u32 selected)
             // as the Pokédex's own list makes them: its other pages take this sprite over
             pic->oam.affineMode = ST_OAM_AFFINE_NORMAL;
             pic->oam.priority = 2;
-            pic->subpriority = 4;
             pic->data[0] = 0;
             pic->data[1] = 0;
             pic->data[2] = species;
             pic->callback = SpriteCallbackDummy;
             sPokedexView->monSpriteIds[0] = spriteId;
             sPokedexView->selectedMonSpriteId = spriteId;
-            FillPalette(look->outline, OBJ_PLTT_ID(OBJ_PAL_EDGE), PLTT_SIZE_4BPP);
-            for (i = 0; i < 4; i++)
-            {
-                sEdgeIds[i] = CreateSprite(&sEdgeTemplate, PIC_X + sAround[i][0], PIC_Y - lift + sAround[i][1], 6);
-                if (sEdgeIds[i] < MAX_SPRITES)
-                {
-                    gSprites[sEdgeIds[i]].oam.tileNum = pic->oam.tileNum;
-                    gSprites[sEdgeIds[i]].sheetTileStart = pic->oam.tileNum;
-                    gSprites[sEdgeIds[i]].oam.paletteNum = OBJ_PAL_EDGE;
-                }
-            }
-            // a shadow only for the ones that cast it in battle: with the game's shadows as they are, those that float
-            if (gSpeciesInfo[species].enemyMonElevation != 0 && sSpotId < MAX_SPRITES)
-                gSprites[sSpotId].invisible = FALSE;
+            KuroniaDexSide_Pic(spriteId, species, PIC_X, PIC_Y, TRUE);
         }
-        SetChip(0, GetSpeciesType(species, 0), 7, 127);
+        KuroniaDexSide_Chip(0, GetSpeciesType(species, 0), 7, 127);
         if (GetSpeciesType(species, 1) != GetSpeciesType(species, 0))
-            SetChip(1, GetSpeciesType(species, 1), 7 + 34, 127);
+            KuroniaDexSide_Chip(1, GetSpeciesType(species, 1), 7 + 34, 127);
     }
 }
 
@@ -644,15 +735,8 @@ void KuroniaDexList_Leave(void)
         DestroyTask(FindTaskIdByFunc(Task_List));
     for (i = 0; i < ROWS; i++)
         NoIcon(&sIconIds[i]);
-    for (i = 0; i < 4; i++)
-        NoSprite(&sEdgeIds[i]);
-    for (i = 0; i < 2; i++)
-        NoSprite(&sChipIds[i]);
-    NoSprite(&sSpotId);
+    KuroniaDexSide_Free();
     FreeMonIconPalettes();
-    FreeSpriteTilesByTag(TAG_CHIPS);
-    FreeSpriteTilesByTag(TAG_SPOT);
-    FreeSpritePaletteByTag(TAG_CHIPS);
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetBgAttribute(0, BG_ATTR_PRIORITY, 0);     // as the Pokédex's other pages have them
     SetBgAttribute(1, BG_ATTR_PRIORITY, 1);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_dex_pages.h"
 #include "kuronia_pokedex.h"
 #include "battle_main.h"
 #include "battle_script_commands.h"
@@ -3539,6 +3540,8 @@ void Task_SwitchScreensFromInfoScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         switch (sPokedexView->screenSwitchState)
         {
@@ -3560,6 +3563,8 @@ void Task_LoadInfoScreenWaitForFade(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         gTasks[taskId].func = Task_LoadInfoScreen;
     }
@@ -3569,6 +3574,8 @@ static void Task_ExitInfoScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         FreeInfoScreenWindowAndBgBuffers();
         DestroyTask(taskId);
@@ -3831,6 +3838,8 @@ static void Task_SwitchScreensFromCryScreen(u8 taskId)
     if (!gPaletteFade.active)
     {
         FreeCryScreen();
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
 
         if (TrySwitchScreensFromCryScreen_HGSS(taskId))
@@ -3990,6 +3999,8 @@ static void Task_SwitchScreensFromSizeScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         FreeAndDestroyTrainerPicSprite(gTasks[taskId].tTrainerSpriteId);
         switch (sPokedexView->screenSwitchState)

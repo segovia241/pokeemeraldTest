@@ -26,6 +26,7 @@
 #include "party_menu.h"
 #include "pokedex.h"
 #include "pokedex_common.h"
+#include "kuronia_dex_pages.h"
 #include "pokedex_plus_hgss.h"
 #include "pokedex_area_screen.h"
 #include "pokedex_cry_screen.h"
@@ -1341,6 +1342,16 @@ bool32 Task_TryLoadInfoScreen_HGSS(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: the page in the list's look, drawn whole on WIN_INFO (src/kuronia_dex_pages.c)
+            KuroniaDexPage_Ground(KPAGE_INFO, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum));
+            KuroniaDexPage_Tabs(KTAB_INFO);
+            FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
+            PutWindowTilemap(WIN_INFO);
+            gMain.state = 4;
+            break;
+        }
         LoadTilesetTilemapHGSS(INFO_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -1361,6 +1372,14 @@ bool32 Task_TryLoadInfoScreen_HGSS(u8 taskId)
         gMain.state++;
         break;
     case 4:
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_Info(sPokedexListItem->dexNum, sPokedexView->dexMode != DEX_MODE_HOENN, sPokedexListItem->owned, FALSE);
+            CopyWindowToVram(WIN_INFO, COPYWIN_FULL);
+            CopyBgTilemapBufferToVram(2);
+            gMain.state++;
+            break;
+        }
         PrintMonInfo(sPokedexListItem->dexNum, sPokedexView->dexMode == DEX_MODE_HOENN ? FALSE : TRUE, sPokedexListItem->owned, 0);
         if (!sPokedexListItem->owned)
             LoadPalette(gPlttBufferUnfaded + 1, BG_PLTT_ID(3) + 1, PLTT_SIZEOF(16 - 1));
@@ -1376,6 +1395,8 @@ bool32 Task_TryLoadInfoScreen_HGSS(u8 taskId)
             gTasks[taskId].tMonSpriteId = (u16)CreateMonSpriteFromNationalDexNumber(sPokedexListItem->dexNum, MON_PAGE_X, MON_PAGE_Y, 0);
             gSprites[gTasks[taskId].tMonSpriteId].oam.priority = 0;
         }
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Pic(gTasks[taskId].tMonSpriteId, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum), TRUE);
         gMain.state++;
         break;
     case 6:
@@ -1580,6 +1601,19 @@ void Task_DisplayCaughtMonDexPageHGSS(u8 taskId)
         else
             sPokedexView->formSpecies = 0;
 
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: INFO's page, with a title where the tabs go
+            FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
+            PutWindowTilemap(WIN_INFO);
+            ResetPaletteFade();
+            KuroniaDexPage_Ground(KPAGE_INFO, species);
+            KuroniaDexPage_Info(dexNum, IsNationalPokedexEnabled(), TRUE, TRUE);
+            CopyWindowToVram(WIN_INFO, COPYWIN_FULL);
+            CopyBgTilemapBufferToVram(2);
+            gTasks[taskId].tState = 4;
+            break;
+        }
         LoadTilesetTilemapHGSS(INFO_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -1613,6 +1647,8 @@ void Task_DisplayCaughtMonDexPageHGSS(u8 taskId)
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0x10, 0, RGB_BLACK);
         SetVBlankCallback(gPokedexVBlankCB);
         gTasks[taskId].tMonSpriteId = spriteId;
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Pic(spriteId, species, TRUE);
         gTasks[taskId].tState++;
         break;
     }

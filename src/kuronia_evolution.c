@@ -551,6 +551,28 @@ static void Task_Gather(u8 taskId)
     }
 }
 
+#define SHAPE_MATRIX 27
+#define SMALL        60         // the ball of light it draws into, of 256
+
+static void ShapeSize(u32 size)
+{
+    struct Sprite *shape = &gSprites[sShapeSprites[0]];
+
+    if (sShapeSprites[0] == MAX_SPRITES)
+        return;
+    if (size >= 256)
+    {
+        shape->oam.affineMode = ST_OAM_AFFINE_OFF;
+        return;
+    }
+    shape->oam.affineMode = ST_OAM_AFFINE_NORMAL;
+    shape->oam.matrixNum = SHAPE_MATRIX;
+    shape->affineAnimPaused = TRUE;
+    SetOamMatrix(SHAPE_MATRIX, 0x10000 / size, 0, 0, 0x10000 / size);
+}
+
+// Noom, 28 Dec 2026: "pasa muy rapido de un front sprite a otro, es casi instantaneo y rompe misterio". So the shape of light draws into a
+// small ball, which beats for a while taking flecks in, and what it is now is only seen as it grows again.
 static void Task_Scatter(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
@@ -559,31 +581,55 @@ static void Task_Scatter(u8 taskId)
     tTime++;
     switch (tPhase)
     {
-    case 0:     // it bursts: every fleck at once, and the shape is the new one's
+    case 0:     // it draws into a ball of light
         if (tTime == 1)
         {
             PlaySE(SE_M_PETAL_DANCE);
-            KuroniaEvo_Glow(KEVO_PEAK);
-            Stripes(STRIPE);
             ShowShape(TRUE, FALSE);
-            sFlecks = 0;        // those still coming are near their end
-            for (i = 0; i < FLECKS_MAX - 4; i++)
-                Fleck(48 + (i & 3) * 14, 30, TRUE);
         }
-        Wave(tTime);
-        if (tTime >= 34)
+        ShapeSize(256 - (256 - SMALL) * tTime / 48);
+        if (tTime % 3 == 0)
+            Fleck(30, 14, FALSE);
+        if (tTime >= 48)
         {
-            ShowShape(TRUE, TRUE);
+            Stripes(STRIPE);        // unseen: from here on it is the new one's shape
             tTime = 0;
             tPhase++;
         }
         break;
-    case 1:     // the new shape, in light, and a few flecks still leaving it
+    case 1:     // the ball beats, faster and faster
+        ShapeSize(SMALL + Sin(tTime * (tTime < 60 ? 8 : 16), 10));
+        if (tTime % 2 == 0)
+            Fleck(44, 16, FALSE);
+        if (tTime % 32 == 1)
+            PlaySE(SE_M_BUBBLE_BEAM2);
+        if (tTime == 70)
+            KuroniaEvo_Glow(KEVO_PEAK);
+        if (tTime >= 96)
+        {
+            tTime = 0;
+            tPhase++;
+        }
+        break;
+    case 2:     // it grows into the new shape
+        ShapeSize(SMALL + (256 - SMALL) * tTime / 56);
+        if (tTime >= 56)
+        {
+            ShapeSize(256);
+            ShowShape(TRUE, TRUE);
+            PlaySE(SE_SHINY);
+            sFlecks = 0;        // those still coming are near their end
+            for (i = 0; i < FLECKS_MAX - 4; i++)
+                Fleck(48 + (i & 3) * 14, 34, TRUE);
+            tTime = 0;
+            tPhase++;
+        }
+        break;
+    case 3:     // the new shape, in light: it bursts into flecks
+        Wave(tTime);
         if (tTime % 5 == 0)
             Fleck(40, 24, TRUE);
-        if (tTime == 1)
-            PlaySE(SE_SHINY);
-        if (tTime >= 44)
+        if (tTime >= 64)
         {
             BlendPalette(OBJ_PLTT_ID(2), 16, 16, RGB_WHITE);
             gSprites[tPost].oam.priority = 1;
@@ -595,13 +641,13 @@ static void Task_Scatter(u8 taskId)
             tPhase++;
         }
         break;
-    case 2:     // its color comes back
-        BlendPalette(OBJ_PLTT_ID(2), 16, 16 - min(tTime / 3, 16), RGB_WHITE);
-        if (tTime == 20)
+    case 4:     // its color comes back, slowly
+        BlendPalette(OBJ_PLTT_ID(2), 16, 16 - min(tTime / 6, 16), RGB_WHITE);
+        if (tTime == 40)
             ShowShape(FALSE, FALSE);
-        if (tTime % 8 == 1 && tTime < 40)
+        if (tTime % 8 == 1 && tTime < 80)
             Star();
-        if (tTime >= 56 && sFlecks == 0)
+        if (tTime >= 104 && sFlecks == 0)
         {
             FreeShape();
             FreeSpriteTilesByTag(TAG_FLECK);

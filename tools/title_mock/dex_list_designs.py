@@ -65,6 +65,22 @@ def d_():
         r, q = divmod(i, 4); x = 78 + q * 34 + (17 if r % 2 else 0); y = 19 + r * 25; frame(im, x, y, i, GOLD, (26, 70, 120) if i == K else (12, 16, 28))
         if MONS[i][2] == 2: ball(ImageDraw.Draw(im), x + 24, y + 15)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
+
+# --- The one Noom chose, polished: the wheel, in our palette (the menus' dark blue, sky-blue frames), with no Poké Ball behind the picture
+def wheel(k):
+    im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
+    t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)
+    if st: im.alpha_composite(front(n), (12, 22)); t(im, 8, 92, 'N.º %04d' % (252 + k), SOFT); t(im, 8, 104, name, W, 'narrow'); im.alpha_composite(c.chip(ty), (8, 122))
+    else: t(im, 44, 46, '?', (90, 100, 126), 'normal', 'c'); t(im, 8, 92, 'N.º %04d' % (252 + k), SOFT); t(im, 8, 104, 'Sin datos', SOFT, 'narrow')
+    off = (15, 5, 0, 5, 15); x0 = 96; first = k - 2
+    for j in range(5):
+        i = first + j; nm, s_ = MONS[i][1], MONS[i][2]; on = i == k; y = 19 + j * 24; xx = x0 + off[j]; d = ImageDraw.Draw(im)
+        q = [(xx + 20, y + 2), (240, y + 2), (240, y + 21), (xx + 14, y + 21)]; d.polygon(q, fill=(26, 70, 120) if on else (22, 28, 46)); e = (140, 205, 255) if on else (56, 72, 108); d.line([q[3], q[0], q[1]], fill=e); d.line([q[3], q[2]], fill=e)
+        if s_: ball(d, xx + 37, y + 7, s_ == 2)
+        t(im, xx + 49, y + 4, '%04d' % (252 + i), BLUE if on else SOFT); t(im, xx + 75, y + 4, nm or '-----', (W if on else (222, 228, 240)) if s_ else (104, 112, 136), limit=237 - xx - 75)
+    for j in range(5): frame(im, x0 + off[j], 19 + j * 24, first + j, SKY)
+    bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
+    sheet('pokedex_lista_rueda', [('La rueda, pulida y con nuestra paleta', wheel(6)), ('La misma, uno sin ver', wheel(8))])
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

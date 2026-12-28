@@ -220,6 +220,8 @@ EWRAM_DATA bool8 gPartyMenuUseExitCallback = 0;
 EWRAM_DATA enum PartySlot gSelectedMonPartyId = PARTY_SLOT_0;
 EWRAM_DATA MainCallback gPostMenuFieldCallback = NULL;
 static EWRAM_DATA u8 sKShownSlot = 0;   // Kuronia: whose data the plate has (KPARTY_NONE for nobody's)
+static EWRAM_DATA u8 sKCrySlot = 0;       // whose cry was last asked for
+static EWRAM_DATA u8 sKCryDelay = 0;      // frames until it sounds
 static EWRAM_DATA u8 sKCheckSlot = 0;
 EWRAM_DATA u8 gSelectedOrderFromParty[PARTY_SIZE] = {0};
 static EWRAM_DATA enum Item sPartyMenuItemId = 0;
@@ -1322,6 +1324,38 @@ static void KSetMon(u8 slot)
         sKShownSlot = KPARTY_NONE;      // its data is to be drawn anew
 }
 
+// The Pokemon the cursor stops on calls out: a few frames later, so that running along the party does not start six
+// cries. Opening the menu, or coming back to it, is no move.
+#define KCRY_DELAY  10
+
+static void KCry(u32 cursor, bool32 atOnce)
+{
+    enum Species species;
+    u32 personality, hp;
+    bool32 isShiny, isEgg;
+
+    if (atOnce)
+    {
+        sKCrySlot = cursor;
+        sKCryDelay = 0;
+        return;
+    }
+    if (cursor != sKCrySlot)
+    {
+        sKCrySlot = cursor;
+        sKCryDelay = (cursor == KPARTY_NONE) ? 0 : KCRY_DELAY;
+        return;
+    }
+    if (sKCryDelay == 0 || --sKCryDelay != 0)
+        return;
+    KSlotInfo(cursor, &species, &personality, &isShiny, &isEgg, &hp);
+    if (species != SPECIES_NONE && !isEgg)
+    {
+        StopCryAndClearCrySongs();
+        PlayCry_ByMode(species, 0, hp == 0 ? CRY_MODE_FAINT : CRY_MODE_NORMAL);
+    }
+}
+
 static void KRefresh(bool32 atOnce)
 {
     enum Species species;
@@ -1377,6 +1411,7 @@ static void KRefresh(bool32 atOnce)
         }
     }
     KParty_Choose(cursor, atOnce);
+    KCry(cursor, atOnce);
 }
 
 static u8 GetPartyBoxPaletteFlags(u8 slot, u8 animNum)
@@ -2341,8 +2376,8 @@ static void DisplayPartyPokemonMaxHPCheck(struct Pokemon *mon, struct PartyMenuB
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
     {
-        if (c != 0)
-            menuBox->infoRects->blitFunc(menuBox->windowId, 5, 5, 7, 2, FALSE);
+        // Kuronia: nothing is cleared here. Both numbers are drawn at once by DisplayPartyPokemonHPCheck, and
+        // clearing their place again after it left the plate without HP when a Rare Candy was used.
         if (c != 2)
             DisplayPartyPokemonMaxHP(GetMonData(mon, MON_DATA_MAX_HP), menuBox);
     }

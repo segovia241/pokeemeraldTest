@@ -42,3 +42,12 @@ Hoja: `previews/menu/dexnav_tessera_boceto.png` (`tools/title_mock/dexnav_tesser
 | Se pierde | a los 15 s o a más de 20 casillas | a los 120 s o a más de 13 casillas | expansión |
 | Encuentros al azar durante la búsqueda | siguen | no hay | expansión |
 | Lo que enseña al acercarse | movimiento (nivel > 1), habilidad y objeto (> 2), estrellas (> 4) | nada más que la pista | expansión, en la placa nueva |
+
+## Lo que cambió respecto a la expansión al revestir (además del aspecto)
+
+- El icono suelto de «lleva objeto» y la Poké Ball suelta de «capturado» en la búsqueda ya no son sprites: el objeto sale con su nombre y la Poké Ball va dibujada en la placa.
+- La pantalla ya no espera a que acabe cada sonido para aceptar otra tecla.
+- En un mapa sin Pokémon salvajes el menú de pausa abría nada; ahora abre el DexNav con su aviso (dos líneas quitadas en `src/start_menu.c`).
+- Paleta de la búsqueda: la 13 del mapa (la expansión usaba la 14, que es la del cartel del lugar).
+- Los cinco avisos de la búsqueda (`data/scripts/dexnav.inc`) tienen español y salen en la banda del mapa.
+- Los dibujos viejos de `graphics/dexnav/` (fondo, cursor, «sin datos», marca de todo capturado, icono de capturado) quedan sin usar; no los borré.

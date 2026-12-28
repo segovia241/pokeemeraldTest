@@ -832,8 +832,6 @@ static bool8 HandleKuroniaPauseInput(void)
         PlaySE(SE_SELECT);
         if (action == MENU_ACTION_POKEDEX && GetNationalPokedexCount(FLAG_GET_SEEN) == 0)
             return FALSE;
-        if (action == MENU_ACTION_DEXNAV && MapHasNoEncounterData())
-            return FALSE;
         if (action == MENU_ACTION_SAVE)
         {
             sKuroniaSaveState = KSAVE_OPEN;    // the save screen takes over; if it is called off, the menu opens again

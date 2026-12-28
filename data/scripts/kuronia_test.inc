@@ -89,7 +89,7 @@ Kuronia_EventScript_TestGiverOwnName::
 
 Kuronia_EventScript_TestGiverGender::
 	msgbox Kuronia_Text_TestGiverGender, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverDexNav
 	callnative KuroniaTest_ChooseGender
 	waitstate
 	release
@@ -107,3 +107,21 @@ Kuronia_Text_TestGiverOwnName::
 
 Kuronia_Text_TestGiverGender::
 	.string "And choose again between boy and girl?$"
+
+@ No to all of that: the DexNav, which no script of the story gives yet. It also marks Route 101's species as seen, to have what to search for.
+Kuronia_EventScript_TestGiverDexNav::
+	msgbox Kuronia_Text_TestGiverDexNav, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	setflag DN_FLAG_DEXNAV_GET
+	setseenmon SPECIES_POOCHYENA
+	setseenmon SPECIES_ZIGZAGOON
+	setseenmon SPECIES_WURMPLE
+	msgbox Kuronia_Text_TestGiverDexNavDone, MSGBOX_DEFAULT
+	release
+	end
+
+Kuronia_Text_TestGiverDexNav::
+	.string "And turn the DexNav on in the menu?$"
+
+Kuronia_Text_TestGiverDexNavDone::
+	.string "Done: the pause menu shows it now.$"

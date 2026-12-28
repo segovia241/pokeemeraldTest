@@ -9,39 +9,39 @@ EventScript_StartDexNavBattle::
 	end
 
 EventScript_NotFoundNearby::
-	msgbox sText_NotFoundNearby, MSGBOX_SIGN
+	msgbox DexNav_Text_NotFoundNearby, MSGBOX_SIGN
 	end
 
 EventScript_MovedTooFast::
-	msgbox sText_TryMovingSlower, MSGBOX_SIGN
+	msgbox DexNav_Text_TryMovingSlower, MSGBOX_SIGN
 	end
 
 EventScript_PokemonGotAway::
-	msgbox sText_PokemonGotAway, MSGBOX_SIGN
+	msgbox DexNav_Text_PokemonGotAway, MSGBOX_SIGN
 	end
 
 EventScript_LostSignal::
-	msgbox sText_LostSignal, MSGBOX_SIGN
+	msgbox DexNav_Text_LostSignal, MSGBOX_SIGN
 	end
 
 EventScript_TooDark::
-	msgbox sText_TooDark, MSGBOX_SIGN
+	msgbox DexNav_Text_TooDark, MSGBOX_SIGN
 	end
 
-sText_NotFoundNearby:
+DexNav_Text_NotFoundNearby::
 	.string "It couldn't be found nearby.\n"
 	.string "Try looking in a different area!$"
 
-sText_TryMovingSlower:
+DexNav_Text_TryMovingSlower::
 	.string "The Pokémon got away!\n"
 	.string "Try moving more slowly.$"
 
-sText_PokemonGotAway:
+DexNav_Text_PokemonGotAway::
 	.string "The Pokémon got away!$"
 
-sText_LostSignal:
+DexNav_Text_LostSignal::
 	.string "There is no reaction.\n"
 	.string "The signal was lost!$"
 
-sText_TooDark:
+DexNav_Text_TooDark::
 	.string "It's too dark to search\nfor a Pokémon!$"

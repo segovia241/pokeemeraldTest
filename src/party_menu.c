@@ -603,7 +603,7 @@ static void CB2_UpdatePartyMenu(void)
     RunTasks();
     KRefresh(FALSE);        // Kuronia: who is chosen, how each one looks
     KParty_Update();
-    KuroniaDialog_UpdateOn(2, KPARTY_BAND_TILE, 14);
+    KuroniaDialog_UpdateOn(2, KPARTY_BAND_TILE, 14, 15);
     AnimateSprites();
     BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
@@ -613,7 +613,7 @@ static void CB2_UpdatePartyMenu(void)
 static void VBlankCB_PartyMenu(void)
 {
     KParty_VBlank();
-    KuroniaDialog_VBlankOn(2, KPARTY_BAND_TILE, 14);
+    KuroniaDialog_VBlankOn(2, KPARTY_BAND_TILE, 14, 15);
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();

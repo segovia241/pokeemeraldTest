@@ -37,19 +37,20 @@ static void HBlankCB_Band(void)
     }
 }
 
-static bool32 IsBandOnScreen(u32 bg, u32 tile, u32 palette)
+static bool32 IsBandOnScreen(u32 bg, u32 tile, u32 palette, u32 row)
 {
     const u16 *map = (const u16 *)BG_SCREEN_ADDR((*(vu16 *)(REG_ADDR_BG0CNT + bg * 2) >> 8) & 0x1F);
 
-    return map[15 * 32] == ((tile + 7) | (palette << 12));
+    return map[row * 32] == ((tile + 7) | (palette << 12));
 }
 
 // Called at every frame of a screen that shows the band on the layer `bg`, drawn with the frame's tiles at `tile` and the colors `palette`.
 // The interrupt has to be turned on here: what a handler changes in REG_IE is undone when it ends.
-void KuroniaDialog_UpdateOn(u32 bg, u32 tile, u32 palette)
+// `row` is the layer's row of the band's first line of letters.
+void KuroniaDialog_UpdateOn(u32 bg, u32 tile, u32 palette, u32 row)
 {
     static EWRAM_DATA bool8 sOn = FALSE;
-    bool32 on = IsBandOnScreen(bg, tile, palette);
+    bool32 on = IsBandOnScreen(bg, tile, palette, row);
 
     if (on && !(REG_IE & INTR_FLAG_HBLANK))
         EnableInterrupts(INTR_FLAG_HBLANK);
@@ -59,9 +60,9 @@ void KuroniaDialog_UpdateOn(u32 bg, u32 tile, u32 palette)
 }
 
 // Called at every vertical blank of that screen
-void KuroniaDialog_VBlankOn(u32 bg, u32 tile, u32 palette)
+void KuroniaDialog_VBlankOn(u32 bg, u32 tile, u32 palette, u32 row)
 {
-    if (gMain.hblankCallback == NULL && IsBandOnScreen(bg, tile, palette))
+    if (gMain.hblankCallback == NULL && IsBandOnScreen(bg, tile, palette, row))
     {
         sBandBg = bg;
         gMain.hblankCallback = HBlankCB_Band;
@@ -71,10 +72,10 @@ void KuroniaDialog_VBlankOn(u32 bg, u32 tile, u32 palette)
 // The map's
 void KuroniaDialog_Update(void)
 {
-    KuroniaDialog_UpdateOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM);
+    KuroniaDialog_UpdateOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM, 15);
 }
 
 void KuroniaDialog_VBlank(void)
 {
-    KuroniaDialog_VBlankOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM);
+    KuroniaDialog_VBlankOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM, 15);
 }

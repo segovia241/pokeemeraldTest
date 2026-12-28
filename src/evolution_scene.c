@@ -8,6 +8,8 @@
 #include "event_data.h"
 #include "evolution_scene.h"
 #include "evolution_graphics.h"
+#include "kuronia_evolution.h"
+#include "kuronia_lang.h"
 #include "gpu_regs.h"
 #include "item.h"
 #include "link.h"
@@ -299,11 +301,12 @@ void EvolutionScene(struct Pokemon *mon, enum Species postEvoSpecies, bool32 can
     gTasks[id].tEvoWasStopped = FALSE;
     gTasks[id].tPartyId = partyId;
 
+    KuroniaEvo_Load(KEVO_DIM);      // Kuronia: the room of Omega Ruby and Alpha Sapphire's scene instead of the battle's ground
     memcpy(&sEvoStructPtr->savedPalette, &gPlttBufferUnfaded[BG_PLTT_ID(2)], sizeof(sEvoStructPtr->savedPalette));
 
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG_ALL_ON | DISPCNT_OBJ_1D_MAP);
 
-    SetHBlankCallback(EvoDummyFunc);
+    SetHBlankCallback(NULL);        // Kuronia: left free for the message band
     SetVBlankCallback(VBlankCB_EvolutionScene);
     m4aMPlayAllStop();
     SetMainCallback2(CB2_EvolutionSceneUpdate);
@@ -367,7 +370,8 @@ static void CB2_EvolutionSceneLoadGraphics(void)
 
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG_ALL_ON | DISPCNT_OBJ_1D_MAP);
 
-    SetHBlankCallback(EvoDummyFunc);
+    KuroniaEvo_Load(KEVO_CALM);     // Kuronia: back from choosing a move to forget, after the evolution
+    SetHBlankCallback(NULL);
     SetVBlankCallback(VBlankCB_EvolutionScene);
     SetMainCallback2(CB2_EvolutionSceneUpdate);
 
@@ -403,7 +407,7 @@ static void CB2_TradeEvolutionSceneLoadGraphics(void)
         gBattle_BG1_Y = 0;
         gBattle_BG2_X = 0;
         gBattle_BG2_Y = 0;
-        gBattle_BG3_X = 0;
+        gBattle_BG3_X = 256;
         gBattle_BG3_Y = 0;
         gMain.state++;
         break;
@@ -532,6 +536,7 @@ void TradeEvolutionScene(struct Pokemon *mon, enum Species postEvoSpecies, u8 pr
 
 static void CB2_EvolutionSceneUpdate(void)
 {
+    KuroniaEvo_Update();
     AnimateSprites();
     BuildOamBuffer();
     RunTextPrinters();
@@ -682,7 +687,7 @@ static void Task_EvolutionScene(u8 taskId)
     case EVOSTATE_INTRO_MSG:
         if (!gPaletteFade.active)
         {
-            StringExpandPlaceholders(gStringVar4, gText_PkmnIsEvolving);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_PkmnIsEvolving));
             BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
             gTasks[taskId].tState++;
         }
@@ -704,16 +709,17 @@ static void Task_EvolutionScene(u8 taskId)
     case EVOSTATE_START_MUSIC:
         if (!IsSEPlaying())
         {
-            // Start music, fade background to black
+            // Start music. Kuronia: the room lights up and flecks begin to rise, instead of the ground going black
             PlayNewMapMusic(MUS_EVOLUTION);
             gTasks[taskId].tState++;
-            BeginNormalPaletteFade(0x1C, 4, 0, 0x10, RGB_BLACK);
+            KuroniaEvo_Glow(KEVO_FULL);
+            KuroniaEvo_Flecks(1);
         }
         break;
     case EVOSTATE_START_BG_AND_SPARKLE_SPIRAL:
         if (!gPaletteFade.active)
         {
-            StartBgAnimation(FALSE);
+            sBgAnimPal = NULL;      // Kuronia: no rings turning behind; the room is the ground
             sEvoGraphicsTaskId = EvolutionSparkles_SpiralUpward(17);
             gTasks[taskId].tState++;
         }
@@ -730,6 +736,7 @@ static void Task_EvolutionScene(u8 taskId)
         if (!gTasks[sEvoGraphicsTaskId].isActive)
         {
             sEvoGraphicsTaskId = CycleEvolutionMonSprite(sEvoStructPtr->preEvoSpriteId, sEvoStructPtr->postEvoSpriteId);
+            KuroniaEvo_Flecks(2);
             gTasks[taskId].tState++;
         }
         break;
@@ -763,9 +770,10 @@ static void Task_EvolutionScene(u8 taskId)
         if (IsSEPlaying())
         {
             m4aMPlayAllStop();
-            memcpy(&gPlttBufferUnfaded[BG_PLTT_ID(2)], sEvoStructPtr->savedPalette, sizeof(sEvoStructPtr->savedPalette));
+            KuroniaEvo_Set(KEVO_CALM);      // Kuronia: out of the flash into the room, calmer
             RestoreBgAfterAnim();
-            BeginNormalPaletteFade(0x1C, 0, 0x10, 0, RGB_BLACK);
+            KuroniaEvo_Flecks(1);
+            BeginNormalPaletteFade(0x1C, 0, 0x10, 0, RGB_WHITE);
             gTasks[taskId].tState++;
         }
         break;
@@ -780,7 +788,7 @@ static void Task_EvolutionScene(u8 taskId)
         if (IsCryFinished())
         {
             u32 zero = 0;
-            StringExpandPlaceholders(gStringVar4, gText_CongratsPkmnEvolved);
+            StringExpandPlaceholders(gStringVar4, Tr(gText_CongratsPkmnEvolved));
             BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
             PlayBGM(MUS_EVOLVED);
             gTasks[taskId].tState++;
@@ -850,6 +858,8 @@ static void Task_EvolutionScene(u8 taskId)
         if (!gTasks[sEvoGraphicsTaskId].isActive)
         {
             m4aMPlayAllStop();
+            KuroniaEvo_Set(KEVO_DIM);
+            KuroniaEvo_Flecks(0);
             BeginNormalPaletteFade(0x6001C, 0, 0x10, 0, RGB_WHITE);
             gTasks[taskId].tState++;
         }
@@ -867,7 +877,7 @@ static void Task_EvolutionScene(u8 taskId)
             if (gTasks[taskId].tEvoWasStopped) // FRLG auto cancellation
                 StringExpandPlaceholders(gStringVar4, gText_EllipsisQuestionMark);
             else
-                StringExpandPlaceholders(gStringVar4, gText_PkmnStoppedEvolving);
+                StringExpandPlaceholders(gStringVar4, Tr(gText_PkmnStoppedEvolving));
 
             BattlePutTextOnWindow(gStringVar4, B_WIN_MSG);
             gTasks[taskId].tEvoWasStopped = TRUE;
@@ -1490,6 +1500,7 @@ static void VBlankCB_EvolutionScene(void)
     SetGpuReg(REG_OFFSET_BG3HOFS, gBattle_BG3_X);
     SetGpuReg(REG_OFFSET_BG3VOFS, gBattle_BG3_Y);
 
+    KuroniaEvo_VBlank();
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
@@ -1717,7 +1728,9 @@ static void RestoreBgAfterAnim(void)
     SetBgAttribute(1, BG_ATTR_PRIORITY, GetBattleBgTemplateData(1, 5));
     SetBgAttribute(2, BG_ATTR_PRIORITY, GetBattleBgTemplateData(2, 5));
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG3_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP);
-    Free(sBgAnimPal);
+    if (sBgAnimPal != NULL)
+        Free(sBgAnimPal);
+    sBgAnimPal = NULL;
 }
 
 static void EvoScene_DoMonAnimAndCry(u8 monSpriteId, enum Species speciesId)

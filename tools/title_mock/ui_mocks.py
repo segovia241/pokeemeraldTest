@@ -375,7 +375,6 @@ def _dexlist_ref(k):
     for x in range(0, 240, 6): d.line((x, 0, x, 160), fill=T_['grid'])
     for y in range(0, 160, 6): d.line((0, y, 240, y), fill=T_['grid'])
     t(im, 150, 1, 'Vistos 47', SOFT, at='r'); t(im, 230, 1, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
-    for (x, y), (dx, dy) in zip(((6, 20), (82, 20), (6, 86), (82, 86)), ((1, 1), (-1, 1), (1, -1), (-1, -1))): d.line([(x + dx * 8, y), (x, y), (x, y + dy * 8)], fill=sky, width=2)
     if n: im.alpha_composite(front(n), (12, 21)); t(im, 10, 92, 'N.º %04d' % num, SOFT); t(im, 10, 104, name, f='narrow'); [im.alpha_composite(c.chip(a), (10 + i * 34, 122)) for i, a in enumerate(TYPES[n])]
     else: t(im, 44, 45, '?', DIM, 'normal', 'c'); t(im, 10, 92, 'N.º %04d' % num, SOFT); t(im, 10, 104, 'Sin datos', SOFT, 'narrow')
     o = max(0, min(k - 2, len(DEX) - 6))

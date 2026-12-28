@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "assertf.h"
 #include "battle.h"
 #include "battle_anim.h"
@@ -11088,6 +11089,8 @@ bool32 IsBattlerInvalidForSpreadMove(enum BattlerId battlerAtk, enum BattlerId b
 
 bool32 IsAllowedToUseBag(void)
 {
+    if (KChallenge_NoBagNow())
+        return FALSE;
     switch (VarGet(B_VAR_NO_BAG_USE))
     {
     case NO_BAG_RESTRICTION:

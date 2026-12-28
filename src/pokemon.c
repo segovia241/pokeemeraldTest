@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "malloc.h"
 #include "apprentice.h"
 #include "battle.h"
@@ -2972,7 +2973,7 @@ u8 CopyMonToPC(struct Pokemon *mon)
         for (boxPos = 0; boxPos < IN_BOX_COUNT; boxPos++)
         {
             struct BoxPokemon *checkingMon = GetBoxedMonPtr(boxNo, boxPos);
-            if (GetBoxMonData(checkingMon, MON_DATA_SPECIES) == SPECIES_NONE)
+            if (!KChallenge_IsFallenBox(boxNo) && GetBoxMonData(checkingMon, MON_DATA_SPECIES) == SPECIES_NONE)     // Kuronia: nobody is sent to the box of the fallen
             {
                 MonRestorePP(mon);
                 CopyMon(checkingMon, &mon->box, sizeof(mon->box));
@@ -3167,7 +3168,7 @@ bool8 IsPokemonStorageFull(void)
 
     for (i = 0; i < TOTAL_BOXES_COUNT; i++)
         for (j = 0; j < IN_BOX_COUNT; j++)
-            if (GetBoxMonDataAt(i, j, MON_DATA_SPECIES) == SPECIES_NONE)
+            if (!KChallenge_IsFallenBox(i) && GetBoxMonDataAt(i, j, MON_DATA_SPECIES) == SPECIES_NONE)
                 return FALSE;
 
     return TRUE;
@@ -3658,7 +3659,7 @@ bool8 PokemonUseItemEffects(struct Pokemon *mon, enum Item item, enum PartySlot 
                             break;
                         }
                         // Check use validity.
-                        if ((effectFlags & (ITEM4_REVIVE >> 2) && currentHP != 0)
+                        if ((effectFlags & (ITEM4_REVIVE >> 2) && (currentHP != 0 || KChallenge_NoRevive()))     // Kuronia: nobody comes back in a challenge
                               || (!(effectFlags & (ITEM4_REVIVE >> 2)) && currentHP == 0))
                         {
                             itemEffectParam++;

@@ -2915,3 +2915,93 @@ buscar a un Pokémon!
 ¿Y activar el DexNav en el menú?
 [Kuronia_Text_TestGiverDexNavDone]
 Listo: ya sale en el menú de pausa.
+[gKChallengeText_Title]
+Modo de juego
+[gKChallengeText_AboutNormal]
+La aventura de siempre,\nsin reglas añadidas.
+[gKChallengeText_AboutNuzlocke]
+Solo el primer Pokémon\nde cada zona.\nEl que cae debilitado\nse pierde para siempre.\nVa a la caja Caídos y\nsu objeto, a la mochila.\nMote obligatorio.
+[gKChallengeText_AboutRandomlocke]
+Las reglas del Nuzlocke\ny además al azar: los\nsalvajes, los iniciales y\nlos equipos rivales.
+[gKChallengeText_NoChange]
+No se cambia después.
+[gKChallengeText_Rules]
+{STR_VAR_1}: reglas
+[gKChallengeText_Lives]
+Vidas
+[gKChallengeText_Dupes]
+Cláusula de duplicados
+[gKChallengeText_Shiny]
+Cláusula shiny
+[gKChallengeText_Gifts]
+Pokémon de regalo
+[gKChallengeText_Style]
+Estilo de combate
+[gKChallengeText_Items]
+Objetos en combate
+[gKChallengeText_Yes]
+Sí
+[gKChallengeText_NoLives]
+Sin vidas
+[gKChallengeText_Allowed]
+Permitidos
+[gKChallengeText_Count]
+Gastan la zona
+[gKChallengeText_Set]
+Fijo
+[gKChallengeText_Shift]
+Cambio
+[gKChallengeText_Banned]
+No con entrenadores
+[gKChallengeText_HelpLives]
+Sin vidas, la partida pasa a modo Normal.
+[gKChallengeText_HelpDupes]
+Uno de una línea ya capturada no cuenta.
+[gKChallengeText_HelpShiny]
+Un variocolor siempre se puede capturar.
+[gKChallengeText_HelpGifts]
+Los que te regalan: aparte, o gastan la zona.
+[gKChallengeText_HelpStyle]
+Fijo: sin cambiar de Pokémon tras debilitar.
+[gKChallengeText_HelpItems]
+Si la mochila se abre contra entrenadores.
+[gKChallengeText_Change]
+Cambiar
+[gKChallengeText_Begin]
+Empezar
+[gKChallengeText_Caught]
+Capturado
+[gKChallengeText_Defeated]
+Derrotado
+[gKChallengeText_Fled]
+Huyó
+[gKChallengeText_Pending]
+Pendiente
+[gKChallengeText_CaughtCount]
+Capturados
+[gKChallengeText_LostCount]
+Perdidos
+[gKChallengeText_PendingCount]
+Pendientes
+[gKChallengeText_OnlyPending]
+Solo pendientes
+[gKChallengeText_All]
+Todas
+[gKChallengeText_FallenKey]
+Caídos
+[gKChallengeText_NoZones]
+Aún no hay zonas que mostrar.
+[gKChallengeText_FallenBox]
+Caja Caídos
+[gKChallengeText_NameLevel]
+{STR_VAR_1} · Nv. {STR_VAR_2}
+[gKChallengeText_Data]
+Datos
+[gKChallengeText_Zones]
+Zonas
+[gKChallengeText_Fallen]
+Caídos
+[gKChallengeText_LastLife]
+Perdiste tu última vida.\nLa partida sigue en modo Normal.
+[gKChallengeText_TeamFell]
+Tu equipo cayó entero.\nLa partida sigue en modo Normal.

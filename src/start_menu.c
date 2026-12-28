@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "config/save.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
@@ -130,6 +131,7 @@ static bool8 HandleStartMenuInput(void);
 static bool8 HandleKuroniaPauseInput(void);
 static bool8 KuroniaPauseLeaveCallback(void);
 static bool8 StartMenuBoxesCallback(void);
+static bool8 StartMenuZonesCallback(void);
 static bool8 StartMenuLevelUpCallback(void);
 static bool8 KuroniaSaveCallback(void);
 static void OpenKuroniaPause(void);
@@ -850,6 +852,11 @@ static bool8 HandleKuroniaPauseInput(void)
         sKuroniaNext = StartMenuLevelUpCallback;
         gMenuCallback = KuroniaPauseLeaveCallback;
         return FALSE;
+    case KPAUSE_INPUT_ZONES:
+        PlaySE(SE_SELECT);
+        sKuroniaNext = StartMenuZonesCallback;
+        gMenuCallback = KuroniaPauseLeaveCallback;
+        return FALSE;
     case KPAUSE_INPUT_CLOSE:
         HideStartMenu();
         return TRUE;
@@ -923,6 +930,20 @@ bool8 StartMenuPokedexCallback(void)
         return TRUE;
     }
 
+    return FALSE;
+}
+
+// Kuronia: L in the pause menu, in the challenge modes: the visited zones, and back to the menu
+static bool8 StartMenuZonesCallback(void)
+{
+    if (!gPaletteFade.active)
+    {
+        PlayRainStoppingSoundEffect();
+        RemoveExtraStartMenuWindows();
+        CleanupOverworldWindowsAndTilemaps();
+        KChallenge_OpenZones(CB2_ReturnToFieldWithOpenMenu);
+        return TRUE;
+    }
     return FALSE;
 }
 

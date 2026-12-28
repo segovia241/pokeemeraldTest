@@ -56,6 +56,12 @@ def tienda_mas():
     abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
+def idioma():
+    """the screen that asks for the language (before the intro when the game has none, or with SELECT held): each choice, and what follows"""
+    pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); G.run(4, K['SEL'])      # held, as the gate asks of a game that has a language
+    w32(NM['gMain'], 0); w32(NM['gMain'] + 4, NM['CB2_KuroniaLanguageGate'] | 1); G.e.emu_w8(NM['gMain'] + 0x438, 0); G.run(6, K['SEL']); G.run(60)
+    f('al abrir (la partida esta en espanol)'); toca('U'); f('arriba: English'); toca('U'); f('arriba otra vez: da la vuelta'); toca('A', 60); print('idioma elegido', G.e.emu_r8(NM['gKuroniaLanguage'])); f('A: sigue la intro'); hoja('idioma', L)
+    toca('START', 50); G.foto().save(RAIZ + '/previews/menu/idioma_fondo_titulo.png')      # the title's sky for one of language_mock.py's sketches; its logo is already coming in at the right
 if __name__ == '__main__':
     G = Juego()
     for n in sys.argv[1:] or ('tienda', 'inicial', 'reloj'): globals()[n]()

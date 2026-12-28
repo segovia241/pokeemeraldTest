@@ -2,7 +2,10 @@
 No stairs: the second floors stay in the ROM, but nothing leads to them. Run from the root of the repository."""
 import sys,json,os; sys.path[:0]=['tools/kuronia/tilesets','/tmp/kt']
 import oldale_interiors_rom as Q, center_mart_one_colour_sketch as S
-z,g=S.final(); Q.d.S_['centro']=(lambda:S.final()[0],g,[(6,8),(7,8)]); f=Q.fila
+z,g=S.final(); 
+def sala():
+    z=S.final()[0]; z.solid|={(x,2) for x in range(12,20)}; return z      # nobody walks behind the shop's counter
+Q.d.S_['centro']=(sala,g,[(6,8),(7,8)]); f=Q.fila
 Q.MB['centro']={**dict.fromkeys(f(3,*range(4,11),*range(12,17)),'MB_COUNTER'),**dict.fromkeys(f(2,0,1),'MB_POKEMON_CENTER_BOOKSHELF'),**dict.fromkeys(f(3,17,18,19)+f(6,14,15,17,18)+f(8,14,15,19),'MB_SHOP_SHELF')}
 w,h=Q.cocina('centro')
 def cambia(p,fn):

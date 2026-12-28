@@ -6,6 +6,7 @@ from beach_umbrellas import sombrilla,AZ,RO
 W,H=40,80; F=lambda d:F_(d,W,H)
 def clara(b):
     a=np.array(b).astype(float); q=(a[...,3]>0)&(a[...,0]>a[...,2]+18)&(a[...,0]>70); a[q,:3]=a[q,:3]*.4+np.array((214,196,160))*.6; return Image.fromarray(a.astype(np.uint8))
+import nature_standard as ES_; ES_.PLANAS|={'estrella','concha','caracol','toalla','toalla2'}; ES_.COPAS.update(sombrilla=1,sombrilla2=1)
 PIEZAS.update(poza=clara(T(23,177,3,3)),sombrilla=sombrilla(RO,giro=18),sombrilla2=sombrilla(AZ,giro=18),toalla=PR.TOALLA,toalla2=PR.TOALLA2,castillo=PR.CASTILLO,cubo=PR.CUBO,cangrejo=PR.CANGREJO,estrella=PR.ESTRELLA,concha=PR.CONCHA,caracol=PR.CARACOL,boya=PR.BOYA,caja=T(112,95,1,2),duna=T(108,84),
     poste=Image.fromarray(np.array(T(79,98,1,3,agua=False))),poste2=T(80,98,1,3,agua=False))
 def en(k,xp,x,y,esp=False):
@@ -44,7 +45,7 @@ def muelle(m,x0,x1,y):
     for x in range(x0,x1+1): m.p(T(114,126 if x==x0 else 128 if x==x1 else 127,3,1).transpose(Image.Transpose.ROTATE_90),x,y); m.PU.update((x,y+j) for j in range(3)); m.esc.update((x,y+j) for j in range(3))
 def arena_(m,dy=0):
     """the beach dressed: wind ripples in drifts, the tide mark, footprints from one stair to the other"""
-    ll=set(); ok=lambda x,y:y<m.H and m.ARENA[y,x] and (x,y) not in m.OCU|m.esc|ll|set(GENTE.values())
+    ll=set(); ok=lambda x,y:y<m.H and m.ARENA[y,x] and (x,y) not in m.OCU|m.plano|m.esc|ll|set(GENTE.values())
     def s_(b,x,y):
         if ok(x,y): m.p(b,x,y); ll.add((x,y))
     h=[(17,56),(17,57),(17,58),(17,59),(17,60),(16,61),(16,62),(16,63),(17,64),(17,66),(17,67),(18,68),(19,69),(22,70),(24,71),(26,72),(28,73),(30,73)]
@@ -65,7 +66,7 @@ def ruta104(casas=None):
          *[('nenufar',x,y) for x,y in((17,14),(18,14),(18,15),(17,17),(34,19),(35,19),(33,20),(35,13),(21,20),(22,20),(30,12) if 0 else (20,13),(26,21))],('mar_a2',33,15),('mar_r',34,15),('mar2',20,12) if 0 else ('mar_r2',30,11),('mar_a',29,11),('mar_r',35,11)]
     cos=[('cartel',25,51),('cartel',33,64),('cartel',20,3) if 0 else ('cartel',14,5),('cartel',8,20),('cartel',20,23),
       ('barril',15,51) if 0 else ('lena',24,48),('valla2',19,53) if 0 else ('mata_v',14,51) if 0 else ('mata_r',14,49),('jardin_v',24,48) if 0 else ('rosas',24,53) if 0 else ('mata_r',20,50),('roca',27,51),
-      ('sombrilla2',19,61),('toalla',22,61),('castillo',17,72) if 0 else ('castillo',18,70),('cubo',20,70),('sombrilla',26,75),('toalla2',28,76) if 0 else ('toalla2',30,76),('estrella',17,65),('estrella',25,76),('caja',16,57),('caja',17,58) if 0 else ('barril',18,59) if 0 else ('duna',19,58),('duna',22,60),('duna',18,63),('duna',18,66),('duna',24,69),('duna',26,70) if 0 else ('duna',27,72),('duna',32,74),('duna',2,38),('duna',7,43),('duna',5,40),('concha',3,42),('concha',20,69),('caracol',24,76),('estrella',1,40),('rocon3',25,71),('roca',23,72),('cangrejo',21,73),('tronco',29,74),('tronco',2,39) if 0 else ('concha',4,38),
+      ('sombrilla2',19,61),('toalla',22,61),('castillo',17,72) if 0 else ('castillo',18,70),('cubo',20,70),('sombrilla',26,75),('toalla2',28,76) if 0 else ('toalla2',30,76),('estrella',17,65),('estrella',25,76),('caja',16,57),('caja',17,58) if 0 else ('barril',18,59) if 0 else ('duna',19,58),('duna',18,63),('duna',18,66),('duna',24,69),('duna',26,70) if 0 else ('duna',27,72),('duna',32,74),('duna',2,38),('duna',7,43),('duna',5,40),('concha',3,42),('concha',20,69),('caracol',24,76),('estrella',1,40),('rocon3',25,71),('roca',23,72),('cangrejo',21,73),('tronco',29,74),('tronco',2,39) if 0 else ('concha',4,38),
       ('banca',20,65),('mata_v',19,64) if 0 else ('mata_v',24,67) if 0 else ('rosa',21,63),('violetas',25,65) if 0 else ('violeta',25,64),('roca2',26,66),('mata_v',24,25) if 0 else ('mata',24,23),('valla2',22,66) if 0 else ('mata_r',25,66) if 0 else ('roca',20,63),
       ('violetas',30,50),('rosas',30,54),('amarillas',32,45) if 0 else ('mata_v',30,45),('tocon',34,52),('roca',26,42),('roca2',22,55),('tocon',33,67) if 0 else ('rocon3',34,60),('roca',33,59),('mata_r',32,70),
       # the flower field: beds in rows, the only straight lines of the north

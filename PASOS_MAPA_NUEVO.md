@@ -131,6 +131,7 @@ Con `tools/kuronia/emu/scene.py` se arranca en cualquier casilla y momento de la
   - El agua se anima tile a tile, solo los de azul liso con ondas. Hacerlo por casillas dejaba dientes donde se juntan el agua clara y la honda.
   - Para rehacerla: `route103_all.sh`; volver los datos del juego a `4f86c943af` (antes de la 103) y pasar `ruta103_write.py`, que se usa una sola vez.
   - El agua va a la altura 1 y la tierra a la 3. Comprobarlo con el Surf de `probar.py`, que cruza de orilla a orilla.
+  - Colisiones: añadir el mapa a `MAPAS` en `tools/kuronia/valle/world/collisions.py`, mirar su hoja y pasar `probar.py colision`.
 
 - **Ruta 102** (24 dic 2026): estanque de nenúfares en medio, orilla norte con hierba a la ida y orilla sur sin ella a la vuelta, bajando dos repisas.
   - Unión de lado: las 8 columnas a cada lado usan solo piezas comunes (`route102_seam.py`), y el bosque sigue la misma cuadrícula que el del pueblo.

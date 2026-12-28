@@ -572,6 +572,13 @@
       "elevation": 3,
       "dest_map": "MAP_RUSTBORO_CITY",
       "dest_warp_id": "15"
+    },
+    {
+      "x": 40,
+      "y": 68,
+      "elevation": 0,
+      "dest_map": "MAP_PETALBURG_CITY",
+      "dest_warp_id": "5"
     }
   ],
   "coord_events": [

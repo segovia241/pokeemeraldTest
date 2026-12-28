@@ -5,7 +5,7 @@ src=open('/tmp/rz/compila2.py').read(); a=src.index("from pals import *"); b=src
 exec(src[a:b]+src[c:d_])                                          # the trees: AB, BA, SW, FIJO, ARBOL
 D=pickle.load(open('/tmp/rz/std_104.pk','rb')); W,H=D['W'],D['H']; Q=[np.s_[:8,:8],np.s_[:8,8:],np.s_[8:,:8],np.s_[8:,8:]]; LIM=1008; AG=300
 FILAS=dict(N=(0,45),S=(39,88)); ALC=dict(N=(0,44),S=(40,88))
-SP={**{(x,6):100 for x in range(14,18)},**{(x,38):101 for x in(10,11)},**{(x,45):100 for x in(10,11,32,33)},**{(40,y):98 for y in(69,70,71)}}
+SP={**{(x,6):100 for x in range(14,18)},**{(x,38):101 for x in(10,11)},**{(x,45):100 for x in(10,11,32,33)},**{(40,y):98 for y in(68,69,70,71)}}
 CE=capas(D); CEL={}; COL={}
 for (x,y),(bo,to,tipo,walk) in CE.items():
     ok=(x,y) in D['pas']; wa=D['WA'][y,x]; rep=(x,y) in D['REP']; pu=(x,y) in D['PUERTA']

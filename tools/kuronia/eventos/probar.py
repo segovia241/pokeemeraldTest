@@ -354,7 +354,7 @@ def puerta_petalia(k, dentro):
 for k, d in (('casa 1', 'House1'), ('casa de Blasco', 'WallysHouse'), ('gimnasio', 'Gym'), ('centro', 'PokemonCenter_1F'), ('casa 2', 'House2')): T['petalia puerta ' + k] = (puerta_petalia, k, d)
 def ruta_104(i):
     """to Route 104 and back, by each row of the way"""
-    x, y = P1.E['puertas'][f'ruta 104 {i}']; pon('PetalburgCity', x + 1, y, vs=VP); cambia_mapa('L', 'Route104'); G.run(60); G.foto().save(f'/tmp/ref/r104_{i}.png'); a = G.donde()[1]; es(a, (40, 69 + max(i - 2, 0)), 'llega a'); G.paso('L'); es(G.donde()[1], (39, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'PetalburgCity'); es(G.donde()[1], (7, 11 + max(i - 2, 0)), 'vuelve a')
+    x, y = P1.E['puertas'][f'ruta 104 {i}']; pon('PetalburgCity', x + 1, y, vs=VP); cambia_mapa('L', 'Route104'); G.run(60); G.foto().save(f'/tmp/ref/r104_{i}.png'); a = G.donde()[1]; es(a, (40, 67 + i), 'llega a'); G.paso('L'); es(G.donde()[1], (39, a[1]), 'camina'); G.paso('R'); cambia_mapa('R', 'PetalburgCity'); es(G.donde()[1], (7, 9 + i), 'vuelve a')
 for i in (1, 2, 3, 4): T[f'petalia a ruta 104 {i}'] = (ruta_104, i)
 for k in ('chico del lago', 'chico del gimnasio', 'caballero', 'mama de Blasco'): T['petalia habla ' + k] = (gente, k, {}, VP, P1)
 for k, (x, y) in P1.E['letreros'].items():
@@ -561,6 +561,18 @@ def pasa_ferrica():
     """down through Rustboro's south, by the four cells"""
     pon('RustboroCity', 15, 56, vs=V4); cambia_mapa('D', 'Route104', 6); plano(6); es(G.donde()[1][1], 6, 'fila')
 T['ferrica a ruta 104'] = (pasa_ferrica,)
+def pisa(m, x, y, d, llega, cx={}):
+    """one step: whether the cell lets one in or not"""
+    pon(m, x, y, vs={**V4, **cx}); G.paso(d); es(G.donde()[1], llega, 'queda en')
+T['colision 101 cesped'] = (pisa, 'Route101', 9, 10, 'R', (10, 10))
+for n, x, y, d, q in (('estrella', 16, 73, 'R', (17, 73)), ('toalla', 22, 67, 'D', (22, 68)), ('junto al palo', 18, 69, 'R', (19, 69)), ('palo', 19, 69, 'R', (19, 69)), ('sombra', 21, 68, 'D', (21, 69)), ('palo rojo', 26, 83, 'R', (26, 83)), ('sombra roja', 28, 82, 'D', (28, 83))): T['colision playa ' + n] = (pisa, 'Route104', x, y, d, q)
+T['colision mostrador'] = (pisa, 'OldaleTown_PokemonCenter_1F', 11, 2, 'R', (11, 2))
+def auditoria():
+    """no way out of a map but its exits, everybody within reach, and nobody in a wall: all maps, from their files"""
+    sys.path[:0] = [os.path.normpath(os.path.dirname(os.path.abspath(__file__)) + '/../valle/world')]; import collisions as C
+    r = [q for m in C.MAPAS for q in C.fallos(m)]
+    if r: raise Fallo('; '.join(r))
+T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G
     t = time.time(); m = ''

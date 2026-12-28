@@ -62,3 +62,11 @@ El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`rut
 - La Ruta 105 sigue unida por mar y es de Emerald: el tileset del sur guarda en los números de metatile que ella usa nuestros dibujos, y nuestras filas 80 en adelante van del 907 en adelante, añadidos también al tileset de Azuliza. El color del mar cambia al cruzar.
 - Férrica creció de 60 a 68 filas (las de la Ruta 104 antigua) y pasa con fundido: (14-17,60) ↔ (14-17,6).
 - Las bayas eligen paleta por posición en `sObjectEventSpritePalettes`: al poner gente nueva delante salían con colores ajenos. Ahora se busca la primera por su etiqueta.
+
+## Revisar colisiones (28 dic 2026)
+
+- `python3 tools/kuronia/valle/world/collisions.py [mapa]`: recorre el mapa como el jugador (a pie, repisas y Surf), lo compara casilla a casilla con el dibujo y deja `/tmp/m/col_<mapa>.png` (verde: a pie; azul: con Surf; amarillo: repisa; magenta: libre pero sin llegar; rojo: sólido). Mirarla siempre antes de dar un mapa por bueno.
+- `probar.py colision`: la auditoría de todos los mapas (nadie rodea una salida, se llega a todos) y pasos sueltos en el emulador.
+- Una salida lleva puerta en **todas** las filas del camino, césped incluido: la 104 tenía tres de cuatro y se rodeaba.
+- `PLANAS` (estrella, conchas, toallas) se pintan en el suelo y se pisan; en `COPAS` (sombrillas) solo bloquea el palo.
+- A propósito: los lagos de Villa Raíz y la Ruta 101 van cerrados (no tienen Pokémon de agua), y su orilla de abajo no se pisa.

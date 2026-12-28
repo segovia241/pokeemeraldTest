@@ -69,6 +69,7 @@ def senda(M,puede,minimo=6):
         z=l==i
         if z.sum()<minimo and not(z[0].any() or z[-1].any() or z[:,0].any() or z[:,-1].any()): M[z]=0
     return M
+PLANAS=set(); COPAS={}                                               # pieces that lie flat on the ground; umbrellas, and which of their cells has the pole
 class Mundo(Mapa):
     def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=(),playa=None,fondo=None,puentes=(),llano=None):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
@@ -130,9 +131,13 @@ class Mundo(Mapa):
         for x,y in s.pinos:
             if (x,y) in OCU|AR|esc|PARED or not s.dentro(s.libre,x,y): s.mal.append(('pino',x,y)); continue
             s.cosa(PINO['p' if s.tono(x,y) else 'c'],x,y-2,pie=y+1); OCU.add((x,y))
+        s.plano=set()
         for n,x,y in s.cosas:
             b=PIEZAS[n]; w=b.width//16; cs={(x+i,y) for i in range(w)}
             if any(not(0<=a<W and 0<=d<H) or not s.libre[d,a] or s.P2[d,a] or s.HI[d,a] or (a,d) in OCU|AR|esc|PARED|s.REP for a,d in cs): s.mal.append((n,x,y)); continue
+            if n in PLANAS: s.im.alpha_composite(b.convert('RGBA'),(x*16,(y+1)*16-b.height)); s.plano|={(x+i,y-j) for i in range(w) for j in range(b.height//16)}; continue      # lies flat: one walks over it
+            if n in COPAS:                                   # only the pole is in the way; the canopy, above, covers whoever goes under it
+                s.cosa(b.crop((0,0,b.width,b.height-16)),x,y+1-b.height//16,pie=y+2); s.cosa(b.crop((0,b.height-16,b.width,b.height)),x,y,pie=y+1); OCU.add((x+COPAS[n],y)); s.plano|=cs; continue
             s.cosa(b,x,y+1-b.height/16,pie=y+1); OCU|=cs
         for n,x,y in s.mar:
             b=PIEZAS[n]

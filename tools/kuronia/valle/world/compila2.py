@@ -38,6 +38,7 @@ def alcance(pas,s):
         for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
             if q in pas and q not in v: v.add(q); pl.append(q)
     return v
+R1['pas']=R1['pas']|{(10,10)}                                      # plain grass that was solid
 RP=alcance(R1['pas'],(15,27)); REP=set(R1['REP'])-set(R1['OCU'])
 for (x,y),c in capas(R1).items():
     c[3]=(x,y) in RP; at=MB['HI'] if R1['HI'][y,x] and (x,y) in RP else MB['AGUA'] if R1['WA'][y,x] else MB['JUMP'] if (x,y) in REP else 0

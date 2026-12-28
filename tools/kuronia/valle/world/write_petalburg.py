@@ -56,7 +56,7 @@ p,j=mapa('PetalburgCity'); j['connections']=[con('ROUTE102',5,'right')]
 o=j['object_events']; pos=[(25,15),(23,10),(20,26),(33,9),(23,10),(35,6),(10,26),(20,13),(21,12)]; assert len(o)==len(pos)
 for e,(x,y) in zip(o,pos): e.update(x=x,y=y)
 o[2]['movement_type']='MOVEMENT_TYPE_FACE_LEFT'
-j['warp_events']=[w(18,20,'PETALBURG_CITY_HOUSE1',0),w(15,5,'PETALBURG_CITY_WALLYS_HOUSE',0),w(23,8,'PETALBURG_CITY_GYM',0),w(31,7,'PETALBURG_CITY_POKEMON_CENTER_1F',0),w(28,25,'PETALBURG_CITY_HOUSE2',0)]+[w(7,10+i,'ROUTE104',8+max(i-1,0)) for i in range(4)]
+j['warp_events']=[w(18,20,'PETALBURG_CITY_HOUSE1',0),w(15,5,'PETALBURG_CITY_WALLYS_HOUSE',0),w(23,8,'PETALBURG_CITY_GYM',0),w(31,7,'PETALBURG_CITY_POKEMON_CENTER_1F',0),w(28,25,'PETALBURG_CITY_HOUSE2',0)]+[w(7,10+i,'ROUTE104',(15,8,9,10)[i]) for i in range(4)]
 for e in j['coord_events']: e['x']+=DX
 b=j['bg_events']; q=lambda s:next(dict(e) for e in b if s in e.get('script','')); g_,c_,t_,z_=q('GymSign'),q('ShowPokemonCenterSign'),q('CitySign'),q('WallyHouseSign'); h_=next(e for e in b if e['type']=='hidden_item')
 for e,(x,y) in zip((g_,c_,t_,z_,h_),((25,10),(32,7),(26,18),(16,9),(21,27))): e.update(x=x,y=y)

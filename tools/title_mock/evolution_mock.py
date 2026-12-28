@@ -88,7 +88,34 @@ def a6(): im = room(1.0); im.alpha_composite(Image.new('RGBA', im.size, (255, 25
 def a7(): im = stage(1.0, 1, 60, 12); shape(im, white(front('marshtomp')), .6, 34); ring_of_light(im, 76, 110); return im
 def a8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
 
+# --- as Noom remembers Omega Ruby and Alpha Sapphire's (28 Dec 2026): "se envuelve en una luz haciendo como una bolita y luego sube y baja
+# ya evolucionado" ---
+def ball(im, y, r, trail=0):
+    o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+    if trail: d.polygon([(CX - r // 2, y), (CX + r // 2, y), (CX, y + trail)], fill=(170, 248, 255, 110))
+    for q, al in ((r * 2, 50), (r * 3 // 2, 90), (r, 255)): d.ellipse((CX - q, y - q, CX + q, y + q), fill=(255, 255, 255, al) if q == r else (170, 248, 255, al))
+    im.alpha_composite(o)
+def shape_at(im, g, scale, cy, glowr=0):
+    if glowr:
+        o = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o)
+        for r, al in ((glowr, 60), (glowr * 2 // 3, 90)): d.ellipse((CX - r, cy - r, CX + r, cy + r), fill=(190, 250, 255, al))
+        im.alpha_composite(o)
+    g = g.resize((max(2, int(64 * scale)), max(2, int(64 * scale))), 0); im.alpha_composite(g, (CX - g.width // 2, cy - g.height // 2))
+def b1(): im = stage(.5, 0, 0, 1, 0); shape(im, front('mudkip'), 1); return band(im, ['¡Anda!', '¡Mudkip está evolucionando!'])
+def b2(): im = stage(.8, .6, 22, 3); shape(im, half_white(front('mudkip'), .7), 1, 30); return im
+def b3(): im = stage(1.0, 1, 50, 7); shape(im, white(front('mudkip')), .55, 26); ring_of_light(im, 44, 150); return im
+def b4(): im = stage(1.0, 1, 60, 8); ball(im, CY - 4, 9); ring_of_light(im, 60, 110); return im
+def b5(): im = stage(1.1, 1, 70, 9); ball(im, 26, 9, 44); return im
+def b6(): im = room(1.0); im.alpha_composite(Image.new('RGBA', im.size, (255, 255, 255, 200))); ball(im, 26, 16); return im
+def b7(): im = stage(1.0, 1, 60, 12); shape_at(im, white(front('marshtomp')), 1, 44, 36); return im
+def b8(): im = stage(.72, .4, 14, 5); shape(im, front('marshtomp'), 1); ring_of_light(im, 70, 120); return band(im, ['¡Enhorabuena! ¡Tu Mudkip', 'evolucionó a Marshtomp!'])
+
 if __name__ == '__main__':
+    sheet('evolucion_bolita', [('1. Su animación y su grito', b1()), ('2. La luz lo envuelve', b2()),
+                               ('3. Se encoge dentro de la luz', b3()), ('4. Queda una bolita de luz', b4()),
+                               ('5. La bolita sube', b5()), ('6. Arriba, destello', b6()),
+                               ('7. Baja ya con la forma nueva', b7()), ('8. Se posa, recupera el color y grita', b8())])
+
     sheet('evolucion_animacion', [('1. Su animación y su grito, sala apagada', a1()), ('2. Se va volviendo de luz; un aro sale de la base', a2()),
                                   ('3. La silueta se hincha (late tres veces)', a3()), ('4. ...y se encoge; no alterna con la otra', a4()),
                                   ('5. Se recoge en una bola de luz', a5()), ('6. Estalla: destello', a6()),

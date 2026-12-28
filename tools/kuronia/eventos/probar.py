@@ -638,6 +638,76 @@ def idioma(tecla, quiere):
     es(G.e.emu_r8(G.S['gKuroniaLanguage']), 2, 'no cambia hasta pulsar A'); G.run(3, K['A']); G.run(60); es(G.e.emu_r8(G.S['gKuroniaLanguage']), quiere, 'idioma elegido')
     es(G.e.emu_r32(M + 4) & ~1, simbolo('MainCB2_Intro') & ~1, 'sigue la intro')
 for n, tecla, quiere in (('sin mover', '', 2), ('izquierda', 'L', 1), ('derecha', 'R', 1), ('arriba', 'U', 1), ('abajo', 'D', 1), ('ida y vuelta', 'LR', 2), ('dos a la izquierda', 'LL', 2)): T['idioma ' + n] = (idioma, tecla, quiere)
+class Genero:
+    """the choice of boy or girl (kuronia_gender.c) read from the game's memory: its state, who is in front, the timeline's times"""
+    def __init__(s):
+        s.N = {p[2]: int(p[0], 16) for p in (l.split() for l in subprocess.check_output(['arm-none-eabi-nm', RAIZ + '/pokeemerald.elf'], text=True).splitlines()) if len(p) == 3}
+        s.a = s.N['sG'] + 2 * 161 * 8 + 4; s.sino = {v & ~1 for n, v in s.N.items() if 'YesNo' in n}
+    def en(s, f): return G.e.emu_r32(G.S['gMain'] + 4) & ~1 == s.N[f] & ~1
+    def v(s): r = lambda i: G.e.emu_r8(s.a + i); return dict(estado=r(2), frente=r(3), no=r(4), t=(r(6), r(7)), meta=(r(8), r(9)))
+    def guardado(s): return G.e.emu_r8(G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 8)
+    def pregunta(s): return any(G.e.emu_r8(G.S_TASKS + 40 * i + 4) and G.e.emu_r32(G.S_TASKS + 40 * i) & ~1 in s.sino for i in range(16))
+    def hasta(s, f, k='A', n=6000):
+        for i in range(n):
+            if s.en(f): return
+            G.run(1, K[k] if i % 20 < 2 else 0)
+        raise Fallo('no llega a ' + f)
+    def quieto(s, estado=2, sigue=None):
+        """waits for the state; `sigue` sees every frame on the way"""
+        for _ in range(600):
+            if s.en('CB2_KGender') and s.v()['estado'] == estado: return
+            G.run(); sigue and sigue()
+        raise Fallo(f'la pantalla de genero no llega al estado {estado}: {s.v()}')
+    def frente(s, chica):
+        s.quieto()
+        if s.v()['frente'] != chica: G.run(3, K['R' if chica else 'L']); s.quieto()
+        es(s.v()['frente'], chica, 'en frente')
+    def elige(s, chica, si=True):
+        """chooses; with `si` false answers no, and then the same one must stay in front without the timeline running past its pose"""
+        s.frente(chica); G.run(3, K['A']); s.quieto(4)
+        if si:
+            G.run(3, K['A']); return
+        pose = (50, 70)[chica]; G.run(3, K['B']); G.run(2)
+        def mira():
+            v = s.v(); es(v['frente'], chica, 'en frente tras el no')
+            if any((t - pose) * (1 if chica else -1) < 0 for t in v['t']): raise Fallo(f'la linea de tiempo pasa de la pose y vuelve: {v}')
+        s.quieto(2, mira); es(s.v()['t'], (pose, pose), 'pose tras el no')
+    def restos(s, ref, que):
+        """only the screen's sixteen pieces in OAM, and the picture is the one of the first time"""
+        n = sum(1 for i in range(128) if (G.e.emu_r16(0x07000000 + 8 * i) >> 8 & 3) != 2 and (G.e.emu_r16(0x07000000 + 8 * i) & 255, G.e.emu_r16(0x07000002 + 8 * i) & 511) != (160, 304))
+        if n > 16: raise Fallo(f'{que}: {n} sprites en pantalla')
+        d = (np.asarray(G.foto()).astype(int) != np.asarray(ref).astype(int)).any(-1).sum()
+        if d: raise Fallo(f'{que}: {d} pixeles distintos de la primera vez')
+def genero_volver(primero):
+    """new game: choose, answer no, choose, go on to the name, answer no there, choose the other one and go on to the map"""
+    g = Genero(); G.S_TASKS = g.N['gTasks']; otro = primero ^ 1; G.e.emu_save(b'\xff' * 131072, 131072); g.hasta('CB2_KGender'); g.quieto(); es(g.v()['frente'], 0, 'en frente al abrir'); ref = {}
+    for c in (0, 1): g.frente(c); G.run(4); ref[c] = G.foto()
+    g.elige(otro, False); G.run(4); g.restos(ref[otro], "tras el no"); g.elige(primero, False); G.run(4); g.restos(ref[primero], 'tras el segundo no'); g.elige(primero)
+    def nombre(si):
+        g.hasta('CB2_KNaming', 'B'); G.run(60); G.run(3, K['START']); G.run(20); G.run(3, K['A'])
+        for i in range(1200):
+            if g.pregunta(): break
+            G.run(1, K['B'] if i % 20 < 2 and not g.en('CB2_KNaming') else 0)
+        else: raise Fallo('no pregunta por el nombre')
+        G.run(20); G.run(3, K['A'] if si else K['B'])
+    nombre(False); es(g.guardado(), primero, 'genero guardado'); g.hasta('CB2_KGender', 'SEL'); g.quieto(); es(g.v()['frente'], primero, 'en frente al volver del nombre'); G.run(4); g.restos(ref[primero], 'al volver del nombre')
+    g.frente(otro); G.run(4); g.restos(ref[otro], 'al cambiar tras volver'); g.elige(otro); nombre(True); es(g.guardado(), otro, 'genero guardado')
+    for i in range(9000):
+        if G.en_mapa(): break
+        G.run(1, K['A'] if i % 20 < 2 else 0)
+    else: raise Fallo('no llega al mapa')
+    G.run(120); es(g.guardado(), otro, 'genero en el mapa'); es(G.e.emu_r8(G.S['gPlayerAvatar'] + 7), otro, 'personaje del mapa')
+def genero_mapa(chica):
+    """the test man of Littleroot asks it again on the map: afterwards the one walking is the one chosen"""
+    g = Genero(); G.S_TASKS = g.N['gTasks']; pon('LittlerootTown', 11, 24, chica); G.run(4, K['U']); G.run(20); G.run(3, K['A']); G.run(30); n = 0; a = G.e.emu_r16(G.S['gObjectEvents'] + 4)
+    for i in range(6000):
+        if g.en('CB2_KGender'): break
+        if g.pregunta(): n += 1; G.run(10); G.run(3, K['A'] if n == 5 else K['B']); G.run(8)
+        else: G.run(1, K['B'] if i % 10 < 2 and n < 5 else 0)
+    else: raise Fallo('no abre la pantalla')
+    g.quieto(); es(g.v()['frente'], chica, 'en frente al abrir'); g.elige(chica ^ 1); G.espera(G.libre, 900, 'el mapa'); G.run(30)
+    es(g.guardado(), chica ^ 1, 'genero guardado'); es(G.e.emu_r8(G.S['gPlayerAvatar'] + 7), chica ^ 1, 'genero del personaje'); es(G.e.emu_r16(G.S['gObjectEvents'] + 4) != a, True, 'cambia el dibujo del personaje')
+for c in (0, 1): T[f"genero volver {'chica' if c else 'chico'} primero"] = (genero_volver, c); T[f"genero mapa {'chica' if c else 'chico'}"] = (genero_mapa, c)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

@@ -90,6 +90,7 @@ Kuronia_EventScript_TestGiverOwnName::
 Kuronia_EventScript_TestGiverGender::
 	msgbox Kuronia_Text_TestGiverGender, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_TestGiverEnd
+	fadescreen FADE_TO_BLACK
 	callnative KuroniaTest_ChooseGender
 	waitstate
 	release

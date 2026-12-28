@@ -1,49 +1,43 @@
 #!/usr/bin/env python3
-"""Sketches: the base training of X/Y and Omega Ruby/Alpha Sapphire's Super Training (the punching bags), in the look of the Pokédex's pages:
-Black 2 and White 2's red with its grid, the Pokémon at the left over the color of its type, near-black leaning plates, gold for what is chosen.
-The bags are Noom's (graphics/kuronia/training/src). Run from the project's root; writes previews/menu/entreno_boceto.png. Example data."""
+"""Sketches: the base training, as the lower screen of X/Y and Omega Ruby/Alpha Sapphire's Super Training shows it (Noom: "debes usar como es el
+superentrenamiento en la pantalla inferior de la 3DS"), over the ROM's own art (tools/kuronia/training_screen.py) and with Noom's bags.
+Run from the project's root; writes previews/menu/entreno_boceto.png. Example data."""
 import os, sys, math
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dex_pages_designs import *
-SRC = 'graphics/kuronia/training/src/'
-bag = lambda f: Image.open(SRC + f + '.png').convert('RGBA')
-STATS = ('PS', 'Ataque', 'Defensa', 'Velocidad', 'Def. Esp.', 'At. Esp.')        # around the hexagon, clockwise from the top
-
-def hexagon(im, cx, cy, r, base, evs):
-    """the species' base stats (dark) and over them what the effort has added (gold), as X/Y draws them"""
-    d = ImageDraw.Draw(im); P_ = lambda k, v: (cx + r * v * math.sin(k * math.pi / 3), cy - r * v * math.cos(k * math.pi / 3))
-    q = [P_(k, 1) for k in range(6)]; d.polygon(q, fill=P['plate']); d.line(q + [q[0]], fill=P['edge'])
-    for k in range(6): d.line((cx, cy) + P_(k, 1), fill=P['cell'])
-    b = [P_(k, .25 + .75 * min(v, 160) / 160) for k, v in enumerate(base)]; e = [P_(k, min(1, .25 + .75 * min(v, 160) / 160 + .30 * w / 252)) for k, (v, w) in enumerate(zip(base, evs))]
-    d.polygon(e, fill=GOLD); d.polygon(b, fill=P['edge']); d.line(b + [b[0]], fill=W)
-def screen(sel, hung, hits, need, evs, note=None, lunge=0, swing=0, burst=False):
-    im = ground(); strip(im, title='Entreno base'); col = side(im, 'water'); pic_x = lunge
-    if lunge: im.alpha_composite(dg.outlined(front('mudkip'), mix(col, W, .85)), (11 + lunge, 37))
-    else: pic(im, 'mudkip', col)
-    under(im, col, 110); e = t(im, 7, 111, 'Mudkip', W, 'narrow'); t(im, 84, 113, 'Nv. 12', mix(col, W, .7), at='r')
-    d = ImageDraw.Draw(im); tot = sum(evs); t(im, 7, 127, 'Esfuerzo', mix(col, W, .7)); t(im, 86, 127, '%d/510' % tot, at='r'); d.rectangle((7, 139, 84, 141), fill=DARK); d.rectangle((7, 139, 7 + 77 * tot // 510, 141), fill=GOLD)
-    # the bag, hung from the strip just past the arc
-    g = bag(hung)
-    if swing: g = g.rotate(-swing, resample=0, center=(g.width // 2, 0), expand=False)
-    if not burst: im.alpha_composite(g, (104 - g.width // 2 + swing // 3, 14))
-    else: [d.line((104 + 9 * math.cos(a), 44 + 9 * math.sin(a), 104 + 17 * math.cos(a), 44 + 17 * math.sin(a)), fill=GOLD, width=2) for a in [k * math.pi / 4 for k in range(8)]]
-    d.rectangle((93, 68, 115, 71), fill=DARK); d.rectangle((93, 68, 93 + 22 * hits // need, 71), fill=GOLD); t(im, 104, 71, '%d/%d' % (hits, need), SOFTW, at='c')
-    hexagon(im, 180, 50, 27, (50, 70, 50, 40, 50, 50), evs)
-    for k, (n, v) in enumerate(zip(('PS', 'Atq', 'Def', 'Vel', 'DfE', 'AtE'), evs)):
-        x = 180 + 37 * math.sin(k * math.pi / 3) * (1.18 if k % 3 else 1); y = 50 - 34 * math.cos(k * math.pi / 3) - 6
-        if k % 3: t(im, x, y - 4, n, SOFTW, at='c'); t(im, x, y + 6, str(v), P['num_on'] if v else NONE, at='c')
-        else: e = t(im, x - 12, y, n, SOFTW); t(im, e + 4, y, str(v), P['num_on'] if v else NONE)
-    B = [('Saco normal', '', 'Da sacos'), ('Saco Ataque S', 'x3', 'Atq +1'), ('Saco Ataque M', 'x1', 'Atq +4'), ('Saco Velocidad L', 'x2', 'Vel +12'), ('Saco Reinicio', 'x1', 'Borra')]
-    for j in range(3):
-        i = sel - 1 + j
-        if not 0 <= i < len(B): continue
-        y = 90 + j * 18; x = 96 + (0, 2, 5)[j]; plate(im, x, y, 15, i == sel); n, k, w = B[i]; t(im, x + 9, y + 1, n, W if i == sel else P['name'], limit=176 - x); t(im, 196, y + 1, k, P['num_on'] if i == sel else SOFTW, at='r'); t(im, 234, y + 1, w, SOFTW if i != sel else W, at='r')
-    d = ImageDraw.Draw(im); d.rectangle((237, 90, 238, 141), fill=P['cell']); d.rectangle((237, 90 + sel * 8, 238, 108 + sel * 8), fill=GOLD)
-    bar(im, [('A', 'Golpear'), ('L/R', 'Otro'), ('B', 'Salir')], note); return im
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, 'tools/kuronia')
+import ui_kit
+from ui_kit import *
+import training_screen as A
+ui_kit.BACK, ui_kit.LINE = (8, 8, 16), (56, 144, 224)
+LAB = [('PS', 7, 'c', 0, -45), ('Ataque', 8, 'l', 24, -27), ('Defensa', 9, 'l', 24, 15), ('Velocidad', 10, 'c', 0, 37), ('Def. Esp.', 11, 'r', -24, 15), ('At. Esp.', 11, 'r', -24, -27)]
+BAGNAME = ['Saco vacío'] + [f'Saco {s} {z}' for s in ('PS', 'Ataque', 'Defensa', 'Velocidad', 'At. Esp.', 'Def. Esp.') for z in 'SML'] + ['Saco Reinicio', 'Saco Relax']
+def bagim(k): return Image.fromarray(A.bag(k), 'RGBA')
+def base(mon, name, level, kind, base_, evs, swing=0, lunge=0, party=('mudkip', 'zigzagoon', 'wurmple', 'taillow'), on=0, left=None, show_bag=True):
+    im = A.background().convert('RGBA'); d = ImageDraw.Draw(im); cx, cy, r = A.HEX
+    P_ = lambda k, v: A.corner(k, v); bs = [P_(k, .18 + .5 * min(v, 180) / 180) for k, v in enumerate(base_)]; ev = [P_(k, .18 + .5 * min(v, 180) / 180 + .32 * w / 252) for k, (v, w) in enumerate(zip(base_, evs))]
+    d.polygon(ev, fill=A.TEXT[5]); d.line(ev + [ev[0]], fill=A.TEXT[6]); d.polygon(bs, fill=A.TEXT[4])
+    for n, c, at, dx, dy in LAB: t(im, cx + dx, cy + dy, n, A.TEXT[c], 'small', at)
+    x, y, w, h = A.BAR; f = h * sum(evs) // 510; d.rectangle((x, y, x + w - 1, y + h - 1), fill=A.TEXT[15]); f and d.rectangle((x, y + h - f, x + w - 1, y + h - 1), fill=A.TEXT[14])
+    t(im, 120, 4, name, W, at='c'); t(im, 198, 2, 'Nv. %d' % level, W, 'small', at='c')
+    if show_bag: g = bagim(kind).rotate(-swing, resample=0, center=(16, 0)); im.alpha_composite(g, (A.BAG[0] - 16 + swing // 2, A.BAG[1]))
+    f = front(mon); im.alpha_composite(f, (A.PIC[0] - 32 - lunge, A.PIC[1] - 32))
+    for i, p in enumerate(party): im.alpha_composite(icon(p), (A.ICON[0] - 16 + i * A.ICON[2], A.ICON[1] - 20 - (4 if i == on else 0)))
+    bar(im, [('START', 'Sacos'), ('B', 'Atrás')], left); return im
+def panel(im, bags, sel, menu=None):
+    im = Image.eval(im, lambda v: v * 5 // 8).convert('RGBA'); im.putalpha(255); d = ImageDraw.Draw(im); d.rectangle((8, 24, 151, 119), fill=A.T0); d.rectangle((8, 24, 151, 119), outline=A.T2)
+    for i, k in enumerate(bags):
+        if k is not None: im.alpha_composite(bagim(k).crop((4, 0, 28, 48)), (8 + i % 6 * 24, 24 + i // 6 * 48))
+    x, y = 8 + sel % 6 * 24 + 6, 24 + sel // 6 * 48 - 8; d.polygon([(x, y), (x + 11, y), (x + 6, y + 6), (x + 5, y + 6)], fill=W, outline=(8, 8, 16))
+    d.rectangle((158, 24, 235, 84), fill=A.T0); d.rectangle((158, 24, 235, 84), outline=A.T2); k = bags[sel]; t(im, 162, 26, BAGNAME[k], W, 'small', limit=72)
+    for j, a in enumerate(('Sube 4 puntos', 'de esfuerzo de', 'Def. Esp.', '25 golpes.')): t(im, 162, 38 + j * 11, a, W, 'small', limit=72)
+    for j, a in enumerate(('Usar', 'Tirar', 'Atrás')):
+        y = 88 + j * 18; onb = menu == j; d.rounded_rectangle((158, y, 235, y + 14), 7, fill=A.L1 if onb else A.L0, outline=(8, 8, 16) if menu is not None else A.TEXT[15]); t(im, 166, y + 1, a, (8, 8, 16), 'small')
+    bar(im, [('B', 'Atrás')], 'Sacos  7 / 12'); return im
 
 if __name__ == '__main__':
-    sheet('entreno', [('1. Elegir saco (el normal da sacos al romperse)', screen(1, 'Saco_Ataque_S', 0, 10, (0, 12, 0, 0, 0, 4))),
-                      ('2. A: golpea, el saco se mece y la barra sube', screen(2, 'Saco_Ataque_M', 14, 25, (0, 12, 0, 0, 0, 4), lunge=14, swing=14)),
-                      ('3. Saco roto: suben los puntos de esfuerzo', screen(2, 'Saco_Ataque_M', 25, 25, (0, 16, 0, 0, 0, 4), '¡Ataque +4!', burst=True)),
-                      ('4. Ya entrenado: el oro crece sobre los stats base', screen(3, 'Saco_Velocidad_L', 31, 50, (6, 252, 0, 200, 0, 4)))])
+    MB = (50, 70, 50, 40, 50, 50)
+    sheet('entreno', [('1. Entreno base: el saco cuelga a la izquierda; A lo golpea', base('mudkip', 'Mudkip', 12, 5, MB, (0, 12, 0, 0, 0, 4), left='Ataque M  0/25')),
+                      ('2. Cada golpe: embiste y el saco se mece', base('mudkip', 'Mudkip', 12, 5, MB, (0, 12, 0, 0, 0, 4), swing=14, lunge=14, left='Ataque M  14/25')),
+                      ('3. Roto: sube el esfuerzo (amarillo) y queda el saco vacío', base('mudkip', 'Mudkip', 12, 0, MB, (0, 16, 0, 0, 0, 4), left='¡Ataque +4!')),
+                      ('4. START: los sacos guardados (hasta 12)', panel(base('mudkip', 'Mudkip', 12, 0, MB, (0, 16, 0, 0, 0, 4), show_bag=True), [17, 5, 12, 2, 19, 20, 8, None, None, None, None, None], 0, 0)),
+                      ('5. Muy entrenado: la barra de la derecha se llena', base('mudkip', 'Mudkip', 40, 12, MB, (6, 252, 0, 200, 0, 4), left='Velocidad L  31/50'))])
     if MISSING: print('letters the font lacks:', MISSING)

@@ -9,7 +9,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 sys.path.insert(0, 'tools/title_mock'); import ui_kit as k
 D = 'tools/title_mock/battle_info/'
-BAR_Y, BAR_H, WINDOW = 3, 14, 128        # the game's window for the toggle is 128 wide (16 tiles) and the bar may take 122 of it
+# From src/kuronia_battle_mega.c: the window is 128x24 at tile column 7 of the page's first row (screen x 56 to 183, y 0 to 23), the bar
+# 14 tall from BAR_Y 3 and centered in it (so around x 120), at most 122 wide. The plates below are the capture's own and are not touched.
+BAR_Y, BAR_H, WINDOW = 3, 14, 128
 OFF = (.72, .72, .72)
 # words, tint while on (Tessera's), item whose icon stands on the bar, how the icon is fitted
 MECHS = {
@@ -46,7 +48,7 @@ def toggle(im, mech, on):
     im.alpha_composite(layer); k.m.text(im, x0 + 12, BAR_Y - 1, words, 'normal', k.W, (10, 10, 10)); return w
 
 def screen(mech=None, on=False):
-    im = Image.open(D + 'moves_mega.png').convert('RGBA')       # a capture of the move menu with the three free rows above the plates
+    im = Image.open(D + 'moves_rom.png').convert('RGBA')        # a capture of the ROM's move menu: the plates' height is the ROM's, a constant, with or without the toggle
     if mech: w = toggle(im, mech, on); print(f'{MECHS[mech][0]:16} bar {w:3} px of {WINDOW - 6}', 'ON' if on else 'off')
     return im
 

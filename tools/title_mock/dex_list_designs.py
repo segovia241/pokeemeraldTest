@@ -96,7 +96,11 @@ def left_type(im, k):
     the data on a darker shade of the same color; the picture edged in a light shade, with a shadow under it"""
     n, name, st, ty = MONS[k]; col = c.COL[ty.split()[0]] if st else (70, 78, 100); dark = (8, 12, 24); f = Image.new('RGBA', (240, 160), 0); fd = ImageDraw.Draw(f)
     for y in range(14, 144): fd.line((0, y, 120, y), fill=mix(dark, col, .70 - .22 * (y - 14) / 130) + (255,))             # lighter above, deeper below
-    for i_ in range(-160, 240, 16): fd.polygon([(i_ + 46, 14), (i_ + 53, 14), (i_ + 18, 144), (i_ + 11, 144)], fill=mix(dark, col, .78) + (70,))
+    if TEX == 1:                                            # the menus' grid, in the type's tint
+        for x in range(0, 120, 6): fd.line((x, 14, x, 144), fill=mix(dark, col, .56) + (255,))
+        for y in range(18, 144, 6): fd.line((0, y, 120, y), fill=mix(dark, col, .56) + (255,))
+    if TEX == 2:                                            # rings around the wheel's own center: the arc's echo
+        for r in range(150, 260, 14): fd.ellipse((176 - r, 79 - r, 176 + r, 79 + r), outline=mix(dark, col, .80) + (255,))
     edge = lambda y: 86 + .00555 * (y - 79) ** 2; P = [(0, 14)] + [(edge(y), y) for y in range(14, 145)] + [(0, 144)]; k_ = Image.new('L', (240, 160), 0); ImageDraw.Draw(k_).polygon(P, fill=255)
     g = Image.new('RGBA', (240, 160), 0); g.paste(f, (0, 0), k_); im.alpha_composite(g); d = ImageDraw.Draw(im); d.line(P[1:-1], fill=mix(col, W, .65), width=2)
     d.ellipse((16, 78, 72, 90), fill=mix(dark, col, .30)); _pic(im, k, 12, 22, mix(col, W, .85) if st else None)
@@ -105,9 +109,10 @@ def left_type(im, k):
 def left_hex(im, k):
     """the picture in a frame of the list's shape, large; the data loose under it"""
     d = ImageDraw.Draw(im); q = hexa(3, 18, 86, 70, 16); d.polygon(q, fill=(12, 16, 28)); d.line(q + [q[0]], fill=SKY, width=2); _pic(im, k, 14, 21); _data(im, k, 10, 94)
+TEX = 0                 # what the type-colored side carries over its shading. 0: nothing. 1: the menus' grid. 2: rings
 LEFT = [left_plain, left_base, left_number, left_type, left_hex]
-def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0):
-    global FIT; FIT = fit
+def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0):
+    global FIT, TEX; FIT = fit; TEX = tex
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
     t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)
     LEFT[left](im, k)
@@ -120,6 +125,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0):
     for j in range(nr): frame(im, x0 + off[j], y0 + j * pitch, first + j, SKY)
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
-    sheet('pokedex_lista_rueda', [('La 3 mejorada: Agua', wheel(6, left=3)), ('Siniestro', wheel(10, left=3)), ('Dos tipos: Fuego y Lucha', wheel(4, left=3)), ('Uno sin ver', wheel(8, left=3))]); FIT = 0
+    sheet('pokedex_lista_rueda', [('1. Liso, solo el degradado', wheel(6, left=3)), ('2. Con la cuadrícula del fondo', wheel(6, left=3, tex=1)), ('3. Con anillos que siguen la rueda', wheel(6, left=3, tex=2)), ('1. Liso, otro tipo', wheel(4, left=3))]); FIT = 0
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

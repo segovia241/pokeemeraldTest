@@ -143,4 +143,57 @@ def token_bags():
         im = A.background().convert('RGBA'); g = token_bag(s, 2); im.alpha_composite(g, (A.BAG[0] - g.width // 2, A.BAG[1])); im.alpha_composite(icon('mudkip').resize((64, 64), 0), (A.PIC[0] - 32, A.PIC[1] - 32)); plate_tokens(im, 37)
         t(im, 120, 4, 'Mudkip', W, at='c'); bar(im, [('START', 'Sacos'), ('B', 'Atrás')], 'Fichas L  0/50'); o.alpha_composite(im.crop((0, 0, 240, 160)).resize((288, 192), 0), (400, y + 4))
     o = o.crop((0, 0, 724, 600)); o.convert('RGB').save('previews/menu/entreno_sacos_fichas_boceto.png'); print('entreno_sacos_fichas', o.size)
-if __name__ == '__main__': token_bags()
+
+# --- the token bags again, built as Noom's are (28 Dec 2026: "no termina de ser el mismo estilo que las demas") ------------------------------
+# His bags: one flat color per part of a Pokémon's body, its markings as flat marks, and the same light on every bag: the first column and the
+# twelfth and thirteenth a tone lighter, the last two lighter still, the rim and the foot's band darker. Three bags are a line of evolutions.
+def template():
+    a = np.asarray(Image.open(A.SRC + '/Saco_Reinicio.png').convert('RGBA')).copy(); x0, y0, x1, y1 = Image.fromarray(a).getbbox(); return a[y0:y1, x0:x1]
+def lit(c, k): return tuple(min(255, int(v * k)) for v in c)
+def built(region, marks=()):
+    """region(x, y) gives the body's flat color at a pixel of the 17x47 bag; marks are (x, y, color) painted flat over it"""
+    a = template(); OUT_ = (40, 40, 40); body = {(184, 200, 216), (144, 160, 184), (224, 232, 240)}; trim = (120, 128, 136)
+    for y in range(13, 46):
+        for x in range(17):
+            p = tuple(int(v) for v in a[y, x, :3])
+            if not a[y, x, 3] or p == OUT_ or (p not in body and p != trim) or (p == trim and (x < 2 or x > 14) and y < 43 and y != 15): continue
+            c = region(x, y); k = 1.0 if 2 <= x <= 11 else 1.25 if x in (1, 12, 13) else 1.5
+            if p == trim and (y == 15 or y >= 43): k = .6           # the rim and the band of the foot
+            a[y, x, :3] = lit(c, k)
+    for x, y, c in marks: a[y, x, :3] = c
+    return Image.fromarray(a, 'RGBA')
+def disc(cx, cy, r, c): return [(cx + dx, cy + dy, c) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if dx * dx + dy * dy <= r * r + 1 and 1 <= cx + dx <= 15]
+GOLDC, GOLDD, EYE = (232, 184, 48), (168, 120, 24), (248, 224, 96)
+def line_bag(line, z):
+    if line == 0:                                   # Gimmighoul roaming, Gimmighoul in its chest, Gholdengo: the coins
+        if z == 0: return built(lambda x, y: (56, 64, 88) if y < 20 else (136, 152, 184) if y < 38 else (88, 104, 136), disc(8, 29, 3, GOLDC) + [(8, 29, GOLDD), (5, 23, EYE), (11, 23, EYE)])
+        if z == 1: return built(lambda x, y: (120, 76, 40) if y < 24 else (48, 52, 72) if y < 28 else (152, 100, 52) if y < 40 else (104, 64, 32), [(5, 25, EYE), (6, 25, EYE), (10, 25, EYE), (11, 25, EYE)] + [(x, 30, GOLDD) for x in range(2, 12)] + disc(8, 35, 2, GOLDC) + [(x, 19, GOLDC) for x in range(3, 11, 2)])
+        return built(lambda x, y: (224, 176, 48) if y < 22 else (48, 52, 72) if y < 26 else (240, 200, 72) if y < 40 else (184, 136, 32), [(5, 23, EYE), (6, 23, EYE), (10, 23, EYE), (11, 23, EYE)] + sum((disc(cx, cy, 1, GOLDD) for cy in (29, 33, 37) for cx in ((4, 8, 12) if cy != 33 else (6, 10))), []) + [(x, 18, GOLDD) for x in range(3, 12, 2)])
+    if line == 1:                                   # Porygon, Porygon2, Porygon-Z: what changes one thing into another
+        PK, BL, RD = (232, 112, 128), (72, 144, 216), (224, 80, 96)
+        if z == 0: return built(lambda x, y: PK if y < 30 - (abs(x - 8) % 4 < 2) * 3 else BL, [(5, 22, (255, 255, 255)), (6, 22, (40, 40, 40)), (10, 22, (255, 255, 255)), (11, 22, (40, 40, 40))])
+        if z == 1: return built(lambda x, y: BL if (x - 8) ** 2 * 4 + (y - 34) ** 2 < 64 else RD, [(5, 21, (255, 255, 255)), (6, 21, (40, 40, 40)), (10, 21, (255, 255, 255)), (11, 21, (40, 40, 40))])
+        return built(lambda x, y: BL if (x - 8) ** 2 * 4 + (y - 36) ** 2 < 49 or y < 18 else RD, [(x_, y_, EYE) for cx in (5, 11) for x_, y_ in ((cx - 1, 22), (cx, 21), (cx + 1, 22), (cx, 23))] + [(5, 22, (40, 40, 40)), (11, 22, (40, 40, 40))])
+    if line == 2:                                   # Abra, Kadabra, Alakazam
+        YL, BR = (224, 192, 72), (136, 92, 48)
+        if z == 0: return built(lambda x, y: YL if y < 30 else BR if y < 38 else YL, [(x, 22, (88, 60, 32)) for x in (4, 5, 6, 10, 11, 12)])
+        if z == 1: return built(lambda x, y: YL if y < 28 else BR if y < 36 else YL if y < 40 else BR, [(x, 23, (88, 60, 32)) for x in (4, 5, 6, 10, 11, 12)] + [(8, 18, (216, 64, 56)), (7, 19, (216, 64, 56)), (8, 19, (216, 64, 56)), (9, 19, (216, 64, 56)), (8, 20, (216, 64, 56))])
+        return built(lambda x, y: YL if y < 26 else (240, 224, 168) if y < 29 else BR if y < 34 else YL if y < 37 else BR if y < 41 else YL, [(x, 22, (88, 60, 32)) for x in (4, 5, 6, 10, 11, 12)])
+    GR, DK = (160, 168, 184), (88, 96, 112)          # Klink, Klang, Klinklang
+    ring = lambda cx, cy, r: [(cx + dx, cy + dy, DK) for dx in range(-r, r + 1) for dy in range(-r, r + 1) if r * r - r <= dx * dx + dy * dy <= r * r + 1 and 1 <= cx + dx <= 15]
+    if z == 0: return built(lambda x, y: GR, ring(8, 28, 4) + disc(8, 28, 1, (64, 184, 168)))
+    if z == 1: return built(lambda x, y: GR, ring(6, 24, 3) + ring(10, 34, 4) + disc(6, 24, 0, (64, 184, 168)) + disc(10, 34, 1, (64, 184, 168)))
+    return built(lambda x, y: GR if y < 38 else DK, ring(8, 27, 6) + ring(8, 27, 3) + disc(8, 27, 1, (216, 64, 56)) + [(x, 36, DK) for x in range(2, 15, 2)])
+def token_bags2():
+    L = ('1. Gimmighoul y Gholdengo (monedas)', '2. Porygon, Porygon2, Porygon-Z (convertir)', '3. Abra, Kadabra, Alakazam', '4. Klink, Klang, Klinklang')
+    o = Image.new('RGBA', (760, 220 * 4 + 230), (20, 22, 28, 255)); d = ImageDraw.Draw(o); F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 16); z4 = lambda g: g.resize((g.width * 4, g.height * 4), 0)
+    d.text((12, 8), 'Tus sacos, para comparar', fill=(200, 204, 212), font=F)
+    for i, n in enumerate(('Saco_Ataque_S', 'Saco_Ataque_M', 'Saco_Ataque_L', 'Saco_Velocidad_S', 'Saco_Velocidad_M', 'Saco_Velocidad_L', 'Saco_de_PS_L')): g = Image.open(f'{A.SRC}/{n}.png').convert('RGBA'); g = g.crop(g.getbbox()); o.alpha_composite(z4(g), (20 + i * 84, 30))
+    for s, name in enumerate(L):
+        y = 230 + s * 220; d.text((12, y + 2), name, fill=(127, 227, 176), font=F)
+        for z, lab in enumerate('SML'): o.alpha_composite(z4(line_bag(s, z)), (20 + z * 84, y + 24)); d.text((48 + z * 84, y + 24 + 190), '', fill=(200, 204, 212), font=F)
+        im = A.background().convert('RGBA'); g = line_bag(s, 2); im.alpha_composite(g, (A.BAG[0] - g.width // 2, A.BAG[1])); im.alpha_composite(icon('mudkip').resize((64, 64), 0), (A.PIC[0] - 32, A.PIC[1] - 32)); plate_tokens(im, 37)
+        t(im, 120, 4, 'Mudkip', W, at='c'); bar(im, [('START', 'Sacos'), ('B', 'Atrás')], 'Fichas L  0/50'); o.alpha_composite(im.resize((288, 192), 0), (300, y + 22))
+        for z in range(3): g = line_bag(s, z); o.alpha_composite(g, (620 + z * 26, y + 80))
+    o.convert('RGB').save('previews/menu/entreno_sacos_fichas_boceto.png'); print('entreno_sacos_fichas', o.size)
+if __name__ == '__main__': token_bags2()

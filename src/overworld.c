@@ -1,6 +1,7 @@
 #include "global.h"
 #include "naming_screen.h"
 #include "kuronia_gender.h"
+#include "kuronia_dialog.h"
 #include "kuronia_light.h"
 #include "kuronia_pause.h"
 #include "overworld.h"
@@ -1941,6 +1942,7 @@ static void OverworldBasic(void)
     AnimateSprites();
     CameraUpdate();
     UpdateCameraPanning();
+    KuroniaDialog_Update();
     KuroniaLight_Update();
     KuroniaPause_BeforeDraw();
     BuildOamBuffer();
@@ -2303,6 +2305,7 @@ static void VBlankCB_Field(void)
     ProcessSpriteCopyRequests();
     ScanlineEffect_InitHBlankDmaTransfer();
     FieldUpdateBgTilemapScroll();
+    KuroniaDialog_VBlank();
     KuroniaLight_VBlank();
     TransferPlttBuffer();
     TransferTilesetAnimsBuffer();
@@ -3947,6 +3950,7 @@ void Overworld_CreditsMainCB(void)
     AnimateSprites();
     CameraUpdateNoObjectRefresh();
     UpdateCameraPanning();
+    KuroniaDialog_Update();
     KuroniaLight_Update();
     KuroniaPause_BeforeDraw();
     BuildOamBuffer();

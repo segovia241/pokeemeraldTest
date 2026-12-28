@@ -170,7 +170,8 @@ con `git add -f`.
 | Interfaz | Estado | Dónde |
 |---|---|---|
 | Título, menú principal, idioma | hecho | `kuronia_main_menu.c`, `kuronia_lang.c` |
-| Combate (barras, estados) | hecho | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
+| Combate (barras, estados) | hecho en individuales; en dobles las cajas de vida siguen siendo las de Emerald | `kuronia_battle_status.c`, `tools/kuronia/battle_ui.py` |
+| Combate: fondos, fila de Poké Balls, placa de habilidad y botón R | en la ROM (28 dic 2026): fondos de Diamante y Perla en tres horas, elegidos por `GetScene()`; Magma, Aqua, Liga, legendarios y fondo marino siguen con los de Emerald. La placa, en el sitio y tamaño de la original | `src/kuronia_battle_bg.c`, `tools/kuronia/battle_look/{backgrounds,windows}.py` |
 | Menú de pausa (carrusel) | hecho; SELECT abre las cajas del PC (sin icono, así lo pidió) y B vuelve al menú. Reglas de las últimas generaciones: desde la Pokédex, cerrado en gimnasios, salas de la Liga y desafíos del Frente (`BoxesHere`), y guardar no cura | `kuronia_pause.c`, `OpenPokemonStorageFromPauseMenu` |
 | Mochila | hecho | `kuronia_bag.c` |
 | Guardado | hecho | `kuronia_save.c` |
@@ -219,8 +220,9 @@ letra de Esmeralda. Está en la ROM (`tools/kuronia/dialog_box.py` → `graphics
 sustituye a `message_box.png` (tiles y paleta 15 del mapa), `frame.png` es el marco único de las demás ventanas
 (`LoadUserWindowBorderGfx`), y la fila inferior del marco se rellena en `WindowFunc_DrawDialogueFrame`. En Opciones,
 la fila «Marco» pasó a ser **«Letra»** (Clásica / Estrecha / Pequeña → `gSaveBlock2Ptr->kuroniaDialogFont`,
-`KuroniaDialogFont()` en `menu.c`). **No hecho:** la banda es opaca, no translúcida (el mezclado del mapa lo usa el
-clima). **Sin revisar:** cómo se ven los cuadros en pantallas no rehechas (tienda, PC, etc.), que usan su propia
+`KuroniaDialogFont()` en `menu.c`). **Desde el 28 dic 2026** la banda es negra y deja ver un quinto del mapa, con dos líneas blancas
+(tercer píxel de arriba y de abajo): `src/kuronia_dialog.c` cambia el mezclado solo en sus líneas, con una interrupción por línea, y así no
+estorba a las nubes ni al clima. **Sin revisar:** cómo se ven los cuadros en pantallas no rehechas (tienda, PC, etc.), que usan su propia
 paleta de texto y pueden quedar con interior blanco y marco nuevo.
 
 ## Cosas pendientes anotadas (no pedidas aún)

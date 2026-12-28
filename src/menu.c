@@ -332,8 +332,8 @@ static void WindowFunc_DrawDialogueFrame(u8 bg, u8 left, u8 top, u8 width, u8 he
     FillMenuTilemapBufferRect(bg,  7, left - 2,         top,             1, 5);
     FillMenuTilemapBufferRect(bg,  9, left - 1,         top,     width + 1, 5);
     FillMenuTilemapBufferRect(bg, 10, left + width,     top,             1, 5);
-    // Kuronia's band has no lower edge: it goes down to the screen's
-    FillMenuTilemapBufferRect(bg,  9, left - 2,         top + height, width + 3, 1);
+    // Kuronia's band goes down to the screen's edge, with a line like the one above
+    FillMenuTilemapBufferRect(bg,  8, left - 2,         top + height, width + 3, 1);
 }
 
 static void WindowFunc_ClearStdWindowAndFrame(u8 bg, u8 tilemapLeft, u8 tilemapTop, u8 width, u8 height, u8 paletteNum)

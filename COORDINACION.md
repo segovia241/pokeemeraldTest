@@ -6,7 +6,7 @@ Reglas para que no choquen. Se leen **antes de tocar nada**, y no sustituyen a `
 
 | Agente | Rama | Zona | Tarea actual |
 |---|---|---|---|
-| Agente 1 (el que ya venía trabajando) | `expansion-test` | Mapas (confirmado por Noom, 24 dic 2026) | Pueblo Escaso sin tienda. A petición directa de Noom (28 dic): PS y gritos en `party_menu.c`, combate (fondos, Poké Balls, botón R, habilidad, cajas y cartas de objetivo de dobles en `battle_interface.c`, `battle_controller_player.c`, `battle_gfx_sfx_util.c`, `battle_main.c`, `kuronia_battle_targets.c`) y cuadro de diálogo: ya en la ROM. Mapa de región nuevo (`kuronia_region_map.c`, ganchos en `region_map.c` y `field_region_map.c`). Agente 2: unir `expansion-test` antes de tocar esos archivos |
+| Agente 1 (el que ya venía trabajando) | `expansion-test` | Mapas (confirmado por Noom, 24 dic 2026) | Pueblo Escaso sin tienda. A petición directa de Noom (28 dic): PS y gritos en `party_menu.c`, combate (fondos, Poké Balls, botón R, habilidad, cajas y cartas de objetivo de dobles en `battle_interface.c`, `battle_controller_player.c`, `battle_gfx_sfx_util.c`, `battle_main.c`, `kuronia_battle_targets.c`) y cuadro de diálogo: ya en la ROM. Mapa de región nuevo (`kuronia_region_map.c`, ganchos en `region_map.c`, `field_region_map.c` y `pokedex_area_screen.c`). Agente 2: unir `expansion-test` antes de tocar esos archivos |
 | Agente 2 | `agente-2` | Interfaces y combate | Interfaces de la historia: siguen evolución y Pokédex |
 
 Las zonas las reparte Noom. Mientras un agente no tenga zona, no toca la ROM. Cada uno edita **solo su fila**.

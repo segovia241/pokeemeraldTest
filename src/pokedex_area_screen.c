@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_region_map.h"
 #include "bg.h"
 #include "decompress.h"
 #include "event_data.h"
@@ -264,6 +265,13 @@ static bool8 DrawAreaGlow(void)
         BuildAreaGlowTilemap();
         break;
     case 2:
+        if (KuroniaRegionMap_Has())
+        {
+            // Kuronia: the map goes dark but where the species lives (BuildAreaGlowTilemap left a mark on those squares only)
+            KuroniaRegionMap_DexLoad(sPokedexAreaScreen->areaGlowTilemap);
+            sPokedexAreaScreen->drawAreaGlowState = 5;
+            return TRUE;
+        }
         DecompressAndCopyTileDataToVram(2, sAreaGlow_Gfx, 0, 0, 0);
         LoadBgTilemap(2, sPokedexAreaScreen->areaGlowTilemap, sizeof(sPokedexAreaScreen->areaGlowTilemap), 0);
         break;
@@ -494,6 +502,17 @@ static void BuildAreaGlowTilemap(void)
         }
     }
 
+    if (KuroniaRegionMap_Has())
+    {
+        // Kuronia: the squares themselves are all the mark needs; with no square and no cave, the whole map stays lit
+        if (sPokedexAreaScreen->numOverworldAreas == 0 && sPokedexAreaScreen->numSpecialAreas == 0)
+        {
+            for (i = 0; i < ARRAY_COUNT(sPokedexAreaScreen->areaGlowTilemap); i++)
+                sPokedexAreaScreen->areaGlowTilemap[i] = GLOW_FULL;
+        }
+        return;
+    }
+
     // Scan the tilemap. For every "full glow" indicator added above, fill in its edges and corners.
     j = 0;
     for (y = 0; y < AREA_SCREEN_HEIGHT; y++)
@@ -561,6 +580,12 @@ static void BuildAreaGlowTilemap(void)
 
 static void StartAreaGlow(void)
 {
+    if (KuroniaRegionMap_Has())
+    {
+        KuroniaRegionMap_DexFrame();    // Kuronia: the dark layer's own blend
+        return;
+    }
+
     if (sPokedexAreaScreen->numSpecialAreas && sPokedexAreaScreen->numOverworldAreas == 0)
         sPokedexAreaScreen->showingMarkers = TRUE;
     else
@@ -580,6 +605,12 @@ static void DoAreaGlow(void)
 {
     u16 x, y;
     u16 i;
+
+    if (KuroniaRegionMap_Has())
+    {
+        KuroniaRegionMap_DexFrame();
+        return;
+    }
 
     if (!sPokedexAreaScreen->showingMarkers)
     {
@@ -739,14 +770,18 @@ static void Task_ShowPokedexAreaScreen(u8 taskId)
         HideBg(0);
         break;
     case 1:
-        SetBgAttribute(3, BG_ATTR_CHARBASEINDEX, 3);
-        LoadPokedexAreaMapGfx();
+        if (!KuroniaRegionMap_Has())
+        {
+            SetBgAttribute(3, BG_ATTR_CHARBASEINDEX, 3);
+            LoadPokedexAreaMapGfx();
+        }
         StringFill(sPokedexAreaScreen->charBuffer, CHAR_SPACE, 16);
         break;
     case 2:
         if (TryShowPokedexAreaMap() == TRUE)
             return;
-        PokedexAreaMapChangeBgY(-8);
+        if (!KuroniaRegionMap_Has())
+            PokedexAreaMapChangeBgY(-8);
         break;
     case 3:
         ResetDrawAreaGlowState();
@@ -758,17 +793,19 @@ static void Task_ShowPokedexAreaScreen(u8 taskId)
     case 5:
         ShowRegionMapForPokedexAreaScreen(&sPokedexAreaScreen->regionMap);
         CreateRegionMapPlayerIcon(1, 1);
-        PokedexAreaScreen_UpdateRegionMapVariablesAndVideoRegs(0, -8);
+        PokedexAreaScreen_UpdateRegionMapVariablesAndVideoRegs(0, KuroniaRegionMap_Has() ? 0 : -8);
         break;
     case 6:
         CreateAreaMarkerSprites();
         break;
     case 7:
-        if (!OW_TIME_OF_DAY_ENCOUNTERS)
+        if (!OW_TIME_OF_DAY_ENCOUNTERS && !KuroniaRegionMap_Has())
             LoadAreaUnknownGraphics();
         break;
     case 8:
-        if (!OW_TIME_OF_DAY_ENCOUNTERS)
+        if (KuroniaRegionMap_Has())
+            KuroniaRegionMap_DexBar(sPokedexAreaScreen->species, ShouldShowAreaUnknownLabel());
+        else if (!OW_TIME_OF_DAY_ENCOUNTERS)
             CreateAreaUnknownSprites();
         break;
     case 9:
@@ -814,9 +851,13 @@ static void Task_UpdatePokedexAreaScreen(u8 taskId)
         HideBg(0);
         break;
     case 1:
-        SetBgAttribute(3, BG_ATTR_CHARBASEINDEX, 3);
-        LoadPokedexAreaMapGfx();
-        PokedexAreaMapChangeBgY(-8);
+        if (!KuroniaRegionMap_Has())
+        {
+            SetBgAttribute(3, BG_ATTR_CHARBASEINDEX, 3);
+            LoadPokedexAreaMapGfx();
+        }
+        if (!KuroniaRegionMap_Has())
+            PokedexAreaMapChangeBgY(-8);
         StringFill(sPokedexAreaScreen->charBuffer, CHAR_SPACE, 16);
         break;
     case 2:
@@ -830,7 +871,7 @@ static void Task_UpdatePokedexAreaScreen(u8 taskId)
     case 4:
         ShowRegionMapForPokedexAreaScreen(&sPokedexAreaScreen->regionMap);
         CreateRegionMapPlayerIcon(1, 1);
-        PokedexAreaScreen_UpdateRegionMapVariablesAndVideoRegs(0, -8);
+        PokedexAreaScreen_UpdateRegionMapVariablesAndVideoRegs(0, KuroniaRegionMap_Has() ? 0 : -8);
         CreateAreaMarkerSprites();
         break;
     case 5:
@@ -947,6 +988,19 @@ static void CreateAreaMarkerSprites(void)
     mapsec_u16_t mapSecId;
     s16 numSprites;
 
+    if (KuroniaRegionMap_Has())
+    {
+        // Kuronia: a lit disc and a ring, on a map that is not moved down
+        for (i = 0; i < sPokedexAreaScreen->numSpecialAreas; i++)
+        {
+            mapSecId = sPokedexAreaScreen->specialAreaRegionMapSectionIds[i];
+            KuroniaRegionMap_DexSpot(8 * (gRegionMapEntries[mapSecId].x + 1) + 4 * gRegionMapEntries[mapSecId].width,
+                                     8 * (gRegionMapEntries[mapSecId].y + 2) + 4 * gRegionMapEntries[mapSecId].height);
+        }
+        sPokedexAreaScreen->numAreaMarkerSprites = 0;
+        return;
+    }
+
     LoadSpriteSheet(&sAreaMarkerSpriteSheet);
     LoadSpritePalette(&sAreaMarkerSpritePalette);
     numSprites = 0;
@@ -971,6 +1025,12 @@ static void CreateAreaMarkerSprites(void)
 static void DestroyAreaScreenSprites(void)
 {
     u16 i;
+
+    if (KuroniaRegionMap_Has())
+    {
+        KuroniaRegionMap_DexClose();
+        return;
+    }
 
     // Destroy area marker sprites
     FreeSpriteTilesByTag(TAG_AREA_MARKER);

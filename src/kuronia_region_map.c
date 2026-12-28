@@ -12,6 +12,9 @@
 #include "overworld.h"
 #include "palette.h"
 #include "party_menu.h"
+#include "pokemon.h"
+#include "pokemon_icon.h"
+#include "trig.h"
 #include "region_map.h"
 #include "scanline_effect.h"
 #include "sound.h"
@@ -351,4 +354,160 @@ static void CB2_Run(void)
     BuildOamBuffer();
     UpdatePaletteFade();
     DoScheduledBgTilemapCopiesToVram();
+}
+
+// ---- The Pokédex's area page over this map (called by src/pokedex_area_screen.c) ----
+//
+// Video memory, beside what the Pokédex keeps in blocks 0 and 1: the whole map's 256-color tiles from block 2 on (at most 448: 0x8000 to 0xEFFF),
+// and after them, as 16-color tiles 384 and 385 of block 3, a clear tile and the dark one. Palettes: the map from entry 112 (7 to 9), the dark 10, the bar's text 11.
+
+#define DEX_MAP_BG      3
+#define DEX_DARK_BG     2
+#define DEX_BAR_BG      1
+#define DEX_TILE_CLEAR  384
+#define DEX_PAL_DARK    10
+#define DEX_PAL_TEXT    11
+#define DEX_MAP_COLOR   112
+#define DEX_MAX_SPRITES 66
+#define TAG_DEX_SPOT    0x4B10
+
+static const u8 sDexSpotGfx[] = INCGFX_U8("graphics/kuronia/region_map/dex_spot.png", ".4bpp");
+static const u16 sDexSpotPal[] = INCGFX_U16("graphics/kuronia/region_map/dex_spot.png", ".gbapal");
+const u8 gKMapText_AreaUnknown[] = _("Area unknown");
+
+static EWRAM_DATA u8 sDexSprites[DEX_MAX_SPRITES] = {0};
+static EWRAM_DATA u8 sDexNumSprites = 0;
+static EWRAM_DATA u8 sDexIcon = 0;
+static EWRAM_DATA u8 sDexWindow = 0;
+static EWRAM_DATA u8 sDexTimer = 0;
+
+void KuroniaRegionMap_DexLoad(const u16 *lit)
+{
+    static const u16 sTextColors[] = {[C_WHITE] = RGB(31, 31, 31), [C_INK] = RGB(1, 1, 2), [C_BACK] = KBAR_BACK, [C_LINE] = KBAR_LINE, [C_GREY] = KBAR_GREY};
+    u32 i;
+
+    SetBgAttribute(DEX_MAP_BG, BG_ATTR_CHARBASEINDEX, 2);
+    SetBgAttribute(DEX_MAP_BG, BG_ATTR_PALETTEMODE, 1);
+    SetBgAttribute(DEX_MAP_BG, BG_ATTR_METRIC, 0);
+    ChangeBgX(DEX_MAP_BG, 0, BG_COORD_SET);
+    ChangeBgY(DEX_MAP_BG, 0, BG_COORD_SET);
+    DecompressDataWithHeaderVram(sKMapHoenn_DexGfx, (void *)BG_CHAR_ADDR(2));
+    CpuFill32(0, (void *)(BG_CHAR_ADDR(3) + DEX_TILE_CLEAR * TILE_SIZE_4BPP), TILE_SIZE_4BPP);
+    CpuFill32(0x11111111, (void *)(BG_CHAR_ADDR(3) + (DEX_TILE_CLEAR + 1) * TILE_SIZE_4BPP), TILE_SIZE_4BPP);
+    SetBgAttribute(DEX_DARK_BG, BG_ATTR_CHARBASEINDEX, 3);
+    ChangeBgX(DEX_DARK_BG, 0, BG_COORD_SET);
+    ChangeBgY(DEX_DARK_BG, 0, BG_COORD_SET);
+    // straight into the two layers' maps (15 and 14, as the Pokédex set them)
+    CpuFill16(0, (void *)BG_SCREEN_ADDR(15), BG_SCREEN_SIZE);
+    CpuCopy16(sKMapHoenn_DexMap, (void *)BG_SCREEN_ADDR(15), sizeof(sKMapHoenn_DexMap));
+    for (i = 0; i < BG_SCREEN_SIZE / 2; i++)
+        ((u16 *)BG_SCREEN_ADDR(14))[i] = (DEX_PAL_DARK << 12) | (DEX_TILE_CLEAR + (lit != NULL && i < 32 * 20 && !lit[i]));
+    // the page fades in from black: the colors go to the buffer the fade reads
+    CpuCopy16(sKMapHoenn_DexPal, &gPlttBufferUnfaded[DEX_MAP_COLOR], sizeof(sKMapHoenn_DexPal));
+    gPlttBufferUnfaded[BG_PLTT_ID(DEX_PAL_DARK) + 1] = RGB(1, 2, 6);
+    CpuCopy16(sTextColors, &gPlttBufferUnfaded[BG_PLTT_ID(DEX_PAL_TEXT)], sizeof(sTextColors));
+    sDexNumSprites = 0;
+    sDexIcon = MAX_SPRITES;
+    sDexWindow = WINDOW_NONE;
+    sDexTimer = 0;
+    // inside a disc (a sprite that is a window) the dark layer is not drawn
+    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_OBJ | WINOUT_WINOBJ_CLR);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON);
+}
+
+void KuroniaRegionMap_DexSpot(s32 x, s32 y)
+{
+    static const struct OamData sOam = {.shape = SPRITE_SHAPE(16x16), .size = SPRITE_SIZE(16x16), .priority = 1};
+    static const union AnimCmd sAnim_Disc[] = {ANIMCMD_FRAME(0, 1), ANIMCMD_END};
+    static const union AnimCmd sAnim_Ring[] = {ANIMCMD_FRAME(4, 1), ANIMCMD_END};
+    static const union AnimCmd *const sAnims[] = {sAnim_Disc, sAnim_Ring};
+    static const struct SpriteSheet sSheet = {sDexSpotGfx, sizeof(sDexSpotGfx), TAG_DEX_SPOT};
+    static const struct SpritePalette sPalette = {sDexSpotPal, TAG_DEX_SPOT};
+    static const struct SpriteTemplate sTemplate =
+    {
+        .tileTag = TAG_DEX_SPOT, .paletteTag = TAG_DEX_SPOT, .oam = &sOam, .anims = sAnims,
+        .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy,
+    };
+    u32 i, spriteId;
+
+    if (GetSpriteTileStartByTag(TAG_DEX_SPOT) == 0xFFFF)
+    {
+        LoadSpriteSheet(&sSheet);
+        LoadSpritePalette(&sPalette);
+    }
+    for (i = 0; i < 2 && sDexNumSprites < DEX_MAX_SPRITES - 1; i++)
+    {
+        spriteId = CreateSprite(&sTemplate, x, y, 20);
+        if (spriteId >= MAX_SPRITES)
+            break;
+        StartSpriteAnim(&gSprites[spriteId], i);
+        if (i == 0)
+            gSprites[spriteId].oam.objMode = ST_OAM_OBJ_WINDOW;
+        sDexSprites[sDexNumSprites++] = spriteId;
+    }
+}
+
+// The bar of every screen: at the left the species' icon, standing on it, and its name; at the right, B.
+void KuroniaRegionMap_DexBar(u32 species, bool32 nowhere)
+{
+    static const struct WindowTemplate sWindow = {.bg = DEX_BAR_BG, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = DEX_PAL_TEXT, .baseBlock = 0x240};
+    static const struct KuroniaKeyColors sColors = {C_GREY, C_WHITE, C_NONE};
+    static const u8 sWhite[] = {C_NONE, C_WHITE, C_INK}, sGrey[] = {C_NONE, C_GREY, C_INK};
+    const u8 *name = GetSpeciesName(species);
+
+    sDexWindow = AddWindow(&sWindow);
+    if (sDexWindow != WINDOW_NONE)
+    {
+        KuroniaBar(sDexWindow, C_BACK, C_LINE);
+        AddTextPrinterParameterized3(sDexWindow, FONT_NORMAL, 38, 1, sWhite, 0, name);
+        if (nowhere)
+            AddTextPrinterParameterized3(sDexWindow, FONT_NORMAL, 38 + GetStringWidth(FONT_NORMAL, name, 0) + 10, 1, sGrey, 0, gKMapText_AreaUnknown);
+        KuroniaKeyRight(sDexWindow, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+        PutWindowTilemap(sDexWindow);
+        CopyWindowToVram(sDexWindow, COPYWIN_FULL);
+    }
+    LoadMonIconPalette(species);
+    sDexIcon = CreateMonIcon(species, SpriteCB_MonIcon, 20, 144, 0, 0);
+    if (sDexIcon < MAX_SPRITES)
+        gSprites[sDexIcon].oam.priority = 0;
+}
+
+void KuroniaRegionMap_DexFrame(void)
+{
+    u32 dark = 7 + (gSineTable[sDexTimer] >> 7);       // 5 to 9 of 16
+
+    sDexTimer += 2;
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
+    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(dark, 16 - dark));
+}
+
+void KuroniaRegionMap_DexClose(void)
+{
+    u32 i;
+
+    for (i = 0; i < sDexNumSprites; i++)
+        DestroySprite(&gSprites[sDexSprites[i]]);
+    sDexNumSprites = 0;
+    FreeSpriteTilesByTag(TAG_DEX_SPOT);
+    FreeSpritePaletteByTag(TAG_DEX_SPOT);
+    if (sDexIcon < MAX_SPRITES)
+    {
+        FreeMonIconPalettes();
+        FreeAndDestroyMonIconSprite(&gSprites[sDexIcon]);
+        sDexIcon = MAX_SPRITES;
+    }
+    if (sDexWindow != WINDOW_NONE)
+    {
+        FillWindowPixelBuffer(sDexWindow, PIXEL_FILL(0));
+        ClearWindowTilemap(sDexWindow);
+        CopyWindowToVram(sDexWindow, COPYWIN_FULL);
+        RemoveWindow(sDexWindow);
+        sDexWindow = WINDOW_NONE;
+    }
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_OBJWIN_ON);
+    SetGpuReg(REG_OFFSET_WINOUT, 0);
+    // layer 2 back as the page leaves it for the Pokédex's other pages: on block 2, all of it the clear tile 0
+    CpuFill16(0, (void *)BG_SCREEN_ADDR(14), BG_SCREEN_SIZE);
+    CpuFill32(0, (void *)BG_CHAR_ADDR(2), TILE_SIZE_4BPP);
+    SetBgAttribute(DEX_DARK_BG, BG_ATTR_CHARBASEINDEX, 2);
 }

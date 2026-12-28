@@ -20,7 +20,7 @@ The pieces are those of the sheet ripped by Mastered Realm (hgss_world_map_sheet
 Pocram (hgss_mapmaking_guide.png): credit both. Noom's guide map of Hoenn in this look is hoenn_guide_240.png."""
 import os, re, sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 AQUI = os.path.dirname(os.path.abspath(__file__)); W, H, COLS, ROWS, X0, Y0 = 240, 160, 28, 15, 8, 16
 TERRAIN = {'sea': (81, 186, 218), 'land': (98, 195, 146), 'high': (81, 178, 130), 'mountain': (220, 162, 114)}      # the flat colors of terrain.png
 FAR, COAST, CLIFF = (66, 181, 206), (57, 165, 189), (198, 148, 107); MOUNT = ((1, (162, 130, 89)), (2, (198, 148, 107)), (4, (220, 162, 114)), (8, (242, 178, 130)))
@@ -169,6 +169,13 @@ def rom(name):
             b = np.array(town_block(P[k], w, h))
             for n, c in enumerate(tc): s2[f * sh:f * sh + h, :w][(b[..., :3] == c).all(2) & (b[..., 3] > 0)] = 1 + n
         i = Image.fromarray(s2, 'P'); i.putpalette([v for c in ([(255, 0, 255)] + tc + [(0, 0, 0)] * (15 - len(tc))) for v in c]); i.save('graphics/kuronia/region_map/town_%s.png' % shape, bits=4)
+    # the Pokedex's area page has one layer for the map: the whole of it (ground, roads, places and towns) as one picture, its colors from palette entry 112
+    d = np.array(towns(places(roads(ground(folder, P), G), G, P), G, P).convert('RGB')); dc = [tuple(int(v) for v in c) for c in np.unique(d.reshape(-1, 3), axis=0)]; assert len(dc) <= 48, 'too many colors in the whole map'
+    didx = np.zeros((H, W), np.uint8)
+    for n, c in enumerate(dc): didx[(d == c).all(2)] = 112 + n
+    do, dm = tiles_of(didx); assert len(do) <= 448, 'the whole map has too many different tiles for the Pokedex'; sheet(do, dc, 112, out + '/dex.png'); dm.astype('<u2').tofile(out + '/dex.bin'); jasc(dc, out + '/dex.pal')
+    # the Pokedex's mark for a place off the roads (a cave), the same for every region: a disc that keeps its place lit, then the ring drawn around it
+    sp = Image.new('P', (16, 32), 0); sp.putpalette([255, 0, 255, 255, 232, 96] + [0] * 42); q = ImageDraw.Draw(sp); q.ellipse((1, 1, 14, 14), fill=1); q.ellipse((1, 17, 14, 30), outline=1); sp.save('graphics/kuronia/region_map/dex_spot.png', bits=4)
     names = {l.split()[0]: l.split()[1:] for l in open(folder + '/names.txt') if l.strip() and not l.startswith('#')}; U = name.upper(); C = name.capitalize(); L = []
     for sign, x, y, w, h in blocks(G, is_town):
         assert (w, h) in ((1, 1), (2, 1), (1, 2)), 'a town of %dx%d squares: only 1x1, 2x1 and 1x2 have a sprite' % (w, h); assert sign in names, 'names.txt has no line for the town ' + sign
@@ -181,9 +188,12 @@ def rom(name):
         'static const u32 sKMap%s_RoadsGfx[] = INCGFX_U32("%s/roads.png", ".4bpp.smol", "-num_tiles %d -Wnum_tiles");' % (C, out, len(ro)),
         'static const u16 sKMap%s_RoadsMap[] = INCBIN_U16("%s/roads.bin");' % (C, out),
         'static const u16 sKMap%s_RoadsPal[] = INCGFX_U16("%s/roads.pal", ".gbapal");' % (C, out),
+        'static const u32 sKMap%s_DexGfx[] = INCGFX_U32("%s/dex.png", ".8bpp.smol", "-num_tiles %d -Wnum_tiles");' % (C, out, len(do)),
+        'static const u16 sKMap%s_DexMap[] = INCBIN_U16("%s/dex.bin");' % (C, out),
+        'static const u16 sKMap%s_DexPal[] = INCGFX_U16("%s/dex.pal", ".gbapal");' % (C, out),
         '// column and row on the grid, shape, the place, the flag set once it is visited',
         'static const struct KuroniaMapTown sKMap%s_Towns[] =' % C, '{'] + L + ['};', '']))
-    print(f'{out}: the ground {len(order)} tiles and {len(cols)} colors, the roads {len(ro)} tiles and {len(rc)} colors, {len(L)} towns')
+    print(f'{out}: the whole map for the Pokedex {len(do)} tiles and {len(dc)} colors; the ground {len(order)} tiles and {len(cols)} colors, the roads {len(ro)} tiles and {len(rc)} colors, {len(L)} towns')
 
 def report(im):
     a = np.array(im); t = {a[y:y + 8, x:x + 8].tobytes() for y in range(0, H, 8) for x in range(0, W, 8)}; return len(t), len(np.unique(a.reshape(-1, 3), axis=0))

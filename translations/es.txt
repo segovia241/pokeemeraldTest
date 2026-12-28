@@ -2430,3 +2430,6 @@ Wurmple: Wuur… wurmple.
 [Route102_Text_Poochyena]
 Poochyena: Grrr… ¡Pooch!
 # === fin de textos.py ===
+
+[gKMapText_AreaUnknown]
+Zona desconocida

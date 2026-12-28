@@ -14,4 +14,13 @@ bool32 KuroniaRegionMap_Has(void);          // the region the player is in has s
 void KuroniaRegionMap_Open(MainCallback exitCallback);
 void KuroniaRegionMap_OpenFly(void);
 
+// The Pokédex's area page (src/pokedex_area_screen.c) over that map. The page keeps its layers: 3 is the map, here the whole of it as one
+// picture; 2 is the mark, here a dark tile over every square of the screen but those where the species lives (`lit`, 32x20, nonzero = lit);
+// 1 carries the page's tabs and, here, the bar of every screen with the species' icon and name.
+void KuroniaRegionMap_DexLoad(const u16 *lit);
+void KuroniaRegionMap_DexSpot(s32 x, s32 y);             // a place off the roads where it lives: a lit disc and a ring
+void KuroniaRegionMap_DexBar(u32 species, bool32 nowhere);
+void KuroniaRegionMap_DexFrame(void);                    // every frame: the dark breathes
+void KuroniaRegionMap_DexClose(void);
+
 #endif // GUARD_KURONIA_REGION_MAP_H

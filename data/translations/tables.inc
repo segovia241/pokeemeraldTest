@@ -824,6 +824,7 @@ KTr_es_Start:
 	.4byte Route102_Text_Taillow, KTr_es_816
 	.4byte Route102_Text_Wurmple, KTr_es_817
 	.4byte Route102_Text_Poochyena, KTr_es_818
+	.4byte gKMapText_AreaUnknown, KTr_es_819
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2469,4 +2470,6 @@ KTr_es_817: @ Route102_Text_Wurmple
 	.string "Wurmple: Wuur… wurmple.$"
 KTr_es_818: @ Route102_Text_Poochyena
 	.string "Poochyena: Grrr… ¡Pooch!$"
+KTr_es_819: @ gKMapText_AreaUnknown
+	.string "Zona desconocida$"
 

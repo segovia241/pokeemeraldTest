@@ -5,6 +5,9 @@ static const u16 sKMapHoenn_TerrainPal[] = INCGFX_U16("graphics/kuronia/region_m
 static const u32 sKMapHoenn_RoadsGfx[] = INCGFX_U32("graphics/kuronia/region_map/hoenn/roads.png", ".4bpp.smol", "-num_tiles 48 -Wnum_tiles");
 static const u16 sKMapHoenn_RoadsMap[] = INCBIN_U16("graphics/kuronia/region_map/hoenn/roads.bin");
 static const u16 sKMapHoenn_RoadsPal[] = INCGFX_U16("graphics/kuronia/region_map/hoenn/roads.pal", ".gbapal");
+static const u32 sKMapHoenn_DexGfx[] = INCGFX_U32("graphics/kuronia/region_map/hoenn/dex.png", ".8bpp.smol", "-num_tiles 333 -Wnum_tiles");
+static const u16 sKMapHoenn_DexMap[] = INCBIN_U16("graphics/kuronia/region_map/hoenn/dex.bin");
+static const u16 sKMapHoenn_DexPal[] = INCGFX_U16("graphics/kuronia/region_map/hoenn/dex.pal", ".gbapal");
 // column and row on the grid, shape, the place, the flag set once it is visited
 static const struct KuroniaMapTown sKMapHoenn_Towns[] =
 {

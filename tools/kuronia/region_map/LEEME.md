@@ -62,3 +62,9 @@ y su rejilla y nombres en `src/data/region_map/`.
 
 Piezas: hoja de HeartGold y SoulSilver sacada por **Mastered Realm** (`hgss_world_map_sheet.png`). Forma de armar caminos y capas: guía sacada por
 **Pocram** (`hgss_mapmaking_guide.png`). `hoenn_guide_240.png` y `hoenn_guide_large.png` son los mapas de Hoenn que Noom dio como guía.
+
+## La Pokédex
+
+`--rom` deja también `dex.png`, `dex.bin` y `dex.pal`: el mapa entero (fondo, caminos, lugares y pueblos) en una sola capa de 256 colores, porque la
+página ÁREA de la Pokédex solo tiene una capa para el mapa. Límites: 448 tiles distintos y 48 colores (Hoenn: 333 y 31). La página oscurece todo menos
+donde vive la especie; el código está al final de `src/kuronia_region_map.c` (`KuroniaRegionMap_Dex*`) y lo llama `src/pokedex_area_screen.c`.

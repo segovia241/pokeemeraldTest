@@ -336,6 +336,13 @@ def icon_space(im, x0, y, h, on, kind, slope=10, w=32):
     d = ImageDraw.Draw(im); col = b.EDGE_ON if on else (64, 82, 120); xa, xb = x0 + w + slope, x0 + w        # the line's top and bottom, leaning as the plate's left edge
     if kind == 1: d.line((xa, y + 1, xb, y + h - 1), fill=col)
     if kind == 2: d.polygon([(x0 + slope + 1, y + 1), (xa, y + 1), (xb, y + h - 1), (x0 + 1, y + h - 1)], fill=(52, 104, 160) if on else (36, 48, 78)); d.line((xa, y + 1, xb, y + h - 1), fill=col)
+    sky, sky_on = (56, 150, 220), (96, 196, 255); m_ = y + h // 2; tip = 6
+    if kind == 4:       # the icon's part in strong sky blue, ending in a point (>); the left edge leans as the plate does
+        d.polygon([(x0 + slope + 1, y + 1), (xb + 2, y + 1), (xb + 2 + tip, m_), (xb + 2, y + h - 1), (x0 + 1, y + h - 1)], fill=sky_on if on else sky)
+    if kind == 5:       # the same with a point at each side (< >): the plate's own left edge becomes a point too
+        d.polygon([(x0 + tip + 2, y + 1), (xb + 2, y + 1), (xb + 2 + tip, m_), (xb + 2, y + h - 1), (x0 + tip + 2, y + h - 1), (x0 + 2, m_)], fill=sky_on if on else sky)
+    if kind == 6:       # no fill: the point alone, as a thick line
+        d.line([(xb + 2, y + 2), (xb + 2 + tip, m_), (xb + 2, y + h - 2)], fill=sky_on if on else sky, width=2)
     if kind == 3: d.line([(xa - 6, y + 2), (xa - 1, y + 2), (xa - 3, y + 7)], fill=col); d.line([(x0 + 4, y + h - 7), (x0 + 3, y + h - 2), (x0 + 9, y + h - 2)], fill=col)
 def _dexlist_icons(k, off=0, space=0):
     im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
@@ -350,7 +357,7 @@ def _dexlist_icons(k, off=0, space=0):
         if st: ball(im, 216, y + 5, st == 2)
     scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
-def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('1. Una línea inclinada tras el icono', _dexlist_icons(2, 2, 1)), ('2. El espacio del icono, más claro', _dexlist_icons(2, 2, 2)), ('3. Dos esquinas', _dexlist_icons(2, 2, 3)), ('1. La misma, uno sin ver', _dexlist_icons(5, 2, 1))])
+def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('1. Celeste, acabado en punta >', _dexlist_icons(2, 2, 4)), ('2. Celeste, con punta a cada lado < >', _dexlist_icons(2, 2, 5)), ('3. Solo la punta, en celeste', _dexlist_icons(2, 2, 6)), ('1. La misma, uno sin ver', _dexlist_icons(5, 2, 4))])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

@@ -11,6 +11,7 @@ enum { KDEX_NAME, KDEX_TEXT };
 const u8 *KuroniaMoveText(u32 move, u32 what, const u8 *english);
 const u8 *KuroniaAbilityText(u32 ability, u32 what, const u8 *english);
 const u8 *KuroniaItemText(u32 item, u32 what, const u8 *english);
+const u8 *KuroniaSpeciesText(u32 nationalNum, u32 what);     // KDEX_NAME: its kind; KDEX_TEXT: its Pokédex text
 
 const u8 *GetAbilityName(u32 ability);
 const u8 *GetAbilityDescription(u32 ability);

@@ -37,6 +37,15 @@ const u8 *KuroniaItemText(u32 item, u32 what, const u8 *english)
     return Pick(sItemNames, sItemTexts, ARRAY_COUNT(sItemNames), item, what, english);
 }
 
+// A species' kind ("Pokémon Pez Lodo") and Pokédex text in Spanish, by National Pokédex number; NULL in English or with none.
+// They are the species' own: another form of it (a regional one, a Mega) keeps the game's English ones.
+const u8 *KuroniaSpeciesText(u32 nationalNum, u32 what)
+{
+    if (gKuroniaLanguage != KLANG_SPANISH || nationalNum >= ARRAY_COUNT(sSpeciesKinds))
+        return NULL;
+    return (what == KDEX_NAME) ? sSpeciesKinds[nationalNum] : sSpeciesTexts[nationalNum];
+}
+
 const u8 *GetAbilityName(u32 ability)
 {
     return KuroniaAbilityText(ability, KDEX_NAME, gAbilitiesInfo[ability].name);

@@ -2121,3 +2121,1028 @@ ITEM_CHOICE_DUMPLING	Bollo Elegido	Bollo que aumenta mucho la Velocidad, pero re
 ITEM_SWAP_SNACK	Dulce Cambio	Dulce que intercambia los ataques y las defensas de un Pokémon.	fijo
 ITEM_TWICE_SPICED_RADISH	Rábano Picante	Rábano muy picante que aumenta mucho los ataques, pero reduce las defensas.	fijo
 ITEM_POKESHI_DOLL	Muñeca Pokéshi	Muñeca de madera con forma de Pokémon. Se vende a buen precio.	fijo
+NATIONAL_DEX_BULBASAUR	Pokémon Semilla	Nace con un extraño bulbo plantado en el lomo que se va desarrollando a medida que el Pokémon crece.
+NATIONAL_DEX_IVYSAUR	Pokémon Semilla	Este Pokémon tiene un capullo en el lomo. Dicen que, al absorber nutrientes, el capullo se transforma en una flor grande.
+NATIONAL_DEX_VENUSAUR	Pokémon Semilla	Después de un día de lluvia, el aroma de la flor que tiene en el lomo se intensifica y atrae a otros Pokémon.
+NATIONAL_DEX_CHARMANDER	Pokémon Lagartija	La llama de la cola indica la fuerza vital de Charmander. Arderá vigorosamente si está sano.
+NATIONAL_DEX_CHARMELEON	Pokémon Llama	Propina coletazos al rival para derribarlo, momento que aprovecha para hacerlo trizas con sus afiladas garras.
+NATIONAL_DEX_CHARIZARD	Pokémon Llama	Sus potentes alas le permiten volar a una altura de 1400 m. Escupe llamaradas que llegan a alcanzar temperaturas elevadísimas.
+NATIONAL_DEX_SQUIRTLE	Pokémon Tortuguita	Se mete en el caparazón para protegerse y no desaprovecha ninguna oportunidad para contraatacar con un chorro de agua a presión.
+NATIONAL_DEX_WARTORTLE	Pokémon Tortuga	Si le dan un golpecito en la cabeza, retrae el cuerpo en el caparazón para protegerse, aunque la punta de la cola siempre le asoma un poco.
+NATIONAL_DEX_BLASTOISE	Pokémon Armazón	Para acabar con su enemigo, lo aplasta con el peso de su cuerpo. En momentos de apuro, se esconde en el caparazón.
+NATIONAL_DEX_CATERPIE	Pokémon Gusano	Su antena roja desprende un gran hedor para repeler a los enemigos. Muda repetidamente al crecer.
+NATIONAL_DEX_METAPOD	Pokémon Capullo	Su débil cuerpo está recubierto de una coraza dura como el acero. Permanece inmóvil hasta que evoluciona.
+NATIONAL_DEX_BUTTERFREE	Pokémon Mariposa	Adora el néctar de las flores. Una pequeña cantidad de polen le basta para localizar prados floridos.
+NATIONAL_DEX_WEEDLE	Pokémon Oruga	Suele habitar bosques y praderas. Tiene un afilado y venenoso aguijón de unos 5 cm encima de la cabeza.
+NATIONAL_DEX_KAKUNA	Pokémon Capullo	Casi incapaz de moverse, este Pokémon solo puede endurecer su caparazón para protegerse.
+NATIONAL_DEX_BEEDRILL	Pokémon Abeja Veneno	En ocasiones forma enjambres. Revolotea a gran velocidad y ataca clavando repetidas veces el aguijón venenoso del abdomen.
+NATIONAL_DEX_PIDGEY	Pokémon Pajarito	Es de carácter pacífico y prefiere no combatir, pero contraataca ferozmente si lo molestan.
+NATIONAL_DEX_PIDGEOTTO	Pokémon Pájaro	Muy protector de su amplio territorio, este Pokémon picoteará ferozmente a los intrusos.
+NATIONAL_DEX_PIDGEOT	Pokémon Pájaro	Cuando caza, planea a ras del agua y atrapa con las garras a presas como los Magikarp.
+NATIONAL_DEX_RATTATA	Pokémon Ratón	Su capacidad de adaptación le permite vivir en cualquier lugar. Es tremendamente cauteloso.
+NATIONAL_DEX_RATICATE	Pokémon Ratón	Roe objetos duros para limar sus incisivos, que nunca dejan de crecer. Con ellos puede destruir incluso paredes de hormigón.
+NATIONAL_DEX_SPEAROW	Pokémon Pajarito	Agita sin cesar sus cortas alas para mantener el vuelo. Busca presas entre la hierba con el pico.
+NATIONAL_DEX_FEAROW	Pokémon Pico	Tiene energía para volar todo el día con sus grandes alas. Lucha con su afilado pico.
+NATIONAL_DEX_EKANS	Pokémon Serpiente	La longitud de este Pokémon aumenta con el tiempo. Por la noche, se enrosca en las ramas de los árboles para descansar.
+NATIONAL_DEX_ARBOK	Pokémon Cobra	Aterroriza a sus enemigos con el espeluznante sonido que produce al exhalar aire tras hinchar el pecho en señal de amenaza.
+NATIONAL_DEX_PIKACHU	Pokémon Ratón	Las bolsas de las mejillas están llenas de electricidad, que libera cuando se siente amenazado.
+NATIONAL_DEX_RAICHU	Pokémon Ratón	Cuando se carga de electricidad, se le tensan los músculos y se vuelve más agresivo de lo normal.
+NATIONAL_DEX_SANDSHREW	Pokémon Ratón	Puede salvarse de una caída desde cualquier altura haciéndose una bola y rebotando contra el suelo.
+NATIONAL_DEX_SANDSLASH	Pokémon Ratón	Sus afiladas púas, con las que ataca al rival tras hacerse una bola, son partes endurecidas de su piel.
+NATIONAL_DEX_NIDORAN_F	Pokémon Pin Veneno	Aunque no le gusta luchar, una sola gota del veneno de sus púas puede resultar letal.
+NATIONAL_DEX_NIDORINA	Pokémon Pin Veneno	Si percibe peligro, eriza las púas de todo el cuerpo. Sus púas crecen más despacio que las de Nidorino.
+NATIONAL_DEX_NIDOQUEEN	Pokémon Taladro	Tiene el cuerpo recubierto de duras escamas. No duda en arriesgar su vida para proteger a las crías de su madriguera.
+NATIONAL_DEX_NIDORAN_M	Pokémon Pin Veneno	Saca las orejas por encima de la hierba para explorar el terreno. Usa su cuerno venenoso para defenderse.
+NATIONAL_DEX_NIDORINO	Pokémon Pin Veneno	Un Pokémon de carácter violento. Ataca a los enemigos con el cuerno, que libera un potente veneno al ensartarlos.
+NATIONAL_DEX_NIDOKING	Pokémon Taladro	Con un golpe de su poderosa cola puede partir un poste de teléfono como si fuese una cerilla.
+NATIONAL_DEX_CLEFAIRY	Pokémon Hada	La luz de luna que guarda en las alas del lomo parece darle la habilidad de flotar en el aire.
+NATIONAL_DEX_CLEFABLE	Pokémon Hada	Este Pokémon de aspecto feérico, raramente visto por los humanos, corre a esconderse en cuanto detecta que hay alguien cerca.
+NATIONAL_DEX_VULPIX	Pokémon Zorro	A medida que crece, el pelo de sus seis cálidas colas se va volviendo más suave, lustroso y bello.
+NATIONAL_DEX_NINETALES	Pokémon Zorro	Tiene nueve largas colas y un pelaje con un brillo dorado. Dicen que este Pokémon llega a vivir mil años.
+NATIONAL_DEX_JIGGLYPUFF	Pokémon Globo	Si se hincha para cantar una nana, cantará más tiempo y causará sopor en el público.
+NATIONAL_DEX_WIGGLYTUFF	Pokémon Globo	Es como un peluche suave, tan agradable al tacto que, cuando alguien lo toca, no puede dejar de acariciarlo.
+NATIONAL_DEX_ZUBAT	Pokémon Murciélago	Duerme en cuevas oscuras. Al haber perdido los ojos, no percibe la luz, pero emite ondas ultrasónicas por la boca para examinar los alrededores mientras vuela.
+NATIONAL_DEX_GOLBAT	Pokémon Murciélago	Clava sus afilados colmillos en otros seres vivos para chuparles la sangre. Al analizarlos, notamos que están huecos por dentro, como tubos.
+NATIONAL_DEX_ODDISH	Pokémon Hierbajo	Vaga durante la noche, despertado por la luz de la luna. De día permanece inmóvil bajo la tierra.
+NATIONAL_DEX_GLOOM	Pokémon Hierbajo	Segrega a modo de saliva un néctar pegajoso. Aunque es dulce, su olor es demasiado repulsivo como para acercarse.
+NATIONAL_DEX_VILEPLUME	Pokémon Flor	Posee los pétalos más grandes del mundo, desde los que desprende una cantidad ingente de polen alergénico.
+NATIONAL_DEX_PARAS	Pokémon Hongo	Se suele dejar ver en bosques húmedos, cerca de las raíces de los árboles. Nace sin las setas tochukaso del lomo, que brotan a medida que crece.
+NATIONAL_DEX_PARASECT	Pokémon Hongo	A veces se encuentran en los bosques ejemplares inmóviles sin la seta del lomo. Esto corrobora la teoría de que es la enorme seta quien los domina.
+NATIONAL_DEX_VENONAT	Pokémon Insecto	Los ojos le funcionan como radar. Gracias a ellos, puede moverse en la oscuridad y disparar potentes rayos.
+NATIONAL_DEX_VENOMOTH	Pokémon Polilla Ven.	Cuando ataca, agita sus grandes alas violentamente para esparcir polvo venenoso a su alrededor.
+NATIONAL_DEX_DIGLETT	Pokémon Topo	Su piel es muy fina. Si se expone a la luz, su sangre se calienta y se queda sin fuerzas.
+NATIONAL_DEX_DUGTRIO	Pokémon Topo	En combate, cava la tierra, se esconde y sale de repente para golpear a su rival. Nunca se sabe por dónde puede aparecer.
+NATIONAL_DEX_MEOWTH	Pokémon Gato Araña	Le fascina todo lo que brilla. Si ve algo que destelle, la moneda de oro que tiene en la frente brillará.
+NATIONAL_DEX_PERSIAN	Pokémon Gato Fino	Tiene un carácter muy fuerte. Cuando estira la cola, conviene tener cuidado, pues podría indicar que está a punto de abalanzarse y morder.
+NATIONAL_DEX_PSYDUCK	Pokémon Pato	Cuando su jaqueca crónica empeora, desata unos poderes misteriosos, pero después no parece recordar nada de lo ocurrido.
+NATIONAL_DEX_GOLDUCK	Pokémon Pato	Nada con elegancia por las tranquilas aguas de ríos y lagos, donde se siente como pez en el agua.
+NATIONAL_DEX_MANKEY	Pokémon Mono Cerdo	Da miedo porque, aunque habitualmente se muestra tranquilo, monta en cólera al instante por la menor nimiedad.
+NATIONAL_DEX_PRIMEAPE	Pokémon Mono Cerdo	Según muestran los estudios de un investigador Pokémon, Primeape sigue enfadado incluso dentro de la Poké Ball.
+NATIONAL_DEX_GROWLITHE	Pokémon Perrito	Un Pokémon afectuoso y leal por naturaleza. Para ahuyentar al enemigo, se pone a ladrar y a dar bocados.
+NATIONAL_DEX_ARCANINE	Pokémon Leyenda	Su imponente ladrido rebosa majestuosidad de tal forma que todo el que lo escucha no puede sino postrarse ante él.
+NATIONAL_DEX_POLIWAG	Pokémon Renacuajo	Parece que prefiere nadar a caminar, pues las patas le acaban de crecer y aún no le permiten andar bien.
+NATIONAL_DEX_POLIWHIRL	Pokémon Renacuajo	Toda su piel está húmeda, pero la zona del vientre, donde está la espiral, tiene un tacto especialmente suave.
+NATIONAL_DEX_POLIWRATH	Pokémon Renacuajo	Puede utilizar sus fornidos brazos y piernas para correr muy brevemente por la superficie del agua.
+NATIONAL_DEX_ABRA	Pokémon Psi	Duerme 18 horas al día e, incluso entonces, es capaz de usar una serie de poderes extrasensoriales.
+NATIONAL_DEX_KADABRA	Pokémon Psi	Si usa sus habilidades, emite ondas alfa especiales que hacen que las máquinas fallen.
+NATIONAL_DEX_ALAKAZAM	Pokémon Psi	Sus neuronas se multiplican continuamente durante su vida. Por eso, siempre lo recuerda todo.
+NATIONAL_DEX_MACHOP	Pokémon Superpoder	Es una masa de músculos y, pese a su pequeño tamaño, tiene fuerza de sobra para levantar en brazos a cien personas.
+NATIONAL_DEX_MACHOKE	Pokémon Superpoder	Puede levantar un camión con una sola mano. Utiliza su fuerza para ayudar a la gente en trabajos que la requieren.
+NATIONAL_DEX_MACHAMP	Pokémon Superpoder	Usa sus cuatro brazos para asir las extremidades del adversario e inmovilizarlo y, luego, lo arroja hasta donde alcanza la vista.
+NATIONAL_DEX_BELLSPROUT	Pokémon Flor	Aunque su cuerpo es extremadamente delgado, es muy rápido a la hora de capturar sus presas.
+NATIONAL_DEX_WEEPINBELL	Pokémon Matamoscas	Escupe un polvo tóxico con el que inmoviliza al enemigo y, luego, lo remata rociándolo con un fluido corrosivo.
+NATIONAL_DEX_VICTREEBEL	Pokémon Matamoscas	Sus jugos gástricos son capaces de disolver completamente cualquier cosa que ingiera por dura que sea.
+NATIONAL_DEX_TENTACOOL	Pokémon Medusa	Tiene unos órganos cristalinos que parecen ojos desde los que dispara misteriosos rayos de luz.
+NATIONAL_DEX_TENTACRUEL	Pokémon Medusa	Cuando combate, extiende sus 80 tentáculos para atrapar al enemigo en una red venenosa.
+NATIONAL_DEX_GEODUDE	Pokémon Roca	Mucha gente no se percata, pero, si mirasen a su alrededor, verían que hay Geodude por todas partes.
+NATIONAL_DEX_GRAVELER	Pokémon Roca	Su comida preferida son las rocas cubiertas de musgo. Llega a comer más de una tonelada al día y causa un gran estruendo al masticar.
+NATIONAL_DEX_GOLEM	Pokémon Megatón	Es capaz de explotar a voluntad. Utiliza el impulso de la explosión para saltar de una montaña a otra.
+NATIONAL_DEX_PONYTA	Pokémon Caballo Fuego	Forman manadas en las praderas. La crin de fuego no les crece hasta una hora después de nacer.
+NATIONAL_DEX_RAPIDASH	Pokémon Caballo Fuego	El brillo de su crin ardiente hace que parezca una flecha al galopar. Puede atravesar Hisui en un día y medio gracias a su velocidad prodigiosa.
+NATIONAL_DEX_SLOWPOKE	Pokémon Atontado	Descansa ocioso junto al agua. Aunque le muerdan la cola, no se percata en todo el día.
+NATIONAL_DEX_SLOWBRO	Pokémon Ermitaño	Al Shellder que le muerde la cola le gusta tanto el sabor de la sustancia que secreta por ella que se resiste a desprenderse.
+NATIONAL_DEX_MAGNEMITE	Pokémon Imán	Se desplaza flotando por el aire mientras emite ondas electromagnéticas y similares a través de las unidades laterales.
+NATIONAL_DEX_MAGNETON	Pokémon Imán	Están formados por Magnemite unidos. Se dice que aparecen en gran número cuando hay muchas manchas solares.
+NATIONAL_DEX_FARFETCHD	Pokémon Pato Salvaje	No puede vivir sin el puerro que lleva, así que lo protege de sus atacantes con todas sus fuerzas.
+NATIONAL_DEX_DODUO	Pokémon Ave Gemela	Sus cabezas nunca duermen al mismo tiempo, sino que se turnan para montar guardias de aproximadamente una hora.
+NATIONAL_DEX_DODRIO	Pokémon Ave Triple	La cabeza más fuerte y con el cuello más grueso hace las veces de líder y toma las riendas del cuerpo.
+NATIONAL_DEX_SEEL	Pokémon León Marino	Nada feliz de un lado para otro en los mares helados donde flotan trozos de hielo. Cuanto más frío hace, mejor se siente.
+NATIONAL_DEX_DEWGONG	Pokémon León Marino	Conserva energía térmica en su interior para protegerse del frío. Alcanza los 15 km/h hasta en los mares más fríos.
+NATIONAL_DEX_GRIMER	Pokémon Lodo	Cuando se une a otro compañero de su especie, se generan nuevos tipos de sustancia venenosa.
+NATIONAL_DEX_MUK	Pokémon Lodo	Es pestilente y los componentes tóxicos de su cuerpo hacen que, a su paso, cualquier planta se marchite.
+NATIONAL_DEX_SHELLDER	Pokémon Bivalvo	Cuando atenaza a sus enemigos, se vuelve vulnerable. Por eso solo utiliza esta técnica como último recurso.
+NATIONAL_DEX_CLOYSTER	Pokémon Bivalvo	Cuando lo atacan, se defiende lanzando púas en sucesión. Nadie sabe realmente qué se oculta bajo la concha.
+NATIONAL_DEX_GASTLY	Pokémon Gas	Nació a partir de gases venenosos que asfixiarían a cualquiera que se viera envuelto en ellos.
+NATIONAL_DEX_HAUNTER	Pokémon Gas	Utiliza su lengua gaseosa para absorberles la vida a sus víctimas. Acecha a sus presas en la oscuridad.
+NATIONAL_DEX_GENGAR	Pokémon Sombra	Se esconde entre las sombras. Dicen que la temperatura baja 5 grados allí donde acecha.
+NATIONAL_DEX_ONIX	Pokémon Serpiente Roca	Suele vivir bajo tierra. Va buscando comida a medida que se abre camino a 80 km/h.
+NATIONAL_DEX_DROWZEE	Pokémon Hipnosis	Cuando tuerce su protuberante nariz, puede saber dónde hay alguien dormido y con qué está soñando en ese momento.
+NATIONAL_DEX_HYPNO	Pokémon Hipnosis	Lleva siempre un péndulo que hace oscilar a un ritmo constante y con el que causa sueño a quien se acerque.
+NATIONAL_DEX_KRABBY	Pokémon Cangrejo	Vive en madrigueras excavadas en playas arenosas. Sus pinzas vuelven a crecer si se desprenden.
+NATIONAL_DEX_KINGLER	Pokémon Tenaza	La pinza mayor posee una fuerza devastadora, pero es tan pesada que le cuesta usarla con precisión.
+NATIONAL_DEX_VOLTORB	Pokémon Bola	Suele vivir en centrales de energía. Mucha gente acaba muy mal al confundirlo con una Poké Ball.
+NATIONAL_DEX_ELECTRODE	Pokémon Bola	Como explotan a la mínima, se les tiene mucho miedo. Reciben el mote de Bomba Ball.
+NATIONAL_DEX_EXEGGCUTE	Pokémon Huevo	Utilizan entre ellos un tipo de telepatía que solo pueden entender los Exeggcute para mantenerse siempre en grupos de seis cabezas.
+NATIONAL_DEX_EXEGGUTOR	Pokémon Coco	Se dice que, en muy raras ocasiones, una de sus cabezas cae al suelo y comienza a desplazarse convertida en Exeggcute.
+NATIONAL_DEX_CUBONE	Pokémon Solitario	El llanto que emite cuando se acuerda de su madre fallecida resuena en el cráneo que lleva en la cabeza.
+NATIONAL_DEX_MAROWAK	Pokémon Apilahueso	Este Pokémon de carácter salvaje porta desde que nace un hueso que utiliza con maestría.
+NATIONAL_DEX_HITMONLEE	Pokémon Patada	Es capaz de estirar y contraer los ligamentos de las piernas a su antojo. Cuando propina una patada, llega a doblar su alcance.
+NATIONAL_DEX_HITMONCHAN	Pokémon Puñetazo	Sus puños son un manojo de puro músculo. Cada tres minutos se toma un descanso para respirar y recuperar la concentración.
+NATIONAL_DEX_LICKITUNG	Pokémon Lametazo	Usa su larga lengua con destreza, como si de una mano se tratase. Al hervir su untuosa saliva, se obtiene un pegamento muy potente con multitud de usos.
+NATIONAL_DEX_KOFFING	Pokémon Gas Venenoso	Los gases venenosos que contiene son ligeramente menos pesados que el aire, por lo que siempre flota levemente.
+NATIONAL_DEX_WEEZING	Pokémon Gas Venenoso	Conforme inhala los gases tóxicos que se desprenden de la basura, se va hinchando y el mal olor de su interior empeora.
+NATIONAL_DEX_RHYHORN	Pokémon Clavos	Cuando empieza a correr, no se detiene ni al chocarse contra una roca, por lo que el hábitat de esta especie no hace más que expandirse.
+NATIONAL_DEX_RHYDON	Pokémon Taladro	Al evolucionar aprendió a andar sobre sus patas traseras, lo que le permitió expandir su hábitat a montañas escarpadas.
+NATIONAL_DEX_CHANSEY	Pokémon Huevo	Camina con cuidado para que no se rompa su huevo. Sin embargo, este Pokémon es extremadamente rápido escapando.
+NATIONAL_DEX_TANGELA	Pokémon Enredadera	Las lianas azules que lo recubren impiden ver su verdadero aspecto. Estas se usan como especia por la sensación refrescante que producen al morderlas.
+NATIONAL_DEX_KANGASKHAN	Pokémon Maternal	Lleva a su cría en el marsupio. Solo deja que salga a jugar cuando no advierte peligro.
+NATIONAL_DEX_HORSEA	Pokémon Dragón	Se vale de su cola enroscada para mantener el equilibrio. En ocasiones, expulsa tinta por la boca.
+NATIONAL_DEX_SEADRA	Pokémon Dragón	Segrega veneno por la punta de las aletas. Estas y sus huesos son ingredientes muy valorados en la medicina tradicional.
+NATIONAL_DEX_GOLDEEN	Pokémon Pez Color	Nada a una velocidad de cinco nudos. Si se encuentra en peligro, usa su afilado cuerno para contraatacar.
+NATIONAL_DEX_SEAKING	Pokémon Pez Color	Lucha con su cuerno afilado como un taladro para proteger a su familia. Vive en agujeros horadados en las piedras del lecho del río.
+NATIONAL_DEX_STARYU	Pokémon Estrella	Puede regenerarse aunque le desgarren el cuerpo, siempre que su núcleo luminoso siga intacto.
+NATIONAL_DEX_STARMIE	Pokémon Misterioso	El núcleo rojo que tiene en el centro del cuerpo emite extrañas señales de radio hacia el cielo nocturno.
+NATIONAL_DEX_MR_MIME	Pokémon Barrera	Su aspecto recuerda al de un payaso, y su comportamiento al de un mimo. De la punta de sus dedos emana una energía con la que crea muros invisibles.
+NATIONAL_DEX_SCYTHER	Pokémon Mantis	Destroza a su presa con las guadañas que tiene. No es común que use las alas para volar.
+NATIONAL_DEX_JYNX	Pokémon Forma Humana	Sus gritos se parecen al lenguaje humano, pero es imposible entender lo que dice.
+NATIONAL_DEX_ELECTABUZZ	Pokémon Eléctrico	La comunidad científica estudia la posibilidad de almacenar en los Electabuzz la energía de los rayos para su posterior utilización.
+NATIONAL_DEX_MAGMAR	Pokémon Escupefuego	La superficie de su cuerpo desprende unas ondeantes llamaradas que recuerdan a las fulguraciones solares.
+NATIONAL_DEX_PINSIR	Pokémon Escarabajo	Arremete violentamente con su cornamenta. Cuando llega el frío, se adentra en los bosques.
+NATIONAL_DEX_TAUROS	Pokémon Toro Bravo	Luchan entre sí con sus cuernos. Los miembros más fuertes de la manada, a cargo de protegerla, alardean de las cicatrices de su cornamenta.
+NATIONAL_DEX_MAGIKARP	Pokémon Pez	Es el Pokémon más débil y patético que existe, con una fuerza y velocidad prácticamente nulas.
+NATIONAL_DEX_GYARADOS	Pokémon Atrocidad	Se conservan escritos antiguos que narran cómo un Gyarados redujo a cenizas un poblado que había sido consumido por la violencia.
+NATIONAL_DEX_LAPRAS	Pokémon Transporte	Dotado de una gran inteligencia y capaz de comprender el lenguaje humano. Le gusta surcar los mares llevando a gente sobre el lomo.
+NATIONAL_DEX_DITTO	Pokémon Transformación	Tiene la capacidad de reorganizar su estructura celular para convertirse en otras formas de vida.
+NATIONAL_DEX_EEVEE	Pokémon Evolución	Su irregular estructura genética alberga el secreto de la capacidad que posee este Pokémon tan especial para adoptar evoluciones muy variadas.
+NATIONAL_DEX_VAPOREON	Pokémon Burbuja	Ha evolucionado para adaptarse a la vida acuática. Se mimetiza a la perfección con el agua.
+NATIONAL_DEX_JOLTEON	Pokémon Relámpago	Acumula iones negativos de la atmósfera para lanzar rayos de 10 000 V de potencia.
+NATIONAL_DEX_FLAREON	Pokémon Llama	Almacena llamas en el interior del cuerpo. Tras inhalar profundamente, las lanza a una temperatura de 1700 grados.
+NATIONAL_DEX_PORYGON	Pokémon Virtual	Un Pokémon artificial creado con la tecnología más avanzada. Puede viajar por el ciberespacio.
+NATIONAL_DEX_OMANYTE	Pokémon Espiral	Fue regenerado a partir de un fósil gracias a la ciencia moderna. Habitó los océanos de la antigüedad.
+NATIONAL_DEX_OMASTAR	Pokémon Espiral	Se cree que este Pokémon se extinguió porque su concha en forma de espiral creció demasiado.
+NATIONAL_DEX_KABUTO	Pokémon Armazón	Se cree que habitó las playas hace 300 millones de años. Posee una dura coraza que lo protege.
+NATIONAL_DEX_KABUTOPS	Pokémon Armazón	Se cree que este Pokémon cambió de hábitat y pasó del mar a la tierra cuando sus presas se adaptaron a vivir fuera del agua.
+NATIONAL_DEX_AERODACTYL	Pokémon Fósil	Ha sido regenerado a partir del material genético de un pterosaurio encontrado en ámbar. Cuando vuela, emite escandalosos alaridos.
+NATIONAL_DEX_SNORLAX	Pokémon Dormir	Sus jugos gástricos pueden digerir cualquier toxina, lo que le permite comer sin problema todo lo que encuentra por el suelo.
+NATIONAL_DEX_ARTICUNO	Pokémon Congelar	Una de las aves legendarias. Es capaz de generar ventiscas congelando la humedad del aire.
+NATIONAL_DEX_ZAPDOS	Pokémon Eléctrico	Una de las aves legendarias. Según dicen, vive en los nubarrones y controla los rayos a su antojo.
+NATIONAL_DEX_MOLTRES	Pokémon Llama	Una de las aves legendarias. Dicen que su presencia anuncia la llegada de la primavera.
+NATIONAL_DEX_DRATINI	Pokémon Dragón	Este Pokémon está lleno de vida. Muda su piel continuamente y crece cada vez más.
+NATIONAL_DEX_DRAGONAIR	Pokémon Dragón	Sus cristalinos orbes parecen darle al Pokémon el poder de controlar el clima libremente.
+NATIONAL_DEX_DRAGONITE	Pokémon Dragón	Se dice que vive en algún lugar del mar. Guía a la costa a las tripulaciones de los barcos que han naufragado.
+NATIONAL_DEX_MEWTWO	Pokémon Genético	Fue creado por un científico tras años de horribles experimentos de ingeniería genética.
+NATIONAL_DEX_MEW	Pokémon Nueva Especie	Debido a su capacidad para utilizar todo tipo de movimientos, muchos científicos lo consideran el ancestro de todos los Pokémon.
+NATIONAL_DEX_CHIKORITA	Pokémon Hoja	Un sutil y dulce aroma se desprende de la hoja de su cabeza. Es dócil y le encanta absorber los rayos de sol.
+NATIONAL_DEX_BAYLEEF	Pokémon Hoja	Emana un aroma especiado de su cuello que actúa como estimulante para recuperar salud.
+NATIONAL_DEX_MEGANIUM	Pokémon Hierba	El olor que desprenden sus pétalos contiene una sustancia que calma el instinto agresivo.
+NATIONAL_DEX_CYNDAQUIL	Pokémon Ratón Fuego	Cuando se enfada, las llamas que emite por el lomo arden con más vigor que nunca, lo cual intimida a sus rivales.
+NATIONAL_DEX_QUILAVA	Pokémon Volcán	El pelaje de este Pokémon es ignífugo. Puede soportar cualquier ataque con fuego.
+NATIONAL_DEX_TYPHLOSION	Pokémon Volcán	Cuando su furia alcanza su apogeo, se calienta tanto que cualquier cosa que toque prenderá al instante.
+NATIONAL_DEX_TOTODILE	Pokémon Fauces	Es pequeño pero violento. No dudará en morder cualquier cosa que se mueva cerca.
+NATIONAL_DEX_CROCONAW	Pokémon Fauces	Si pierde un colmillo, le crecerá otro en su lugar. Siempre tiene 48 colmillos en la boca.
+NATIONAL_DEX_FERALIGATR	Pokémon Fauces	Suele moverse con lentitud, pero alcanza velocidades de vértigo al atacar y morder a su presa.
+NATIONAL_DEX_SENTRET	Pokémon Explorador	Cuando se encuentra con un rival, se yergue sobre la cola para aparentar un mayor tamaño e intimidarlo.
+NATIONAL_DEX_FURRET	Pokémon Alargado	Gracias a su agilidad y a la flexibilidad de su cuerpo, es capaz de escabullirse con facilidad cuando alguien lo agarra.
+NATIONAL_DEX_HOOTHOOT	Pokémon Búho	Su gran exactitud al dar la hora ha hecho que en algunas zonas lo consideren una deidad de la sabiduría con un vasto conocimiento del mundo.
+NATIONAL_DEX_NOCTOWL	Pokémon Búho	Su plumaje es extraordinariamente suave y no emite el menor sonido cuando vuela, lo que le permite acercarse a su presa sin ser detectado.
+NATIONAL_DEX_LEDYBA	Pokémon 5 Estrellas	Es tan temeroso que no se mueve si no es en grupo. Comunica sus sentimientos con olores.
+NATIONAL_DEX_LEDIAN	Pokémon 5 Estrellas	Se nutre de la luz de las estrellas. Cuanto más estrellada es la noche, más crecen los motivos que luce en el dorso.
+NATIONAL_DEX_SPINARAK	Pokémon Escupesoga	Teje su telaraña con hilo fino pero resistente y espera pacientemente a que su presa caiga en ella.
+NATIONAL_DEX_ARIADOS	Pokémon Pata Larga	Como segrega hilo por el abdomen y por la boca, es muy difícil saber dónde está cada cual.
+NATIONAL_DEX_CROBAT	Pokémon Murciélago	Sus dotes de vuelo han mejorado drásticamente ahora que sus patas traseras se han transformado en un nuevo par de alas.
+NATIONAL_DEX_CHINCHOU	Pokémon Rape	Libera cargas eléctricas positivas y negativas con la punta de las antenas para aturdir a sus enemigos.
+NATIONAL_DEX_LANTURN	Pokémon Luz	Emite una luz cegadora con la que deslumbra a su presa y aprovecha que no puede moverse para engullirla de un bocado.
+NATIONAL_DEX_PICHU	Pokémon Ratoncito	Todavía no domina el almacenamiento de electricidad, por lo que descarga rayos si se divierte o se asusta.
+NATIONAL_DEX_CLEFFA	Pokémon Estrella	Los lugareños rumorean que suele encontrarse en lugares donde han caído estrellas fugaces.
+NATIONAL_DEX_IGGLYBUFF	Pokémon Globo	Le apasiona cantar, pero no se le da muy bien. Cuantos más elogios reciba, más mejorarán sus dotes de cantante.
+NATIONAL_DEX_TOGEPI	Pokémon Bolaclavos	Debido a su aspecto, quienes se lo encuentran por el campo suelen pensar que se trata de un huevo que se mueve. Su dulce sonrisa es como un bálsamo para el alma.
+NATIONAL_DEX_TOGETIC	Pokémon Felicidad	Nunca se ha visto en estado salvaje. Corren rumores de que adopta esta forma cuando encuentra a alguien que lo comprende, a quien brinda suerte y felicidad.
+NATIONAL_DEX_NATU	Pokémon Pajarito	Recoge alimento de los cactus evitando las espinas hábilmente. Se desplaza dando saltitos.
+NATIONAL_DEX_XATU	Pokémon Místico	Este extraño Pokémon puede ver el pasado y el futuro. Pasa los días observando el movimiento del sol.
+NATIONAL_DEX_MAREEP	Pokémon Lana	Su pelaje lanudo dobla su volumen al acumular electricidad estática. Tocarlo puede dar calambre.
+NATIONAL_DEX_FLAAFFY	Pokémon Lana	Cuando su pelaje se carga de electricidad, se le enciende la cola. Lanza lana que electrocuta al contacto.
+NATIONAL_DEX_AMPHAROS	Pokémon Luz	La punta de su cola reluce brillantemente y se ve desde lejos. La usa como baliza para guiar a aquellos que se han perdido.
+NATIONAL_DEX_BELLOSSOM	Pokémon Flor	Se alejan de sus bosques natales para formar manadas. Cuando se emocionan, se ponen a bailar.
+NATIONAL_DEX_MARILL	Pokémon Ratón Agua	Su cola, llena de aceite, hace las veces de boya, con la que se desenvuelve con soltura hasta en ríos de aguas bravas.
+NATIONAL_DEX_AZUMARILL	Pokémon Conejo Agua	Guardando silencio y prestando mucha atención puede saber lo que hay en ríos de corrientes rápidas y fuertes.
+NATIONAL_DEX_SUDOWOODO	Pokémon Imitación	Para evitar que lo ataquen, se limita a imitar un árbol. Odia el agua y huye de la lluvia.
+NATIONAL_DEX_POLITOED	Pokémon Rana	Lidera a los Poliwag y a los Poliwhirl. Cuando un Politoed emite un bramido, todos se esconden en el acto asustados.
+NATIONAL_DEX_HOPPIP	Pokémon Algadón	Se deja llevar por el viento, por lo que se hallan ejemplares repartidos prácticamente por todo el mundo, salvo en las regiones más frías.
+NATIONAL_DEX_SKIPLOOM	Pokémon Algadón	Su flor se cierra al descender las temperaturas, lo que le impide realizar la fotosíntesis. Cuando esto ocurre, migra a tierras más cálidas.
+NATIONAL_DEX_JUMPLUFF	Pokémon Algadón	Conviene tener cuidado con sus esporas de algodón, ya que, en caso de inhalarse, provocan desagradables picores y accesos de tos.
+NATIONAL_DEX_AIPOM	Pokémon Cola Larga	Vive en las copas de árboles de gran tamaño. Puede usar la cola con mayor destreza incluso que las manos.
+NATIONAL_DEX_SUNKERN	Pokémon Semilla	Es débil. La única forma que tiene de defenderse es agitar las hojas con desesperación frente a su rival.
+NATIONAL_DEX_SUNFLORA	Pokémon Sol	Durante el día, está constantemente orientado hacia el sol para convertir sus rayos en energía.
+NATIONAL_DEX_YANMA	Pokémon Ala Clara	Puede ver en todas direcciones sin necesidad de mover los ojos. Así localiza al instante tanto rivales como posibles fuentes de sustento.
+NATIONAL_DEX_WOOPER	Pokémon Pez Agua	Cuando sale a caminar en tierra firme, se recubre el cuerpo con una membrana mucosa y venenosa.
+NATIONAL_DEX_QUAGSIRE	Pokémon Pez Agua	Debido a su despreocupada actitud, al nadar suele chocar de cabeza contra las rocas del lecho de los ríos y el casco de los barcos.
+NATIONAL_DEX_ESPEON	Pokémon Sol	Su pelaje es tan sensible que percibe los cambios en el aire y predice así el tiempo atmosférico y los pensamientos de sus enemigos.
+NATIONAL_DEX_UMBREON	Pokémon Luz Lunar	Surgió cuando la luz lunar alteró la estructura genética de Eevee. Acecha a sus presas en la oscuridad.
+NATIONAL_DEX_MURKROW	Pokémon Oscuridad	Si algún incauto logra detectarlo, se verá abocado a perseguirlo hasta perderse en las montañas.
+NATIONAL_DEX_SLOWKING	Pokémon Regio	Su intelecto e intuición son increíbles. No pierde la compostura en ninguna situación.
+NATIONAL_DEX_MISDREAVUS	Pokémon Chirrido	Le gusta morder y tirar del pelo de la gente desde atrás sin avisar, solo para ver su reacción.
+NATIONAL_DEX_UNOWN	Pokémon Símbolo	Vive adherido a muros y parece comunicarse con los suyos mediante telepatía.
+NATIONAL_DEX_WOBBUFFET	Pokémon Paciente	Siempre intenta ocultar su cola de color negro, por lo que muchos creen que alberga un secreto.
+NATIONAL_DEX_GIRAFARIG	Pokémon Gran Cuello	Tiene una cabeza pequeña en la cola que reacciona de forma instintiva mordiendo a los enemigos que intentan acercarse por la espalda.
+NATIONAL_DEX_PINECO	Pokémon Larva	Libera un fluido con el que se pega cortezas de árbol. Al contacto con el aire, este se solidifica.
+NATIONAL_DEX_FORRETRESS	Pokémon Larva	Todo su cuerpo está protegido por una coraza de metal. Lo que se esconde en su interior es un misterio.
+NATIONAL_DEX_DUNSPARCE	Pokémon Serpiente Tierra	Si es descubierto, escapa cavando con la cola. Puede flotar ligeramente usando sus alas.
+NATIONAL_DEX_GLIGAR	Pokémon Escorpiala	Desciende planeando sobre sus víctimas y las sorprende aferrándose a su rostro para después clavarles el aguijón venenoso.
+NATIONAL_DEX_STEELIX	Pokémon Serpiente Férrea	Con su potente mandíbula, se abre paso entre las rocas a mordisco limpio. Sus ojos le permiten ver en la oscuridad del subsuelo.
+NATIONAL_DEX_SNUBBULL	Pokémon Hada	Sus gruñidos inquietan a sus adversarios. Normalmente tiene una personalidad afable y se pasa la mitad del día durmiendo.
+NATIONAL_DEX_GRANBULL	Pokémon Hada	Le basta con abrir su enorme boca y mostrar sus gruesos colmillos para ahuyentar prácticamente a cualquier Pokémon.
+NATIONAL_DEX_QWILFISH	Pokémon Globo	Los pescadores veteranos aconsejan pescarlo justo después de que arroje sus púas tóxicas, pues es cuando se encuentra indefenso.
+NATIONAL_DEX_SCIZOR	Pokémon Tenaza	Su cuerpo está hecho de acero. Los dibujos con forma de ojo de las pinzas le sirven para intimidar a sus enemigos.
+NATIONAL_DEX_SHUCKLE	Pokémon Moho	Almacena bayas en el caparazón, que más tarde mezcla con sus fluidos corporales para producir deliciosos zumos.
+NATIONAL_DEX_HERACROSS	Pokémon Cuerno	Este fuerte Pokémon encaja su preciado cuerno bajo la tripa del enemigo, lo eleva y luego lo arroja.
+NATIONAL_DEX_SNEASEL	Pokémon Garra Filo	Es muy inteligente. Se empareja para robar huevos: uno distrae a los padres y el otro se los lleva.
+NATIONAL_DEX_TEDDIURSA	Pokémon Osito	Cuando está intranquilo, le basta lamerse las zarpas impregnadas en miel para recuperar la sonrisa.
+NATIONAL_DEX_URSARING	Pokémon Hibernante	Trepa a los árboles con gran habilidad. Si se topa con un Primeape mientras busca bayas en las copas, el conflicto está asegurado.
+NATIONAL_DEX_SLUGMA	Pokémon Lava	Se cree que en tiempos remotos, cuando había más actividad volcánica, el número de Slugma era mayor que ahora.
+NATIONAL_DEX_MAGCARGO	Pokémon Lava	Se dice que, si de repente aparecen más Magcargo salvajes de lo habitual, es una señal de que un volcán entrará en erupción pronto.
+NATIONAL_DEX_SWINUB	Pokémon Cerdo	Frota la punta del hocico contra el suelo para desenterrar comida. A veces descubre aguas termales.
+NATIONAL_DEX_PILOSWINE	Pokémon Puerco	Como su largo pelaje le impide ver con claridad, carga hacia delante repetidamente.
+NATIONAL_DEX_CORSOLA	Pokémon Coral	Es incapaz de vivir en aguas contaminadas. Muchos ejemplares habitan en los cristalinos mares del sur.
+NATIONAL_DEX_REMORAID	Pokémon Reactor	Se aferra a un Mantine para comerse sus sobras. De esta forma, está a salvo de sus enemigos.
+NATIONAL_DEX_OCTILLERY	Pokémon Reactor	Dispara agua por la boca de manera similar a Remoraid, pero su aspecto es tan diferente que durante mucho tiempo nadie creía que fuera su evolución.
+NATIONAL_DEX_DELIBIRD	Pokémon Reparto	Transporta alimentos en la cola. Le gusta compartir su comida con los montañistas perdidos.
+NATIONAL_DEX_MANTINE	Pokémon Milano	Este Pokémon de carácter dócil nada con suma elegancia con un Remoraid aferrado a una de sus grandes aletas.
+NATIONAL_DEX_SKARMORY	Pokémon Coraza Ave	Como anida en zarzas, las plumas de sus polluelos crecen fortalecidas por los rasguños.
+NATIONAL_DEX_HOUNDOUR	Pokémon Siniestro	Al amanecer, proclaman su territorio con un inquietante aullido que resuena en toda la zona.
+NATIONAL_DEX_HOUNDOOM	Pokémon Siniestro	Las llamas que exhala cuando se enfada contienen toxinas. Si causan una quemadura, dolerá toda la vida.
+NATIONAL_DEX_KINGDRA	Pokémon Dragón	Se dice que recarga energía durmiendo en los rincones más profundos del océano, allí donde ningún otro ser puede llegar.
+NATIONAL_DEX_PHANPY	Pokémon Narizotas	Es mucho más fuerte de lo que aparenta. Un trompazo accidental podría fracturarle los huesos del brazo a una persona.
+NATIONAL_DEX_DONPHAN	Pokémon Coraza	Por lo general se muestra tranquilo, pero, si lo enfadan, se enrolla hasta hacerse una bola y embiste rodando.
+NATIONAL_DEX_PORYGON2	Pokémon Virtual	Esta versión mejorada de Porygon se creó para posibilitar la exploración de otros planetas, pero ni siquiera es capaz de volar aún.
+NATIONAL_DEX_STANTLER	Pokémon Gran Cuerno	Se dice que antaño había alcanzado un estadio evolutivo superior como respuesta a la profusión de enemigos.
+NATIONAL_DEX_SMEARGLE	Pokémon Pintor	El color del misterioso fluido que segrega por la punta de la cola varía en función de cada individuo.
+NATIONAL_DEX_TYROGUE	Pokémon Peleón	Con el fin de volverse cada vez más fuerte, combate contra todo el que se le ponga por delante para entrenar su cuerpo sin mesura.
+NATIONAL_DEX_HITMONTOP	Pokémon Boca Abajo	Su cuerno, que no deja de crecerle durante toda la vida, le sirve como eje para girar mientras propina sus elegantes patadas.
+NATIONAL_DEX_SMOOCHUM	Pokémon Beso	Analiza todo tocándolo con los labios, los cuales son capaces de recordar las cosas que le gustan y disgustan.
+NATIONAL_DEX_ELEKID	Pokémon Eléctrico	Gira los brazos para generar electricidad, pero se cansa enseguida, así que almacena muy poca.
+NATIONAL_DEX_MAGBY	Pokémon Ascuas	La sangre que corre por sus venas es como el magma, lo que eleva su temperatura corporal hasta los 600 grados.
+NATIONAL_DEX_MILTANK	Pokémon Lechera	Dicen que, si un niño bebe leche de Miltank, se convertirá en un adulto sano y campechano.
+NATIONAL_DEX_BLISSEY	Pokémon Felicidad	Los huevos que pone están llenos de felicidad. Solo con probar un poquito de uno, cualquiera sonríe.
+NATIONAL_DEX_RAIKOU	Pokémon Trueno	Dicen que cayó del cielo con un relámpago. Puede lanzar rayos desde las nubes de su lomo.
+NATIONAL_DEX_ENTEI	Pokémon Volcán	Se dice que, cuando ruge, un volcán entra en erupción en algún punto del globo.
+NATIONAL_DEX_SUICUNE	Pokémon Aurora	Recorre el mundo purificando agua contaminada. Corre veloz con el viento del norte.
+NATIONAL_DEX_LARVITAR	Pokémon Piel Roca	Se alimenta de tierra. Después de devorar el equivalente a una montaña, se duerme y empieza a crecer.
+NATIONAL_DEX_PUPITAR	Pokémon Caparazón	Su cuerpo es duro como la roca. Se propulsa como un cohete expulsando los gases comprimidos de su interior.
+NATIONAL_DEX_TYRANITAR	Pokémon Coraza	Cuando se enfada, altera el paisaje derribando montañas y enterrando ríos. Da mucho trabajo a los cartógrafos.
+NATIONAL_DEX_LUGIA	Pokémon Buceo	Duerme en lo más profundo de una fosa marina. Se dice que causa tormentas de 40 días cuando bate las alas.
+NATIONAL_DEX_HO_OH	Pokémon Arcoíris	Su plumaje tiene siete colores. Se dice que verlo proporciona felicidad eterna.
+NATIONAL_DEX_CELEBI	Pokémon Viajetiempo	Puede viajar en el tiempo, pero se dice que solo aparece en tiempos de paz.
+NATIONAL_DEX_TREECKO	Pokémon Geco Bosque	Escala con rapidez incluso superficies verticales. Percibe la humedad ambiental con la cola y así prevé el tiempo que hará al día siguiente.
+NATIONAL_DEX_GROVYLE	Pokémon Geco Bosque	Se desplaza saltando grácilmente de rama en rama por los árboles más altos, haciendo gala de su tremenda agilidad.
+NATIONAL_DEX_SCEPTILE	Pokémon Monte	Las hojas que le crecen en los brazos están afiladas como cuchillas. Ataca a sus enemigos saltando grácilmente de rama en rama.
+NATIONAL_DEX_TORCHIC	Pokémon Polluelo	La saca de fuego que arde en el interior de su abdomen hace que al abrazarlo esté tan caliente como un calientapiés.
+NATIONAL_DEX_COMBUSKEN	Pokémon Ave Corral	Al combatir, el fuego de su interior se intensifica. Es capaz de propinar unas patadas demoledoras.
+NATIONAL_DEX_BLAZIKEN	Pokémon Llameante	Puede saltar edificios de 30 plantas. Reduce a cenizas a sus rivales con sus puñetazos de fuego.
+NATIONAL_DEX_MUDKIP	Pokémon Pez Lodo	Batir su gran aleta caudal en el agua le permite nadar muy rápido. A pesar de su reducido tamaño, tiene mucha fuerza.
+NATIONAL_DEX_MARSHTOMP	Pokémon Pez Lodo	Está en su salsa en terrenos lodosos, donde aprovecha la reducida movilidad de sus rivales para someterlos en un abrir y cerrar de ojos.
+NATIONAL_DEX_SWAMPERT	Pokémon Pez Lodo	Tiene unos brazos duros como la roca, con los que puede dejar molido al enemigo de un solo golpe. Construye su nido en playas bonitas.
+NATIONAL_DEX_POOCHYENA	Pokémon Mordisco	Persiguen a su presa en jaurías. Esperan a que se agote para darle el golpe de gracia, pero, si esta contraataca, salen corriendo.
+NATIONAL_DEX_MIGHTYENA	Pokémon Mordisco	Cuando detectan el olor de una presa lejana, toda la jauría se pone en movimiento a las órdenes del líder.
+NATIONAL_DEX_ZIGZAGOON	Pokémon Mapachito	Se mueve en zigzag. Se le da bien encontrar objetos ocultos en la hierba e incluso enterrados.
+NATIONAL_DEX_LINOONE	Pokémon Lanzado	Carga contra sus presas a más de 100 km/h, pero, como solo puede correr en línea recta, falla a menudo.
+NATIONAL_DEX_WURMPLE	Pokémon Gusano	Inmoviliza a sus enemigos escupiendo una seda blanca que se vuelve pegajosa al contacto con el aire.
+NATIONAL_DEX_SILCOON	Pokémon Capullo	Bebe el rocío que recoge con la seda mientras espera su evolución. Su duro capullo lo protege de posibles ataques.
+NATIONAL_DEX_BEAUTIFLY	Pokémon Mariposa	Revolotea por los campos de flores y recoge polen. A pesar de su apariencia, es muy feroz.
+NATIONAL_DEX_CASCOON	Pokémon Capullo	La seda que lo envuelve es fina pero resistente, y de un color y un lustre superiores a la de Silcoon. Las prendas hechas con ella son muy apreciadas.
+NATIONAL_DEX_DUSTOX	Pokémon Polilla Ven.	Cuando lo atacan, bate las alas con fuerza para esparcir polvo tóxico. Es un Pokémon nocturno.
+NATIONAL_DEX_LOTAD	Pokémon Lenteja Agua	Se reúnen en masa en estanques de agua limpia, lo que en ocasiones provoca que la superficie quede completamente cubierta por sus hojas.
+NATIONAL_DEX_LOMBRE	Pokémon Alegre	Siente predilección por las riberas donde abunda el alimento. Se volvió nocturno para no tener que competir por él con los Pokémon pájaro.
+NATIONAL_DEX_LUDICOLO	Pokémon Optimista	Cuando baila al son de un ritmo alegre, su humor mejora y entra en un estado mental en el que no teme a ningún enemigo.
+NATIONAL_DEX_SEEDOT	Pokémon Bellota	Viven colgados de las ramas de los árboles y absorben su humedad. Los árboles más grandes y jóvenes atraen mayor cantidad de Seedot.
+NATIONAL_DEX_NUZLEAF	Pokémon Astuto	En su puntiaguda nariz se concentran varios receptores que le permiten percibir su entorno, pero también es su punto débil.
+NATIONAL_DEX_SHIFTRY	Pokémon Malvado	Cuenta la leyenda que se trata de un Pokémon pájaro cuyo pico y alas fueron transformados como castigo divino por cometer maldades.
+NATIONAL_DEX_TAILLOW	Pokémon Pequebuche	Un Pokémon valiente que no teme a los rivales fuertes. Vuela en busca de climas templados.
+NATIONAL_DEX_SWELLOW	Pokémon Buche	Vuela en círculos a gran altura en busca de presas. Cuando ve una, se lanza en picado para atraparla.
+NATIONAL_DEX_WINGULL	Pokémon Gaviota	Vuela y planea siguiendo la brisa marina. En invierno esconde comida cerca de su nido.
+NATIONAL_DEX_PELIPPER	Pokémon Ave Agua	Protege a sus crías de los enemigos metiéndolas en su pico. En días de poco oleaje, reposa sobre el agua.
+NATIONAL_DEX_RALTS	Pokémon Sensible	Si sus cuernos rojizos perciben emociones positivas de personas o Pokémon, su cuerpo se calienta un poco.
+NATIONAL_DEX_KIRLIA	Pokémon Sensorio	La alegría de su Entrenador alimenta sus poderes psíquicos. Cuando está contento, baila girando sobre sí mismo.
+NATIONAL_DEX_GARDEVOIR	Pokémon Envolvente	Tiene la capacidad de predecir el futuro. Exhibe su máximo potencial cuando tiene que proteger a su Entrenador.
+NATIONAL_DEX_SURSKIT	Pokémon Zapatero	Del extremo de su cabeza mana un líquido de aroma almibarado. Vive en estanques repletos de plantas.
+NATIONAL_DEX_MASQUERAIN	Pokémon Globocular	En las antenas tiene un par de ojos dibujados. Cuando llueve, se le vuelven muy pesadas y le impiden volar.
+NATIONAL_DEX_SHROOMISH	Pokémon Hongo	Si presiente peligro, se protege esparciendo esporas venenosas desde la parte superior de su cabeza.
+NATIONAL_DEX_BRELOOM	Pokémon Hongo	Las semillas de la cola contienen esporas tóxicas. Vence al rival dándole puñetazos tan rápidos que son casi invisibles.
+NATIONAL_DEX_SLAKOTH	Pokémon Gandul	Slakoth se pasa todo el día holgazaneando y, solo con verlo, a uno le entra mucha pereza.
+NATIONAL_DEX_VIGOROTH	Pokémon Mono Feroz	Siempre tiene hambre porque no para. No puede estarse quieto ni comiendo.
+NATIONAL_DEX_SLAKING	Pokémon Holgazán	Vive tumbado todo el día, girándose exclusivamente de un lado a otro si no le queda más hierba para comer.
+NATIONAL_DEX_NINCADA	Pokémon Aprendiz	Crece bajo tierra y se orienta en el entorno con sus antenas, ya que es prácticamente ciego.
+NATIONAL_DEX_NINJASK	Pokémon Ninja	Se mueve tan rápido que a veces resulta invisible. Le atrae la savia de los árboles.
+NATIONAL_DEX_SHEDINJA	Pokémon Muda	Una muda de insecto que cobró vida. Si alguien mira lo que hay en su interior por la abertura de la espalda, le robará el alma.
+NATIONAL_DEX_WHISMUR	Pokémon Susurro	Suele murmurar a un volumen casi inaudible, pero, cuando se asusta, grita con el volumen de un reactor.
+NATIONAL_DEX_LOUDRED	Pokémon Chillón	Las ondas de sus gritos pueden voltear un camión. Patea el suelo para ganar potencia.
+NATIONAL_DEX_EXPLOUD	Pokémon Escandaloso	Su aullido se puede oír a 10 km. Emite todo tipo de sonidos con los tubos que tiene en el cuerpo.
+NATIONAL_DEX_MAKUHITA	Pokémon Valiente	Golpea grandes árboles para fortalecer su cuerpo y forjar un espíritu inquebrantable.
+NATIONAL_DEX_HARIYAMA	Pokémon Empuje	Para aumentar su fuerza, da un pisotón en el suelo. Puede lanzar un camión de diez toneladas por los aires de un manotazo.
+NATIONAL_DEX_AZURILL	Pokémon A Topos	Almacena los nutrientes necesarios para su crecimiento en una bola al final de su cola.
+NATIONAL_DEX_NOSEPASS	Pokémon Brújula	En caso de apuro, potencia su magnetismo y atrae hacia sí objetos de hierro para protegerse.
+NATIONAL_DEX_SKITTY	Pokémon Gatito	No puede evitar ir tras las cosas que se mueven. Hasta corre en círculos persiguiéndose la cola.
+NATIONAL_DEX_DELCATTY	Pokémon Cursi	Tiene mucho éxito entre ciertas personas por su suave pelaje. No vive en un sitio fijo.
+NATIONAL_DEX_SABLEYE	Pokémon Oscuridad	Se oculta en la oscuridad de las cavernas. De tanto comer gemas, sus ojos se transformaron en piedras preciosas.
+NATIONAL_DEX_MAWILE	Pokémon Tramposo	Las grandes fauces de su cabeza fueron cuernos en su día. Puede triturar vigas de acero con ellas.
+NATIONAL_DEX_ARON	Pokémon Coraza Férrea	Al evolucionar, la coraza de acero que recubre todo su cuerpo se cae para crear una nueva.
+NATIONAL_DEX_LAIRON	Pokémon Coraza Férrea	Le encanta comer hierro. Lucha por su territorio embistiendo a sus rivales con su cuerpo de acero.
+NATIONAL_DEX_AGGRON	Pokémon Coraza Férrea	Hacen de toda una montaña su territorio. Cuantas más cicatrices tienen, más curtidos están en combate, por lo que conviene andarse con ojo.
+NATIONAL_DEX_MEDITITE	Pokémon Meditador	Fortalece su espíritu mediante la meditación. Solo come una baya al día.
+NATIONAL_DEX_MEDICHAM	Pokémon Meditador	Puede prever los movimientos de su rival usando sus poderes psíquicos, fortalecidos por el yoga.
+NATIONAL_DEX_ELECTRIKE	Pokémon Calambre	Acumula electricidad estática en el pelaje para lanzar descargas. Cuando va a haber tormenta, suelta chispas por todo el cuerpo.
+NATIONAL_DEX_MANECTRIC	Pokémon Descarga	Descarga electricidad desde la melena. Para atacar, crea nubarrones sobre su cabeza desde los que lanza rayos.
+NATIONAL_DEX_PLUSLE	Pokémon Ánimo	Absorbe electricidad de los postes de teléfono. La almacena y crea cortocircuitos en su cuerpo para producir sonidos.
+NATIONAL_DEX_MINUN	Pokémon Ánimo	Como odia el agua, se protege bajo los aleros de las casas si llueve. Anima a sus compañeros con pompones de chispas.
+NATIONAL_DEX_VOLBEAT	Pokémon Luciérnaga	Se comunica con sus congéneres haciendo parpadear la luz de la cola. Adora el dulce aroma que desprende Illumise.
+NATIONAL_DEX_ILLUMISE	Pokémon Luciérnaga	De noche, guía a los Volbeat para dibujar señales en el cielo, cuyo significado es objeto de estudio por parte de algunos investigadores.
+NATIONAL_DEX_ROSELIA	Pokémon Espina	Ataca con sus manos, cada una de las cuales contiene un tipo de veneno diferente. Cuanto más intenso es su aroma, mejor salud tiene.
+NATIONAL_DEX_GULPIN	Pokémon Estómago	Sus sesos y corazón son diminutos; es casi todo estómago. Sus jugos gástricos disuelven lo que sea.
+NATIONAL_DEX_SWALOT	Pokémon Bolsa Veneno	Es capaz de tragarse un neumático sin masticarlo. Segrega un fluido tremendamente tóxico por los poros.
+NATIONAL_DEX_CARVANHA	Pokémon Feroz	Habita caudalosos ríos que atraviesan las junglas. Cuando alguna presa se aventura en su territorio, acuden en grupo a atacarla.
+NATIONAL_DEX_SHARPEDO	Pokémon Voraz	Nada a velocidades de 120 km/h expulsando agua marina por la parte trasera a modo de propulsión. Se lo conoce como el Terror de los Mares.
+NATIONAL_DEX_WAILMER	Pokémon Ballenabola	En días soleados juega en la playa botando como una pelota. Lanza agua por sus espiráculos.
+NATIONAL_DEX_WAILORD	Pokémon Ballenaflot	Es el más grande de los Pokémon. Puede sumergirse a una profundidad de 3000 m aguantando la respiración.
+NATIONAL_DEX_NUMEL	Pokémon Torpe	Almacena en su cuerpo magma a 1200 grados. Su joroba mengua cuando utiliza movimientos de tipo Fuego.
+NATIONAL_DEX_CAMERUPT	Pokémon Erupción	Los volcanes de su lomo entran en erupción cada diez años o cuando se enfada mucho.
+NATIONAL_DEX_TORKOAL	Pokémon Carbón	La fuente de su energía es el carbón. Torkoal suele vivir en montañas donde yacen grandes cantidades de esta roca mineral.
+NATIONAL_DEX_SPOINK	Pokémon Saltarín	Utiliza su cola a modo de muelle y bota sin cesar para hacer que su corazón lata. Si se detiene, su corazón, también.
+NATIONAL_DEX_GRUMPIG	Pokémon Manipulador	Las perlas negras aumentan sus poderes psíquicos. Controla las mentes de sus rivales con un extraño baile.
+NATIONAL_DEX_SPINDA	Pokémon Panda Topos	No hay dos Spinda que tengan pelajes idénticos. Su tambaleo al andar hace que sus rivales yerren el blanco.
+NATIONAL_DEX_TRAPINCH	Pokémon Hormiga León	Destroza con sus grandes mandíbulas las rocas que va encontrando a su paso mientras cava en la arena. Sus nidos tienen forma de embudo.
+NATIONAL_DEX_VIBRAVA	Pokémon Vibrante	Crea ondas ultrasónicas haciendo vibrar las alas con violencia. Una vez que su presa pierde el conocimiento, la disuelve con sus jugos gástricos.
+NATIONAL_DEX_FLYGON	Pokémon Místico	Atrapa en tormentas de arena y convierte en sus presas a aquellos que quedan cautivados por el sonido del batir de sus alas, similar a un canto.
+NATIONAL_DEX_CACNEA	Pokémon Cactus	Vive en regiones secas y con pocas lluvias. Una vez al año, le brota una flor amarilla.
+NATIONAL_DEX_CACTURNE	Pokémon Espantajo	Su medio es el desierto. Por la noche, se vuelve activo y sale a cazar presas agotadas por el calor.
+NATIONAL_DEX_SWABLU	Pokémon Ave Algodón	Se desconoce el porqué, pero le encanta posarse sobre la cabeza de los humanos y fingir que es un gorro.
+NATIONAL_DEX_ALTARIA	Pokémon Cantor	Vuela pausadamente por el cielo azul. Su hermoso trino cautiva a todo aquel que lo escucha.
+NATIONAL_DEX_ZANGOOSE	Pokémon Gato Hurón	Cuando se encuentra con un Seviper, se le eriza el pelaje y se pone en guardia. Sus zarpas son su mejor arma.
+NATIONAL_DEX_SEVIPER	Pokémon Colmillos	Le une una relación de enemistad con Zangoose. Se lima con las rocas su cola en forma de espada para tenerla afilada.
+NATIONAL_DEX_LUNATONE	Pokémon Meteorito	Se dice que guarda algún tipo de relación con las fases lunares, ya que en las noches de luna llena se muestra especialmente activo.
+NATIONAL_DEX_SOLROCK	Pokémon Meteorito	Una nueva especie de Pokémon que, según se rumorea, procede del sol. Emite luz al girar.
+NATIONAL_DEX_BARBOACH	Pokémon Bigotudo	Examina los lechos lodosos de los ríos con los largos bigotes que tiene. Está protegido por una capa viscosa.
+NATIONAL_DEX_WHISCASH	Pokémon Bigotudo	Se cree que, cuando los bancos de Whiscash saltan sobre la superficie del agua, es señal premonitoria de un terremoto.
+NATIONAL_DEX_CORPHISH	Pokémon Rufián	Puede vivir en aguas contaminadas, lo que le ha permitido proliferar al no tener que competir por el sustento con otros Pokémon acuáticos.
+NATIONAL_DEX_CRAWDAUNT	Pokémon Granuja	Este violento Pokémon agita de forma salvaje las gigantes pinzas que tiene. Según dicen, es muy difícil criarlo.
+NATIONAL_DEX_BALTOY	Pokémon Muñeca Barro	Se mueve girando sobre su extremidad inferior. Es un Pokémon poco común que fue encontrado en unas ruinas antiguas.
+NATIONAL_DEX_CLAYDOL	Pokémon Muñeca Barro	Este Pokémon es una vieja figurilla de barro que cobró vida tras ser expuesta a unos extraños rayos de luz.
+NATIONAL_DEX_LILEEP	Pokémon Lirio de Mar	Este Pokémon que habitaba los fondos marinos hace unos cien millones de años fue regenerado gracias al poder de la ciencia.
+NATIONAL_DEX_CRADILY	Pokémon Percebe	Vive en aguas templadas y poco profundas. Cuando baja la marea, busca presas enterradas en la arena y las engulle.
+NATIONAL_DEX_ANORITH	Pokémon Camarón	Uno de los ancestros de los Pokémon actuales, regenerado a partir de un fósil. Vivía en el mar y cazaba con sus pinzas.
+NATIONAL_DEX_ARMALDO	Pokémon Armadura	Tras la evolución, pasó a vivir en tierra firme. Una dura coraza le protege todo el cuerpo.
+NATIONAL_DEX_FEEBAS	Pokémon Pez	Es el Pokémon con aspecto más penoso. Habitan y forman bancos en los lechos de los ríos con abundantes plantas acuáticas.
+NATIONAL_DEX_MILOTIC	Pokémon Tierno	Habita en lo más profundo de lagos de agua cristalina. En tiempos de guerra, aparece para calmar el corazón de la gente.
+NATIONAL_DEX_CASTFORM	Pokémon Clima	El tiempo atmosférico determina su aspecto. Recientemente se ha descubierto que sus moléculas son como las del agua.
+NATIONAL_DEX_KECLEON	Pokémon Camaleónico	Puede cambiar el color de su cuerpo a voluntad, pero el dibujo en zigzag de su panza siempre permanece igual.
+NATIONAL_DEX_SHUPPET	Pokémon Títere	Dicen que con su cuerno se alimenta de sentimientos de celos y envidia. Es muy activo a medianoche.
+NATIONAL_DEX_BANETTE	Pokémon Marioneta	Este muñeco se convirtió en un Pokémon debido al gran rencor que sintió cuando lo tiraron a la basura. Busca al niño que se deshizo de él.
+NATIONAL_DEX_DUSKULL	Pokémon Réquiem	Cuando fija su ojo escarlata en una presa para absorber su energía vital, le provoca escalofríos.
+NATIONAL_DEX_DUSCLOPS	Pokémon Atrayente	Se dice que su verdadero cuerpo es un ojo escarlata que arde en su interior, aunque nadie ha podido verificar esta teoría.
+NATIONAL_DEX_TROPIUS	Pokémon Fruto	Como solo comía un tipo de fruta, al final acabó creciéndole en el cuello.
+NATIONAL_DEX_CHIMECHO	Pokémon Sonido Aire	Los gritos que resuenan en su cuerpo hueco emergen como hermosas notas que sorprenden y ahuyentan a los enemigos.
+NATIONAL_DEX_ABSOL	Pokémon Catástrofe	Presiente desastres inminentes y se dice que solo se aparece ante la gente para advertir del peligro.
+NATIONAL_DEX_WYNAUT	Pokémon Radiante	Forman corros y se empujan entre sí para ganar resistencia. Les encanta la fruta dulce.
+NATIONAL_DEX_SNORUNT	Pokémon Gorro Nieve	En las zonas nevadas, las leyendas dicen que los Snorunt traen la prosperidad a las familias en cuyo hogar se instalan.
+NATIONAL_DEX_GLALIE	Pokémon Cara	Se protege rodeándose con una armadura de hielo que crea congelando la humedad del aire.
+NATIONAL_DEX_SPHEAL	Pokémon Aplauso	Rueda sobre placas de hielo para alcanzar la orilla, ya que, debido a su morfología, es muy mal nadador.
+NATIONAL_DEX_SEALEO	Pokémon Rodabola	Sus bigotes blancos son muy sensibles. A través del tacto y el olfato, puede determinar el estado de salud de un Spheal colocándoselo sobre la nariz.
+NATIONAL_DEX_WALREIN	Pokémon Rompehielo	Rompe el hielo con sus colmillos. Su gruesa capa de grasa lo protege del frío y de los ataques enemigos.
+NATIONAL_DEX_CLAMPERL	Pokémon Bivalvo	Durante toda su vida, crea una sola perla que, según se dice, aumenta los poderes psíquicos.
+NATIONAL_DEX_HUNTAIL	Pokémon Abisal	Vive en los fondos marinos. Atrae a sus confiadas presas con la cola, que tiene forma de pececito.
+NATIONAL_DEX_GOREBYSS	Pokémon Mar del Sur	Vive en el fondo del mar. Por alguna razón, en primavera su cuerpo rosado adquiere colores más vivos.
+NATIONAL_DEX_RELICANTH	Pokémon Longevo	Un Pokémon poco común descubierto en una exploración marina. No ha cambiado en cien millones de años.
+NATIONAL_DEX_LUVDISC	Pokémon Cita	Durante el desove, multitud de Luvdisc se concentran en los arrecifes de coral y colorean de rosa el agua.
+NATIONAL_DEX_BAGON	Pokémon Cabeza Roca	Su desarrollado cuello y su cabeza dura como el acero le permiten reducir a añicos rocas enormes.
+NATIONAL_DEX_SHELGON	Pokémon Resistencia	Las células han empezado a cambiar dentro de su dura concha, que se desprende en cuanto evoluciona.
+NATIONAL_DEX_SALAMENCE	Pokémon Dragón	Si se enfada, causa auténticos estragos, pues echa a volar e incendia campos y montañas desde el cielo.
+NATIONAL_DEX_BELDUM	Pokémon Bola Hierro	Se comunica con sus congéneres mediante pulsos magnéticos. Cuando van en grupo, se mueven al unísono.
+NATIONAL_DEX_METANG	Pokémon Garra Hierro	Lo forman dos Beldum unidos. Puede chocarse con un avión a reacción sin que su cuerpo de acero sufra ni un rasguño.
+NATIONAL_DEX_METAGROSS	Pokémon Pata Hierro	Está formado por varios Metang. Con cuatro cerebros, tiene la inteligencia de un superordenador.
+NATIONAL_DEX_REGIROCK	Pokémon Pico Roca	Todo su cuerpo está hecho de roca. Si se astilla durante el combate, se adhiere rocas para repararlo.
+NATIONAL_DEX_REGICE	Pokémon Iceberg	Su cuerpo está compuesto de hielo formado en la glaciación. Controla aire gélido a -200 grados.
+NATIONAL_DEX_REGISTEEL	Pokémon Hierro	Su cuerpo metálico, fortalecido por la presión subterránea durante decenas de miles de años, es resistente a los arañazos.
+NATIONAL_DEX_LATIAS	Pokémon Eón	Su cuerpo está cubierto de un plumón que refracta la luz y le permite volverse invisible.
+NATIONAL_DEX_LATIOS	Pokémon Eón	Un Pokémon muy inteligente, capaz de adelantar a aviones a reacción plegando las patas delanteras.
+NATIONAL_DEX_KYOGRE	Pokémon Cuenca Mar	Se dice que aumentó el nivel del mar a base de aguaceros. Ha estado durmiendo en una fosa marina.
+NATIONAL_DEX_GROUDON	Pokémon Continente	Ha estado durmiendo en magma subterráneo desde su temible contienda contra Kyogre en tiempos remotos.
+NATIONAL_DEX_RAYQUAZA	Pokémon Cielo	Vive en la capa de ozono, mucho más allá de las nubes, por lo que no es posible avistarlo desde el suelo.
+NATIONAL_DEX_JIRACHI	Pokémon Deseo	Se dice que, cada mil años, puede conceder cualquier deseo durante una semana.
+NATIONAL_DEX_DEOXYS	Pokémon ADN	Surgió a raíz de la mutación de ADN de un virus alienígena que llegó del espacio en un meteorito.
+NATIONAL_DEX_TURTWIG	Pokémon Hojita	Al bañarlo los rayos de sol, realiza la fotosíntesis con todo el cuerpo. Su caparazón está formado por tierra endurecida.
+NATIONAL_DEX_GROTLE	Pokémon Arboleda	Sabe dónde encontrar manantiales de agua pura y lleva a lomos a sus amigos Pokémon hasta allí.
+NATIONAL_DEX_TORTERRA	Pokémon Continente	Algunos Pokémon nacen en la espalda de un Torterra y pasan allí toda su vida.
+NATIONAL_DEX_CHIMCHAR	Pokémon Chimpancé	Los gases de su estómago generan el fuego que le arde en el trasero, el cual disminuye cuando está débil.
+NATIONAL_DEX_MONFERNO	Pokémon Juguetón	Cuanto más grande sea la llama de su cola y más vivo el azul de su cara, más peso tiene en el grupo.
+NATIONAL_DEX_INFERNAPE	Pokémon Llama	Utiliza unos movimientos de combate únicos en los que se envuelve las manos y los pies con llamas para enfrentarse a cualquier enemigo.
+NATIONAL_DEX_PIPLUP	Pokémon Pingüino	No le gusta que lo cuiden. Hace caso omiso de las indicaciones de su Entrenador, por lo que resulta difícil trabar amistad con él.
+NATIONAL_DEX_PRINPLUP	Pokémon Pingüino	Como cada uno se considera el más importante, les resulta imposible formar grupos.
+NATIONAL_DEX_EMPOLEON	Pokémon Emperador	Nunca pelea en vano, pero, si un enemigo pone en peligro la seguridad de los suyos, lo golpeará sin miramientos hasta noquearlo.
+NATIONAL_DEX_STARLY	Pokémon Estornino	Son débiles cuando van solos, por lo que forman grupos. Sin embargo, se pelean si el grupo crece demasiado.
+NATIONAL_DEX_STARAVIA	Pokémon Estornino	Viven siempre en grandes grupos y las disputas entre ellos son muy intensas.
+NATIONAL_DEX_STARAPTOR	Pokémon Depredador	Jamás deja de atacar, aunque lo hayan herido. Le preocupa mucho la forma de su cresta.
+NATIONAL_DEX_BIDOOF	Pokémon Gran Ratón	De expresión simplona y estoicismo apabullante. En ocasiones se cuelan en la villa como si tal cosa y se dedican a mordisquear los edificios.
+NATIONAL_DEX_BIBAREL	Pokémon Castor	Su pelaje es impermeable y, además, le proporciona un excelente aislamiento térmico. Anida en las presas que construye en los ríos.
+NATIONAL_DEX_KRICKETOT	Pokémon Grillo	Si choca sus antenas, emite un sonido similar al de un xilófono.
+NATIONAL_DEX_KRICKETUNE	Pokémon Grillo	Hay un pueblo en el que celebran un concurso basado en la increíble variedad de sus gritos.
+NATIONAL_DEX_SHINX	Pokémon Flash	Produce electricidad contrayendo sus músculos. Si siente peligro, su pelaje brilla resplandeciente.
+NATIONAL_DEX_LUXIO	Pokémon Chispa	Al unir su cola con la de otro Luxio, pueden emitir descargas eléctricas por las garras con una potencia mayor de lo habitual.
+NATIONAL_DEX_LUXRAY	Pokémon Chispa Ojos	Tiene la capacidad de ver a través de todo, algo que resulta extremadamente valioso cuando acecha el peligro.
+NATIONAL_DEX_BUDEW	Pokémon Brote	Vive cerca de aguas cristalinas. Su capullo se abre y esparce polen cuando lo bañan los rayos del sol.
+NATIONAL_DEX_ROSERADE	Pokémon Ramillete	Atrae a sus presas con una dulce fragancia y usa sus cepas venenosas para atenazarlas y acabar con ellas.
+NATIONAL_DEX_CRANIDOS	Pokémon Cabezazo	Hace chocar su ya robusta cabeza contra la de otros Cranidos para fortalecerla aún más si cabe.
+NATIONAL_DEX_RAMPARDOS	Pokémon Cabezazo	Por más que se propinen violentos cabezazos entre ellos, no llegan a perder el conocimiento gracias a los 30 cm de grosor de sus cráneos.
+NATIONAL_DEX_SHIELDON	Pokémon Escudo	Debido a la extraordinaria dureza de su rostro, se piensa que tenía pocos enemigos. Vivía en las junglas prehistóricas.
+NATIONAL_DEX_BASTIODON	Pokémon Escudo	Viven en manada. Cuando los agrede un enemigo, forman una línea defensiva y previenen ulteriores ataques con sus duros rostros.
+NATIONAL_DEX_BURMY	Pokémon Larva	Su cuerpo flacucho no soporta el frío. Si su manto se daña, aun si es levemente, lo repara sin demora con lo que tenga a mano.
+NATIONAL_DEX_WORMADAM	Pokémon Larva	Su apariencia varía según dónde evolucione. Los materiales que haya pasan a formar parte de su cuerpo.
+NATIONAL_DEX_MOTHIM	Pokémon Polilla	Esparce un polvo plateado al revolotear. A pesar de alimentarse a base de néctar, por algún motivo, no es común encontrarlo en los campos de flores.
+NATIONAL_DEX_COMBEE	Pokémon Abejita	El trío se forma al nacer y se pasa la vida recogiendo néctar de las flores para satisfacer a Vespiquen.
+NATIONAL_DEX_VESPIQUEN	Pokémon Colmena	Cría larvas en los panales de su cuerpo. Con las feromonas que segrega, guía a los Combee.
+NATIONAL_DEX_PACHIRISU	Pokémon Ardillalec	A veces se ve a dos frotándose las bolsas de las mejillas para compartir electricidad almacenada.
+NATIONAL_DEX_BUIZEL	Pokémon Nutria Mar.	La vejiga natatoria alrededor del cuello le permite flotar en el agua con la cabeza fuera para divisar a sus presas.
+NATIONAL_DEX_FLOATZEL	Pokémon Nutria Mar.	Habita en los puertos pesqueros, donde se le puede ver ayudando a los pescadores a transportar sus capturas o rescatando a gente.
+NATIONAL_DEX_CHERUBI	Pokémon Cereza	Bajo la luz solar es rojo. La esfera pequeña pierde sus nutrientes y se seca para anunciar la evolución.
+NATIONAL_DEX_CHERRIM	Pokémon Floración	Apenas se mueve, salvo algún que otro temblor. El aroma que emana de su capota parece atraer a una gran variedad de Pokémon.
+NATIONAL_DEX_SHELLOS	Pokémon Babosa Marina	Secreta un fluido morado para intimidar a los intrusos. Al parecer, su número es mayor ahora que en el pasado.
+NATIONAL_DEX_GASTRODON	Pokémon Babosa Marina	Aparece en playas poco profundas. Cuando atrapa a una presa, la disuelve lentamente con su mucosidad pegajosa antes de sorberla.
+NATIONAL_DEX_AMBIPOM	Pokémon Cola Larga	Tiene dos colas muy útiles y hábiles para manejar cosas, así que rara vez utiliza las manos.
+NATIONAL_DEX_DRIFLOON	Pokémon Globo	Por la forma que tiene de flotar sin rumbo, algunas antiguas leyendas lo consideran el guía de las almas perdidas.
+NATIONAL_DEX_DRIFBLIM	Pokémon Dirigible	Pueden transportar a gente y Pokémon. Sin embargo, por culpa de las corrientes de aire, no pueden fijar un destino.
+NATIONAL_DEX_BUNEARY	Pokémon Conejo	Cuando extiende la oreja que siempre lleva enrollada, golpea con tal fuerza que incluso puede romper rocas.
+NATIONAL_DEX_LOPUNNY	Pokémon Conejo	Sus orejas son muy delicadas. Si alguien las toca con brusquedad, recibirá una espléndida patada.
+NATIONAL_DEX_MISMAGIUS	Pokémon Mágico	Atormenta a sus rivales con gritos que parecen conjuros. Aparece en ocasiones y lugares imprevistos.
+NATIONAL_DEX_HONCHKROW	Pokémon Gran Jefe	Es un Pokémon nocturno. Con un solo grito puede hacer que acudan más de cien de sus leales Murkrow.
+NATIONAL_DEX_GLAMEOW	Pokémon Gastuto	Hipnotiza ligeramente a sus enemigos con su penetrante mirada. Es de carácter impredecible.
+NATIONAL_DEX_PURUGLY	Pokémon Tigre Gato	Es desvergonzado y difícil de domesticar, pero su pelaje, más hermoso que el terciopelo, hace a este Pokémon muy popular.
+NATIONAL_DEX_CHINGLING	Pokémon Campana	Emite gritos en unas frecuencias imperceptibles para el oído humano. Una vez que empieza a gritar, no se sabe cuándo parará.
+NATIONAL_DEX_STUNKY	Pokémon Mofeta	Expulsa un líquido hediondo por su trasero que puede marear a personas a 2 km de distancia.
+NATIONAL_DEX_SKUNTANK	Pokémon Mofeta	Ataca expulsando un líquido maloliente por la punta de su cola. Sin embargo, el hedor se va debilitando si lo hace repetidamente.
+NATIONAL_DEX_BRONZOR	Pokémon Bronce	Puede encontrarse en tumbas antiguas. Se dice que los símbolos inscritos en su espalda le confieren poderes extraños.
+NATIONAL_DEX_BRONZONG	Pokémon Campana Bronce	Traía lluvias abriendo portales a otro mundo. Era adorado como propiciador de buenas cosechas.
+NATIONAL_DEX_BONSLY	Pokémon Bonsái	Expulsa por los ojos el líquido corporal que le sobra. La composición química de este líquido se parece a la del sudor de los seres humanos.
+NATIONAL_DEX_MIME_JR	Pokémon Mimo	Le gustan los sitios donde se reúne gente. Imita a sus rivales para confundirlos y huir.
+NATIONAL_DEX_HAPPINY	Pokémon Casita	Cuida de una pequeña roca blanca y redonda creyendo que es un huevo. Le gusta arreglarse el tirabuzón.
+NATIONAL_DEX_CHATOT	Pokémon Corchea	Mantiene el compás agitando la cola como un metrónomo. Imita el habla humana.
+NATIONAL_DEX_SPIRITOMB	Pokémon Prohibido	Está compuesto de 108 espíritus. Fue unido a una Piedra Espíritu para evitar que hiciera más fechorías.
+NATIONAL_DEX_GIBLE	Pokémon Terrascualo	Vive en pequeños agujeros en las paredes de cuevas. Cuando una presa pasa cerca, salta hacia ella sin demora.
+NATIONAL_DEX_GABITE	Pokémon Cueva	Tiende a acumular las gemas en bruto que encuentra cuando agranda su guarida.
+NATIONAL_DEX_GARCHOMP	Pokémon Mach	Vuela tan rápido como un avión a reacción. Nunca se le escapa una presa.
+NATIONAL_DEX_MUNCHLAX	Pokémon Comilón	En su desesperación por engullir comida, se suele olvidar de la que esconde debajo de su pelaje.
+NATIONAL_DEX_RIOLU	Pokémon Emanación	El aura que emana su cuerpo se intensifica para alertar a otros cuando está triste o tiene miedo.
+NATIONAL_DEX_LUCARIO	Pokémon Aura	Gracias a su habilidad de percibir el aura de todo lo que lo rodea, puede captar las emociones de alguien incluso a 1 km de distancia.
+NATIONAL_DEX_HIPPOPOTAS	Pokémon Hipo	Se embadurna de arena para protegerse de los gérmenes. No le gusta mojarse.
+NATIONAL_DEX_HIPPOWDON	Pokémon Peso Pesado	Cuando ataca, expele arena almacenada en su interior por los orificios del lomo para crear un gran tornado.
+NATIONAL_DEX_SKORUPI	Pokémon Escorpión	Un Pokémon extremadamente peligroso debido a sus afiladas pinzas repletas de veneno. Parece no tolerar bien las bajas temperaturas.
+NATIONAL_DEX_DRAPION	Pokémon Escorpiogro	Su fuerza sin parangón y su robusto exoesqueleto, que ni una catana es capaz de atravesar, hacen de este violento y atroz Pokémon una gran amenaza.
+NATIONAL_DEX_CROAGUNK	Pokémon Boca Tóxica	Rara vez combate limpio, pero es para asegurar su supervivencia. Es muy popular como mascota.
+NATIONAL_DEX_TOXICROAK	Pokémon Boca Tóxica	Almacena veneno en una bolsa de la garganta. Cuando croa, este se agita para lograr mayor potencia.
+NATIONAL_DEX_CARNIVINE	Pokémon Caza Bichos	Su apariencia vegetal contrasta con su carácter voraz y violento. Agrede a sus presas con sus enormes fauces.
+NATIONAL_DEX_FINNEON	Pokémon Pez Ala	Las marcas rosadas de su piel brillan con intensidad tras almacenar luz solar. Se cree que esta característica le permite camuflarse.
+NATIONAL_DEX_LUMINEON	Pokémon Neón	Al nadar iluminados por el fondo del mar, los Lumineon recuerdan al cielo en una noche estrellada.
+NATIONAL_DEX_MANTYKE	Pokémon Milano	Un nadador avezado a pesar de su complexión esférica. Está demostrado que los ejemplares que se codean con los bancos de Remoraid terminan evolucionando.
+NATIONAL_DEX_SNOVER	Pokémon Árbol Nieve	En primavera, le crecen en el vientre unas bayas cuya textura recuerda a la de un polo helado.
+NATIONAL_DEX_ABOMASNOW	Pokémon Árbol Nieve	Genera ventiscas con las que cubre de nieve grandes áreas. Lo llaman el Monstruo de Hielo.
+NATIONAL_DEX_WEAVILE	Pokémon Garra Filo	Siempre van en grupos de cuatro o cinco. Dejan marcas en rocas y árboles al cazar para coordinarse con sus compañeros.
+NATIONAL_DEX_MAGNEZONE	Pokémon Magnético	Fruto de la evolución de Magneton al exponerse a un campo magnético especial que alteró su estructura molecular.
+NATIONAL_DEX_LICKILICKY	Pokémon Lametazo	Posee una lengua retráctil que, extendida, alcanza más de diez veces su tamaño. Su saliva contiene agentes disolventes que es mejor evitar.
+NATIONAL_DEX_RHYPERIOR	Pokémon Taladro	Su cerebro es más pequeño que el de Rhydon, pero esto lo hace más fuerte, ya que gasta toda su energía en combatir en vez de pensar.
+NATIONAL_DEX_TANGROWTH	Pokémon Enredadera	La maraña de largas lianas que cubre su cuerpo le confiere aspecto de matorral. Las trenza a modo de brazos con los que atrapa a sus presas.
+NATIONAL_DEX_ELECTIVIRE	Pokémon Rayo	Alcanza al enemigo con la punta de las colas y lo electrocuta al instante con una descarga de alta tensión de más de 20 000 V.
+NATIONAL_DEX_MAGMORTAR	Pokémon Explosión	Vive en cráteres volcánicos. Al parecer, en cada volcán solo habita una pareja de Magmortar.
+NATIONAL_DEX_TOGEKISS	Pokémon Festejo	Según antiguos escritos, solo se manifiesta ante la gente cuando el mundo se encuentra en paz y armonía. Muy pocos han tenido dicho privilegio.
+NATIONAL_DEX_YANMEGA	Pokémon Libélula	Pasa volando a gran velocidad al lado de sus enemigos y los destroza con su potente mandíbula.
+NATIONAL_DEX_LEAFEON	Pokémon Verdor	Al igual que una planta, hace la fotosíntesis. Como consecuencia, siempre está rodeado de aire puro.
+NATIONAL_DEX_GLACEON	Pokémon Nieve Fresca	Controla su temperatura corporal para congelar el ambiente y causar ráfagas de nieve en polvo.
+NATIONAL_DEX_GLISCOR	Pokémon Colmicorpio	Vuela sin hacer nada de ruido. Con su larga cola captura a sus presas y perfora sus puntos vitales con los colmillos.
+NATIONAL_DEX_MAMOSWINE	Pokémon Doscolmillos	Se encontró un ejemplar preservado en hielo datado de hace diez mil años. Causó gran estupor al despertar.
+NATIONAL_DEX_PORYGON_Z	Pokémon Virtual	Se reprogramó su código para que también pudiera funcionar en otras dimensiones, pero no salió como se esperaba.
+NATIONAL_DEX_GALLADE	Pokémon Cuchilla	Lucha con las espadas extensibles que le salen de los codos. Es un maestro de la cortesía y la esgrima.
+NATIONAL_DEX_PROBOPASS	Pokémon Brújula	Emite un magnetismo tan potente que inutiliza cualquier electrodoméstico mientras se encuentre cerca.
+NATIONAL_DEX_DUSKNOIR	Pokémon Grilletes	Viaja a su antojo entre este mundo y el más allá. Es temido porque se cree que absorbe y acarrea consigo las almas errantes.
+NATIONAL_DEX_FROSLASS	Pokémon Tierra Fría	Congela a sus enemigos con un aliento gélido a -50 grados. La parte del cuerpo que parece su torso está hueca.
+NATIONAL_DEX_ROTOM	Pokémon Plasma	Desde hace mucho tiempo se estudia como fuente de energía motriz para un motor especial.
+NATIONAL_DEX_UXIE	Pokémon Sabiduría	Se dice que su aparición otorgó a los humanos la inteligencia para mejorar sus vidas.
+NATIONAL_DEX_MESPRIT	Pokémon Sensorio	Temido por muchos, pues, según el folclore, hace enloquecer a la gente que no respeta a los demás. Recibe el sobrenombre de Ser de la Emoción.
+NATIONAL_DEX_AZELF	Pokémon Voluntad	El temido Ser de la Voluntad que, según narran las leyendas, transforma a la gente de carácter hostil en marionetas carentes de libre albedrío.
+NATIONAL_DEX_DIALGA	Pokémon Temporal	Venerado en la tradición de Hisui como la deidad cuyo origen hizo que el tiempo comenzara a fluir en el mundo terrenal como las aguas de un caudaloso río.
+NATIONAL_DEX_PALKIA	Pokémon Espacial	Se dice que vive en un espacio entre dimensiones paralelas. Aparece en la mitología.
+NATIONAL_DEX_HEATRAN	Pokémon Domo Lava	Cuentan las historias que nació del ardiente magma del Monte Corona. Su cuerpo de acero derretido supone toda una incógnita para nosotros.
+NATIONAL_DEX_REGIGIGAS	Pokémon Colosal	Según la leyenda, amarró un continente con una cuerda y tiró de él para dar forma a Hisui. Aunque tengo mis dudas, este mito podría esconder algo de verdad.
+NATIONAL_DEX_GIRATINA	Pokémon Renegado	Se dice que vive en un mundo opuesto al nuestro. Aparece en viejos cementerios.
+NATIONAL_DEX_CRESSELIA	Pokémon Lunar	Sus alas, semejantes a un velo, emiten partículas brillantes al volar. Se dice que encarna el creciente lunar.
+NATIONAL_DEX_PHIONE	Pokémon Marino	Flota cerca de la costa cuando las aguas se vuelven más cálidas. Su tono de un azul similar al del mar podría ser un mecanismo de defensa contra los depredadores.
+NATIONAL_DEX_MANAPHY	Pokémon Náutico	Su cuerpo está compuesto en un 80 % por agua. Le afecta considerablemente el entorno.
+NATIONAL_DEX_DARKRAI	Pokémon Oscuridad	En una ocasión, durante una noche de luna nueva, todos los habitantes de un mismo asentamiento sufrieron pesadillas colectivas en las que aparecía este Pokémon.
+NATIONAL_DEX_SHAYMIN	Pokémon Gratitud	Cuando la gente da gracias al cielo por el fin del largo y crudo invierno, Shaymin aparece y cubre con flores todos los campos marchitos.
+NATIONAL_DEX_ARCEUS	Pokémon Alfa	Aquel que ilumina Hisui desde el cielo, salvaguardando y guiando a los Pokémon con su fulgor. Según los mitos de estas tierras, es el creador de todo lo existente.
+NATIONAL_DEX_VICTINI	Pokémon Victoria	Cuando Victini comparte su energía ilimitada, esa persona o Pokémon irradia abundante poder.
+NATIONAL_DEX_SNIVY	Pokémon Serp. Hierba	Debido a su carácter, prefiere no formar grupos. En vez de sus cortos brazos, utiliza las lianas con gran habilidad en su día a día.
+NATIONAL_DEX_SERVINE	Pokémon Serp. Hierba	Su único defecto es el orgullo excesivo del que hace gala. Le lleva algo de tiempo aprender a cooperar con otros Pokémon.
+NATIONAL_DEX_SERPERIOR	Pokémon Realeza	Su mirada capaz de amilanar al rival y su porte majestuoso le han valido el sobrenombre de Soberano de los Bosques.
+NATIONAL_DEX_TEPIG	Pokémon Cerdo Fuego	Evita con agilidad los ataques enemigos. Lanza bolas de fuego por su hocico y tuesta bayas para comérselas.
+NATIONAL_DEX_PIGNITE	Pokémon Cerdo Fuego	Cuanto más come, más combustible tiene en el estómago para avivar sus llamas, con lo que también aumenta su poder.
+NATIONAL_DEX_EMBOAR	Pokémon Cerdo Ígneo	Posee una tupida barba flamígera. Es tanto rápido como poderoso, y su principal baza es la lucha cuerpo a cuerpo.
+NATIONAL_DEX_OSHAWOTT	Pokémon Nutria	Se dice que aprendió a cuidar de su cuchilleira utilizando cantos de la orilla del río e imitando a los humanos que usaban piedras de afilar.
+NATIONAL_DEX_DEWOTT	Pokémon Superación	Estoico y diligente, perfecciona el manejo de sus cuchilleiras mediante un entrenamiento basado en la constancia y la repetición.
+NATIONAL_DEX_SAMUROTT	Pokémon Majestuoso	Su personalidad estricta lo lleva a castigar sin piedad a todo aquel que ose infringir las reglas en el grupo que dirige.
+NATIONAL_DEX_PATRAT	Pokémon Explorador	Almacena víveres en unas bolsas en sus mofletes y vigila durante días. Hace señales con la cola a sus compañeros.
+NATIONAL_DEX_WATCHOG	Pokémon Alerta	Los componentes luminiscentes de su interior hacen que le brillen los ojos y las marcas del cuerpo, y así intimida a quien intente atacarlo.
+NATIONAL_DEX_LILLIPUP	Pokémon Perrito	Muestra una inteligencia muy superior a la media de los niños humanos. No olvida ni el amor ni los malos tratos que recibe.
+NATIONAL_DEX_HERDIER	Pokémon Leal	El pelaje negro que lo recubre es tan denso y elástico que puede repeler incluso los colmillos más afilados.
+NATIONAL_DEX_STOUTLAND	Pokémon Magnánimo	Sus impresionantes bigotes son su orgullo. Entre los de su especie se establece una jerarquía según su longitud.
+NATIONAL_DEX_PURRLOIN	Pokémon Malicioso	Una vez que ha logrado distraer al rival mediante sus gestos adorables, lo araña de improviso con las garras mientras muestra un semblante risueño.
+NATIONAL_DEX_LIEPARD	Pokémon Calculador	Libra disputas territoriales con los Thievul. Se acerca a sus rivales por la espalda sin hacer el menor ruido.
+NATIONAL_DEX_PANSAGE	Pokémon Mono Hierba	Comparte las hojas de su cabeza con Pokémon agotados, pues poseen la facultad de aliviar el cansancio.
+NATIONAL_DEX_SIMISAGE	Pokémon Mono Pincho	Pokémon muy temperamental que lucha con su cola revestida de púas. Las hojas de su cabeza están muy amargas.
+NATIONAL_DEX_PANSEAR	Pokémon Ardiente	Pokémon muy inteligente que tiene la costumbre de tostar las bayas antes de comérselas. Ayuda mucho a los humanos.
+NATIONAL_DEX_SIMISEAR	Pokémon Lumbre	Cuando se emociona, echa chispas por la cola y la cabeza, y calienta su cuerpo. Por alguna razón le encantan los dulces.
+NATIONAL_DEX_PANPOUR	Pokémon Salpicadura	El agua acumulada en su mata de pelo es rica en nutrientes. Usa la cola para regar plantas con esa misma agua.
+NATIONAL_DEX_SIMIPOUR	Pokémon Drenaje	Le encantan los lugares con agua limpia. Cuando desciende el nivel de agua de su pelo, se abastece a través de su cola.
+NATIONAL_DEX_MUNNA	Pokémon Comesueños	El humo que despide cambia de color en función del sueño que haya consumido. Si es alegre, será rosa, o negruzco en el caso de una pesadilla.
+NATIONAL_DEX_MUSHARNA	Pokémon Duermevela	Siempre está soñando o adormecido. Se pone de muy mal humor al despertar, por lo que es mejor no perturbarlo.
+NATIONAL_DEX_PIDOVE	Pokémon Pichón	Es muy olvidadizo y no demasiado avispado, pero muchos Entrenadores le tienen simpatía por su carácter afable y sincero.
+NATIONAL_DEX_TRANQUILL	Pokémon Torcaz	Posee una mente ágil y muy buena memoria. Tal vez por eso muchos repartidores lo eligen como compañero.
+NATIONAL_DEX_UNFEZANT	Pokémon Altanero	Es un Pokémon muy inteligente y orgulloso. Se tiene en alta estima a aquellos que se convierten en sus Entrenadores.
+NATIONAL_DEX_BLITZLE	Pokémon Electrizado	Le gustan los lugares donde las tormentas son frecuentes. Capta los rayos con la crin y acumula la electricidad en el interior del cuerpo.
+NATIONAL_DEX_ZEBSTRIKA	Pokémon Rayo	Cuando oyen un trueno, corren en tropel tras los nubarrones para que los Blitzle de la manada puedan recargarse de electricidad con los rayos.
+NATIONAL_DEX_ROGGENROLA	Pokémon Manto	Se dirige hacia cualquier sonido que perciba. Es ligeramente cálido al tacto, debido al efecto de su núcleo energético.
+NATIONAL_DEX_BOLDORE	Pokémon Mineral	Se vale del sonido para percibir el entorno. Si alguien despierta su ira, lo perseguirá sin cambiar la orientación del cuerpo.
+NATIONAL_DEX_GIGALITH	Pokémon Presurizado	Las bolas de energía que lanza solo en días soleados son tan potentes que pueden hacer saltar un camión por los aires.
+NATIONAL_DEX_WOOBAT	Pokémon Murciélago	Emite ultrasonidos mientras revolotea en busca de los Pokémon insecto con los que se sustenta.
+NATIONAL_DEX_SWOOBAT	Pokémon Galante	En algunas regiones se venera a este Pokémon, ya que consideran la forma de su nariz como un símbolo de felicidad.
+NATIONAL_DEX_DRILBUR	Pokémon Topo	Hace girar el cuerpo para perforar el suelo y atravesarlo a una velocidad de 50 km/h.
+NATIONAL_DEX_EXCADRILL	Pokémon Subterráneo	Construye madrigueras laberínticas a 100 m bajo tierra. A veces abre agujeros en los túneles de metro.
+NATIONAL_DEX_AUDINO	Pokémon Escucha	Al tocar a alguien con las antenas de sus orejas, conoce su estado de ánimo y de salud por los latidos del corazón.
+NATIONAL_DEX_TIMBURR	Pokémon Musculoso	Lucha bamboleando vigas de madera. Cuando transporta vigas muy pesadas sin dificultad, es señal de que va a evolucionar.
+NATIONAL_DEX_GURDURR	Pokémon Musculoso	Sus músculos están tan desarrollados que no se inmutaría aunque lo atacaran varios luchadores profesionales al mismo tiempo.
+NATIONAL_DEX_CONKELDURR	Pokémon Musculoso	En vez de depender de su propia fuerza, sus movimientos hacen perfecto uso de la fuerza centrífuga para blandir pilares de hormigón.
+NATIONAL_DEX_TYMPOLE	Pokémon Renacuajo	Se comunica con los suyos mediante ondas sonoras. Su grito de alerta es imperceptible para los humanos y el resto de los Pokémon.
+NATIONAL_DEX_PALPITOAD	Pokémon Vibrante	A veces emiten un bello canto. Cuanto mayores son las protuberancias del cuerpo, más extenso es su registro vocal.
+NATIONAL_DEX_SEISMITOAD	Pokémon Vibrante	Las vibraciones de sus bultos resultan perfectas para dar masajes, lo que lo ha hecho muy popular entre la tercera edad.
+NATIONAL_DEX_THROH	Pokémon Judo	Entrenan en grupos de cinco individuos. Si alguno es incapaz de seguir el ritmo, arroja el cinturón y abandona la cuadrilla.
+NATIONAL_DEX_SAWK	Pokémon Kárate	Cuando un Sawk ha entrenado duro, es capaz de separar las aguas del océano con la potencia de sus técnicas de kárate.
+NATIONAL_DEX_SEWADDLE	Pokémon Sastre	Las protuberancias de la cabeza son órganos sensoriales. Cuando dos Sewaddle se encuentran, las frotan mutuamente a modo de saludo.
+NATIONAL_DEX_SWADLOON	Pokémon Arropado	Se protege cubriéndose con hojas. Emplea las que tiene en la cabeza para sondear el entorno captando el movimiento del aire.
+NATIONAL_DEX_LEAVANNY	Pokémon Cuidador	Elabora vestimentas tejiendo hojas. Posee un carácter afable, pero se muestra implacable con los enemigos que atacan a los Pokémon jóvenes.
+NATIONAL_DEX_VENIPEDE	Pokémon Ciempiés	Inocula un poderoso veneno al morder que inmoviliza hasta a los Pokémon pájaro más grandes, sus enemigos naturales.
+NATIONAL_DEX_WHIRLIPEDE	Pokémon Pupaciempiés	Lo protege un duro caparazón. Gira como una rueda y realiza brutales placajes contra sus enemigos.
+NATIONAL_DEX_SCOLIPEDE	Pokémon Megaciempiés	Atenaza a sus presas con las garras que le sobresalen del cuello hasta que no se pueden mover y las remata con veneno.
+NATIONAL_DEX_COTTONEE	Pokémon Bolalgodón	Despide bolas de algodón cuando lo atacan para que el enemigo las confunda con él y así poder poner pies en polvorosa.
+NATIONAL_DEX_WHIMSICOTT	Pokémon Vuelalviento	Entra en las casas con las corrientes de aire y esparce algodón por todas partes. Desaparece entre risas tras su travesura.
+NATIONAL_DEX_PETILIL	Pokémon Bulbo	Adquiere un aspecto esplendoroso cuando se le recortan las hojas de la cabeza con cierta asiduidad.
+NATIONAL_DEX_LILLIGANT	Pokémon Adornofloral	Por muchos esfuerzos o dinero que destine la gente para hacerla florecer, siempre es más bella la flor que brota en un ejemplar salvaje.
+NATIONAL_DEX_BASCULIN	Pokémon Violento	Lo llaman el Matón de los Ríos por su ferocidad, aunque eso no impide que le den caza Pokémon como Dondozo o Bombirdier.
+NATIONAL_DEX_SANDILE	Pokémon Desierdrilo	Se desplaza hundido en la arena, dejando al descubierto solo los ojos y la nariz. Una membrana negra le protege los ojos.
+NATIONAL_DEX_KROKOROK	Pokémon Desierdrilo	La membrana especial que le recubre los ojos le permite detectar el calor de los cuerpos, por eso ve en la oscuridad.
+NATIONAL_DEX_KROOKODILE	Pokémon Amenazador	Jamás deja escapar a su presa. Sus potentes mandíbulas son capaces de destrozar la carrocería de un coche.
+NATIONAL_DEX_DARUMAKA	Pokémon Daruma	Cuando duerme es imposible tumbarlo por más que lo zarandeen. Es muy popular como amuleto de la suerte.
+NATIONAL_DEX_DARMANITAN	Pokémon Candente	Su fuerza aumenta cuanto más se aviva su fuego interior, que puede alcanzar temperaturas superiores a los 1400 grados.
+NATIONAL_DEX_MARACTUS	Pokémon Cactus	Una vez al año, esparce sus semillas, cuyo alto valor nutritivo las convierte en una inestimable fuente de alimento en el desierto.
+NATIONAL_DEX_DWEBBLE	Pokémon Casapiedra	Si no encuentra una piedra que sea idónea como morada, se instala en los orificios de algún Hippowdon.
+NATIONAL_DEX_CRUSTLE	Pokémon Casarroca	Su arma más potente son sus gruesas pinzas, tan duras que pueden abrir una brecha incluso en el Protector de Rhyperior.
+NATIONAL_DEX_SCRAGGY	Pokémon Mudapiel	Se sube la piel hasta el cuello para defenderse. Su elasticidad, similar a la de la goma, reduce el daño recibido.
+NATIONAL_DEX_SCRAFTY	Pokémon Gamberro	Se protege de los ataques con la muda de su piel mientras reparte patadas. Cuanto mayor es su cresta, más se lo respeta.
+NATIONAL_DEX_SIGILYPH	Pokémon Pseudopájaro	Explorando la zona desértica que sobrevuela, se han descubierto los vestigios de lo que parece ser una antigua ciudad.
+NATIONAL_DEX_YAMASK	Pokémon Espíritu	Surgió del alma de una persona que vivió en tiempos remotos. Merodea por las ruinas en busca de alguien que reconozca su rostro.
+NATIONAL_DEX_COFAGRIGUS	Pokémon Sepultura	Aparece representado en los muros de antiguas sepulturas como símbolo de riqueza de reyes de antaño.
+NATIONAL_DEX_TIRTOUGA	Pokémon Pretortuga	Se piensa que es el antepasado de numerosos Pokémon tortuga. Fue regenerado a partir de un fósil.
+NATIONAL_DEX_CARRACOSTA	Pokémon Pretortuga	Aunque se mueva con mayor lentitud sobre la superficie terrestre que en el agua, emerge a tierra en busca de presas.
+NATIONAL_DEX_ARCHEN	Pokémon Protopájaro	Se dice que es el antepasado de los Pokémon pájaro. Vivía en las copas de los árboles y se alimentaba de bayas y Pokémon insecto.
+NATIONAL_DEX_ARCHEOPS	Pokémon Protopájaro	Si bien era capaz de volar, parece ser que se le daba mucho mejor cazar presas en tierra firme que en el aire.
+NATIONAL_DEX_TRUBBISH	Pokémon Bolsa Basura	Pokémon nacido de la reacción química entre una bolsa de basura y residuos industriales.
+NATIONAL_DEX_GARBODOR	Pokémon Vertedero	Absorbe y procesa en su interior basura para generar nuevos gases nocivos y líquidos venenosos de alta virulencia.
+NATIONAL_DEX_ZORUA	Pokémon Zorro Pillo	Se transforma en humanos o en otros Pokémon. Se defiende del peligro ocultando su verdadera apariencia.
+NATIONAL_DEX_ZOROARK	Pokémon Disfrazorro	Tiene la facultad de confundir a muchos humanos a la vez. Protege su guarida creando un paisaje ilusorio.
+NATIONAL_DEX_MINCCINO	Pokémon Chinchilla	Le encanta la limpieza. Usa la cola a modo de escoba y se pasa el día barriendo el polvo de su madriguera.
+NATIONAL_DEX_CINCCINO	Pokémon Estola	El aceite que exuda por todo el cuerpo es muy lubrificante y supone un tratamiento eficaz para las personas con problemas de piel.
+NATIONAL_DEX_GOTHITA	Pokémon Inquisitivo	Cuidado con tocar los órganos con forma de lazo que controlan su poder psíquico, pues se corre el riesgo de que rompa a llorar desaforadamente.
+NATIONAL_DEX_GOTHORITA	Pokémon Manipulador	Usa su poder psíquico para disponer pequeños guijarros en forma de constelaciones. Algunos creen que procede del espacio exterior.
+NATIONAL_DEX_GOTHITELLE	Pokémon Astro	Puede predecir el futuro observando las estrellas. Su actitud algo fría y distante se debe a que ha visto el fin de todo lo existente.
+NATIONAL_DEX_SOLOSIS	Pokémon Célula	Desata su poder psíquico para ahuyentar al enemigo. Se comunica con sus compañeros por telepatía.
+NATIONAL_DEX_DUOSION	Pokémon Mitosis	Cuando las dos partes de su cerebro piensan lo mismo, saca todo su poder a relucir.
+NATIONAL_DEX_REUNICLUS	Pokémon Ampliación	Cuando los Reuniclus se dan la mano, sus cerebros se conectan y multiplican sus poderes psíquicos.
+NATIONAL_DEX_DUCKLETT	Pokémon Ave Agua	Fortalece su musculatura buceando por el lecho de los lagos en busca del musgo acuático del que se alimenta.
+NATIONAL_DEX_SWANNA	Pokémon Cisne	Se dice que muchos artistas han encontrado la inspiración para su obra en las exquisitas danzas que ejecutan al amanecer.
+NATIONAL_DEX_VANILLITE	Pokémon Nieve Fresca	Exhala vaho a una temperatura de -50 grados. Es capaz de crear cristales de nieve y provocar que nieve a su alrededor.
+NATIONAL_DEX_VANILLISH	Pokémon Nieve Helada	Enfría el aire a su alrededor y crea partículas de hielo mediante las cuales congela a sus oponentes.
+NATIONAL_DEX_VANILLUXE	Pokémon Nieve Gélida	Si sus dos cabezas se enfadan al mismo tiempo, expulsa una ventisca por el cuerno y cubre todo su entorno con nieve.
+NATIONAL_DEX_DEERLING	Pokémon Estacional	A pesar de su adorable aspecto, su afición por los brotes tiernos le ha granjeado antipatía entre los agricultores.
+NATIONAL_DEX_SAWSBUCK	Pokémon Estacional	Este Pokémon cuenta con muchos admiradores. Cuanto más pálidas son las flores rosadas de su cornamenta, más bellos se consideran.
+NATIONAL_DEX_EMOLGA	Pokémon Vuelardilla	Almacena en una membrana la electricidad generada en las bolsas de las mejillas y planea por los aires soltando descargas.
+NATIONAL_DEX_KARRABLAST	Pokémon Bocado	Escupe un líquido corrosivo con el que disuelve el caparazón de los Shelmet para luego devorar el contenido.
+NATIONAL_DEX_ESCAVALIER	Pokémon Soldado	Ataca a los enemigos con sus lanzas. Aparece representado en pleno duelo contra un Sirfetch’d en un famoso cuadro.
+NATIONAL_DEX_FOONGUS	Pokémon Hongo	Siente predilección por las zonas húmedas. Esparce esporas venenosas para ahuyentar a los enemigos que se le acercan.
+NATIONAL_DEX_AMOONGUSS	Pokémon Hongo	Intenta hacerse pasar por una Poké Ball, aunque se desconoce si logra engañar a otros Pokémon.
+NATIONAL_DEX_FRILLISH	Pokémon Ingrávido	Cuenta la leyenda que los Frillish son en realidad los habitantes de una antigua ciudad sumergida convertidos en Pokémon.
+NATIONAL_DEX_JELLICENT	Pokémon Ingrávido	Las noches de luna llena, bancos enteros de Jellicent emergen a la superficie y aguardan la llegada de alguna presa incauta.
+NATIONAL_DEX_ALOMOMOLA	Pokémon Socorrista	Vive flotando a la deriva en mar abierto. Muchos Pokémon acuáticos se arremolinan a su alrededor.
+NATIONAL_DEX_JOLTIK	Pokémon Lapa	No puede generar electricidad por sí mismo, así que se encarama a Pokémon grandes y absorbe su energía estática.
+NATIONAL_DEX_GALVANTULA	Pokémon Electroaraña	Cuando un enemigo lo ataca, expulsa por la boca hilos electrificados para crear una barrera eléctrica.
+NATIONAL_DEX_FERROSEED	Pokémon Fruto Espina	Prefiere las cuevas de paredes musgosas, ya que las enzimas contenidas en el musgo le permiten desarrollar unas púas grandes y robustas.
+NATIONAL_DEX_FERROTHORN	Pokémon Bola Espina	Sus púas son más duras que el acero. Se aferra y desplaza por paredes rocosas usando las que tiene en los tentáculos como ganchos.
+NATIONAL_DEX_KLINK	Pokémon Engranaje	Se dice que en tiempos remotos los seres humanos se inspiraron en este Pokémon para inventar el mecanismo de engranaje.
+NATIONAL_DEX_KLANG	Pokémon Engranaje	Muchas empresas de Galar usan su imagen en sus logotipos como símbolo de tecnología industrial.
+NATIONAL_DEX_KLINKLANG	Pokémon Engranaje	Las tres ruedas dentadas giran a gran velocidad. El aro metálico dotado de púas no es materia viva.
+NATIONAL_DEX_TYNAMO	Pokémon Electropez	Apenas puede generar energía por sí mismo, pero un banco de Tynamo es capaz de crear violentas descargas eléctricas.
+NATIONAL_DEX_EELEKTRIK	Pokémon Electropez	Se enrolla alrededor de su presa, la paraliza con la electricidad de sus marcas circulares y la muerde con fuerza.
+NATIONAL_DEX_EELEKTROSS	Pokémon Electropez	Pega la ventosa de su boca en su presa y la electrocuta al clavarle los colmillos.
+NATIONAL_DEX_ELGYEM	Pokémon Cerebro	Fue descubierto hace aproximadamente 50 años. Posee un cerebro muy desarrollado que le otorga poderes psíquicos.
+NATIONAL_DEX_BEHEEYEM	Pokémon Cerebro	Es capaz de manipular los recuerdos del rival. Se lo avista en ocasiones vagando por campos de trigo.
+NATIONAL_DEX_LITWICK	Pokémon Vela	La luz que desprende absorbe y usa como combustible la energía vital de humanos y Pokémon.
+NATIONAL_DEX_LAMPENT	Pokémon Farolillo	Aparece en los instantes previos al fallecimiento de alguien y absorbe el alma en cuanto esta se separa del cuerpo.
+NATIONAL_DEX_CHANDELURE	Pokémon Señuelo	Sus llamas absorben y abrasan el alma de quien envuelvan, dejando solo su cuerpo inerte.
+NATIONAL_DEX_AXEW	Pokémon Colmillo	Las dentelladas características que presentan las rocas y los árboles de una zona suelen indicar que un Axew habita en los alrededores.
+NATIONAL_DEX_FRAXURE	Pokémon Boca Hacha	Emplea los gruesos colmillos para despedazar a sus presas en porciones: algunas para su consumo inmediato y otras destinadas a su conservación.
+NATIONAL_DEX_HAXORUS	Pokémon Boca Hacha	Abruma al enemigo con sus preciados colmillos, tan afilados que pueden cortar de un tajo una torre metálica.
+NATIONAL_DEX_CUBCHOO	Pokémon Congelación	Conviene apartarse si hace amago de estornudar, pues el contacto directo con su gélido moco puede provocar lesiones por congelación.
+NATIONAL_DEX_BEARTIC	Pokémon Glaciación	Temido y apodado el Demonio Blanco en las tierras del norte, ataca a sus presas con colmillos y garras creados a partir de aliento congelado.
+NATIONAL_DEX_CRYOGONAL	Pokémon Cristal	Rodea al rival con cadenas de cristales de hielo y, una vez inmovilizado, lo congela al instante.
+NATIONAL_DEX_SHELMET	Pokémon Caracol	Debido a su peculiar constitución, reacciona ante la energía eléctrica. Por alguna misteriosa razón, evoluciona en presencia de Karrablast.
+NATIONAL_DEX_ACCELGOR	Pokémon Sincaparazón	Tras deshacerse del caparazón, su agilidad ha aumentado. Las membranas que le recubren el cuerpo evitan que se deshidrate.
+NATIONAL_DEX_STUNFISK	Pokémon Trampa	Acecha a sus presas oculto en la arena húmeda de la playa y las paraliza con una descarga eléctrica cuando lo tocan.
+NATIONAL_DEX_MIENFOO	Pokémon Arte Marcial	Suele recluirse con otros congéneres en las montañas para entrenar. Según el grupo, la técnica de sus patadas o puñetazos varía.
+NATIONAL_DEX_MIENSHAO	Pokémon Arte Marcial	Usa el pelaje de los brazos a modo de látigos para encadenar ataques que nadie puede parar una vez iniciados.
+NATIONAL_DEX_DRUDDIGON	Pokémon Cueva	Posee una personalidad despiadada y ladina. Se apropia de los túneles excavados por otros Pokémon y los habita.
+NATIONAL_DEX_GOLETT	Pokémon Autómata	Se mueve gracias a una misteriosa energía, pero, habiendo estado activo desde la antigüedad, dicha energía podría agotarse tarde o temprano.
+NATIONAL_DEX_GOLURK	Pokémon Autómata	Los Golurk fueron creados antaño para proteger a humanos y a Pokémon. Funcionan gracias a una extraña energía.
+NATIONAL_DEX_PAWNIARD	Pokémon Tajo	Una mella en sus cuchillas podría resultar mortal. Al término del combate, las cuida con diligencia usando su piedra de afilar preferida.
+NATIONAL_DEX_BISHARP	Pokémon Filo	Rebana al enemigo sin piedad con las afiladas hojas que le recubren el cuerpo, pues siente que la victoria es un fin que justifica cualquier medio.
+NATIONAL_DEX_BOUFFALANT	Pokémon Torocabezazo	Forman manadas de unos veinte individuos. Se desconoce el motivo, pero los que traicionan la confianza del grupo pierden la melena.
+NATIONAL_DEX_RUFFLET	Pokémon Aguilucho	Es un Pokémon carnívoro, aunque no les hace ascos a las bayas. Clava con ahínco sus garras afiladas en su presa para picotearla sin cesar.
+NATIONAL_DEX_BRAVIARY	Pokémon Aguerrido	Un valiente guerrero del cielo que no duda en luchar por sus compañeros por graves que sean sus heridas.
+NATIONAL_DEX_VULLABY	Pokémon Pañal	Demuestra un voraz apetito y aumenta de tamaño a ojos vistas. Su continuo crecimiento lo obliga a cambiar varias veces de calavera.
+NATIONAL_DEX_MANDIBUZZ	Pokémon Buitre Hueso	Otea la superficie desde el cielo en busca de presas cansadas a las que atacar. Tiene por costumbre engalanarse con huesos.
+NATIONAL_DEX_HEATMOR	Pokémon Hormiguero	Usa llamas a modo de lengua para derretir el duro exoesqueleto de los Durant antes de devorarlos.
+NATIONAL_DEX_DURANT	Pokémon Hormigacero	Con sus grandes mandíbulas puede destrozar incluso rocas. Lucha en grupo para proteger sus larvas del ataque de los Sandaconda.
+NATIONAL_DEX_DEINO	Pokémon Tosco	Habita en lo profundo de las cuevas. Debido a la escasez de alimento, muerde e intenta devorar por defecto cualquier cosa que se mueva.
+NATIONAL_DEX_ZWEILOUS	Pokémon Violento	Las dos cabezas tienen gustos distintos. Como están en lucha constante, su fortaleza aumenta sin necesidad de combatir contra otros Pokémon.
+NATIONAL_DEX_HYDREIGON	Pokémon Voraz	Se dice que su ferocidad se debe a que en el pasado sufrió el acoso constante de los humanos, que lo consideraban la encarnación del mal.
+NATIONAL_DEX_LARVESTA	Pokémon Antorcha	Antaño se lo reverenciaba como mensajero del sol, pero también era objeto de recelo por los incendios forestales que provocaba a menudo.
+NATIONAL_DEX_VOLCARONA	Pokémon Sol	Esparce escamas flamígeras, más peligrosas por consumir todo el oxígeno a su alrededor que por el intenso calor que desprenden.
+NATIONAL_DEX_COBALION	Pokémon Tesón Acero	Un líder nato. Incluso los Pokémon más agresivos se muestran dóciles en su presencia.
+NATIONAL_DEX_TERRAKION	Pokémon Gruta	Las leyendas de Teselia narran la lucha que libró contra los humanos para proteger a los Pokémon.
+NATIONAL_DEX_VIRIZION	Pokémon Prado	Confunde a los enemigos con sus movimientos relampagueantes y luego los rebana sin piedad con sus afilados cuernos.
+NATIONAL_DEX_TORNADUS	Pokémon Torbellino	La energía que desprende de su cola genera violentas tempestades capaces de echar abajo casas.
+NATIONAL_DEX_THUNDURUS	Pokémon Centella	Se dice que lucha desde tiempos inmemoriales contra Tornadus, su némesis, blandiendo rayos. Lanza descargas fulminantes que horadan el suelo y lo enriquecen.
+NATIONAL_DEX_RESHIRAM	Pokémon Blanco Veraz	Cuenta la leyenda que sus llamas reducirán a cenizas todo país cuyas gentes desprecien la verdad y estén mancilladas por la codicia.
+NATIONAL_DEX_ZEKROM	Pokémon Negro Puro	Según las leyendas, la furia de sus rayos fulminará todo país cuyas gentes hayan perdido el sentido de la justicia.
+NATIONAL_DEX_LANDORUS	Pokémon Fertilidad	Utiliza energía que obtiene del viento y del relámpago para nutrir el suelo y generar abundantes cosechas.
+NATIONAL_DEX_KYUREM	Pokémon Frontera	Mantiene su cuerpo congelado con la intensa energía gélida que él mismo produce para estabilizar su estructura celular.
+NATIONAL_DEX_KELDEO	Pokémon Potro	A base de superar encarnizados combates, su cuerno se fortalece y, entonces, despierta su verdadero poder.
+NATIONAL_DEX_MELOETTA	Pokémon Melodía	Controla los sentimientos de los que escuchan las melodías que emite con su singular vocalización.
+NATIONAL_DEX_GENESECT	Pokémon Paleozoico	Un Pokémon de hace 300 millones de años y alterado por el Equipo Plasma, quienes le han equipado con un cañón en el lomo.
+NATIONAL_DEX_CHESPIN	Pokémon Erizo	Cuando acumula energía, las suaves púas de su cabeza se vuelven tan duras y afiladas que hasta pueden atravesar rocas.
+NATIONAL_DEX_QUILLADIN	Pokémon Corazaespín	Chocan contra sus congéneres para fortalecer las piernas. Debido a su carácter afable, nunca son los que provocan un combate.
+NATIONAL_DEX_CHESNAUGHT	Pokémon Corazaespín	Su fuerza es tal que, de un empellón, puede hacer volcar un tanque de 50 toneladas. Protege a sus aliados usando el cuerpo como escudo.
+NATIONAL_DEX_FENNEKIN	Pokémon Zorro	Tras masticar e ingerir pequeñas ramas se siente pletórico y expulsa aire caliente por sus grandes orejas a temperaturas superiores a los 200 grados.
+NATIONAL_DEX_BRAIXEN	Pokémon Zorro	Tiene una rama enredada en la cola. Cuando la saca, la rama prende fuego al hacer fricción con su pelaje y se lanza al ataque con ella.
+NATIONAL_DEX_DELPHOX	Pokémon Zorro	Sus poderes psíquicos le permiten controlar vórtices de fuego a 3000 grados que envuelven y calcinan a sus enemigos.
+NATIONAL_DEX_FROAKIE	Pokémon Burburrana	Protege su piel cubriendo el cuerpo con una fina capa de burbujas. Aunque parezca despreocupado, no deja de vigilar con atención lo que lo rodea.
+NATIONAL_DEX_FROGADIER	Pokémon Burburrana	Su agilidad no tiene parangón. Es capaz de escalar una torre de más de 600 m en tan solo un minuto.
+NATIONAL_DEX_GRENINJA	Pokémon Ninja	Comprime el agua y crea estrellas ninja con las que ataca al enemigo. Cuando las hace girar a gran velocidad, cortan en dos hasta el metal.
+NATIONAL_DEX_BUNNELBY	Pokémon Excavador	Usa sus grandes orejas para excavar en la tierra y así crear madrigueras. Puede pasarse una noche entera cavando sin parar.
+NATIONAL_DEX_DIGGERSBY	Pokémon Excavador	Sus grandes orejas tienen tal fuerza que con ellas puede levantar con facilidad rocas de más de una tonelada. Es de una ayuda inestimable en las obras.
+NATIONAL_DEX_FLETCHLING	Pokémon Petirrojo	A pesar de la belleza de su melodioso gorjeo, adopta una actitud agresiva y despiadada hacia cualquiera que ose invadir su territorio.
+NATIONAL_DEX_FLETCHINDER	Pokémon Lumbre	Cuanto más intenso sea el calor que se genera en la saca de fuego de su vientre, más rápido es capaz de volar. Sin embargo, la llama tarda en prender.
+NATIONAL_DEX_TALONFLAME	Pokémon Flamígero	Si se exalta durante un combate reñido, arroja chispas y ascuas de los intersticios entre su plumaje mientras vuela.
+NATIONAL_DEX_SCATTERBUG	Pokémon Tiraescamas	Gracias al polvo que lo recubre y regula su temperatura, puede vivir en cualquier región, sin importar las características del terreno o el clima.
+NATIONAL_DEX_SPEWPA	Pokémon Tiraescamas	Habita en la sombra de la espesura. Si percibe alguna amenaza, su pelaje se eriza y se vuelve muy afilado para así intimidar al enemigo.
+NATIONAL_DEX_VIVILLON	Pokémon Escamaposa	Sus motivos cambian en función del clima y el terreno de su lugar de origen. Adopta esta forma en tierras gélidas.
+NATIONAL_DEX_LITLEO	Pokémon Leoncito	Se separa de su manada para vivir solo y así fortalecerse. Su excesiva fogosidad lo hace saltar a la mínima.
+NATIONAL_DEX_PYROAR	Pokémon Regio	El macho con la melena de fuego más grande de toda la manada es el líder de sus compañeros.
+NATIONAL_DEX_FLABEBE	Pokémon Monoflor	Posee el don de extraer el poder oculto de las flores silvestres. Siente una predilección especial por las flores rojas.
+NATIONAL_DEX_FLOETTE	Pokémon Monoflor	Concentra su propia energía en una onda de color rojo y la emplea para extraer todo el potencial de las flores.
+NATIONAL_DEX_FLORGES	Pokémon Jardín	Se dice que en los jardines creados por este Pokémon fluye constantemente una energía que sana la mente y el cuerpo.
+NATIONAL_DEX_SKIDDO	Pokémon Montura	Puede generar energía con las hojas que tiene en la espalda disponiendo tan solo de agua y luz solar. Gracias a ello puede sobrevivir sin comer.
+NATIONAL_DEX_GOGOAT	Pokémon Montura	Percibe los sentimientos del Entrenador por la forma en la que agarra sus cuernos, aunque sean variaciones sutiles, y así avanzan como si fueran un solo ente.
+NATIONAL_DEX_PANCHAM	Pokémon Juguetón	Se desvive tratando de fulminar a su rival con una mirada aterradora, pero, en cuanto le acarician la cabeza, no puede evitar sonreír de oreja a oreja.
+NATIONAL_DEX_PANGORO	Pokémon Rostro Fiero	Es muy temperamental, pero no permite que nadie se meta con los débiles. Mediante su hoja, predice los movimientos del enemigo.
+NATIONAL_DEX_FURFROU	Pokémon Caniche	Antiguamente, este Pokémon desempeñaba el cometido de guardián del rey en la región de Kalos.
+NATIONAL_DEX_ESPURR	Pokémon Moderación	Protege con las orejas el órgano con el que irradia su intenso poder psíquico para evitar que este se escape al exterior.
+NATIONAL_DEX_MEOWSTIC	Pokémon Autocontrol	Cuando percibe peligro, yergue las orejas y desata un poder psíquico capaz de levantar un camión de unas diez toneladas.
+NATIONAL_DEX_HONEDGE	Pokémon Tizona	Cuentan que este Pokémon nace cuando el espíritu de un difunto toma posesión de una espada antigua. Se aferra a las personas y absorbe su energía.
+NATIONAL_DEX_DOUBLADE	Pokémon Tizona	Al evolucionar se divide en dos espadas. Se comunican entre sí mediante telepatía y coordinan los ataques para rebanar al enemigo.
+NATIONAL_DEX_AEGISLASH	Pokémon Espada Real	Al parecer, puede intuir si un humano tiene madera de rey. Según se dice, las personas que obtuvieron su reconocimiento acabaron siendo monarcas.
+NATIONAL_DEX_SPRITZEE	Pokémon Aroma	Antaño, las damas de la nobleza llevaban un Spritzee consigo que desprendía su aroma preferido, en vez de utilizar un perfume convencional.
+NATIONAL_DEX_AROMATISSE	Pokémon Fragancia	La fragancia que despide es tan potente que solo podría caminar a su lado un Entrenador que tenga especial predilección por ese aroma.
+NATIONAL_DEX_SWIRLIX	Pokémon Chuchería	Escupe hebras pegajosas de color blanco y textura parecida a la del algodón de azúcar, con las que envuelve al enemigo y le impide que se mueva.
+NATIONAL_DEX_SLURPUFF	Pokémon Nata	Puede rastrear hasta el más débil de los olores. Hace uso de su fino olfato para ayudar a los pasteleros más exquisitos.
+NATIONAL_DEX_INKAY	Pokémon Rotación	La luz intermitente que emite aplaca el ánimo de lucha del enemigo. Aprovecha la ocasión para esconderse.
+NATIONAL_DEX_MALAMAR	Pokémon Revolución	Tiene a su disposición los poderes hipnóticos más poderosos de entre todos los Pokémon. Controla al enemigo a su voluntad.
+NATIONAL_DEX_BINACLE	Pokémon Dos Manos	Dos Binacle conviven en la misma roca, pero, cuando se produce un altercado entre ambos, uno de ellos se muda a otra.
+NATIONAL_DEX_BARBARACLE	Pokémon Combinación	Si bien todas las extremidades de Barbaracle tienen cerebro propio y se mueven a su antojo, suelen seguir las órdenes que imparte la cabeza.
+NATIONAL_DEX_SKRELP	Pokémon Pseudoalga	Adopta la apariencia de algas podridas y lanza un líquido venenoso a las presas desprevenidas que pasan cerca.
+NATIONAL_DEX_DRAGALGE	Pokémon Pseudoalga	Ataca de manera indiscriminada a quien ose adentrarse en su territorio, escupiéndole un virulento veneno que puede corroer hasta el casco de un petrolero.
+NATIONAL_DEX_CLAUNCHER	Pokémon Proyectagua	Abate a enemigos voladores disparando agua a presión con su enorme pinza como si de una pistola se tratara.
+NATIONAL_DEX_CLAWITZER	Pokémon Lanzachorro	El chorro de agua que dispara la tobera situada en la parte trasera de su pinza le permite avanzar a una velocidad de 60 nudos.
+NATIONAL_DEX_HELIOPTILE	Pokémon Generador	Bajo los pliegues situados a ambos lados de la cabeza residen células que, al exponerse a la luz del sol, son capaces de generar electricidad.
+NATIONAL_DEX_HELIOLISK	Pokémon Generador	Extiende la gorguera y genera energía eléctrica suficiente para cubrir el consumo de electricidad de un rascacielos entero.
+NATIONAL_DEX_TYRUNT	Pokémon Heredero	Pokémon recreado a partir de un fósil. Cuando sucede algo que no es de su agrado, se enfurece y se vuelve violento.
+NATIONAL_DEX_TYRANTRUM	Pokémon Tirano	Hace cien millones de años, este Pokémon se comportaba como un rey, sin nadie que osase hacerle frente.
+NATIONAL_DEX_AMAURA	Pokémon Tundra	Pokémon prehistórico que ha sido regenerado a partir de un trozo de su cuerpo que quedó congelado hace unos cien millones de años.
+NATIONAL_DEX_AURORUS	Pokémon Tundra	Expulsa un gas gélido a una temperatura de -150 grados a través de sus cristales romboides y congela así a su enemigo.
+NATIONAL_DEX_SYLVEON	Pokémon Vínculo	Enrolla sus apéndices sensoriales con forma de cinta en el brazo de su querido Entrenador cuando caminan juntos.
+NATIONAL_DEX_HAWLUCHA	Pokémon Lucha Libre	Controla su posición en el aire con las alas. Lanza ataques desde gran altura que resultan difíciles de evitar.
+NATIONAL_DEX_DEDENNE	Pokémon Antenas	Sus bigotes hacen la función de antenas, por lo que puede enviar y recibir ondas eléctricas para comunicarse a grandes distancias.
+NATIONAL_DEX_CARBINK	Pokémon Joya	Nace en las profundidades subterráneas, a altas temperaturas y a gran presión. Irradia energía por la roca que tiene en la cabeza.
+NATIONAL_DEX_GOOMY	Pokémon Molusco	La membrana mucosa que lo recubre hace resbalar los puñetazos y las patadas de los enemigos gracias a su viscosidad.
+NATIONAL_DEX_SLIGGOO	Pokémon Molusco	Sus cuatro antenas constituyen un radar de gran potencia. Hacen las veces de nariz y oídos para percibir tanto ruidos como olores.
+NATIONAL_DEX_GOODRA	Pokémon Dragón	Pokémon de tipo Dragón muy afable al que le gusta abrazar con efusión a su Entrenador, aunque después lo deja totalmente pringado.
+NATIONAL_DEX_KLEFKI	Pokémon Llavero	Como no se separa de las llaves que le gustan bajo ningún concepto, la gente le encomienda las llaves de cajas fuertes para prevenir posibles robos.
+NATIONAL_DEX_PHANTUMP	Pokémon Tocón	Según una leyenda, son en realidad almas de niños que pasaron a mejor vida tras perderse en el bosque y se convirtieron en Pokémon al habitar un tocón.
+NATIONAL_DEX_TREVENANT	Pokémon Árbol Viejo	Sus raíces le permiten controlar los árboles del bosque, al funcionar como un sistema nervioso. Es amable con los Pokémon que habitan su cuerpo.
+NATIONAL_DEX_PUMPKABOO	Pokémon Calabaza	Recientemente se ha descubierto que, además de por su tamaño, sus variantes se distinguen por el tamaño de las almas que transportan al más allá.
+NATIONAL_DEX_GOURGEIST	Pokémon Calabaza	En las noches de luna nueva deambula por las calles de las ciudades y emite espeluznantes alaridos que maldicen a quienes los oyen.
+NATIONAL_DEX_BERGMITE	Pokémon Témpano	Envuelve su cuerpo en una capa de hielo que le permite evitar los ataques del enemigo. Si se resquebraja, la recompone con aire gélido.
+NATIONAL_DEX_AVALUGG	Pokémon Iceberg	Su cuerpo, cubierto de hielo, es tan duro como el propio acero. Su abultada figura le permite arramblar con todo lo que se encuentra a su paso.
+NATIONAL_DEX_NOIBAT	Pokémon Onda Sónica	Ni el más recio de los luchadores profesionales sería capaz de aguantar sus ondas ultrasónicas de 200 000 Hz sin marearse e hincar la rodilla.
+NATIONAL_DEX_NOIVERN	Pokémon Onda Sónica	Surca el cielo nocturno cuando ni siquiera la luna brilla y ataca a presas incautas. Es imbatible en combates que tienen lugar a oscuras.
+NATIONAL_DEX_XERNEAS	Pokémon Creación	Cuando los cuernos de su cabeza brillan en siete colores, se dice que comparte el don de la vida eterna.
+NATIONAL_DEX_YVELTAL	Pokémon Destrucción	Cuando su vida se extingue, absorbe la vitalidad de todos los seres vivos y regresa a su forma de crisálida.
+NATIONAL_DEX_ZYGARDE	Pokémon Equilibrio	Vive en las profundidades de las cavernas, desde donde se dice que vigila a todos aquellos que se dediquen a destruir el ecosistema.
+NATIONAL_DEX_DIANCIE	Pokémon Joya	Es una transformación súbita de Carbink. Se dice que su cuerpo, que irradia destellos rosados, es lo más bonito de este mundo.
+NATIONAL_DEX_HOOPA	Pokémon Travesura	Dicen que gracias a sus seis anillos y seis enormes brazos puede robar todo lo que se le antoja. Adquirió una forma reducida cuando alguien selló su poder.
+NATIONAL_DEX_VOLCANION	Pokémon Vapor	Expulsa vapor de agua por los brazos que tiene en la espalda. Sale a tal potencia que sería capaz de arrasar una montaña entera.
+NATIONAL_DEX_ROWLET	Pokémon Pluma Hoja	Se siente a gusto en lugares angostos y oscuros. En ocasiones se mete en la chaqueta o la mochila de su Entrenador y la utiliza a modo de nido.
+NATIONAL_DEX_DARTRIX	Pokémon Pluma Filo	Ataca a sus presas y enemigos lanzándoles plumas sorprendentemente afiladas. Acierta prácticamente siempre.
+NATIONAL_DEX_DECIDUEYE	Pokémon Pluma Flecha	Dispara plumas a sus rivales a modo de flechas. Si no puede permitirse fallar, tira de las lianas de su capucha y la frunce para concentrarse mejor.
+NATIONAL_DEX_LITTEN	Pokémon Gato Fuego	Prende las bolas de pelo que se le forman en el estómago tras acicalarse. Las llamas resultantes cambian según la forma en la que escupe el pelo.
+NATIONAL_DEX_TORRACAT	Pokémon Gato Fuego	Si le coge cariño a su Entrenador, se muestra afectuoso, pero es tan fuerte y sus garras tan afiladas que lo puede dejar lleno de arañazos.
+NATIONAL_DEX_INCINEROAR	Pokémon Rudo	Descarga ráfagas de demoledores puñetazos y patadas sobre sus rivales, a los que luego remata con las llamas que manan de su vientre.
+NATIONAL_DEX_POPPLIO	Pokémon León Marino	Gracias al entrenamiento diario al que se somete, es capaz de inflar globos cada vez más grandes a través de la nariz.
+NATIONAL_DEX_BRIONNE	Pokémon Fama	Tiene un gran sentido de la camaradería y, si ve que su Entrenador está con la moral baja, no duda en echarse a bailar para intentar animarlo.
+NATIONAL_DEX_PRIMARINA	Pokémon Solista	Recibe el sobrenombre de Diva. El espectáculo que ofrece al liderar a la colonia con su canto a la luz de la luna es absolutamente primoroso.
+NATIONAL_DEX_PIKIPEK	Pokémon Carpintero	Gracias a la robusta musculatura de su cuello, puede picotear a ritmo frenético sin hacerse daño.
+NATIONAL_DEX_TRUMBEAK	Pokémon Trompeta	Cuando se topa con un enemigo, dispara las numerosas semillas de bayas que guarda en el pico como si fueran perdigones.
+NATIONAL_DEX_TOUCANNON	Pokémon Cañón	Las parejas de Toucannon son todo un símbolo de buena avenencia, pues se dan calor de forma recíproca aumentando la temperatura del pico.
+NATIONAL_DEX_YUNGOOS	Pokémon Patrulla	Busca alimento sin cesar mientras está despierto. Cuando tiene hambre, se vuelve aún más feroz.
+NATIONAL_DEX_GUMSHOOS	Pokémon Vigilante	Es experto en seguir meticulosamente el rastro que dejan sus presas, pero los Skwovet son tan simplones que no le suponen reto alguno.
+NATIONAL_DEX_GRUBBIN	Pokémon Pupa	Se cuelga de las ramas con el hilo viscoso que secreta y se mece para desplazarse ágilmente de árbol en árbol.
+NATIONAL_DEX_CHARJABUG	Pokémon Batería	Al digerir la hojarasca de la que se alimenta, genera energía eléctrica que almacena para luego liberarla por la punta de las mandíbulas.
+NATIONAL_DEX_VIKAVOLT	Pokémon Escarabajo	Cargar con un Charjabug le confiere una energía eléctrica que libera con sus grandes mandíbulas en forma de potentes rayos de alto voltaje.
+NATIONAL_DEX_CRABRAWLER	Pokémon Púgil	Las pinzas que pierde se regeneran enseguida. Sus cáscaras suelen usarse para preparar caldos y aportar mucho sabor a platos como la paella.
+NATIONAL_DEX_CRABOMINABLE	Pokémon Cangrejopelo	Sus puñetazos son temibles, pero se mueve muy lentamente. Escupe burbujas gélidas a sus rivales para inmovilizarlos.
+NATIONAL_DEX_ORICORIO	Pokémon Danza	Forma que toma Oricorio al libar Néctar Rojo. Sus pasos de baile cargados de pasión suelen ir acompañados de violentas llamaradas.
+NATIONAL_DEX_CUTIEFLY	Pokémon Mosca Abeja	Absorbe tanto néctar como polen a través de su larga probóscide. El polen que no logra ingerir se almacena en los intersticios entre sus pelillos.
+NATIONAL_DEX_RIBOMBEE	Pokémon Mosca Abeja	Las bolas de polen producidas por los Ribombee más expertos en este arte son muy populares por su capacidad de aliviar el cansancio.
+NATIONAL_DEX_ROCKRUFF	Pokémon Perrito	Se mueven en manada hasta que son adultos. Cuando están de mal humor, golpean el suelo con las rocas que tienen en el cuello.
+NATIONAL_DEX_LYCANROC	Pokémon Lobo	Un Pokémon tranquilo y con nervios de acero. Se acerca rápidamente a sus presas y las hace trizas con su melena de piedra.
+NATIONAL_DEX_WISHIWASHI	Pokémon Pececillo	Al sentirse amenazado, le lloran los ojos. La luz que se refleja en sus lágrimas sirve de señal a sus congéneres para agruparse en gran número.
+NATIONAL_DEX_MAREANIE	Pokémon Estrellatroz	Tiene una gran capacidad de regeneración. El sabor amargo y seco de sus tentáculos caídos hace que no sean apreciados como ingrediente.
+NATIONAL_DEX_TOXAPEX	Pokémon Estrellatroz	Se enfrenta a Bruxish en violentas disputas por las zonas de corrientes cálidas, aunque siempre lleva las de perder.
+NATIONAL_DEX_MUDBRAY	Pokémon Asno	De andares lánguidos, posee una gran fuerza física. Camina del mismo modo aunque lleve a lomos una carga 50 veces más pesada que él.
+NATIONAL_DEX_MUDSDALE	Pokémon Caballo Tiro	Sus patas recubiertas de lodo endurecido son más duras que una roca. Es capaz de reducir un camión grande a chatarra de una sola coz.
+NATIONAL_DEX_DEWPIDER	Pokémon Pompa	Sujeta con tres patas la burbuja que le rodea la cabeza. No son siempre las mismas, ya que las cambia en ocasiones con disimulo.
+NATIONAL_DEX_ARAQUANID	Pokémon Pompa	Dispara burbujas viscosas en las que encierra al enemigo. Cuando este pierde el conocimiento, lo hace picadillo con sus grandes mandíbulas.
+NATIONAL_DEX_FOMANTIS	Pokémon Filo Hoja	Muchos Entrenadores les preparan sus propias macetas para que puedan tomar el sol tranquilos.
+NATIONAL_DEX_LURANTIS	Pokémon Filo Flor	Este Pokémon precisa de mucha atención por parte de su Entrenador, pues mantener sus vivos colores requiere tiempo y esfuerzo.
+NATIONAL_DEX_MORELULL	Pokémon Luminiscente	Vive en bosques umbríos. Esparce a su alrededor esporas titilantes que adormecen a sus enemigos.
+NATIONAL_DEX_SHIINOTIC	Pokémon Luminiscente	Conviene no acercarse si se avistan luces en la espesura del bosque en plena noche, ya que podrían ser las esporas soporíferas de Shiinotic.
+NATIONAL_DEX_SALANDIT	Pokémon Lagartoxina	Las hembras son las únicas que producen un gas cargado de feromonas. Este doblega la voluntad de los machos y hace que queden a su merced.
+NATIONAL_DEX_SALAZZLE	Pokémon Lagartoxina	Cuando dos Salazzle se encuentran, utilizarán sus gases con feromonas para disputarse a los machos del séquito opuesto.
+NATIONAL_DEX_STUFFUL	Pokémon Rabieta	Cuando patalea para tratar de defenderse resulta adorable, pero conviene no fiarse, ya que su fuerza sería capaz de derribar un árbol.
+NATIONAL_DEX_BEWEAR	Pokémon Brazo Fuerte	Después de abatir a su presa con movimientos que harían palidecer a un luchador profesional, la carga en brazos y se la lleva a su madriguera.
+NATIONAL_DEX_BOUNSWEET	Pokémon Fruto	Los Greedent que se les acercan atraídos por su dulce aroma se los suelen llevar envueltos en la cola junto a las bayas.
+NATIONAL_DEX_STEENEE	Pokémon Fruto	Recorre los bosques a base de enérgicos saltos. La cáscara que se le desprende se puede pulverizar para tratar dolores estomacales.
+NATIONAL_DEX_TSAREENA	Pokémon Fruto	Con sus esbeltas piernas propina unas patadas tan elegantes como brutales. Siente cierta rivalidad hacia Quaquaval.
+NATIONAL_DEX_COMFEY	Pokémon Recogeflores	Cuando se adorna con flores, se llena de alegría y las flores desprenden un efecto reconfortante. Siente predilección por los lugares muy floridos.
+NATIONAL_DEX_ORANGURU	Pokémon Sabio	Vive tranquilamente en las profundidades del bosque. El pelo morado que le crece a modo de capa se va alargando con los años.
+NATIONAL_DEX_PASSIMIAN	Pokémon Cooperación	Solo diez integrantes de la manada elegidos por el líder salen de caza, pero comparten el botín de forma equitativa con los demás.
+NATIONAL_DEX_WIMPOD	Pokémon Huidizo	Forman colonias y permanecen siempre alerta. En cuanto perciben a un enemigo, salen huyendo en todas direcciones.
+NATIONAL_DEX_GOLISOPOD	Pokémon Blindaje	Vive en cavernas del fondo marino o en barcos hundidos. Lucha contra los Grapploct y el que pierde se convierte en una suculenta presa.
+NATIONAL_DEX_SANDYGAST	Pokémon Montearena	Lanza arena a los ojos de sus presas e intenta acercarse a ellas aprovechando su falta de visión, pero, como es muy lento, se le suelen escapar.
+NATIONAL_DEX_PALOSSAND	Pokémon Castiarena	Dispara por los huecos que tiene en los brazos los huesos de aquellos cuya energía vital ha absorbido por completo.
+NATIONAL_DEX_PYUKUMUKU	Pokémon Pepino Mar	La formidable mucosidad que envuelve su piel lo mantiene hidratado y le permite permanecer en tierra firme varios días sin secarse.
+NATIONAL_DEX_TYPE_NULL	Pokémon Multigénico	Fue creado a imagen de un Pokémon mitológico. Lleva una máscara de contención para evitar que su poder se descontrole.
+NATIONAL_DEX_SILVALLY	Pokémon Multigénico	El factor decisivo que le ha permitido liberar toda su fuerza ha sido el estrecho vínculo y la confianza que profesa a su Entrenador.
+NATIONAL_DEX_MINIOR	Pokémon Meteoro	Muestran un atisbo de reacción cuando alguien los toca o les dirige la palabra, pero no se sabe si se trata de una respuesta voluntaria.
+NATIONAL_DEX_KOMALA	Pokémon Duermevela	Diluida, su saliva sirve para preparar un potente anestésico que antiguamente se utilizaba en operaciones quirúrgicas.
+NATIONAL_DEX_TURTONATOR	Pokémon Tortugabomba	El material explosivo de su caparazón está compuesto por el azufre del que se alimenta. Sus excrementos explosivos son muy peligrosos.
+NATIONAL_DEX_TOGEDEMARU	Pokémon Bolita	Cuando se encuentra en peligro, se hace una bola, eriza las púas del lomo y propina descargas eléctricas a diestro y siniestro.
+NATIONAL_DEX_MIMIKYU	Pokémon Disfraz	No hace mucho que se comprendió que se trata de un Pokémon. Hasta entonces, se pensaba que era un fantasma cubierto con un saco.
+NATIONAL_DEX_BRUXISH	Pokémon Rechinante	Cuando la luz del sol se refleja en las ondas que produce al rechinar los dientes, el agua a su alrededor adquiere un brillo deslumbrante.
+NATIONAL_DEX_DRAMPA	Pokémon Sosiego	Es de naturaleza mansa y amable, pero, si se lo provoca y monta en cólera, destruye todo lo que lo rodea con su aliento devastador.
+NATIONAL_DEX_DHELMISE	Pokémon Alga Ancla	Acecha a su presa hundiendo el ancla en el mar. Es capaz de drenar la vitalidad incluso de presas del tamaño de un Wailord.
+NATIONAL_DEX_JANGMO_O	Pokémon Escamas	Se comunica con sus congéneres mediante los sonidos que produce al chocar sus escamas. Cuando forman grupos son muy ruidosos.
+NATIONAL_DEX_HAKAMO_O	Pokémon Escamas	Danza golpeando con fuerza las escamas para insuflarse ánimos. Cuando profiere su grito de guerra, es señal de un combate inminente.
+NATIONAL_DEX_KOMMO_O	Pokémon Escamas	Hace sonar las escamas para poner a prueba la osadía del rival. Aquellos que pecan de débiles emprenden la huida atemorizados por el sonido.
+NATIONAL_DEX_TAPU_KOKO	Pokémon Dios Nativo	El espíritu guardián de Melemele, capaz de blandir el rayo. Su eterna curiosidad le lleva a veces a mostrarse ante las personas.
+NATIONAL_DEX_TAPU_LELE	Pokémon Dios Nativo	Este espíritu guardián es tan candoroso como despiadado, por lo que se podría decir que es la encarnación de la naturaleza misma.
+NATIONAL_DEX_TAPU_BULU	Pokémon Dios Nativo	El espíritu guardián de Ula-Ula, que gobierna la flora. Hace repicar su cola para alertar de su presencia y prevenir riñas sin sentido.
+NATIONAL_DEX_TAPU_FINI	Pokémon Dios Nativo	A pesar de ser un espíritu guardián, trae desgracias a aquellos que se le acercan sin la debida cortesía.
+NATIONAL_DEX_COSMOG	Pokémon Nebulosa	Su escasa prudencia y gran curiosidad lo llevan a menudo a ponerse en peligro. En caso de apuro, se teletransporta para huir.
+NATIONAL_DEX_COSMOEM	Pokémon Protostrella	Absorbe impetuoso polvo de la atmósfera y pone todo su empeño en crear en su núcleo la energía necesaria para evolucionar.
+NATIONAL_DEX_SOLGALEO	Pokémon Corona Solar	Antiguamente era conocido como la Criatura que se Nutre del Sol. Emite sin cesar una energía luminosa.
+NATIONAL_DEX_LUNALA	Pokémon Corona Lunar	Devora toda la luz que haya a su alrededor y adopta la forma de una luna llena que ilumina la oscura noche.
+NATIONAL_DEX_NIHILEGO	Pokémon Parásito	Llegó a este mundo a través de un Ultraumbral. Es un parásito que se aprovecha de Pokémon y personas.
+NATIONAL_DEX_BUZZWOLE	Pokémon Hinchado	Uno de los Ultraentes. Posee una musculatura excesivamente desarrollada.
+NATIONAL_DEX_PHEROMOSA	Pokémon Elegancia	Para los seres de este mundo resulta extraño y peligroso, pero en el mundo del que procede es una criatura muy común.
+NATIONAL_DEX_XURKITREE	Pokémon Luminaria	Uno de los llamados Ultraentes. Algunos ejemplares plantan sus extremidades en el suelo como si fueran árboles y permanecen inmóviles.
+NATIONAL_DEX_CELESTEELA	Pokémon Lanzamiento	Para los seres de este mundo resulta extraño y peligroso, pero en el mundo del que procede es una criatura muy común.
+NATIONAL_DEX_KARTANA	Pokémon Desenvaine	Para los seres de este mundo resulta extraño y peligroso, pero en el mundo del que procede es una criatura muy común.
+NATIONAL_DEX_GUZZLORD	Pokémon Tragaldabas	Uno de los extraños Ultraentes. Siempre está comiendo algo, como poseído de un hambre insaciable.
+NATIONAL_DEX_NECROZMA	Pokémon Prisma	Con sus rayos láser destruye todo a su paso en busca de luz para sustentarse.
+NATIONAL_DEX_MAGEARNA	Pokémon Artificial	Pokémon artificial creado por científicos hace unos 500 años. Su verdadera esencia es una pieza llamada Coránima.
+NATIONAL_DEX_MARSHADOW	Pokémon Morasombra	Posee la extraordinaria capacidad de infiltrarse en cualquier sombra, por lo que nadie lo había visto en mucho tiempo.
+NATIONAL_DEX_POIPOLE	Pokémon Pin Veneno	Un Ultraente originario de otro mundo. Se burla del oponente mientras lo rocía de veneno con el aguijón que tiene en la cabeza.
+NATIONAL_DEX_NAGANADEL	Pokémon Pin Veneno	Uno de los Ultraentes. Su aguijón segrega un líquido tóxico cuya viscosidad le da una apariencia brillante.
+NATIONAL_DEX_STAKATAKA	Pokémon Muro	Extraña criatura que podría ser un Ultraente. Parece un muro rocoso hasta que se mueve de repente y ataca.
+NATIONAL_DEX_BLACEPHALON	Pokémon Pirotecnia	Un Ultraente surgido de un Ultraumbral. Crea una explosión para sorprender al oponente y aprovecha para absorber su energía vital.
+NATIONAL_DEX_ZERAORA	Pokémon Fulgor	Las almohadillas de sus patas desprenden descargas eléctricas. Cuando corre, hace que caigan rayos y reverberen los truenos.
+NATIONAL_DEX_MELTAN	Pokémon Tuerca	Viven en grupos, pero, llegado el momento, el ejemplar más fuerte absorbe a sus camaradas y evoluciona.
+NATIONAL_DEX_MELMETAL	Pokémon Tuerca	Gracias a la inercia y la fuerza centrífuga, los puñetazos que propina con sus pesadas tuercas son los más potentes del mundo Pokémon.
+NATIONAL_DEX_GROOKEY	Pokémon Chimpancé	Al golpear con su baqueta todo lo que ve, se deja llevar por la emoción y su ritmo se vuelve cada vez más animado.
+NATIONAL_DEX_THWACKEY	Pokémon Ritmo	Se concentra tanto en marcar un ritmo frenético que a veces ni oye las órdenes de su Entrenador.
+NATIONAL_DEX_RILLABOOM	Pokémon Percusión	Cuando el líder del grupo es desafiado por otro, comienza una batalla de percusión tras la cual el vencedor se proclama líder.
+NATIONAL_DEX_SCORBUNNY	Pokémon Conejo	Las almohadillas de las patas concentran energía ígnea y, cuando alcanzan temperaturas muy altas, pueden causar un gran daño a sus adversarios.
+NATIONAL_DEX_RABOOT	Pokémon Conejo	Se enorgullece de sus variadas técnicas con los pies, pero, cuando su frente se calienta por las llamas, también propina tremendos cabezazos.
+NATIONAL_DEX_CINDERACE	Pokémon Delantero	Maneja los balones de fuego que crea para mantener a raya a sus adversarios o cegarlos.
+NATIONAL_DEX_SOBBLE	Pokémon Acuartija	Es tan precavido que, cuando no le queda más remedio que combatir, siempre se camufla antes de atacar.
+NATIONAL_DEX_DRIZZILE	Pokémon Acuartija	Pese a su falta de interés en general, es muy inteligente y protege su hogar colocando trampas.
+NATIONAL_DEX_INTELEON	Pokémon Agente	Muestra un comportamiento educado, pero en el fondo sigue siendo perezoso. En cuanto su Entrenador se gira, se pone a holgazanear.
+NATIONAL_DEX_SKWOVET	Pokémon Abazón	Por mucho que se hinche a comer, le preocupa que le vuelva a entrar hambre, así que se guarda bayas en los carrillos y en la cola.
+NATIONAL_DEX_GREEDENT	Pokémon Avaricia	Su cola es el doble de larga que su cuerpo. Envuelve con ella las bayas que tira de los árboles para llevárselas consigo.
+NATIONAL_DEX_ROOKIDEE	Pokémon Pajarito	Las hembras son más susceptibles que los machos y acribillarán a picotazos en un arrebato de furia a todo aquel que les manche las alas.
+NATIONAL_DEX_CORVISQUIRE	Pokémon Cuervo	Gracias a su inteligencia, aprenderá a utilizar enseguida cualquier herramienta que sea capaz de manejar con el pico o con las patas.
+NATIONAL_DEX_CORVIKNIGHT	Pokémon Cuervo	Parte de sus alas se ha convertido en acero, pero es capaz de surcar los cielos con facilidad a pesar de su peso.
+NATIONAL_DEX_BLIPBUG	Pokémon Pupa	Es habitual verlo en el campo. Los pelos que tiene son sensores con los que percibe lo que ocurre a su alrededor.
+NATIONAL_DEX_DOTTLER	Pokémon Radomo	Está en constante crecimiento dentro del caparazón. Mientras se prepara para evolucionar, examina el exterior con sus poderes psíquicos.
+NATIONAL_DEX_ORBEETLE	Pokémon Siete Puntos	Se sirve de sus poderes psíquicos, con los que es capaz de percibir lo que ocurre en un radio de 10 km, para examinar sus alrededores.
+NATIONAL_DEX_NICKIT	Pokémon Zorro	Prudente y astuto, borra con la cola las huellas que deja al huir tras robarle el alimento a otro Pokémon.
+NATIONAL_DEX_THIEVUL	Pokémon Zorro	Un Pokémon ágil y de afiladas garras que se alimenta de huevos y comida robados. Los Boltund son su enemigo natural.
+NATIONAL_DEX_GOSSIFLEUR	Pokémon Adornofloral	Muchos los crían tras quedar prendados de lo adorables que resultan cuando cantan dando vueltas empujados por la brisa.
+NATIONAL_DEX_ELDEGOSS	Pokémon Adornalgodón	El hilo fabricado a partir de su algodón es muy bello y brillante; uno de los productos estrella de la región de Galar.
+NATIONAL_DEX_WOOLOO	Pokémon Oveja	Si le crece el pelo demasiado, no puede moverse. Las telas confeccionadas con lana de Wooloo son sorprendentemente resistentes.
+NATIONAL_DEX_DUBWOOL	Pokémon Oveja	Sus espléndidos cuernos sirven de reclamo para atraer al sexo opuesto. No los utiliza como arma.
+NATIONAL_DEX_CHEWTLE	Pokémon Mordedura	Un juego popular entre los niños consiste en levantar las ramas que estén mordiendo los Chewtle y ver cuál aguanta más en el aire.
+NATIONAL_DEX_DREDNAW	Pokémon Mordisco	Acecha a la orilla del agua. Cuando una presa se acerca a beber, estira el cuello y le pega un buen mordisco.
+NATIONAL_DEX_YAMPER	Pokémon Perrito	Son muy glotones, por lo que ayudan a la gente a cambio de comida. Echan chispas al correr.
+NATIONAL_DEX_BOLTUND	Pokémon Perro	La electricidad le confiere una enorme fuerza en las patas. Su velocidad punta puede superar los 90 km/h sin problema.
+NATIONAL_DEX_ROLYCOLY	Pokémon Carbón	Las partes envejecidas de la corteza que se le desprenden se utilizan como combustible en lugar del carbón.
+NATIONAL_DEX_CARKOL	Pokémon Carbón	La montaña de carbón que lleva a lomos no se derrumba por mucho que corra debido al alquitrán que produce dentro de ella.
+NATIONAL_DEX_COALOSSAL	Pokémon Carbón	Es de disposición amable, pero resulta temible si se enfada. Aplasta a sus adversarios con su cuerpo, que arde a 1500 grados, y los calcina.
+NATIONAL_DEX_APPLIN	Pokémon Manzanido	Vive dentro de una manzana. Si se separa de ella, su cuerpo se deshidrata y se queda sin fuerzas.
+NATIONAL_DEX_FLAPPLE	Pokémon Manzanala	Usa fluidos corporales para reparar su manzana. Las de los más fuertes y curtidos en combate se vuelven de un color terroso.
+NATIONAL_DEX_APPLETUN	Pokémon Manzanéctar	Escupen una sustancia pegajosa para ahuyentar a los Lechonk que se acercan a lamerles el dulce néctar de la espalda.
+NATIONAL_DEX_SILICOBRA	Pokémon Serp. Arena	Puesto que sus enormes orificios nasales están especializados en la expulsión de arena, no percibe bien los olores.
+NATIONAL_DEX_SANDACONDA	Pokémon Serp. Arena	La grava puntiaguda que mezcla con la arena que escupe se forma a partir de arena que ha compactado irregularmente con su saliva.
+NATIONAL_DEX_CRAMORANT	Pokémon Tragón	Si bien es sumamente desmemoriado, reducir al mínimo indispensable la energía que suministra al cerebro le permite destinar el resto al combate.
+NATIONAL_DEX_ARROKUDA	Pokémon Arremetida	Carga contra sus presas con su dura y afilada mandíbula para acabar con ellas, pero es habitual que falle debido a su mala visión.
+NATIONAL_DEX_BARRASKEWDA	Pokémon Ensarta	Puede nadar a más de 100 nudos. Entabla encarnizadas batallas contra manadas de Finizen por la comida.
+NATIONAL_DEX_TOXEL	Pokémon Retoño	Es egoísta y caprichoso. Almacena veneno y electricidad en dos bolsas internas distintas.
+NATIONAL_DEX_TOXTRICITY	Pokémon Punki	Cuando rasga con fuerza las protuberancias que tiene en el pecho, libera unas descargas que superan con facilidad los 15 000 V.
+NATIONAL_DEX_SIZZLIPEDE	Pokémon Radiador	Oprime a sus presas con su cuerpo candente. Una vez bien tostadas, las devora con fruición.
+NATIONAL_DEX_CENTISKORCH	Pokémon Radiador	Posee una naturaleza agresiva. El peligro que entraña su cuerpo candente es considerable, aunque sus afilados colmillos no le van a la zaga.
+NATIONAL_DEX_CLOBBOPUS	Pokémon Malcriado	Su inteligencia es similar a la de un niño de tres años. Sus tentáculos se desprenden a menudo, pero ni se inmuta, ya que se regeneran solos.
+NATIONAL_DEX_GRAPPLOCT	Pokémon Jiu-Jitsu	Se aventura en tierra firme para buscar rivales contra los que luchar para medir su valía. Tras terminar el combate, regresa al mar.
+NATIONAL_DEX_SINISTEA	Pokémon Té	Si alguien lo bebe, entra en su cuerpo y le arrebata la energía vital desde dentro. Posee, además, un sabor espantoso.
+NATIONAL_DEX_POLTEAGEIST	Pokémon Té	Se esconde dentro de teteras y se vierte en tés a medio beber para generar un Sinistea y así propagar la especie.
+NATIONAL_DEX_HATENNA	Pokémon Calma	Percibe los sentimientos de otros seres vivos. Hay que cuidar que no se exponga a emociones intensas mucho tiempo, pues le resulta agotador.
+NATIONAL_DEX_HATTREM	Pokémon Serenidad	En cuanto encuentra a alguien que transmite emociones intensas, lo golpea con sus mechones para dejarlo sin sentido y acallarlas.
+NATIONAL_DEX_HATTERENE	Pokémon Silencio	Hay que ir con cuidado al adentrarse en un bosque en el que no haya indicio de seres vivos, pues puede tratarse del territorio de Hatterene.
+NATIONAL_DEX_IMPIDIMP	Pokémon Astuto	Forman manadas en las cuales se hacen rabiar los unos a los otros a base de trastadas para pulir sus desvergonzadas habilidades.
+NATIONAL_DEX_MORGREM	Pokémon Malicioso	Este Pokémon absorbe los sentimientos negativos y los transforma en energía. Es popular entre los pesimistas.
+NATIONAL_DEX_GRIMMSNARL	Pokémon Voluminoso	Vive en lo más profundo del bosque. A pesar de haber evolucionado, no abandona las pequeñas bromas y las trastadas.
+NATIONAL_DEX_OBSTAGOON	Pokémon Bloqueador	Evoluciona tras haber librado numerosas peleas. El grito de guerra que profiere mientras pone los brazos en cruz atemoriza a cualquier rival.
+NATIONAL_DEX_PERRSERKER	Pokémon Vikingo	Su devoción por la lucha ha propiciado que evolucionara y le ha conferido unas peligrosas garras que se convierten en dagas al extenderse.
+NATIONAL_DEX_CURSOLA	Pokémon Coral	Conviene tener cuidado con el cuerpo espectral que recubre su alma, pues quien lo toque podría acabar inerte como una piedra.
+NATIONAL_DEX_SIRFETCHD	Pokémon Pato Salvaje	Repele ataques con las hojas de su duro puerro y contraataca con su tallo afilado. El puerro que le sirve de armamento sigue siendo comestible.
+NATIONAL_DEX_MR_RIME	Pokémon Cómico	Se ha granjeado la simpatía de todo el mundo por sus cómicos movimientos. Emite poderes psíquicos por el motivo de su barriga.
+NATIONAL_DEX_RUNERIGUS	Pokémon Resquemor	Su cuerpo, similar a una sombra, no debe tocarse bajo ningún concepto o se visualizarán los horribles recuerdos impregnados en la imagen.
+NATIONAL_DEX_MILCERY	Pokémon Nata	Si recibe un ataque, carga contra su rival y huye, ya sea gracias a haberlo cegado al recubrirlo de nata o a haberlo abrumado con su suculencia.
+NATIONAL_DEX_ALCREMIE	Pokémon Nata	La nata que producen los Alcremie tratados con cariño es un manjar tan exquisito que todos sus Entrenadores los colman de atenciones.
+NATIONAL_DEX_FALINKS	Pokémon Formación	Este Pokémon consta de cinco subalternos y un líder, cuyas órdenes obedecen sin rechistar.
+NATIONAL_DEX_PINCURCHIN	Pokémon Erizo de Mar	Es tan cobarde que le basta con rozar un alga a la deriva para asustarse y liberar descargas. Sus labios no conducen la electricidad.
+NATIONAL_DEX_SNOM	Pokémon Gusano	Amplifica en sus órganos internos el frío que consigue al comer nieve y lo usa para crear sus púas como carámbanos.
+NATIONAL_DEX_FROSMOTH	Pokémon Polillahielo	Cuando revolotea, provoca ventiscas con sus enormes alas que liberan frío. Le encanta el agua limpia del deshielo.
+NATIONAL_DEX_STONJOURNER	Pokémon Megalito	Pasa el día observando el recorrido del sol. Se pasea con tranquilidad por las praderas con sus rocosas patas de más de 200 kg.
+NATIONAL_DEX_EISCUE	Pokémon Pingüino	El hielo que le recubre la cara es ligeramente salado. Llegó desde unas lejanas tierras gélidas transportado por las corrientes marinas.
+NATIONAL_DEX_INDEEDEE	Pokémon Sensorio	Siempre permanece junto a su Entrenador. Usa sus poderes psíquicos para predecir su conducta y atiende todas sus necesidades.
+NATIONAL_DEX_MORPEKO	Pokémon Dos Caras	Debido al pequeño tamaño de su estómago, si no come constantemente las semillas que guarda en los bolsillos, le entra hambre de inmediato.
+NATIONAL_DEX_CUFANT	Pokémon Broncefante	Puede levantar cargas de cinco toneladas. Al amanecer, se dirigen en manada a las cuevas en busca de los minerales de los que se alimentan.
+NATIONAL_DEX_COPPERAJAH	Pokémon Broncefante	Es orgulloso y difícil de tratar. Aquellos con un tono de piel verde más vivo se ganan el respeto de sus congéneres.
+NATIONAL_DEX_DRACOZOLT	Pokémon Fósil	Produce electricidad con la robusta musculatura de la cola. El tamaño de la parte superior del cuerpo palidece en comparación con la inferior.
+NATIONAL_DEX_ARCTOZOLT	Pokémon Fósil	Antiguamente vivía en el mar y usaba el hielo del cuerpo para conservar los alimentos. Su extrema lentitud, sin embargo, lo condenó a la extinción.
+NATIONAL_DEX_DRACOVISH	Pokémon Fósil	Exhibe con orgullo su inmensa capacidad motriz, que le permite superar los 60 km/h, pero solo puede respirar bajo el agua.
+NATIONAL_DEX_ARCTOVISH	Pokémon Fósil	Aunque la piel de su rostro era capaz de resistir cualquier ataque, su dificultad para respirar acabó provocando su extinción.
+NATIONAL_DEX_DURALUDON	Pokémon Aleación	Su cuerpo metálico es robusto, pero acumula calor con tanta facilidad que se ve obligado a liberarlo a través de las rendijas de la cola.
+NATIONAL_DEX_DREEPY	Pokémon Resentido	Se lanza a morder a los Clauncher a pesar de no alimentarse de ellos. Se dice que este hábito es un vestigio de cuando estaba vivo.
+NATIONAL_DEX_DRAKLOAK	Pokémon Cuidador	Almacena en los pulmones energía que luego expulsa. Lucha junto a un Dreepy y cuida de él hasta que alcanza la madurez.
+NATIONAL_DEX_DRAGAPULT	Pokémon Furtivo	El más veloz de la manada siempre está rodeado de Dreepy deseosos de volar a velocidades supersónicas.
+NATIONAL_DEX_ZACIAN	Pokémon Guerrero	Hay quien lo considera una suerte de figura fraterna a la par que rival de Zamazenta, un Pokémon sumido en un profundo letargo.
+NATIONAL_DEX_ZAMAZENTA	Pokémon Guerrero	Con la apariencia de una estatua de piedra, este Pokémon se sumió en un letargo tan profundo que acabó cayendo en el olvido.
+NATIONAL_DEX_ETERNATUS	Pokémon Gigantesco	Fue hallado en el interior de un meteorito caído hace 20 000 años. Por lo visto, está relacionado con el misterio que rodea al fenómeno Dinamax.
+NATIONAL_DEX_KUBFU	Pokémon Kung-fu	Al tirar de los mechones blancos de la cabeza, acrecienta su espíritu luchador y empieza a acumular fuerza en el órgano de su bajo vientre.
+NATIONAL_DEX_URSHIFU	Pokémon Kung-fu	Vive en zonas montañosas en áreas recónditas, donde entrena corriendo por escarpados riscos para fortalecer sus piernas y refinar su técnica.
+NATIONAL_DEX_ZARUDE	Pokémon Simiestro	Las lianas que le brotan del cuerpo nutren y fertilizan el mantillo del bosque cuando se le desprenden.
+NATIONAL_DEX_REGIELEKI	Pokémon Electrón	Todo su cuerpo es un órgano electrógeno, cuya potencia sería suficiente para abastecer la región de Galar por completo.
+NATIONAL_DEX_REGIDRAGO	Pokémon Dragosfera	Todo su cuerpo es una gema de energía dragón cristalizada. Se cree que posee los poderes de todos los Pokémon dragón.
+NATIONAL_DEX_GLASTRIER	Pokémon Corcel Feroz	Cuenta con una fuerza física sobrecogedora. La máscara de hielo que le cubre el rostro es cien veces más dura que el diamante.
+NATIONAL_DEX_SPECTRIER	Pokémon Corcel Veloz	Amante de la quietud y la soledad, galopa por las tinieblas nocturnas absorbiendo la energía vital de toda criatura que esté durmiendo.
+NATIONAL_DEX_CALYREX	Pokémon Rey	Legendario monarca del antiguo Galar. Posee el poder de sanar el espíritu y de hacer brotar la vegetación.
+NATIONAL_DEX_WYRDEER	Pokémon Gran Cuerno	Sus orbes negros brillan con un fulgor misterioso cuando erige muros invisibles. El pelaje que se desprende de sus barbas es muy codiciado para crear cálidos ropajes para el invierno.
+NATIONAL_DEX_KLEAVOR	Pokémon Hacha	Un Pokémon violento, tosco y rudo. Blande sus enormes y pesadas hachas de piedra para acabar con sus presas.
+NATIONAL_DEX_URSALUNA	Pokémon Turba	Este Ursaluna tan particular se protege el cuerpo con una capa de barro tan dura como el hierro. Su ojo izquierdo le permite ver en la oscuridad.
+NATIONAL_DEX_BASCULEGION	Pokémon Gran Pez	Su capacidad de salto es asombrosa. La ira de sus camaradas caídos le confiere un tono rojizo a su cuerpo.
+NATIONAL_DEX_SNEASLER	Pokémon Escalada	Gracias a su fortaleza física y potente veneno, ninguna especie de las alturas heladas le planta cara. Es de personalidad solitaria y no forma manadas.
+NATIONAL_DEX_OVERQWIL	Pokémon Espinoso	Posee un carácter feroz y agresivo. Las puntas de sus púas venenosas son dentadas, por lo que no resulta fácil extraerlas una vez que se clavan.
+NATIONAL_DEX_ENAMORUS	Pokémon Amorodio	Su llegada de allende el mar significa el fin del duro invierno. De acuerdo con el folclore, su amor siempre trae consigo un soplo de vida nueva a Hisui.
+NATIONAL_DEX_SPRIGATITO	Pokémon Gato Planta	Su cuerpo desprende una dulce fragancia que embriaga a quien tiene a su alrededor. Esta se intensifica al exponerse a los rayos del sol.
+NATIONAL_DEX_FLORAGATO	Pokémon Gato Planta	La dureza de su pelaje cambia según su estado de ánimo. Cuando se prepara para combatir, se vuelve duro y punzante como agujas.
+NATIONAL_DEX_MEOWSCARADA	Pokémon Mago	Después de desviar hábilmente la atención del oponente, le lanza sus bombas florales rellenas de polen y las hace estallar sin que se dé cuenta.
+NATIONAL_DEX_FUECOCO	Pokémon Fuegodrilo	Como su saca de fuego es pequeña, la energía ígnea que rebosa se libera por la muesca de su cabeza en forma de una trémula llama.
+NATIONAL_DEX_CROCALOR	Pokémon Fuegodrilo	Sus cuerdas vocales y la válvula de su saca de fuego están estrechamente relacionadas. Emite sonidos guturales al expeler llamas.
+NATIONAL_DEX_SKELEDIRGE	Pokémon Cantante	Su dulce canto calma el espíritu de quien lo oye. Achicharra a sus enemigos con llamas que llegan a alcanzar los 3000 grados.
+NATIONAL_DEX_QUAXLY	Pokémon Patito	La fuerza de sus patas le permite nadar incluso por las más fuertes corrientes fluviales. Adora la pulcritud y peca de inflexible en su actitud.
+NATIONAL_DEX_QUAXWELL	Pokémon Disciplinado	Un Pokémon diligente que ha creado su propio estilo de danza tras observar los movimientos de humanos y Pokémon de varias regiones.
+NATIONAL_DEX_QUAQUAVAL	Pokémon Bailarín	Embelesa a quien lo ve con una danza que rebosa de exotismo y corta a sus rivales con sus plumas ornamentales hechas de agua.
+NATIONAL_DEX_LECHONK	Pokémon Gorrino	Se alimenta únicamente de los más selectos manjares. Su cuerpo despide un olor herbáceo que los Pokémon de tipo Bicho detestan.
+NATIONAL_DEX_OINKOLOGNE	Pokémon Gorrino	Emana una fragancia dulce y almizclada por todo el cuerpo que desarma por completo a los Pokémon hembra.
+NATIONAL_DEX_TAROUNTULA	Pokémon Ovillo	El hilo que secreta por la parte trasera es fuerte como el alambre. Su resistencia es un misterio que a día de hoy aún se sigue estudiando.
+NATIONAL_DEX_SPIDOPS	Pokémon Trampa	Protege su territorio cubriéndolo con una tela de hilo resistente y pegajoso que actúa como una trampa frente a los intrusos.
+NATIONAL_DEX_NYMBLE	Pokémon Saltamontes	Su estilo de lucha característico aprovecha su formidable capacidad de salto para esquivar los ataques del rival mientras lo va dañando.
+NATIONAL_DEX_LOKIX	Pokémon Saltamontes	Es incapaz de mantener durante mucho tiempo su modo asalto, con el tercer par de patas extendido, por el agotamiento que le produce.
+NATIONAL_DEX_PAWMI	Pokémon Ratón	Sus almohadillas le permiten liberar electricidad. Cuando logra erguirse sobre las patas traseras, usa las palmas para soltar descargas eléctricas.
+NATIONAL_DEX_PAWMO	Pokémon Ratón	Usa un arte marcial caracterizado por emplear las patas delanteras para asestar golpes y liberar descargas eléctricas al mismo tiempo.
+NATIONAL_DEX_PAWMOT	Pokémon Palmada	Su mullido pelaje actúa como una batería. Es capaz de almacenar tanta electricidad como un coche eléctrico.
+NATIONAL_DEX_TANDEMAUS	Pokémon Pareja	Siempre van en pareja. Cuando encuentran comida, la dividen en dos partes idénticas para compartirla.
+NATIONAL_DEX_MAUSHOLD	Pokémon Familia	Una cría apareció de la noche a la mañana. Conviven como si fuesen una familia, aunque se desconocen los lazos que los unen.
+NATIONAL_DEX_FIDOUGH	Pokémon Perrito	La levadura de su aliento es muy útil en la cocina, por lo que la gente ha cuidado de este Pokémon desde hace mucho tiempo.
+NATIONAL_DEX_DACHSBUN	Pokémon Perro	La superficie de su piel se endurece cuando se expone a un calor intenso. Su cuerpo desprende un fragante aroma.
+NATIONAL_DEX_SMOLIV	Pokémon Aceituna	Convierte los nutrientes de su dieta en aceite, que almacena en el fruto de la cabeza. Puede pasar una semana sin beber ni comer nada.
+NATIONAL_DEX_DOLLIV	Pokémon Aceituna	Cuando los frutos de su cabeza han madurado lo suficiente tras haber estado expuesto al sol, abandona los asentamientos humanos.
+NATIONAL_DEX_ARBOLIVA	Pokémon Aceituna	Repele a sus enemigos disparando su exquisito y fragante aceite a una presión que bastaría para partir una roca.
+NATIONAL_DEX_SQUAWKABILLY	Pokémon Loro	Los Squawkabilly de plumas verdes son los predominantes. Arman mucho ruido al buscar comida por las mañanas y las noches.
+NATIONAL_DEX_NACLI	Pokémon Halita	Arrastra el cuerpo por el suelo al desplazarse, por lo que deja un rastro de sal. La fabrica y repone continuamente en su interior.
+NATIONAL_DEX_NACLSTACK	Pokémon Halita	Comprime sal de roca en el interior del cuerpo y crea unos proyectiles salinos capaces de perforar placas de metal.
+NATIONAL_DEX_GARGANACL	Pokémon Halita	Muchos Pokémon se arremolinan alrededor de Garganacl para lamer su sal rica en minerales.
+NATIONAL_DEX_CHARCADET	Pokémon Piroescudero	Sus potentes llamas alcanzan los 1000 grados cuando combate. Siente predilección por las bayas con un alto contenido graso.
+NATIONAL_DEX_ARMAROUGE	Pokémon Piroguerrero	Porta una armadura reforzada con energía psíquica e ígnea. Ataca lanzando bolas de fuego incandescentes.
+NATIONAL_DEX_CERULEDGE	Pokémon Piroespada	Evolucionó al portar una vieja armadura cargada de rencor. Despedaza a sus enemigos sin piedad alguna.
+NATIONAL_DEX_TADBULB	Pokémon Electrocuajo	Flota en el aire gracias a la electricidad almacenada en su cuerpo. Con nubarrones de tormenta, lo hace a mayor altura de lo habitual.
+NATIONAL_DEX_BELLIBOLT	Pokémon Electrorrana	Los órganos que parecen ojos sirven en realidad para descargar toda la electricidad generada por la dinamo de su ombligo.
+NATIONAL_DEX_WATTREL	Pokémon Paíño	Anida en acantilados costeros. Su nido se considera un auténtico manjar debido a su extraña textura chisporroteante.
+NATIONAL_DEX_KILOWATTREL	Pokémon Fregata	Almacena la electricidad generada por sus alas en el saco gular. Su plumaje apenas contiene aceite, por lo que es un pésimo nadador.
+NATIONAL_DEX_MASCHIFF	Pokémon Bisoño	Tanto su mandíbula como sus colmillos están tan desarrollados que pueden triturar rocas. Su densa capa de grasa le proporciona una buena defensa.
+NATIONAL_DEX_MABOSSTIFF	Pokémon Jefazo	Le encanta jugar con los niños. Normalmente es afable, pero, cuando ha de proteger a su familia, adopta un aspecto amenazante.
+NATIONAL_DEX_SHROODLE	Pokémon Ratón Veneno	Pinta marcas alrededor de su nido con un líquido venenoso de fuerte olor acre para mantener a los enemigos alejados de su territorio.
+NATIONAL_DEX_GRAFAIAI	Pokémon Mono Veneno	Cada individuo pinta un patrón único y distintivo que irá replicando de forma constante a lo largo de toda su vida.
+NATIONAL_DEX_BRAMBLIN	Pokémon Estepicursor	Rueda por los páramos a merced del viento, sin que él mismo sepa dónde recalará. No soporta mojarse.
+NATIONAL_DEX_BRAMBLEGHAST	Pokémon Estepicursor	Suele deambular por zonas áridas. En muy raras ocasiones, aparecen en masa y llegan a sepultar un pueblo entero.
+NATIONAL_DEX_TOEDSCOOL	Pokémon Auricularia	Guarda cierto parecido con los Tentacool, pero son dos especies no relacionadas. Sus delgadas extremidades le permiten alcanzar los 50 km/h.
+NATIONAL_DEX_TOEDSCRUEL	Pokémon Auricularia	Constriñe a sus víctimas con sus diez tentáculos y les absorbe los nutrientes. Los pliegues en torno al sombrero son un manjar muy preciado.
+NATIONAL_DEX_KLAWF	Pokémon Emboscada	Habita en acantilados escarpados. Evade los ataques enemigos echándose a un lado y luego apunta a sus puntos vitales con las pinzas.
+NATIONAL_DEX_CAPSAKID	Pokémon Habanero	En Paldea es común emplear los incisivos caídos de los Capsakid como ingrediente, lo que aporta un toque muy picante a los platos.
+NATIONAL_DEX_SCOVILLAIN	Pokémon Habanero	La cabeza verde es mucho más despiadada por el efecto de los capsaicinoides sobre su cerebro. Cuando enloquece, no hay forma de detenerla.
+NATIONAL_DEX_RELLOR	Pokémon Pelotero	Hace rodar la bola de barro para madurar energía hasta que alcanza el grado necesario para su evolución.
+NATIONAL_DEX_RABSCA	Pokémon Pelotero	Mece la bola suavemente con las patas para asegurar el plácido sueño de la crisálida que duerme en su interior.
+NATIONAL_DEX_FLITTLE	Pokémon Volantes	Pasa los días correteando por los páramos. Si alguien le roba sus adoradas bayas, lo persigue sin descanso para vengarse.
+NATIONAL_DEX_ESPATHRA	Pokémon Avestruz	Emite energía psíquica por los huecos entre sus volantes multicolor y alcanza los 200 km/h en carrera.
+NATIONAL_DEX_TINKATINK	Pokémon Forja	Forja su martillo golpeando residuos metálicos. Repite este proceso todas las veces que sean necesarias hasta que le satisfaga el resultado.
+NATIONAL_DEX_TINKATUFF	Pokémon Martillo	Convierte montañas de chatarra en su guarida. Estos Pokémon suelen medir la fuerza de sus martillos golpeándolos contra los de los demás.
+NATIONAL_DEX_TINKATON	Pokémon Martillo	Blande sin esfuerzo su pesado martillo de más de 100 kg. Cuando quiere algo, lo roba y se lo lleva de vuelta a su guarida.
+NATIONAL_DEX_WIGLETT	Pokémon Cóngrido	Aunque se parezca a un Diglett, se trata de una especie distinta. El parecido es el resultado fortuito de su adaptación al entorno.
+NATIONAL_DEX_WUGTRIO	Pokémon Cóngrido	Una variedad de Pokémon pez. En el pasado se creía erróneamente que podía ser una forma regional de Dugtrio.
+NATIONAL_DEX_BOMBIRDIER	Pokémon Arrojador	Usa la bolsa del pecho para envolver comida y transportarla a su nido. Le encanta dejar caer objetos que hacen mucho ruido.
+NATIONAL_DEX_FINIZEN	Pokémon Delfín	Su anillo de agua está compuesto por una mezcla de agua marina y de un líquido aglutinante que segrega por el espiráculo.
+NATIONAL_DEX_PALAFIN	Pokémon Delfín	Posee la misma fortaleza física que un Finizen, pero, cuando se transforma para ayudar a un compañero en apuros, se vuelve más fuerte.
+NATIONAL_DEX_VAROOM	Pokémon Monocilindro	La parte metálica es su verdadero cuerpo. Se adhiere a rocas para procesar sus minerales y generar energía para moverse.
+NATIONAL_DEX_REVAVROOM	Pokémon Policilindro	Produce un ruido estrepitoso por los tubos de escape para intimidar. Saca la lengua por su boca cilíndrica y esparce un líquido venenoso.
+NATIONAL_DEX_CYCLIZAR	Pokémon Montura	Puede correr a 120 km/h con una persona a cuestas. El calor corporal del jinete calienta su lomo y le da energía.
+NATIONAL_DEX_ORTHWORM	Pokémon Lombriz	Habita en desiertos áridos. Se alimenta del hierro del suelo para mantener su cuerpo férreo.
+NATIONAL_DEX_GLIMMET	Pokémon Mineral	Sus cristales tóxicos se asemejan a los pétalos de una flor. Se protege esparciendo un polvo venenoso como si de polen se tratara.
+NATIONAL_DEX_GLIMMORA	Pokémon Mineral	Sus pétalos están hechos de energía venenosa cristalizada. Recientemente se ha puesto de manifiesto su parecido con las joyas Teracristal.
+NATIONAL_DEX_GREAVARD	Pokémon Can Fantasma	Un Pokémon muy afable que no soporta la soledad. Seguirá para siempre a quien le dé una mínima muestra de atención.
+NATIONAL_DEX_HOUNDSTONE	Pokémon Can Fantasma	La reencarnación de un Pokémon muy querido y llorado. Odia que le toquen la protuberancia de la cabeza.
+NATIONAL_DEX_FLAMIGO	Pokémon Sincronizado	Este Pokémon presenta una conducta sincrónica que permite a la colonia entera atacar simultáneamente como una única entidad.
+NATIONAL_DEX_CETODDLE	Pokémon Geoballena	Viven en manadas de unos cinco individuos en regiones gélidas. Les encantan los minerales presentes en la nieve y el hielo.
+NATIONAL_DEX_CETITAN	Pokémon Geoballena	Acumula energía gélida en el cuerno del maxilar superior, que llega a alcanzar temperaturas muy bajas y congelar sus alrededores.
+NATIONAL_DEX_VELUZA	Pokémon Sueltalastre	Posee una magnífica capacidad regenerativa. Se desprende de carne que no necesita para ganar agilidad y arremeter contra sus presas.
+NATIONAL_DEX_DONDOZO	Pokémon Gran Siluro	Idolatra a Tatsugiri y lo trata como a un líder. Posee una fuerza descomunal, pero no destaca precisamente por su gran intelecto.
+NATIONAL_DEX_TATSUGIRI	Pokémon Mimetismo	Es un Pokémon de gran astucia. Atrae a sus presas fingiendo estar débil para otorgarle a su compañero la oportunidad de atacar.
+NATIONAL_DEX_ANNIHILAPE	Pokémon Mono Furia	Machaca sin piedad a sus rivales concentrando en los puños hasta el último ápice de ira albergada en su corazón.
+NATIONAL_DEX_CLODSIRE	Pokémon Pez Púas	Vive en el fondo de los estanques y pantanos. Nada con Wooper sobre el lomo para ayudarlos a cruzar de una orilla a otra.
+NATIONAL_DEX_FARIGIRAF	Pokémon Gran Cuello	La dura cabeza de la cola protege a la principal cuando agita su largo cuello para propinar cabezazos a sus enemigos.
+NATIONAL_DEX_DUDUNSPARCE	Pokémon Serpiente Tierra	Para expulsar a los intrusos de su madriguera, infla sus largos y finos pulmones y luego libera el aire de golpe en una intensa y explosiva ráfaga.
+NATIONAL_DEX_KINGAMBIT	Pokémon Gran Espada	Cuenta con un enorme ejército a sus órdenes. Sin embargo, debido a sus escasas dotes como estratega, termina recurriendo a la fuerza bruta.
+NATIONAL_DEX_GREAT_TUSK	Pokémon Paradoja	Su aspecto recuerda al de un extraño Pokémon de origen primitivo que apareció en un artículo de cierta revista esotérica.
+NATIONAL_DEX_SCREAM_TAIL	Pokémon Paradoja	Guarda similitud con el supuesto aspecto que, según una revista esotérica, tenía Jigglypuff hace mil millones de años.
+NATIONAL_DEX_BRUTE_BONNET	Pokémon Paradoja	Guarda un leve parecido con un Pokémon mitad dinosaurio y mitad seta que apareció en un artículo de cierta revista de dudosa veracidad.
+NATIONAL_DEX_FLUTTER_MANE	Pokémon Paradoja	Sus rasgos distintivos se asemejan a los del espíritu de un reptil volador mencionado en una revista esotérica.
+NATIONAL_DEX_SLITHER_WING	Pokémon Paradoja	Guarda un ligero parecido con un supuesto antepasado de Volcarona publicado en cierta revista de dudosa veracidad.
+NATIONAL_DEX_SANDY_SHOCKS	Pokémon Paradoja	Su aspecto recuerda ligeramente a un supuesto Magneton que ha vivido 10 000 años y cuya imagen se publicó en una revista esotérica.
+NATIONAL_DEX_IRON_TREADS	Pokémon Paradoja	Se han constatado avistamientos en los últimos años. Su aspecto se asemeja al de un misterioso objeto descrito en un diario antiguo.
+NATIONAL_DEX_IRON_BUNDLE	Pokémon Paradoja	Su aspecto encaja con la descripción de un objeto mencionado en unos viejos escritos. Ha habido solo dos avistamientos hasta la fecha.
+NATIONAL_DEX_IRON_HANDS	Pokémon Paradoja	Este Pokémon comparte muchas características con Ferropalmas, un objeto descrito en cierto diario.
+NATIONAL_DEX_IRON_JUGULIS	Pokémon Paradoja	Es posible que se trate de Ferrocuello, un objeto mencionado en unos viejos escritos.
+NATIONAL_DEX_IRON_MOTH	Pokémon Paradoja	Nunca se había capturado uno, ergo los datos son escasos. Su descripción coincide con la de un objeto mencionado en unos viejos escritos.
+NATIONAL_DEX_IRON_THORNS	Pokémon Paradoja	Algunos de sus rasgos distintivos coinciden con los de Ferropúas, un objeto que aparece mencionado en cierto diario.
+NATIONAL_DEX_FRIGIBAX	Pokémon Aleta Hielo	Vive en bosques y entornos pedregosos. Se vale del poder de su placa dorsal para refrigerar su madriguera como si fuera un frigorífico.
+NATIONAL_DEX_ARCTIBAX	Pokémon Aleta Hielo	Gracias a su poderoso tren inferior, da saltos mortales hacia delante y ataca a sus enemigos con las cuchillas de su placa dorsal.
+NATIONAL_DEX_BAXCALIBUR	Pokémon Dragón Hielo	Se coloca boca abajo y se propulsa con su aliento gélido para cargar contra sus rivales, a los que remata con la hoja de su placa dorsal.
+NATIONAL_DEX_GIMMIGHOUL	Pokémon Cofre	Vive en el interior de un viejo cofre desgastado. Al no tomarlo por un Pokémon, a veces termina a la venta por error en tiendas de antigüedades.
+NATIONAL_DEX_GHOLDENGO	Pokémon Tesoro	Su cuerpo está compuesto de monedas unidas entre sí, por lo que es muy resistente. Abruma a sus enemigos disparándolas en ráfagas.
+NATIONAL_DEX_WO_CHIEN	Pokémon Debacle	Absorbe la energía de la vegetación, lo que hace que los bosques cercanos se marchiten a su paso y que la tierra de los campos se vuelva estéril.
+NATIONAL_DEX_CHIEN_PAO	Pokémon Debacle	Este Pokémon nació al imbuirse en las nieves el odio que sentían aquellos que perecieron ante la espada en tiempos inmemoriales.
+NATIONAL_DEX_TING_LU	Pokémon Debacle	Su cabeza es tan pesada que es capaz de crear enormes grietas de 50 m de profundidad al blandirla lentamente contra el suelo.
+NATIONAL_DEX_CHI_YU	Pokémon Debacle	Este Pokémon nació al imbuirse en llamas la envidia acumulada en ciertos abalorios que desencadenaron un gran número de conflictos.
+NATIONAL_DEX_ROARING_MOON	Pokémon Paradoja	Según un artículo publicado en cierta revista de dudosa veracidad, este Pokémon guarda relación con un fenómeno que tiene lugar en otra región.
+NATIONAL_DEX_IRON_VALIANT	Pokémon Paradoja	Podría tratarse del objeto que se menciona con el nombre de Ferropaladín en cierto diario.
+NATIONAL_DEX_KORAIDON	Pokémon Paradoja	Pese a sus similitudes con los Cyclizar, es mucho más violento y fornido. Se desconoce totalmente su relación con el entorno y otros seres vivos.
+NATIONAL_DEX_MIRAIDON	Pokémon Paradoja	Parece tratarse de la criatura Ferromandra, que, según unos viejos escritos, transformó la tierra en cenizas con sus rayos.
+NATIONAL_DEX_WALKING_WAKE	Pokémon Paradoja	Se asemeja a la ilustración de un Suicune de tiempos inmemoriales que apareció publicada en cierta revista esotérica.
+NATIONAL_DEX_IRON_LEAVES	Pokémon Paradoja	Unos pocos testimonios afirman haberlo visto cortar en tiras árboles y rocas de gran tamaño mediante sus espadas luminosas.
+NATIONAL_DEX_DIPPLIN	Pokémon Manzamelo	Exterappli, el que saca la cabeza, e Interappli, el que saca la cola, viven juntos dentro de la manzana y se ayudan el uno al otro.
+NATIONAL_DEX_POLTCHAGEIST	Pokémon Matcha	Si bien parece una forma regional de Sinistea, recientemente se ha demostrado que ambos Pokémon no guardan ninguna relación entre sí.
+NATIONAL_DEX_SINISTCHA	Pokémon Matcha	Prefiere los lugares fríos y oscuros, como el fondo de las estanterías o bajo el suelo de las casas. Vaga en pos de presas tras el ocaso.
+NATIONAL_DEX_OKIDOGI	Pokémon Esbirro	Un Pokémon violento al que se le sube la sangre a la cabeza enseguida. Hace girar en círculos la cadena que lleva al cuello para golpearlo todo.
+NATIONAL_DEX_MUNKIDORI	Pokémon Esbirro	Utiliza sus poderes psíquicos desde un lugar seguro para provocar fuertes mareos a sus enemigos y divertirse a su costa.
+NATIONAL_DEX_FEZANDIPITI	Pokémon Esbirro	Al agitar sus majestuosas alas, libera unas feromonas que dejan embelesados tanto a humanos como a Pokémon.
+NATIONAL_DEX_OGERPON	Pokémon Máscara	Es bromista y extremadamente curioso. A la hora de combatir, se sirve del tipo de energía que contenga la máscara que lleve puesta.
+NATIONAL_DEX_ARCHALUDON	Pokémon Aleación	Excava hoyos en las montañas para procurarse alimento. Su robustez es tal que apenas se inmuta aunque lo afecte de lleno un derrumbe.
+NATIONAL_DEX_HYDRAPPLE	Pokémon Manzanhidra	Unos Viborappli caprichosos que comparten morada. En raras ocasiones se ponen de acuerdo y son capaces de mostrar su verdadera fuerza.
+NATIONAL_DEX_GOUGING_FIRE	Pokémon Paradoja	Se asemeja a un supuesto Pokémon descrito en una revista esotérica como ”un Entei restaurado a partir de un fósil”.
+NATIONAL_DEX_RAGING_BOLT	Pokémon Paradoja	Recuerda a un presunto antepasado de Raikou que dio bastante que hablar durante un tiempo tras aparecer en una revista esotérica.
+NATIONAL_DEX_IRON_BOULDER	Pokémon Paradoja	Su cuerpo parece estar compuesto enteramente de metal. Debe su nombre a un objeto descrito en un tomo antiguo.
+NATIONAL_DEX_IRON_CROWN	Pokémon Paradoja	Se dice que puede cortarlo todo a su alrededor lanzando afiladas hojas luminosas, pero nada más se sabe acerca de esta criatura.
+NATIONAL_DEX_TERAPAGOS	Pokémon Teracristal	Se creía que este Pokémon de la Paldea antigua se había extinguido, víctima de alteraciones en la corteza terrestre debidas a la actividad tectónica.
+NATIONAL_DEX_PECHARUNT	Pokémon Controlador	Su caparazón con forma de melocotón alberga un potente veneno con el que prepara un mochi tóxico que ofrece a humanos y Pokémon.

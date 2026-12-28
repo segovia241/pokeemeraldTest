@@ -420,6 +420,7 @@ void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 o
     static const u8 sRowY[] = {17, 36, 55, 74};
     static const u8 sText_M[] = _("m"), sText_Kg[] = _("kg");
     enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
+    const u8 *kind = NULL, *description = NULL;
     u8 text[40];
     s32 X[4], x, i, right;
 
@@ -434,10 +435,18 @@ void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 o
     x = Print(FONT_SMALL, X[0] + 24, sRowY[0] + 2, P_ACCENT, P_SHADOW, text);
     Print(FONT_SMALL, x + 6, sRowY[0] + 2, P_WHITE, P_SHADOW, GetSpeciesName(species));
 
-    if (owned)
-        CopyMonCategoryText(species, text);
-    else
+    // Spanish has its own kind and text for the species itself, not for its other forms
+    if (species == NationalPokedexNumToSpecies(dexNum))
+    {
+        kind = KuroniaSpeciesText(dexNum, KDEX_NAME);
+        description = KuroniaSpeciesText(dexNum, KDEX_TEXT);
+    }
+    if (!owned)
         StringCopy(text, gText_5MarksPokemon);
+    else if (kind != NULL)
+        StringCopy(text, kind);
+    else
+        CopyMonCategoryText(species, text);
     Print(GetFontIdToFit(text, FONT_SMALL, 0, 218 - X[1] - 10), X[1] + 10, sRowY[1] + 2, P_WHITE, P_SHADOW, text);
     if (owned)
         Footprint(species, 220, sRowY[1] + 1, P_SOFT);
@@ -462,7 +471,11 @@ void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 o
     PrintRight(FONT_SMALL, 234, sRowY[3] + 2, P_WHITE, P_SHADOW, text);
     PrintRight(FONT_SMALL, 234 - GetStringWidth(FONT_SMALL, text, 0) - 4, sRowY[3] + 2, P_SOFT, P_SHADOW, gKPageText_Weight);
 
-    if (owned)
+    if (owned && description != NULL)
+    {
+        PrintFitted(8, 95, 224, 48, 12, description);       // no lines of its own: broken to the page's width
+    }
+    else if (owned)
     {
         u8 colors[3] = {P_NONE, P_WHITE, P_SHADOW};
 

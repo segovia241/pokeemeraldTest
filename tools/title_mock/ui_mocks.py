@@ -348,6 +348,9 @@ def icon_space(im, x0, y, h, on, kind, slope=10, w=32):
             x = xb + 3 + j * 5; q = [(x, m_ - 4), (x + 2, m_ - 4), (x + 5, m_), (x + 2, m_ + 4), (x, m_ + 4), (x + 3, m_)]; d.polygon(q, fill=sky_on if on else sky, outline=(6, 10, 22))
     if kind == 9:       # the point alone, smaller and thin
         d.line([(xb + 4, m_ - 4), (xb + 8, m_), (xb + 4, m_ + 4)], fill=sky_on if on else sky)
+    if kind == 10:      # the thin point at each side of the icon, < and >, two pixels thick and brighter
+        col = (150, 220, 255) if on else (84, 176, 240)
+        for x, dx in ((x0 + slope + 3, -4), (xb + 4, 4)): d.line([(x, m_ - 4), (x + dx, m_), (x, m_ + 4)], fill=col, width=2)
     if kind == 3: d.line([(xa - 6, y + 2), (xa - 1, y + 2), (xa - 3, y + 7)], fill=col); d.line([(x0 + 4, y + h - 7), (x0 + 3, y + h - 2), (x0 + 9, y + h - 2)], fill=col)
 def _dexlist_icons(k, off=0, space=0):
     im = _dexback(False); t(im, 36, 17, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]
@@ -362,7 +365,7 @@ def _dexlist_icons(k, off=0, space=0):
         if st: ball(im, 216, y + 5, st == 2)
     scroll(im, 233, 36, 138, .08, .3); bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 @ui
-def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('1. Doble, con la forma de la de Tessera', _dexlist_icons(2, 2, 7)), ('2. Una sola, con esa forma', _dexlist_icons(2, 2, 8)), ('3. La punta fina, pequeña', _dexlist_icons(2, 2, 9)), ('2. La misma, uno sin ver', _dexlist_icons(5, 2, 8))])
+def pokedex_lista_iconos(): sheet('pokedex_lista_iconos', [('Una punta a cada lado del icono, más fuertes', _dexlist_icons(2, 2, 10)), ('La misma, uno sin ver', _dexlist_icons(5, 2, 10))])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

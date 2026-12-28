@@ -17,6 +17,7 @@
 #define KPARTY_BG_PLATE     0
 #define KPARTY_BG_FIELD     1
 #define KPARTY_BG_TEXT      2
+#define KPARTY_BAND_TILE    0x58    // the message band's eleven tiles, after the nine of the boxes' frame at 0x4F
 #define KPARTY_BG_BASE      3
 
 enum

@@ -37,6 +37,7 @@
 #include "item_use.h"
 #include "kuronia_gfx.h"
 #include "kuronia_party.h"
+#include "kuronia_dialog.h"
 #include "kuronia_training.h"
 #include "caps.h"
 #include "link.h"
@@ -602,6 +603,7 @@ static void CB2_UpdatePartyMenu(void)
     RunTasks();
     KRefresh(FALSE);        // Kuronia: who is chosen, how each one looks
     KParty_Update();
+    KuroniaDialog_UpdateOn(2, KPARTY_BAND_TILE, 14);
     AnimateSprites();
     BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
@@ -611,6 +613,7 @@ static void CB2_UpdatePartyMenu(void)
 static void VBlankCB_PartyMenu(void)
 {
     KParty_VBlank();
+    KuroniaDialog_VBlankOn(2, KPARTY_BAND_TILE, 14);
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
@@ -1944,7 +1947,7 @@ static void Task_PrintAndWaitForText(u8 taskId)
     {
         if (gTasks[taskId].tKeepOpen == FALSE)
         {
-            ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+            ClearDialogWindowAndFrameToTransparent(WIN_MSG, FALSE);
             ClearWindowTilemap(WIN_MSG);
         }
         DestroyTask(taskId);
@@ -1971,7 +1974,7 @@ static void Task_ReturnToChooseMonAfterText(u8 taskId)
 {
     if (IsPartyMenuTextPrinterActive() != TRUE)
     {
-        ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+        ClearDialogWindowAndFrameToTransparent(WIN_MSG, FALSE);
         ClearWindowTilemap(WIN_MSG);
         if (MenuHelpers_IsLinkActive() == TRUE)
         {
@@ -2297,6 +2300,7 @@ static void LoadPartyMenuWindows(void)
     for (i = 0; i < PARTY_SIZE; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(0));
     KParty_LoadBoxes(KPARTY_BG_TEXT, 0x4F, 13, 14, 15);     // Kuronia: the game's own boxes, dark
+    LoadBgTiles(2, gMessageBox_Gfx, 11 * TILE_SIZE_4BPP, KPARTY_BAND_TILE);      // and the band of the messages, in the eleven tiles the frame leaves
     KParty_Init((u16 *)sPartyBgTilemapBuffer);
 }
 
@@ -2554,9 +2558,10 @@ static u8 DisplaySelectionWindow(u8 windowType)
 
 static void PrintMessage(const u8 *text)
 {
-    DrawStdFrameWithCustomTileAndPalette(WIN_MSG, FALSE, 0x4F, 13);
+    // Kuronia (Noom, 28 Dec 2026): the map's own message band, from side to side and down to the screen's edge, the screen seen through it
+    DrawDialogFrameWithCustomTileAndPalette(WIN_MSG, FALSE, KPARTY_BAND_TILE, 14);
     gTextFlags.canABSpeedUpPrint = TRUE;
-    AddTextPrinterParameterized2(WIN_MSG, FONT_NORMAL, text, GetPlayerTextSpeedDelay(), 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
+    AddTextPrinterParameterized2(WIN_MSG, KuroniaDialogFont(), text, GetPlayerTextSpeedDelay(), 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
 }
 
 static void PartyMenuDisplayYesNoMenu(void)
@@ -5484,7 +5489,7 @@ static void Task_KuroniaLevelUpAfterText(u8 taskId)
 {
     if (IsPartyMenuTextPrinterActive() != TRUE)
     {
-        ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+        ClearDialogWindowAndFrameToTransparent(WIN_MSG, FALSE);
         ClearWindowTilemap(WIN_MSG);
         gTasks[taskId].func = Task_KuroniaLevelUpNext;
     }

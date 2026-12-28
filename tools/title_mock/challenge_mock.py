@@ -148,8 +148,11 @@ def pause_done(): im = pause(); gains(im); return im       # nobody is left unde
 def learn():
     """what takes over for each one with something pending: the team's own screen, as with a Rare Candy"""
     # a real capture of our party menu (the diagonal one) while a Rare Candy raises a level: its own message box, with the text of this case
-    im = Image.open('previews/menu/equipo_subir_nivel_real.png').convert('RGBA'); d = ImageDraw.Draw(im); a = np.asarray(im.convert('RGB')); col = tuple(int(v) for v in a[140, 120])
-    d.rectangle((5, 118, 234, 152), fill=col); lines(im, 8, 120, ['Zekrom quiere aprender Trueno,', 'pero ya sabe cuatro. ¿Olvidar uno?'], f='narrow', limit=224, pitch=16); return im
+    # Noom, 28 Dec 2026: "usar la msgbox que tenemos en overworld": the map's band, from side to side, the screen seen through it
+    im = Image.open('previews/menu/equipo_subir_nivel_real.png').convert('RGBA'); a = np.asarray(im).copy().astype(float)
+    a[116:160, :, :3] = a[116:160, :, :3] * 3 / 16 + np.array((8, 8, 16)); im = Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA'); d = ImageDraw.Draw(im)
+    d.line((0, 118, 239, 118), fill=W); d.line((0, 157, 239, 157), fill=W)
+    lines(im, 16, 121, ['Zekrom quiere aprender Trueno,', 'pero ya sabe cuatro. ¿Olvidar uno?'], f='narrow', limit=216, pitch=16); return im
 STEPS = [('1', 'Experiencia', 'hasta el nivel del tope menos 2'), ('2', 'Movimientos', 'nivel a nivel, como un caramelo'), ('3', 'Con cuatro', '¿Olvidar uno? Abre el resumen'),
          ('4', 'Evolución', 'su pantalla; con B se detiene'), ('5', 'Otra vez', 'si aún puede evolucionar'), ('6', 'Siguiente', 'el próximo del equipo')]
 def order():

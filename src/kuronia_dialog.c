@@ -13,13 +13,16 @@
 #define BAND_TOP     116
 #define BEHIND       3       // of 16
 
+static EWRAM_DATA u8 sBandBg = 0;        // the layer the band is on: 0 on the map, the party menu's own elsewhere
+
 static void HBlankCB_Band(void)
 {
     u32 line = REG_VCOUNT;
 
     if (line == BAND_TOP - 1)
     {
-        REG_BLDCNT = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ | BLDCNT_TGT2_BD;
+        REG_BLDCNT = (BLDCNT_TGT1_BG0 << sBandBg) | BLDCNT_EFFECT_BLEND
+                   | ((BLDCNT_TGT2_BG0 | BLDCNT_TGT2_BG1 | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3) & ~(BLDCNT_TGT2_BG0 << sBandBg)) | BLDCNT_TGT2_OBJ | BLDCNT_TGT2_BD;
         REG_BLDALPHA = BLDALPHA_BLEND(16, BEHIND);
         REG_WININ |= WININ_WIN0_CLR;
         REG_WINOUT |= WINOUT_WIN01_CLR | WINOUT_WINOBJ_CLR;
@@ -34,18 +37,19 @@ static void HBlankCB_Band(void)
     }
 }
 
-static bool32 IsBandOnScreen(void)
+static bool32 IsBandOnScreen(u32 bg, u32 tile, u32 palette)
 {
-    const u16 *map = (const u16 *)BG_SCREEN_ADDR((REG_BG0CNT >> 8) & 0x1F);
+    const u16 *map = (const u16 *)BG_SCREEN_ADDR((*(vu16 *)(REG_ADDR_BG0CNT + bg * 2) >> 8) & 0x1F);
 
-    return map[15 * 32] == ((DLG_WINDOW_BASE_TILE_NUM + 7) | (DLG_WINDOW_PALETTE_NUM << 12));
+    return map[15 * 32] == ((tile + 7) | (palette << 12));
 }
 
-// Called at every frame of the map. The interrupt has to be turned on here: what a handler changes in REG_IE is undone when it ends.
-void KuroniaDialog_Update(void)
+// Called at every frame of a screen that shows the band on the layer `bg`, drawn with the frame's tiles at `tile` and the colors `palette`.
+// The interrupt has to be turned on here: what a handler changes in REG_IE is undone when it ends.
+void KuroniaDialog_UpdateOn(u32 bg, u32 tile, u32 palette)
 {
     static EWRAM_DATA bool8 sOn = FALSE;
-    bool32 on = IsBandOnScreen();
+    bool32 on = IsBandOnScreen(bg, tile, palette);
 
     if (on && !(REG_IE & INTR_FLAG_HBLANK))
         EnableInterrupts(INTR_FLAG_HBLANK);
@@ -54,9 +58,23 @@ void KuroniaDialog_Update(void)
     sOn = on;
 }
 
-// Called at every vertical blank of the map
+// Called at every vertical blank of that screen
+void KuroniaDialog_VBlankOn(u32 bg, u32 tile, u32 palette)
+{
+    if (gMain.hblankCallback == NULL && IsBandOnScreen(bg, tile, palette))
+    {
+        sBandBg = bg;
+        gMain.hblankCallback = HBlankCB_Band;
+    }
+}
+
+// The map's
+void KuroniaDialog_Update(void)
+{
+    KuroniaDialog_UpdateOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM);
+}
+
 void KuroniaDialog_VBlank(void)
 {
-    if (gMain.hblankCallback == NULL && IsBandOnScreen())
-        gMain.hblankCallback = HBlankCB_Band;
+    KuroniaDialog_VBlankOn(0, DLG_WINDOW_BASE_TILE_NUM, DLG_WINDOW_PALETTE_NUM);
 }

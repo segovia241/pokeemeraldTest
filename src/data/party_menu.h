@@ -159,11 +159,11 @@ static const struct WindowTemplate sKuroniaPartyMenuWindowTemplate[] =
         .paletteNum = KPARTY_PAL_FOOT,
         .baseBlock = 0x3F,
     },
-    [WIN_MSG] = {
+    [WIN_MSG] = {     // Kuronia: where the map's message band has its letters
         .bg = 2,
-        .tilemapLeft = 1,
+        .tilemapLeft = 2,
         .tilemapTop = 15,
-        .width = 28,
+        .width = 27,
         .height = 4,
         .paletteNum = 14,
         .baseBlock = 0x1DF,

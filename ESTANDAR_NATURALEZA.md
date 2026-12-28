@@ -10,7 +10,7 @@ Lámina: `previews/mapa/estandar_naturaleza.png`. Los mapas de estaciones (otoñ
 | Tierra | arena clara con borde de césped | manchas de 2×2 o más, sin cuellos por una esquina; las migas de menos de 6 casillas se quitan |
 | Hierba alta | verde azulado, borde ondulado | manchas unidas; nada de casillas sueltas ni adornos |
 | Roca | tono **C2** (luz cálida, sombra fría) | muros de dos filas de cara; escalones del contorno de 2 filas o más; en el bosque el muro se mete detrás del primer árbol |
-| Escalera | la de la hoja con las líneas enteras y los cuatro tonos de la roca (`escalon()`, 28 dic 2026) | 3 o 4 casillas de ancho |
+| Escalera | la de la hoja, píxel a píxel, con sus siete tonos y su borde de césped (`escalon()`, Noom 28 dic 2026: «fiel a como estaba originalmente»); ni sombras ni camino encima | 3 o 4 casillas de ancho |
 | Repisa de salto | roca del muro, pieza entera | puntas redondas a los dos lados, 3 casillas o más; ni rampitas, ni codos a la vista, ni extremos cortados tras un tronco |
 | Agua | azul (70,166,208) con fondo visible | la orilla es la misma roca; de frente ocupa 2 filas sólidas, de lado y por detrás se puede pisar; rocas del mismo tono C2 |
 | Playa | arena clara de Magiscarf, orilla de espuma | agua más clara en las dos casillas junto a la arena, con borde ondulado (`MAR='claro'`), nunca un escalón hundido; las cosas de playa se ven de frente, como el resto del mapa; la roca que da a la arena es sólida, no se pisa el borde; la playa se cierra con orilla antes del límite del mapa |

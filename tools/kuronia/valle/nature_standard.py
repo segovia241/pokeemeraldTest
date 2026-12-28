@@ -71,14 +71,8 @@ def senda(M,puede,minimo=6):
     return M
 PLANAS=set(); COPAS={}                                               # pieces that lie flat on the ground; umbrellas, and which of their cells has the pole
 def escalon(cx):
-    """a column of the rock stairs (28 Dec 2026): the sheet's drawing with the four tones of the cliff beside it, so that every step comes out the same in the
-    game; its lines are whole, and nothing of its cast shadow falls on the grass, where it turned blue"""
-    a=np.array(T(cx,71,1,3)); g=RGBA[71*16:74*16,cx*16:cx*16+16].astype(int); v=g[...,:3].sum(-1); CLA,MED,_,OSC=PIEDRAS['C2'][:4]
-    pel=np.zeros((48,16),bool); pel[9:47,{60:slice(11,16),61:slice(0,16),62:slice(0,5)}[cx]]=1; raya=np.zeros((48,16),bool); raya[[9,14,19,25,30,35,40,44,45,46]]=1; canto=np.zeros((48,16),bool); canto[[13,18,24,29,34,39,43]]=1
-    ne=(v<=215)&(g[...,3]>200); a[ne,:3]=(104,76,72)                      # the darkest of the sides
-    a[pel&(v>=430),:3]=CLA; a[pel&canto&(v>=330),:3]=MED; a[pel&raya,:3]=OSC; a[pel&raya,3]=255
-    if cx!=61: a[9,:][pel[9]&(v[9]>300),:3]=MED
-    a[44:46][pel[44:46],:3]=(146,106,86); a[8:][(~pel[8:])&(g[8:,:,3]<200)]=0; a[47]=0; return Image.fromarray(a)
+    """a column of the rock stairs exactly as the sheet draws it, with its lip of grass and its seven tones; only its cast shadow, which turned blue on the grass, is left out"""
+    a=np.array(T(cx,71,1,3)); a[RGBA[71*16:74*16,cx*16:cx*16+16,3]<200]=0; a[SOM[71*16:74*16,cx*16:cx*16+16]]=0; return Image.fromarray(a)
 class Mundo(Mapa):
     def __init__(s,W,H,sem=11,tierra=None,alturas=(),camino=None,hierba=None,saltos=(),escaleras=(),casas=(),arboles=(),pinos=(),cosas=(),mar=(),cuevas=(),huerto=(),tono=None,libre=(),flores=1.,sigue=True,firme=(),playa=None,fondo=None,puentes=(),llano=None):
         super().__init__(W,H,sem=sem); Z=np.zeros((H,W),bool); s.__dict__.update(tierra=~Z if tierra is None else tierra,alturas=alturas,camino=Z if camino is None else camino,hierba=Z if hierba is None else hierba,saltos=saltos,escaleras=escaleras,casas=casas,
@@ -115,7 +109,7 @@ class Mundo(Mapa):
                     y0,x0=y*16-(py-b.height),x*16-px; z=a[max(y0,0):max(y0+16,0),max(x0,0):max(x0+16,0)]
                     if z.sum()>90: PARED.add((x,y))
         CS=np.array([[(x,y) in PARED for x in range(W)] for y in range(H)]); ES=np.array([[(x,y) in esc for x in range(W)] for y in range(H)])
-        s.P2=senda(dos(s.camino&(s.libre|CS|ES))&(s.libre|CS),s.libre|CS); s.HI=dos(s.hierba&s.libre&~CS&~s.P2)       # the grass gives way to the path
+        s.P2=senda(dos(s.camino&~ES&(s.libre|CS))&(s.libre|CS),s.libre|CS); s.HI=dos(s.hierba&s.libre&~CS&~s.P2)       # the grass gives way to the path
         s.anillo(s.P2|(ES&s.camino),lambda x,y:T(74,88+(x+y)%2),56,50,59,50,True) if 0 else s.anillo(s.P2,lambda x,y:T(74,88+(x+y)%2),56,50,59,50,True); s.bloque(s.HI,32,50)
         s.REP=set()
         for y,a,b in s.saltos:
@@ -126,6 +120,8 @@ class Mundo(Mapa):
             sh=np.array(b)[...,3]>0; q=np.zeros((b.height+8,b.width+14,4),np.uint8)
             for k in range(1,9): v=np.zeros_like(q[...,0],bool); v[k//2:k//2+b.height,k:k+b.width]=sh; q[v]=(40,60,40,80)
             s.im.alpha_composite(Image.fromarray(q),(px,py-b.height)); s.cosa(b,px/16,(py-b.height)/16,pie=py/16)
+        for x,y,w in s.escaleras:                                        # nothing casts its shadow on the steps, nor does the path cover them
+            for i in range(w): s.p(escalon(60 if i==0 else 62 if i==w-1 else 61),x+i,y)
         # the wood: big trees on their grid of two by two; deep shade between four of them, lawn at the edge
         AR=s.AR=set(); PIES={(x,y) for x,y in s.arboles}
         for x,y in PIES: AR.update({(x-1,y),(x,y),(x-1,y-1),(x,y-1)})

@@ -2,8 +2,8 @@
 
 #define METATILE_KuroniaRoute104_Door_Briney 0x000
 static const u8 sDoorAnimTiles_KRoute104Briney[] = INCGFX_U8("graphics/door_anims/route104_briney_k.png", ".4bpp");
-static const u8 sDoorAnimPalettes_KRoute104Briney[] = {12, 12, 11, 11, 1, 12, 11, 11};
+static const u8 sDoorAnimPalettes_KRoute104Briney[] = {8, 8, 8, 8, 10, 8, 8, 8};
 
 #define METATILE_KuroniaRoute104_Door_FlowerShop 0x000
 static const u8 sDoorAnimTiles_KRoute104FlowerShop[] = INCGFX_U8("graphics/door_anims/route104_flowershop_k.png", ".4bpp");
-static const u8 sDoorAnimPalettes_KRoute104FlowerShop[] = {1, 1, 1, 1, 1, 1, 1, 1};
+static const u8 sDoorAnimPalettes_KRoute104FlowerShop[] = {11, 11, 11, 11, 11, 11, 12, 11};

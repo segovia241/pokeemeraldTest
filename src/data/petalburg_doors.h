@@ -2,7 +2,7 @@
 
 #define METATILE_KuroniaPetalburg_Door_House1 0x001
 static const u8 sDoorAnimTiles_KPetalburgHouse1[] = INCGFX_U8("graphics/door_anims/petalburg_house1_k.png", ".4bpp");
-static const u8 sDoorAnimPalettes_KPetalburgHouse1[] = {9, 9, 5, 5, 9, 9, 3, 3};
+static const u8 sDoorAnimPalettes_KPetalburgHouse1[] = {5, 9, 0, 0, 9, 9, 3, 3};
 
 #define METATILE_KuroniaPetalburg_Door_Wally 0x000
 static const u8 sDoorAnimTiles_KPetalburgWally[] = INCGFX_U8("graphics/door_anims/petalburg_wally_k.png", ".4bpp");
@@ -18,4 +18,4 @@ static const u8 sDoorAnimPalettes_KPetalburgCenter[] = {8, 8, 8, 8, 8, 8, 8, 11}
 
 #define METATILE_KuroniaPetalburg_Door_House2 0x003
 static const u8 sDoorAnimTiles_KPetalburgHouse2[] = INCGFX_U8("graphics/door_anims/petalburg_house2_k.png", ".4bpp");
-static const u8 sDoorAnimPalettes_KPetalburgHouse2[] = {12, 12, 12, 12, 3, 3, 3, 10};
+static const u8 sDoorAnimPalettes_KPetalburgHouse2[] = {12, 12, 12, 12, 3, 3, 3, 5};

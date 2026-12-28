@@ -8,17 +8,19 @@ import nature_standard as ns
 import scipy.ndimage as nd
 from cherry_island_sketch_2 import rizo
 W,H=30,26; F=lambda d:F_(d,W,H)
-PUERTAS=dict(jugador=(6,6),rival=(22,8),vecino=(6,19)); CASAS=[('h13','jugador',False),('h16','rival',True),('h19','vecino',False)]
+PUERTAS=dict(jugador=(6,7),rival=(22,8),vecino=(6,19)); CASAS=[('a','jugador',False),('b','rival',False),('verde','vecino',False)]
 WA=F([((13,14),[(20,24)]),((15,16),[(18,24)]),((17,18),[(17,23)]),((19,20),[(16,21)])])
 ALT=F([((0,6),[(0,14)]),((7,8),[(0,12)]),((9,10),[(0,10)])])
 ESC=[(8,9,2)]
 CAM=F([((0,3),[(19,20)]),((4,5),[(18,20)]),((6,6),[(18,21)]),((7,7),[(5,9),(18,21)]),((8,8),[(6,9),(17,22)]),((9,9),[(15,23)]),((10,10),[(13,22)]),((11,11),[(11,20)]),((12,12),[(8,18)]),((13,13),[(8,17)]),((14,14),[(9,16)]),((15,15),[(9,14)]),((16,16),[(10,13)]),((17,17),[(9,12)]),((18,18),[(9,11)]),((19,19),[(8,10)]),((20,20),[(5,9)])])
 gente=dict(Vecina=(14,12),Pescador=(16,14),Nino=(11,18))
 USO=F([((3,8),[(2,10)]),((4,9),[(21,25)]),((15,21),[(3,8)])])       # the houses' own ground
+RAIZ={k:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/houses/{k}.png').convert('RGBA') for k in ('a','b','verde')}; XP=dict(a=22,b=22,verde=35)
 def casa(k,donde,espejo):
-    b=P_(k); xp=PUERTA[k]; x,y=PUERTAS[donde]
+    """Littleroot's own houses (Noom: "usa las casas que estabamos usando en villa raiz"), the door's cell the lowest row of the picture"""
+    b=RAIZ[k]; xp=XP[k]; x,y=PUERTAS[donde]
     if espejo: b=b.transpose(0); xp=b.width-xp
-    return (b,x*16+8-xp,(y+1)*16)
+    return (b,x*16+8-xp,y*16)
 def tono(x,y):
     X,Y=x//2,y//2; return np.sin(X*1.1+Y*.7+1)+np.sin(Y*1.3-X*.6+2)+np.sin(X*2.3+Y*2.9)>.1
 def boceto():
@@ -26,8 +28,8 @@ def boceto():
     cerca=nd.binary_dilation(cam,np.ones((3,3)),1)|nd.binary_dilation(WA,np.ones((3,3)),2)|USO|nd.binary_dilation(ALT,np.ones((3,3)),1)&~ALT; cerca[9:12,0:11]=1; B=~cerca
     G=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H)]
     I=[(15,6),(16,4),(26,12),(14,17),(11,2),(6,13)]
-    C=[('lena',2,5),('valla3',2,8),('cartel',17,4),('cartel',10,20),('valla3',3,21),('banca',14,16),('maceta',24,8),
-       ('roca',12,10),('roca2',16,8),('amarilla',7,14),('mata_v',23,10),('rosa',4,16),('jardin_v',2,18),('mata_r',13,17),('rosa',17,6),('roca',5,13),('rosa',9,14)]
+    C=[('lena',2,5),('valla3',2,8),('cartel',17,4),('cartel',10,20),('valla3',3,21),('maceta',25,8),('rosa',2,19),('amarilla',2,16),('roca',9,22),
+       ('roca',12,10),('roca2',16,8),('mata_v',23,10),('mata_r',13,17),('rosa',17,6)]
     return ns.Mundo(W,H,tierra=~WA,alturas=[ALT],escaleras=ESC,camino=cam,casas=[casa(*c) for c in CASAS],arboles=G,pinos=I,cosas=C,tono=tono,libre=set(gente.values()),mar=[('nenufar',21,15),('nenufar',19,18),('nenufar',22,17),('mar_r',20,19),('mar_r',23,14)]).hazlo()
 if __name__=='__main__':
     m=boceto(); print('mal puesto',m.mal); v=llega(m,(19,1)); fr={k:(x,y+1) for k,(x,y) in PUERTAS.items()}

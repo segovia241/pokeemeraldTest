@@ -138,6 +138,12 @@ PALS_ = {   # the list's colors (the left side keeps the type's; the bar below i
     'Morada': dict(OURS, back=(30, 18, 52), grid=(40, 26, 66), plate=(44, 30, 74), edge=(110, 84, 160), lit=(96, 50, 150), lit_e=(220, 180, 255), num=(180, 164, 210), num_on=(232, 208, 255), name=(236, 228, 246), frame=(196, 150, 255), cell=(20, 12, 36), strip=(14, 8, 26), none=(118, 104, 146)),
     'Clara': dict(OURS, back=(226, 232, 240), grid=(212, 220, 232), plate=(248, 250, 252), edge=(150, 168, 196), lit=(44, 110, 190), lit_e=(20, 60, 120), num=(96, 110, 136), num_on=(210, 232, 255), name=(36, 44, 64), name_on=W, frame=(44, 110, 190), cell=(240, 244, 250), strip=(36, 44, 64), none=(150, 160, 178)),
 }
+SINNOH = {  # after the Sinnoh games' own colors, from memory of their covers: Diamond's icy blue and silver, Pearl's nacre pink and lilac, Platinum's grey metal, gold and near-black
+    'Diamante: azul hielo y plata': dict(OURS, back=(18, 44, 78), grid=(26, 56, 94), plate=(30, 66, 110), edge=(120, 176, 226), lit=(214, 236, 250), lit_e=(255, 255, 255), num=(168, 204, 236), num_on=(40, 96, 160), name=(232, 244, 255), name_on=(16, 44, 84), frame=(176, 224, 255), cell=(10, 30, 58), strip=(8, 22, 44), none=(110, 146, 184)),
+    'Perla: rosa nácar y lila': dict(OURS, back=(74, 30, 62), grid=(88, 40, 76), plate=(104, 46, 88), edge=(226, 150, 196), lit=(250, 226, 238), lit_e=(255, 255, 255), num=(236, 186, 214), num_on=(168, 60, 120), name=(255, 238, 246), name_on=(92, 24, 64), frame=(255, 196, 226), cell=(52, 18, 42), strip=(40, 12, 32), none=(176, 120, 150)),
+    'Platino: metal gris, dorado y negro': dict(OURS, back=(34, 34, 40), grid=(44, 44, 52), plate=(58, 58, 68), edge=(150, 150, 164), lit=(202, 204, 212), lit_e=(250, 214, 96), num=(184, 184, 196), num_on=(150, 104, 16), name=(238, 238, 244), name_on=(24, 24, 30), frame=(236, 198, 84), cell=(18, 18, 22), strip=(12, 12, 16), none=(122, 122, 136)),
+    'Sinnoh: las tres juntas': dict(OURS, back=(22, 36, 70), grid=(30, 46, 84), plate=(40, 52, 96), edge=(150, 160, 190), lit=(228, 232, 240), lit_e=(255, 176, 214), num=(176, 200, 236), num_on=(196, 72, 132), name=(236, 242, 252), name_on=(24, 36, 72), frame=(140, 208, 255), cell=(12, 22, 46), strip=(10, 16, 34), none=(116, 134, 170)),
+}
 PAL = OURS
 FADE = 0                # how much of the list's first and last row is left (0: whole)
 DATA = 0                # how the chosen one's data are laid out on the type-colored side
@@ -161,6 +167,6 @@ def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, 
     bar(im, [('START', 'Menú'), ('SELECT', 'Buscar'), ('B', 'Atrás')]); return im
 if __name__ == '__main__':
     H_ = MONS; MONS = JOHTO; BASE = 158; fe = wheel(2, left=3, tex=1, data=3, fade=.45); MONS = H_; BASE = 252
-    sheet('pokedex_lista_rueda_paletas', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(PALS_.items())]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
+    sheet('pokedex_lista_rueda_sinnoh', [('%d. %s' % (n_ + 1, a_), wheel(6, left=3, tex=1, data=3, fade=.45, pal=q_)) for n_, (a_, q_) in enumerate(SINNOH.items())]); FIT = 0; print('elevation', {k_: ELEV.get(k_) for k_ in ('mudkip', 'feraligatr', 'beautifly')})
     sheet('pokedex_lista_disenos', [('1. La nuestra, con la lista de BW2', a()), ('2. Roja, como la Pokédex', b_()), ('3. Rueda alrededor de una Poké Ball', c_()), ('4. Panal: veinte a la vez', d_())])
     if MISSING: print('letters the font lacks:', MISSING)

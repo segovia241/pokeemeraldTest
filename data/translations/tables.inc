@@ -892,9 +892,26 @@ KTr_es_Start:
 	.4byte gKPageText_Smart, KTr_es_884
 	.4byte gKPageText_Tough, KTr_es_885
 	.4byte gKPageText_HowEgg, KTr_es_886
-	.4byte gKPageText_HowLevel, KTr_es_887
-	.4byte gKPageText_HowTM, KTr_es_888
-	.4byte gKPageText_HowHM, KTr_es_889
+	.4byte gKPageText_HowTM, KTr_es_887
+	.4byte gKPageText_HowHM, KTr_es_888
+	.4byte gKPageText_HowLevel, KTr_es_889
+	.4byte gKPageText_AtLevel, KTr_es_890
+	.4byte gKPageText_LevelUp, KTr_es_891
+	.4byte gKPageText_OnLevelUp, KTr_es_892
+	.4byte gKPageText_WithFriendship, KTr_es_893
+	.4byte gKPageText_Stone, KTr_es_894
+	.4byte gKPageText_Item, KTr_es_895
+	.4byte gKPageText_With, KTr_es_896
+	.4byte gKPageText_Trade, KTr_es_897
+	.4byte gKPageText_ByTrade, KTr_es_898
+	.4byte gKPageText_SpecialWay, KTr_es_899
+	.4byte gKPageText_ByDay, KTr_es_900
+	.4byte gKPageText_AtNight, KTr_es_901
+	.4byte gKPageText_Forms, KTr_es_902
+	.4byte gKPageText_FormOther, KTr_es_903
+	.4byte gKPageText_Cry, KTr_es_904
+	.4byte gKPageText_Volume, KTr_es_905
+	.4byte gKPageText_Listen, KTr_es_906
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2676,10 +2693,44 @@ KTr_es_885: @ gKPageText_Tough
 	.string "Dureza$"
 KTr_es_886: @ gKPageText_HowEgg
 	.string "Huevo$"
-KTr_es_887: @ gKPageText_HowLevel
-	.string "Nv. $"
-KTr_es_888: @ gKPageText_HowTM
+KTr_es_887: @ gKPageText_HowTM
 	.string "MT$"
-KTr_es_889: @ gKPageText_HowHM
+KTr_es_888: @ gKPageText_HowHM
 	.string "MO$"
+KTr_es_889: @ gKPageText_HowLevel
+	.string "Nv.$"
+KTr_es_890: @ gKPageText_AtLevel
+	.string "Al nivel$"
+KTr_es_891: @ gKPageText_LevelUp
+	.string "Nivel$"
+KTr_es_892: @ gKPageText_OnLevelUp
+	.string "Al subir de nivel$"
+KTr_es_893: @ gKPageText_WithFriendship
+	.string "Con amistad$"
+KTr_es_894: @ gKPageText_Stone
+	.string "Piedra$"
+KTr_es_895: @ gKPageText_Item
+	.string "Objeto$"
+KTr_es_896: @ gKPageText_With
+	.string "Con$"
+KTr_es_897: @ gKPageText_Trade
+	.string "Cambio$"
+KTr_es_898: @ gKPageText_ByTrade
+	.string "Por intercambio$"
+KTr_es_899: @ gKPageText_SpecialWay
+	.string "De forma especial$"
+KTr_es_900: @ gKPageText_ByDay
+	.string ", de día$"
+KTr_es_901: @ gKPageText_AtNight
+	.string ", de noche$"
+KTr_es_902: @ gKPageText_Forms
+	.string "Formas$"
+KTr_es_903: @ gKPageText_FormOther
+	.string "Forma$"
+KTr_es_904: @ gKPageText_Cry
+	.string "Grito$"
+KTr_es_905: @ gKPageText_Volume
+	.string "Volumen$"
+KTr_es_906: @ gKPageText_Listen
+	.string "Oír$"
 

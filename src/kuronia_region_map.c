@@ -460,10 +460,12 @@ void KuroniaRegionMap_DexBar(u32 species, bool32 nowhere)
     if (sDexWindow != WINDOW_NONE)
     {
         KuroniaBar(sDexWindow, C_BACK, C_LINE);
+        s32 right = KuroniaKeyRight(sDexWindow, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+        s32 x = 38 + GetStringWidth(FONT_NORMAL, name, 0) + 10;
+
         AddTextPrinterParameterized3(sDexWindow, FONT_NORMAL, 38, 1, sWhite, 0, name);
-        if (nowhere)
-            AddTextPrinterParameterized3(sDexWindow, FONT_NORMAL, 38 + GetStringWidth(FONT_NORMAL, name, 0) + 10, 1, sGrey, 0, gKMapText_AreaUnknown);
-        KuroniaKeyRight(sDexWindow, KBAR_RIGHT, KBAR_KEY_Y, &sColors, gKKeyText_B, gKKeyText_Back);
+        if (nowhere)    // after a long name, in a narrower letter so that it stops short of the key
+            AddTextPrinterParameterized3(sDexWindow, GetFontIdToFit(gKMapText_AreaUnknown, FONT_NORMAL, 0, right - x), x, 1, sGrey, 0, gKMapText_AreaUnknown);
         PutWindowTilemap(sDexWindow);
         CopyWindowToVram(sDexWindow, COPYWIN_FULL);
     }

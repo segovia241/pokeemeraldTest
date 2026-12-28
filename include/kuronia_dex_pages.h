@@ -32,6 +32,23 @@ struct KPageMoves
 };
 void KuroniaDexPage_Stats(u32 state, enum NationalDexOrder dexNum, bool32 national, const struct KPageMoves *moves);
 
+// EVOL. and its forms: the family, or the forms, on rows as the list's. It owns its sprites, the species' picture included.
+void KuroniaDexPage_WheelOpen(enum Species species, bool32 forms, bool32 national);
+enum Species KuroniaDexPage_WheelInput(void);
+void KuroniaDexPage_WheelRegisters(void);
+void KuroniaDexPage_WheelClose(void);
+
+// GRITO: the Pokédex's own waveform inside a plate, and the volume as bars.
+void KuroniaDexPage_Cry(enum NationalDexOrder dexNum, bool32 national);
+void KuroniaDexPage_CryColors(void);
+void KuroniaDexPage_CryRegisters(void);
+void KuroniaDexPage_CryFrame(void);
+void KuroniaDexPage_CryLeave(void);
+
+// TALLA
+void KuroniaDexPage_Size(enum NationalDexOrder dexNum, u32 trainerScale, u32 monScale);
+void KuroniaDexPage_SizeSprite(u32 spriteId, bool32 trainer, enum Species species);
+
 void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 owned, bool32 newEntry);
 
 #endif // GUARD_KURONIA_DEX_PAGES_H

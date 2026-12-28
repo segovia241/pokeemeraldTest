@@ -18,4 +18,7 @@ void CryScreenPlayButton(enum Species species);
 bool8 LoadCryMeter(struct CryScreenWindow *window, u8 windowId);
 void FreeCryScreen(void);
 
+u32 KuroniaCry_Level(void);
+void KuroniaCry_HideNeedle(void);
+
 #endif

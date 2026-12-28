@@ -3240,6 +3240,22 @@ static void Task_LoadEvolutionScreen(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: the family on rows as the list's (src/kuronia_dex_pages.c)
+            enum Species species = NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum);
+
+            KuroniaDexPage_Ground(KPAGE_FULL, species);
+            KuroniaDexPage_Tabs(KTAB_EVO);
+            sPokedexView->selectedScreen = EVO_SCREEN;
+            ResetEvoScreenDataStruct();
+            gTasks[taskId].data[3] = 0;
+            gTasks[taskId].tMonSpriteId = 0xFFFF;
+            KuroniaDexPage_WheelOpen(species, FALSE, sPokedexView->dexMode != DEX_MODE_HOENN);
+            CopyBgTilemapBufferToVram(2);
+            gMain.state = 5;
+            break;
+        }
         LoadTilesetTilemapHGSS(EVO_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -3319,6 +3335,8 @@ static void Task_LoadEvolutionScreen(u8 taskId)
         ShowBg(1);
         ShowBg(2);
         ShowBg(3);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_WheelRegisters();
         gMain.state++;
         break;
     case 7:
@@ -3339,6 +3357,16 @@ static void Task_LoadEvolutionScreen(u8 taskId)
     }
 }
 
+// Kuronia: the rows' sprites go once the screen is black; then the entry's first page loads as from any other page.
+static void Task_KuroniaCloseWheelThenInfo(u8 taskId)
+{
+    if (!gPaletteFade.active)
+    {
+        KuroniaDexPage_WheelClose();
+        gTasks[taskId].func = Task_LoadInfoScreen;
+    }
+}
+
 static void Task_HandleEvolutionScreenInput(u8 taskId)
 {
     //Switch to forms screen, Pokemon Expansion only (rhh)
@@ -3351,7 +3379,29 @@ static void Task_HandleEvolutionScreenInput(u8 taskId)
         PlaySE(SE_PIN);
     }
 
-    if (sPokedexView->sEvoScreenData.numAllEvolutions > 0 && sPokedexView->sEvoScreenData.numSeen > 0)
+    if (KURONIA_DEX_PAGES)
+    {
+        // Kuronia: up and down along the family; A on another of its members opens that one's entry
+        enum Species targetSpecies = KuroniaDexPage_WheelInput();
+
+        if (targetSpecies != SPECIES_NONE)
+        {
+            enum NationalDexOrder dexNum = SpeciesToNationalPokedexNum(targetSpecies);
+
+            if (sPokedexView->isSearchResults && sPokedexView->originalSearchSelectionNum == 0)
+                sPokedexView->originalSearchSelectionNum = sPokedexListItem->dexNum;
+            sPokedexListItem->dexNum = dexNum;
+            sPokedexListItem->seen   = GetSetPokedexFlag(dexNum, FLAG_GET_SEEN);
+            sPokedexListItem->owned  = GetSetPokedexFlag(dexNum, FLAG_GET_CAUGHT);
+            sPokedexView->formSpecies = GetSpeciesFormTable(targetSpecies) != NULL ? targetSpecies : 0;
+            sPokedexView->sEvoScreenData.fromEvoPage = TRUE;
+            PlaySE(SE_PIN);
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+            gTasks[taskId].func = Task_KuroniaCloseWheelThenInfo;
+            return;
+        }
+    }
+    else if (sPokedexView->sEvoScreenData.numAllEvolutions > 0 && sPokedexView->sEvoScreenData.numSeen > 0)
     {
         u8 base_y = 58;
         u8 base_y_offset = 9;
@@ -4089,6 +4139,12 @@ static void Task_SwitchScreensFromEvolutionScreen(u8 taskId)
     u8 i;
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_WheelClose();    // Kuronia: the rows' icons and the picture are its own
+        }
+        else
+        {
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
         for (i = 1; i <= gTasks[taskId].data[3]; i++)
@@ -4096,6 +4152,7 @@ static void Task_SwitchScreensFromEvolutionScreen(u8 taskId)
             FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4+i]]); //Destroy Pokémon icon sprite
         }
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
+        }
 
         switch (sPokedexView->screenSwitchState)
         {
@@ -4120,6 +4177,12 @@ static void Task_ExitEvolutionScreen(u8 taskId)
     u8 i;
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_WheelClose();    // Kuronia: the rows' icons and the picture are its own
+        }
+        else
+        {
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
         for (i = 1; i <= gTasks[taskId].data[3]; i++)
@@ -4127,6 +4190,7 @@ static void Task_ExitEvolutionScreen(u8 taskId)
             FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4+i]]); //Destroy Pokémon icon sprite
         }
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
+        }
 
         FreeInfoScreenWindowAndBgBuffers();
         DestroyTask(taskId);
@@ -4163,6 +4227,20 @@ static void Task_LoadFormsScreen(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: the forms on the same rows
+            enum Species species = NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum);
+
+            KuroniaDexPage_Ground(KPAGE_FULL, species);
+            KuroniaDexPage_Tabs(KTAB_EVO);
+            gTasks[taskId].data[3] = 0;
+            gTasks[taskId].tMonSpriteId = 0xFFFF;
+            KuroniaDexPage_WheelOpen(species, TRUE, sPokedexView->dexMode != DEX_MODE_HOENN);
+            CopyBgTilemapBufferToVram(2);
+            gMain.state = 5;
+            break;
+        }
         LoadTilesetTilemapHGSS(FORMS_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -4225,6 +4303,8 @@ static void Task_LoadFormsScreen(u8 taskId)
         ShowBg(1);
         ShowBg(2);
         ShowBg(3);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_WheelRegisters();
         gMain.state++;
         break;
     case 7:
@@ -4251,9 +4331,26 @@ static void Task_HandleFormsScreenInput(u8 taskId)
     u8 base_y = 34;
     u8 offset_x = 34;
     u8 offset_y = 34;
+    if (KURONIA_DEX_PAGES)
+    {
+        // Kuronia: up and down along the forms; A on another form opens it
+        enum Species formSpecies = KuroniaDexPage_WheelInput();
+
+        if (formSpecies != SPECIES_NONE)
+        {
+            if (sPokedexView->isSearchResults && sPokedexView->originalSearchSelectionNum == 0)
+                sPokedexView->originalSearchSelectionNum = sPokedexListItem->dexNum;
+            sPokedexView->formSpecies = formSpecies == GetFormSpeciesId(formSpecies, 0) ? 0 : formSpecies;
+            sPokedexView->sEvoScreenData.fromEvoPage = TRUE;
+            PlaySE(SE_PIN);
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+            gTasks[taskId].func = Task_KuroniaCloseWheelThenInfo;
+            return;
+        }
+    }
     if (!sPokedexView->sFormScreenData.inSubmenu)
     {
-        if (JOY_NEW(A_BUTTON) && sPokedexView->sFormScreenData.numForms != 0)
+        if (!KURONIA_DEX_PAGES && JOY_NEW(A_BUTTON) && sPokedexView->sFormScreenData.numForms != 0)
         {
             sPokedexView->sFormScreenData.inSubmenu = TRUE;
             sPokedexView->sFormScreenData.arrowSpriteId = CreateSprite(&gSpriteTemplate_Arrow, base_x + offset_x, base_y, 0);
@@ -4398,6 +4495,12 @@ static void Task_SwitchScreensFromFormsScreen(u8 taskId)
     u8 i;
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_WheelClose();    // Kuronia: the rows' icons and the picture are its own
+        }
+        else
+        {
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
         for (i = 1; i <= gTasks[taskId].data[3]; i++)
@@ -4405,6 +4508,7 @@ static void Task_SwitchScreensFromFormsScreen(u8 taskId)
             FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4+i]]); //Destroy Pokémon icon sprite
         }
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
+        }
 
         switch (sPokedexView->screenSwitchState)
         {
@@ -4423,6 +4527,12 @@ static void Task_ExitFormsScreen(u8 taskId)
     u8 i;
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_WheelClose();    // Kuronia: the rows' icons and the picture are its own
+        }
+        else
+        {
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
         for (i = 1; i <= gTasks[taskId].data[3]; i++)
@@ -4430,6 +4540,7 @@ static void Task_ExitFormsScreen(u8 taskId)
             FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4+i]]); //Destroy Pokémon icon sprite
         }
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
+        }
 
         FreeInfoScreenWindowAndBgBuffers();
         DestroyTask(taskId);
@@ -4472,6 +4583,19 @@ bool32 TryLoadCryScreen_HGSS(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: the page in the list's look; the waveform stays the Pokédex's (src/kuronia_dex_pages.c)
+            KuroniaDexPage_Ground(KPAGE_FULL, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum));
+            KuroniaDexPage_Tabs(KTAB_CRY);
+            FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
+            PutWindowTilemap(WIN_INFO);
+            PutWindowTilemap(WIN_CRY_WAVE);
+            ResetPaletteFade();
+            KuroniaDexPage_Cry(sPokedexListItem->dexNum, sPokedexView->dexMode != DEX_MODE_HOENN);
+            gMain.state = 5;
+            break;
+        }
         LoadTilesetTilemapHGSS(CRY_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -4496,6 +4620,8 @@ bool32 TryLoadCryScreen_HGSS(u8 taskId)
     case 5:
         gTasks[taskId].tMonSpriteId = CreateMonSpriteFromNationalDexNumber(sPokedexListItem->dexNum, MON_PAGE_X, MON_PAGE_Y, 0);
         gSprites[gTasks[taskId].tMonSpriteId].oam.priority = 0;
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Pic(gTasks[taskId].tMonSpriteId, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum), FALSE);
         gDexCryScreenState = 0;
         gMain.state++;
         break;
@@ -4523,9 +4649,20 @@ bool32 TryLoadCryScreen_HGSS(u8 taskId)
             cryMeter.xPos = 18;
             cryMeter.yPos = 3;
             if (LoadCryMeter(&cryMeter, 3))
+            {
                 gMain.state++;
+                if (KURONIA_DEX_PAGES)
+                    KuroniaCry_HideNeedle();    // the needle is made (the page frees it on the way out) but not shown: the volume is the page's bars
+            }
+            if (KURONIA_DEX_PAGES)
+            {
+                KuroniaDexPage_CryColors();
+            }
+            else
+            {
             FillCryMeterWindowTilemapWithBg();
             CopyWindowToVram(WIN_VU_METER, COPYWIN_GFX);
+            }
             CopyWindowToVram(WIN_INFO, COPYWIN_FULL);
             CopyBgTilemapBufferToVram(0);
             CopyBgTilemapBufferToVram(1);
@@ -4547,6 +4684,8 @@ bool32 TryLoadCryScreen_HGSS(u8 taskId)
         ShowBg(1);
         ShowBg(2);
         ShowBg(3);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_CryRegisters();
         gMain.state++;
         break;
     case 10:
@@ -4609,6 +4748,17 @@ bool32 TryLoadSizeScreen_HGSS(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            // Kuronia: the page in the list's look (src/kuronia_dex_pages.c); the two silhouettes stay the Pokédex's
+            KuroniaDexPage_Ground(KPAGE_PLAIN, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum));
+            KuroniaDexPage_Tabs(KTAB_SIZE);
+            FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
+            PutWindowTilemap(WIN_INFO);
+            KuroniaDexPage_Size(sPokedexListItem->dexNum, GetTrainerScaleFromNationalDexNumber(sPokedexListItem->dexNum), GetPokemonScaleFromNationalDexNumber(sPokedexListItem->dexNum));
+            gMain.state = 4;
+            break;
+        }
         LoadTilesetTilemapHGSS(SIZE_SCREEN);
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
         PutWindowTilemap(WIN_INFO);
@@ -4641,6 +4791,8 @@ bool32 TryLoadSizeScreen_HGSS(u8 taskId)
         gSprites[spriteId].y2 = GetTrainerOffsetFromNationalDexNumber(sPokedexListItem->dexNum);
         SetOamMatrix(1, GetTrainerScaleFromNationalDexNumber(sPokedexListItem->dexNum), 0, 0, GetTrainerScaleFromNationalDexNumber(sPokedexListItem->dexNum));
         LoadSpriteSilhouettePalette(spriteId);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_SizeSprite(spriteId, TRUE, SPECIES_NONE);
         gTasks[taskId].tTrainerSpriteId = spriteId;
         gMain.state++;
         break;
@@ -4652,6 +4804,8 @@ bool32 TryLoadSizeScreen_HGSS(u8 taskId)
         gSprites[spriteId].y2 = GetPokemonOffsetFromNationalDexNumber(sPokedexListItem->dexNum);
         SetOamMatrix(2, GetPokemonScaleFromNationalDexNumber(sPokedexListItem->dexNum), 0, 0, GetPokemonScaleFromNationalDexNumber(sPokedexListItem->dexNum));
         LoadSpriteSilhouettePalette(spriteId);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_SizeSprite(spriteId, FALSE, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum));
         gTasks[taskId].tMonSpriteId = spriteId;
         CopyWindowToVram(WIN_INFO, COPYWIN_FULL);
         CopyBgTilemapBufferToVram(1);
@@ -4692,6 +4846,8 @@ bool32 TryLoadPlayArrowPalette_HGSS(bool8 cryPlaying)
 {
     if (!POKEDEX_PLUS_HGSS)
         return FALSE;
+    if (KURONIA_DEX_PAGES)
+        return TRUE;        // Kuronia: no play arrow; the color it lit is one of the page's own
 
     u16 color;
 

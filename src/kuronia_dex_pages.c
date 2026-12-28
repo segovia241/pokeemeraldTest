@@ -15,7 +15,13 @@
 #include "palette.h"
 #include "pokedex.h"
 #include "pokedex_common.h"
+#include "pokedex_cry_screen.h"
 #include "pokemon.h"
+#include "pokemon_icon.h"
+#include "trainer_pokemon_sprites.h"
+#include "constants/items.h"
+#include "constants/rtc.h"
+#include "sound.h"
 #include "sprite.h"
 #include "string_util.h"
 #include "strings.h"
@@ -23,6 +29,7 @@
 #include "text_window.h"
 #include "window.h"
 #include "constants/rgb.h"
+#include "constants/songs.h"
 
 // See include/kuronia_dex_pages.h. How a page is put together, on the layers the Pokédex's own pages already use:
 //
@@ -103,10 +110,29 @@ const u8 gKPageText_Cute[] = _("Cute");
 const u8 gKPageText_Smart[] = _("Smart");
 const u8 gKPageText_Tough[] = _("Tough");
 const u8 gKPageText_HowEgg[] = _("Egg");
-const u8 gKPageText_HowLevel[] = _("Lv. ");
+const u8 gKPageText_HowLevel[] = _("Lv.");
 const u8 gKPageText_HowTM[] = _("TM");
 const u8 gKPageText_HowHM[] = _("HM");
 const u8 gKPageText_HowTutor[] = _("Tutor");
+const u8 gKPageText_AtLevel[] = _("At level");
+const u8 gKPageText_LevelUp[] = _("Level");
+const u8 gKPageText_OnLevelUp[] = _("On leveling up");
+const u8 gKPageText_WithFriendship[] = _("With friendship");
+const u8 gKPageText_Stone[] = _("Stone");
+const u8 gKPageText_Item[] = _("Item");
+const u8 gKPageText_With[] = _("With");
+const u8 gKPageText_Trade[] = _("Trade");
+const u8 gKPageText_ByTrade[] = _("By trade");
+const u8 gKPageText_SpecialWay[] = _("In a special way");
+const u8 gKPageText_ByDay[] = _(", by day");
+const u8 gKPageText_AtNight[] = _(", at night");
+const u8 gKPageText_Cry[] = _("Cry");
+const u8 gKPageText_Volume[] = _("Volume");
+const u8 gKPageText_Listen[] = _("Listen");
+const u8 gKPageText_Forms[] = _("Forms");
+const u8 gKPageText_Evol[] = _("Evol.");
+const u8 gKPageText_FormBase[] = _("Base");
+const u8 gKPageText_FormOther[] = _("Form");
 static const u8 sText_PP[] = _("PP");
 static const u8 sText_Dashes[] = _("---");
 extern const u8 gKSummaryText_HP[], gKSummaryText_Attack[], gKSummaryText_Defense[], gKSummaryText_SpAtk[], gKSummaryText_SpDef[], gKSummaryText_Speed[];
@@ -269,9 +295,8 @@ static void Measure(u8 *dest, u32 tenths, const u8 *unit)
 }
 
 // The list's left side whole: the picture is the caller's (see KuroniaDexPage_Pic); here its number and name on one line and its types.
-static void SideData(enum NationalDexOrder dexNum, bool32 national, bool32 seen)
+static void SideData(enum Species species, enum NationalDexOrder dexNum, bool32 national, bool32 seen)
 {
-    enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
     u8 number[8];
     s32 x;
 
@@ -584,7 +609,9 @@ static void HowLearned(u8 *dest, enum Species species, u32 index, enum Move move
     }
     else if (index < numEgg + numLevel)
     {
-        ConvertIntToDecimalStringN(StringCopy(dest, gKPageText_HowLevel), GetSpeciesLevelUpLearnset(species)[index - numEgg].level, STR_CONV_MODE_LEFT_ALIGN, 3);
+        dest = StringCopy(dest, gKPageText_HowLevel);
+        *dest++ = CHAR_SPACE;
+        ConvertIntToDecimalStringN(dest, GetSpeciesLevelUpLearnset(species)[index - numEgg].level, STR_CONV_MODE_LEFT_ALIGN, 3);
     }
     else
     {
@@ -702,7 +729,7 @@ void KuroniaDexPage_Stats(u32 state, enum NationalDexOrder dexNum, bool32 nation
             KuroniaDexSide_Pic(sPicId, species, KPAGE_PIC_X, KPAGE_PIC_Y, TRUE);
     }
     if (!onMoves)
-        SideData(dexNum, national, TRUE);
+        SideData(species, dexNum, national, TRUE);
     switch (state)
     {
     case KSTATS_BASE:
@@ -726,4 +753,539 @@ void KuroniaDexPage_Stats(u32 state, enum NationalDexOrder dexNum, bool32 nation
     Key(right, gKKeyText_A, sNext[state]);
     if (onMoves)
         Print(FONT_NORMAL, 8, 145, P_WHITE, P_SHADOW, GetSpeciesName(species));
+}
+
+// --- EVOL. and its forms: the species' family, or its forms, on rows as the list's ------------------------------------
+//
+// Five places around the chosen one, which stands in the middle; the first and last half faded, as the list's (their part of the
+// window takes a palette that is the window's own mixed into the red, and their icons are blended). The side shows the chosen one.
+
+#define FAMILY_MAX      16
+#define PAL_FADED       5
+#define WHEEL_ROWS      5
+#define WHEEL_X         96
+#define WHEEL_Y         16
+#define WHEEL_PITCH     26
+#define WHEEL_MATRIX    31
+
+struct KFamilyEntry
+{
+    u16 species;
+    bool8 seen;
+    const struct Evolution *evo;        // how it comes from the one before it; NULL for the first of the family and for forms
+};
+
+static EWRAM_DATA struct
+{
+    struct KFamilyEntry list[FAMILY_MAX];
+    u8 count, cursor, forms, national;
+    u16 current;                        // the species the page was opened for
+    u16 picSpecies;
+    u16 picId;
+    u8 iconIds[WHEEL_ROWS];
+    bool8 open;
+} sWheel = {0};
+
+static const u8 sWheelOff[WHEEL_ROWS] = {16, 5, 0, 5, 16};
+
+static bool32 Seen(enum Species species)
+{
+    return GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_SEEN) != 0;
+}
+
+static void AddToFamily(enum Species species, const struct Evolution *evo, u32 depth)
+{
+    const struct Evolution *evolutions;
+    u32 i;
+
+    if (sWheel.count >= FAMILY_MAX || !IsSpeciesEnabled(species))
+        return;
+    for (i = 0; i < sWheel.count; i++)
+    {
+        if (sWheel.list[i].species == species)
+            return;
+    }
+    sWheel.list[sWheel.count].species = species;
+    sWheel.list[sWheel.count].evo = evo;
+    sWheel.list[sWheel.count].seen = (species == sWheel.current) || Seen(species);
+    sWheel.count++;
+    evolutions = GetSpeciesEvolutions(species);
+    for (i = 0; evolutions != NULL && depth < 3 && evolutions[i].method != EVOLUTIONS_END; i++)
+    {
+        if (evolutions[i].method != EVO_NONE)
+            AddToFamily(evolutions[i].targetSpecies, &evolutions[i], depth + 1);
+    }
+}
+
+// How an evolution happens: a word for its row, and the whole of it for the bar.
+static void HowEvolves(const struct Evolution *evo, u8 *tag, u8 *full)
+{
+    const struct EvolutionParam *params = evo->params;
+    bool32 friendship = FALSE;
+    u32 time = TIMES_OF_DAY_COUNT, held = ITEM_NONE, i;
+
+    for (i = 0; params != NULL && params[i].condition != CONDITIONS_END; i++)
+    {
+        if (params[i].condition == IF_MIN_FRIENDSHIP)
+            friendship = TRUE;
+        else if (params[i].condition == IF_TIME)
+            time = params[i].arg1;
+        else if (params[i].condition == IF_NOT_TIME)
+            time = params[i].arg1 == TIME_NIGHT ? TIME_DAY : TIME_NIGHT;
+        else if (params[i].condition == IF_HOLD_ITEM)
+            held = params[i].arg1;
+    }
+    switch (evo->method)
+    {
+    case EVO_LEVEL:
+        if (evo->param > 1)
+        {
+            tag = StringCopy(tag, gKPageText_HowLevel);
+            *tag++ = CHAR_SPACE;
+            ConvertIntToDecimalStringN(tag, evo->param, STR_CONV_MODE_LEFT_ALIGN, 3);
+            full = StringCopy(full, gKPageText_AtLevel);
+            *full++ = CHAR_SPACE;
+            full = ConvertIntToDecimalStringN(full, evo->param, STR_CONV_MODE_LEFT_ALIGN, 3);
+        }
+        else if (friendship)
+        {
+            StringCopy(tag, gKPageText_Friendship);
+            full = StringCopy(full, gKPageText_WithFriendship);
+        }
+        else
+        {
+            StringCopy(tag, gKPageText_LevelUp);
+            full = StringCopy(full, gKPageText_OnLevelUp);
+        }
+        break;
+    case EVO_ITEM:
+        StringCopy(tag, (evo->param >= ITEM_FIRE_STONE && evo->param <= ITEM_DAWN_STONE) ? gKPageText_Stone : gKPageText_Item);
+        full = StringCopy(full, gKPageText_With);
+        *full++ = CHAR_SPACE;
+        full = StringCopy(full, GetItemName(evo->param));
+        break;
+    case EVO_TRADE:
+        StringCopy(tag, gKPageText_Trade);
+        full = StringCopy(full, gKPageText_ByTrade);
+        break;
+    default:
+        StringCopy(tag, gKPageText_Special);
+        full = StringCopy(full, gKPageText_SpecialWay);
+        break;
+    }
+    if (held != ITEM_NONE && evo->method != EVO_ITEM)
+    {
+        static const u8 sText_Comma[] = _(", ");
+
+        full = StringCopy(full, sText_Comma);
+        full = StringCopy(full, GetItemName(held));
+    }
+    if (time == TIME_NIGHT)
+        StringCopy(full, gKPageText_AtNight);
+    else if (time != TIMES_OF_DAY_COUNT)
+        StringCopy(full, gKPageText_ByDay);
+}
+
+static const u8 *FormTag(enum Species species)
+{
+    static const u8 sText_Alola[] = _("Alola"), sText_Galar[] = _("Galar"), sText_Hisui[] = _("Hisui"), sText_Paldea[] = _("Paldea"), sText_Mega[] = _("Mega"), sText_Gmax[] = _("Gigamax");
+    const struct SpeciesInfo *info = &gSpeciesInfo[species];
+
+    if (info->isAlolanForm)
+        return sText_Alola;
+    if (info->isGalarianForm)
+        return sText_Galar;
+    if (info->isHisuianForm)
+        return sText_Hisui;
+    if (info->isPaldeanForm)
+        return sText_Paldea;
+    if (info->isMegaEvolution)
+        return sText_Mega;
+    if (info->isGigantamax)
+        return sText_Gmax;
+    return species == GetFormSpeciesId(species, 0) ? gKPageText_FormBase : gKPageText_FormOther;
+}
+
+// The list's six-sided frame, 33 by 24, around (x + 16, y + 11).
+static void Frame(s32 x, s32 y)
+{
+    s32 r;
+
+    for (r = 0; r < 24; r++)
+    {
+        s32 in = r <= 11 ? (7 * (11 - r) + 5) / 11 : (7 * (r - 11) + 6) / 12;     // how far in from the widest row, the middle one
+        s32 x0 = x + in, x1 = x + 32 - in;
+
+        if (r == 0 || r == 23)
+        {
+            KuroniaFillRect(W0, P_GOLD, x0, y + r, x1 - x0 + 1, 1);
+        }
+        else
+        {
+            KuroniaFillRect(W0, P_CELL, x0 + 1, y + r, x1 - x0 - 1, 1);
+            KuroniaFillRect(W0, P_GOLD, x0, y + r, 1, 1);
+            KuroniaFillRect(W0, P_GOLD, x1, y + r, 1, 1);
+        }
+    }
+}
+
+static void WheelDraw(void)
+{
+    static const u8 sText_Unknown5[] = _("?????"), sText_Mark[] = _("?");
+    struct KFamilyEntry *chosen = &sWheel.list[sWheel.cursor];
+    enum NationalDexOrder dexNum = SpeciesToNationalPokedexNum(chosen->species);
+    u16 *map = GetBgTilemapBuffer(2);
+    u16 faded[16];
+    u16 soft;
+    u8 tag[32], full[64];
+    s32 j, right;
+    u32 i;
+
+    FillWindowPixelBuffer(W0, PIXEL_FILL(0));
+    PutWindowTilemap(W0);
+    // the first and last places' part of the window, in the faded palette
+    for (i = 0; i < 16; i++)
+    {
+        u32 c = gPlttBufferUnfaded[BG_PLTT_ID(PAL_TEXT) + i], back = gPlttBufferUnfaded[BG_PLTT_ID(PAL_TEXT)];
+        u32 r = GET_R(back) + ((s32)(GET_R(c) - GET_R(back)) * 45) / 100, g = GET_G(back) + ((s32)(GET_G(c) - GET_G(back)) * 45) / 100, b = GET_B(back) + ((s32)(GET_B(c) - GET_B(back)) * 45) / 100;
+
+        faded[i] = RGB(r, g, b);
+    }
+    LoadPalette(faded, BG_PLTT_ID(PAL_FADED), PLTT_SIZE_4BPP);
+    for (j = 0; j < 3 && map != NULL; j++)
+    {
+        for (i = 12; i < 30; i++)
+        {
+            map[(2 + j) * 32 + i] = (map[(2 + j) * 32 + i] & 0xFFF) | (PAL_FADED << 12);
+            map[(15 + j) * 32 + i] = (map[(15 + j) * 32 + i] & 0xFFF) | (PAL_FADED << 12);
+        }
+    }
+
+    // the side: the chosen one's
+    soft = KuroniaDexSide_Colors(chosen->seen ? chosen->species : SPECIES_NONE, PAL_SIDE);
+    LoadPalette(&soft, BG_PLTT_ID(PAL_TEXT) + P_TYPE, PLTT_SIZEOF(1));
+    if (sWheel.picSpecies != chosen->species)
+    {
+        KuroniaDexSide_NoPic();
+        if (sWheel.picId != 0xFFFF)
+            FreeAndDestroyMonPicSprite(sWheel.picId);
+        sWheel.picId = CreateMonPicSprite(chosen->species, FALSE, 0xFE, TRUE, KPAGE_PIC_X, KPAGE_PIC_Y, 0, TAG_NONE);
+        sWheel.picSpecies = chosen->species;
+        KuroniaDexPage_Pic(sWheel.picId, chosen->species, FALSE);
+    }
+    SideData(chosen->species, dexNum, sWheel.national, TRUE);
+
+    // the rows
+    for (j = 0; j < WHEEL_ROWS; j++)
+    {
+        s32 index = sWheel.cursor + j - WHEEL_ROWS / 2, y = WHEEL_Y + j * WHEEL_PITCH, x = WHEEL_X + sWheelOff[j], e;
+        bool32 on = (j == WHEEL_ROWS / 2);
+        struct KFamilyEntry *entry;
+        const u8 *name;
+
+        if (sWheel.iconIds[j] < MAX_SPRITES)
+            FreeAndDestroyMonIconSprite(&gSprites[sWheel.iconIds[j]]);
+        sWheel.iconIds[j] = MAX_SPRITES;
+        if (index < 0 || index >= sWheel.count)
+            continue;
+        entry = &sWheel.list[index];
+        Plate(x + 14, y + 2, 19, on, DISPLAY_WIDTH, 6);
+        Frame(x, y);
+        if (!sWheel.forms && j > 0 && index > 0)        // a gold tick from the frame above: one family
+            KuroniaFillRect(W0, P_GOLD, (x + WHEEL_X + sWheelOff[j - 1]) / 2 + 15, y - 2, 2, 2);
+        tag[0] = EOS;
+        if (sWheel.forms)
+            StringCopy(tag, FormTag(entry->species));
+        else if (entry->evo != NULL)
+            HowEvolves(entry->evo, tag, full);
+        name = entry->seen ? GetSpeciesName(entry->species) : sText_Unknown5;
+        e = 235 - GetStringWidth(FONT_SMALL, tag, 0) - 6;
+        Print(GetFontIdToFit(name, FONT_SMALL, 0, e - (x + 38)), x + 38, y + 4, !entry->seen ? P_UNSEEN : on ? P_WHITE : P_SOFT, P_SHADOW, name);
+        PrintRight(FONT_SMALL, 235, y + 4, on ? P_ACCENT : P_SOFT, P_SHADOW, tag);
+        if (entry->seen)
+        {
+            sWheel.iconIds[j] = CreateMonIcon(entry->species, SpriteCallbackDummy, x + 16, y + 11, 2, 0xFE);
+            if (sWheel.iconIds[j] < MAX_SPRITES)
+            {
+                struct Sprite *icon = &gSprites[sWheel.iconIds[j]];
+
+                icon->oam.priority = 0;
+                icon->oam.affineMode = ST_OAM_AFFINE_NORMAL;
+                icon->oam.matrixNum = WHEEL_MATRIX;
+                icon->affineAnimPaused = TRUE;
+                if (j == 0 || j == WHEEL_ROWS - 1)
+                    icon->oam.objMode = ST_OAM_OBJ_BLEND;
+            }
+        }
+        else
+        {
+            Print(FONT_SMALL, x + 16 - GetStringWidth(FONT_SMALL, sText_Mark, 0) / 2, y + 4, P_UNSEEN, P_NONE, sText_Mark);
+        }
+    }
+
+    // the bar: at the left how the chosen one comes about, or that these are forms
+    right = Bar();
+    right = Key(right, gKKeyText_B, gKKeyText_Back);
+    if (chosen->species != sWheel.current)
+        right = Key(right, gKKeyText_A, gKKeyText_View);
+    if (sWheel.forms)
+        right = Key(right, gKKeyText_Start, gKPageText_Evol);
+    else if (GetSpeciesFormTable(sWheel.current) != NULL)
+        right = Key(right, gKKeyText_Start, gKPageText_Forms);
+    full[0] = EOS;
+    if (sWheel.forms)
+        StringCopy(full, gKPageText_Forms);
+    else if (chosen->evo != NULL)
+        HowEvolves(chosen->evo, tag, full);
+    Print(GetFontIdToFit(full, FONT_NORMAL, 0, right - 8), 8, 145, P_WHITE, P_SHADOW, full);
+    CopyWindowToVram(W0, COPYWIN_FULL);
+}
+
+// The blend the faded icons need; after the Pokédex has set its registers.
+void KuroniaDexPage_WheelRegisters(void)
+{
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_BD);
+    SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(7, 9));
+}
+
+void KuroniaDexPage_WheelOpen(enum Species species, bool32 forms, bool32 national)
+{
+    u32 i;
+
+    sWheel.count = 0;
+    sWheel.cursor = 0;
+    sWheel.forms = forms;
+    sWheel.national = national;
+    sWheel.current = species;
+    sWheel.picSpecies = SPECIES_NONE;
+    sWheel.picId = 0xFFFF;
+    for (i = 0; i < WHEEL_ROWS; i++)
+        sWheel.iconIds[i] = MAX_SPRITES;
+    if (forms)
+    {
+        const u16 *table = GetSpeciesFormTable(species);
+
+        for (i = 0; table != NULL && table[i] != FORM_SPECIES_END && sWheel.count < FAMILY_MAX; i++)
+        {
+            if (IsSpeciesEnabled(table[i]))
+            {
+                sWheel.list[sWheel.count].species = table[i];
+                sWheel.list[sWheel.count].evo = NULL;
+                sWheel.list[sWheel.count].seen = TRUE;
+                sWheel.count++;
+            }
+        }
+    }
+    else
+    {
+        enum Species root = species;
+
+        for (i = 0; i < 4 && GetSpeciesPreEvolution(root) != SPECIES_NONE; i++)
+            root = GetSpeciesPreEvolution(root);
+        AddToFamily(root, NULL, 0);
+    }
+    if (sWheel.count == 0)
+    {
+        sWheel.list[0].species = species;
+        sWheel.list[0].evo = NULL;
+        sWheel.list[0].seen = TRUE;
+        sWheel.count = 1;
+    }
+    for (i = 0; i < sWheel.count; i++)
+    {
+        if (sWheel.list[i].species == species)
+            sWheel.cursor = i;
+    }
+    KuroniaDexSide_Load(0);
+    LoadMonIconPalettes();
+    SetOamMatrix(WHEEL_MATRIX, 0x155, 0, 0, 0x155);     // three quarters of the size
+    sWheel.open = TRUE;
+    WheelDraw();
+}
+
+// Up and down among the ones seen. Gives the species chosen with A if it is not the page's own; else SPECIES_NONE.
+enum Species KuroniaDexPage_WheelInput(void)
+{
+    s32 step = JOY_REPEAT(DPAD_DOWN) ? 1 : JOY_REPEAT(DPAD_UP) ? -1 : 0, at;
+
+    if (!sWheel.open)
+        return SPECIES_NONE;
+    for (at = sWheel.cursor + step; step != 0 && at >= 0 && at < sWheel.count; at += step)
+    {
+        if (sWheel.list[at].seen)
+        {
+            sWheel.cursor = at;
+            PlaySE(SE_DEX_SCROLL);
+            WheelDraw();
+            break;
+        }
+    }
+    if (JOY_NEW(A_BUTTON) && sWheel.list[sWheel.cursor].species != sWheel.current)
+        return sWheel.list[sWheel.cursor].species;
+    return SPECIES_NONE;
+}
+
+void KuroniaDexPage_WheelClose(void)
+{
+    u32 i;
+
+    if (!sWheel.open)
+        return;
+    for (i = 0; i < WHEEL_ROWS; i++)
+    {
+        if (sWheel.iconIds[i] < MAX_SPRITES)
+            FreeAndDestroyMonIconSprite(&gSprites[sWheel.iconIds[i]]);
+        sWheel.iconIds[i] = MAX_SPRITES;
+    }
+    FreeMonIconPalettes();
+    KuroniaDexSide_Free();
+    if (sWheel.picId != 0xFFFF)
+        FreeAndDestroyMonPicSprite(sWheel.picId);
+    sWheel.picId = 0xFFFF;
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    sWheel.open = FALSE;
+}
+
+// --- GRITO: the game's own moving waveform inside a plate, and the volume as bars --------------------------------------
+//
+// The waveform is the Pokédex's (src/pokedex_cry_screen.c): a window on layer 0 that it draws and slides. Here that layer comes in
+// front of the ground, moved up into the plate and cut to the plate's inside by window 0; its palette is retinted to the page's.
+
+#define CRY_WAVE_Y      35      // the waveform's 56 rows
+#define CRY_PLATE_Y     33
+#define CRY_PLATE_H     60
+#define CRY_PAL         8       // the waveform window's, as the Pokédex has it
+#define VOL_PLATE_Y     113
+#define VOL_PLATE_H     28
+#define VOL_COLUMNS     13
+#define VOL_STEPS       6
+
+static EWRAM_DATA u8 sVolume[VOL_COLUMNS] = {0};
+static EWRAM_DATA u8 sVolumeTimer = 0;
+
+static void VolumeBars(void)
+{
+    s32 x0 = RowX(VOL_PLATE_Y, VOL_PLATE_H) + 10, i, j;
+
+    for (i = 0; i < VOL_COLUMNS; i++)
+    {
+        for (j = 0; j < VOL_STEPS; j++)
+            KuroniaFillRect(W0, j >= sVolume[i] ? P_CELL : j < 4 ? P_GOLD : j < 5 ? P_WHITE : P_RED, x0 + i * 8, VOL_PLATE_Y + 23 - j * 4, 6, 2);
+    }
+}
+
+void KuroniaDexPage_Cry(enum NationalDexOrder dexNum, bool32 national)
+{
+    enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
+    s32 right, i;
+
+    FillWindowPixelBuffer(W0, PIXEL_FILL(0));
+    KuroniaDexSide_Load(0);
+    SideData(species, dexNum, national, TRUE);
+    Head(gKPageText_Cry, NULL, 17);
+    Plate(RowX(CRY_PLATE_Y, CRY_PLATE_H), CRY_PLATE_Y, CRY_PLATE_H, FALSE, DISPLAY_WIDTH, 5);
+    Head(gKPageText_Volume, NULL, 97);
+    Plate(RowX(VOL_PLATE_Y, VOL_PLATE_H), VOL_PLATE_Y, VOL_PLATE_H, FALSE, DISPLAY_WIDTH, 5);
+    for (i = 0; i < VOL_COLUMNS; i++)
+        sVolume[i] = 0;
+    sVolumeTimer = 0;
+    VolumeBars();
+    right = Bar();
+    right = Key(right, gKKeyText_B, gKKeyText_Back);
+    Key(right, gKKeyText_A, gKPageText_Listen);
+}
+
+// The waveform's colors: its ground is the plate's, with the plate's faint lines; the wave itself, gold.
+void KuroniaDexPage_CryColors(void)
+{
+    u16 colors[16];
+    u32 i;
+
+    for (i = 0; i < 16; i++)
+        colors[i] = sKPageTextPal[P_GOLD];
+    colors[0] = sKPageTextPal[P_PLATE];
+    colors[1] = sKPageTextPal[P_PLATE];
+    colors[2] = sKPageTextPal[P_CELL];
+    LoadPalette(colors, BG_PLTT_ID(CRY_PAL), PLTT_SIZE_4BPP);
+}
+
+// After the Pokédex has set its registers for the page.
+void KuroniaDexPage_CryRegisters(void)
+{
+    s32 left = RowX(CRY_PLATE_Y, CRY_PLATE_H) + 7;
+
+    SetBgAttribute(0, BG_ATTR_PRIORITY, 1);
+    ChangeBgY(0, (96 - CRY_WAVE_Y) << 8, BG_COORD_SET);        // the waveform's window stands at row 96 of its layer
+    SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(left, DISPLAY_WIDTH));
+    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(CRY_WAVE_Y, CRY_WAVE_Y + 56));
+    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);
+    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_ALL & ~WINOUT_WIN01_BG0);
+    SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    ShowBg(0);
+}
+
+// Every frame the page is up: the volume, a column every four frames, the newest at the right.
+void KuroniaDexPage_CryFrame(void)
+{
+    u32 i;
+
+    if (++sVolumeTimer < 4)
+        return;
+    sVolumeTimer = 0;
+    for (i = 0; i + 1 < VOL_COLUMNS; i++)
+        sVolume[i] = sVolume[i + 1];
+    sVolume[VOL_COLUMNS - 1] = min((KuroniaCry_Level() * VOL_STEPS + 63) / 64, VOL_STEPS);
+    VolumeBars();
+    CopyWindowToVram(W0, COPYWIN_GFX);
+}
+
+void KuroniaDexPage_CryLeave(void)
+{
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    SetBgAttribute(0, BG_ATTR_PRIORITY, 3);
+    ChangeBgY(0, 0, BG_COORD_SET);
+}
+
+// --- TALLA: the two side by side need the whole width; no side ---------------------------------------------------------
+
+#define SIZE_GROUND     129     // the row both stand on
+#define SIZE_TRAINER_X  84
+#define SIZE_MON_X      168
+
+// `trainerScale` and `monScale`: the Pokédex's own, 256 for whole size and more for smaller. They place the names over the heads.
+void KuroniaDexPage_Size(enum NationalDexOrder dexNum, u32 trainerScale, u32 monScale)
+{
+    static const u8 sText_M[] = _("m");
+    enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
+    u8 text[40], *end;
+    const u8 *name = GetSpeciesName(species);
+    s32 i, y, right;
+
+    FillWindowPixelBuffer(W0, PIXEL_FILL(0));
+    Plate(6, 18, 122, FALSE, DISPLAY_WIDTH, 5);
+    for (i = 1; i <= 6; i++)
+        KuroniaFillRect(W0, P_CELL, 12, SIZE_GROUND - 1 - i * 16, 228, 1);
+    KuroniaFillRect(W0, P_GOLD, 8, SIZE_GROUND, 232, 1);
+    y = max(SIZE_GROUND - 64 * 256 / max(trainerScale, 256) - 13, 20);
+    Print(FONT_SMALL, SIZE_TRAINER_X - GetStringWidth(FONT_SMALL, gSaveBlock2Ptr->playerName, 0) / 2, y, P_SOFT, P_SHADOW, gSaveBlock2Ptr->playerName);
+    y = max(SIZE_GROUND - 64 * 256 / max(monScale, 256) - 13, 20);
+    Print(FONT_SMALL, SIZE_MON_X - GetStringWidth(FONT_SMALL, name, 0) / 2, y, P_WHITE, P_SHADOW, name);
+    right = Bar();
+    Key(right, gKKeyText_B, gKKeyText_Back);
+    end = StringCopy(text, name);
+    *end++ = CHAR_SPACE;
+    Measure(end, GetSpeciesHeight(species), sText_M);
+    Print(FONT_NORMAL, 8, 145, P_WHITE, P_SHADOW, text);
+}
+
+// The Pokédex's two silhouettes, where this page has them and in its colors: the trainer gold, the species its type's light tone.
+void KuroniaDexPage_SizeSprite(u32 spriteId, bool32 trainer, enum Species species)
+{
+    u16 color = trainer ? sKPageTextPal[P_GOLD] : KuroniaDexSide_Colors(species, PAL_SIDE);
+
+    if (spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].x = trainer ? SIZE_TRAINER_X : SIZE_MON_X;
+    gSprites[spriteId].y = SIZE_GROUND - 32;
+    FillPalette(color, OBJ_PLTT_ID(gSprites[spriteId].oam.paletteNum) + 1, PLTT_SIZEOF(15));
 }

@@ -575,3 +575,29 @@ static void SetCryMeterNeedleTarget(s8 offset)
     sCryMeterNeedle->targetRotation = rotation;
     sCryMeterNeedle->moveIncrement = NEEDLE_MOVE_INCREMENT;
 }
+
+// Kuronia's cry page (src/kuronia_dex_pages.c) draws its own volume and has no needle.
+// How loud the cry is right now, 0 to 127; 0 with none playing.
+u32 KuroniaCry_Level(void)
+{
+    u32 i, peak = 0;
+
+    if (sDexCryScreen == NULL || sDexCryScreen->cryState == 0)
+        return 0;
+    for (i = 0; i < ARRAY_COUNT(sDexCryScreen->cryWaveformBuffer); i++)
+    {
+        s32 v = (s8)sDexCryScreen->cryWaveformBuffer[i];
+
+        if (v < 0)
+            v = -v;
+        if (v > peak)
+            peak = v;
+    }
+    return peak;
+}
+
+void KuroniaCry_HideNeedle(void)
+{
+    if (sCryMeterNeedle != NULL && sCryMeterNeedle->spriteId < MAX_SPRITES)
+        gSprites[sCryMeterNeedle->spriteId].invisible = TRUE;
+}

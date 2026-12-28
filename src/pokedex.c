@@ -3783,6 +3783,11 @@ void Task_LoadCryScreen(u8 taskId)
 void Task_HandleCryScreenInput(u8 taskId)
 {
     UpdateCryWaveformWindow(2);
+    if (KURONIA_DEX_PAGES)
+    {
+        KuroniaCry_HideNeedle();
+        KuroniaDexPage_CryFrame();      // Kuronia: the volume's bars
+    }
 
     if (IsCryPlaying())
         LoadPlayArrowPalette(TRUE);
@@ -3842,7 +3847,10 @@ static void Task_SwitchScreensFromCryScreen(u8 taskId)
     {
         FreeCryScreen();
         if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_CryLeave();
             KuroniaDexPage_Leave();     // Kuronia: the picture's edge and shadow, the chips
+        }
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
 
         if (TrySwitchScreensFromCryScreen_HGSS(taskId))

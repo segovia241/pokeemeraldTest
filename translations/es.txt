@@ -2569,9 +2569,43 @@ Ingenio
 Dureza
 [gKPageText_HowEgg]
 Huevo
-[gKPageText_HowLevel]
-Nv. 
 [gKPageText_HowTM]
 MT
 [gKPageText_HowHM]
 MO
+[gKPageText_HowLevel]
+Nv.
+[gKPageText_AtLevel]
+Al nivel
+[gKPageText_LevelUp]
+Nivel
+[gKPageText_OnLevelUp]
+Al subir de nivel
+[gKPageText_WithFriendship]
+Con amistad
+[gKPageText_Stone]
+Piedra
+[gKPageText_Item]
+Objeto
+[gKPageText_With]
+Con
+[gKPageText_Trade]
+Cambio
+[gKPageText_ByTrade]
+Por intercambio
+[gKPageText_SpecialWay]
+De forma especial
+[gKPageText_ByDay]
+, de día
+[gKPageText_AtNight]
+, de noche
+[gKPageText_Forms]
+Formas
+[gKPageText_FormOther]
+Forma
+[gKPageText_Cry]
+Grito
+[gKPageText_Volume]
+Volumen
+[gKPageText_Listen]
+Oír

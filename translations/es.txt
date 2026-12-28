@@ -2765,3 +2765,39 @@ Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes
 
 [gKTrainText_TokensUp]
 ¡Fichas +{STR_VAR_2}!
+
+[gKTrainText_Share]
+Repartir
+
+[gKTrainText_Accept]
+Aceptar
+
+[gKTrainText_Free]
+Libres
+
+[gKTrainText_Cost]
+Cuesta
+
+[gKTrainText_Short]
+Faltan {STR_VAR_2} fichas
+
+[gKTrainText_Place]
+Coloca los libres
+
+[gKTrainText_ShortHP]
+PS
+
+[gKTrainText_ShortAtk]
+Atq
+
+[gKTrainText_ShortDef]
+Def
+
+[gKTrainText_ShortSpe]
+Vel
+
+[gKTrainText_ShortSpD]
+DfE
+
+[gKTrainText_ShortSpA]
+AtE

@@ -61,7 +61,7 @@ def share_meter(mon, base_, old, evs, on):
 def rows(im, x0, x1, y0, step, base_, old, evs, on, stats=None):
     d = ImageDraw.Draw(im)
     for k in range(6):
-        y = y0 + k * step; d.rectangle((x0, y, x1, y + step - 3), fill=(8, 8, 16) if k == on else A.G0, outline=A.TEXT[5] if k == on else A.G1); t(im, x0 + 4, y, NAMES6[k], A.TEXT[COL6[k]], 'small')
+        y = y0 + k * step; d.rectangle((x0, y, x1, y + step - 3), fill=(8, 8, 16), outline=A.TEXT[5] if k == on else A.TEXT[15]); t(im, x0 + 4, y, NAMES6[k], A.TEXT[COL6[k]], 'small')
         bx0 = x0 + 52; bx1 = x1 - (88 if stats else 26); d.rectangle((bx0, y + 4, bx1, y + 8), fill=A.TEXT[15]); d.rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * evs[k] // 252, y + 8), fill=A.TEXT[5])
         o = bx0 + (bx1 - bx0) * old[k] // 252; d.line((o, y + 2, o, y + 10), fill=W); t(im, bx1 + 22, y, str(evs[k]), W, 'small', 'r')
         if stats: a, b = stats[k]; t(im, x1 - 3, y, ('%d > %d' % (a, b)) if a != b else str(a), A.TEXT[14] if b > a else (240, 120, 120) if b < a else (192, 200, 208), 'small', 'r')
@@ -90,7 +90,7 @@ def share_tokens(old, evs, on, tokens, stat, note=None):
     t(im, 120, 4, 'Mudkip', W, at='c'); t(im, 198, 2, 'Nv. 40', W, 'small', at='c'); moved = sum(max(o - e, 0) for o, e in zip(old, evs)); cost = -(-moved // 4); free = sum(old) - sum(evs)
     plate_tokens(im, tokens, RED if cost > tokens else W)
     for k, (n, col, at, dx, dy) in enumerate(LAB): t(im, c[0] + (dx * 26 // 24), c[1] + (dy * 38 // 36), ('PS', 'Atq', 'Def', 'Vel', 'DfE', 'AtE')[k], A.TEXT[col], 'small', at)
-    rows(im, 124, 236, 24, 17, base_, old, evs, on); d = ImageDraw.Draw(im); d.rectangle((124, 127, 236, 141), fill=A.G0, outline=A.G1)
+    rows(im, 124, 236, 24, 17, base_, old, evs, on); d = ImageDraw.Draw(im); d.rectangle((124, 127, 236, 141), fill=(8, 8, 16), outline=A.TEXT[15])
     t(im, 128, 128, 'Libres %d' % free, A.TEXT[5] if free else (192, 200, 208), 'small'); t(im, 233, 128, 'Cuesta %d' % cost, RED if cost > tokens else W, 'small', 'r')
     t(im, 8, 128, stat, W, 'small'); bar(im, [('A', 'Aceptar'), ('B', 'Atrás')] if note is None else [('B', 'Atrás')], note); return im
 def tokens():

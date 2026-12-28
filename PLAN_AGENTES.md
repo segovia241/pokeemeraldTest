@@ -215,11 +215,11 @@ la ROM ni commitear); la fase B de cada una empieza cuando apruebes su hoja. Reg
 
 | Id | Tarea | Quién | Estado |
 |---|---|---|---|
-| T1 | Sistema de sacos | integrador | en la ROM: sacos de stat, Reinicio, Relax y los tres de fichas. Falta: sacos ocultos en los mapas |
-| T2 | Teclado de motes fiel al de Tessera | agente A | fase A lanzada: comparación pieza a pieza y hoja `motes_tessera_boceto.png` |
-| T3 | Verificar las demás mecánicas en la pantalla de ataques (como la megaevolución) | agente B | fase A lanzada: tabla por mecánica y hoja `combate_mecanicas_boceto.png` |
-| T4 | Repartir esfuerzo con fichas | integrador | boceto `entreno_fichas_boceto.png`; pasa a la ROM (1 ficha por 4 puntos, «Libres» a 0 para aceptar) |
-| T5 | Nivel máximo en modo desafío | agente C | fase A lanzada, junto con T6 y T7: `docs/desafios.md` y hoja `desafio_boceto.png` |
+| T1 | Sistema de sacos | integrador | en la ROM: sacos de stat, Reinicio, Relax y los tres de fichas. Una partida nueva los borra. Falta: sacos ocultos en los mapas |
+| T2 | Teclado de motes fiel al de Tessera | agente A | **fase A entregada**: `docs/agentes/informes/T2.md` y hoja `motes_tessera_boceto.png`. Espera tus decisiones |
+| T3 | Verificar las demás mecánicas en la pantalla de ataques (como la megaevolución) | agente B | **fase A entregada**: `docs/agentes/informes/T3.md` y hoja `combate_mecanicas_boceto.png`. Espera tus decisiones |
+| T4 | Repartir esfuerzo con fichas | integrador | **en la ROM** (SELECT en el entreno; 1 ficha por 4 puntos, «Libres» a 0 para aceptar) |
+| T5 | Nivel máximo en modo desafío | agente C | **fase A entregada**, junto con T6 y T7: `docs/desafios.md`, `docs/agentes/informes/T5.md` y hoja `desafio_boceto.png`. Espera tus decisiones |
 | T6 | Modos desafío: Nuzlocke y Randomlocke (investigar reglas) | agente C | igual |
 | T7 | Pantalla de rutas: primer Pokémon de cada ruta capturado, derrotado o pendiente | agente C | igual |
 | Q | QA de lo integrado (Pokédex y entreno) | agente de QA | se lanza cuando T4 esté en la ROM, para validar todo el entreno de una vez |

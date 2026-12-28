@@ -35,6 +35,10 @@ def entreno():
     G.run(3, K['A']); G.run(4); f('a mitad del golpe'); G.run(8); f('el saco se mece'); toca('A', 12); toca('A', 12); f('saco roto: Ataque +12'); G.run(60); f('queda el saco vacio')
     toca('START'); f('sacos guardados'); toca('R'); toca('R'); toca('A'); f('uno elegido'); toca('A', 40); f('colgado'); toca('R', 40); f('otro del equipo')
     toca('B', 150); pon('LittlerootTown', 10, 10); sacos([21, 22, 23, 5], 23, 48); llama('CB2_KuroniaTraining'); f('saco de fichas L'); toca('A', 12); toca('A', 30); f('roto: Fichas +8'); G.run(60); toca('START'); toca('R'); f('los tres de fichas')
+    toca('B'); G.run(60); fichas = lambda n: [G.e.emu_w8(G.e.emu_r32(NM['gSaveBlock2Ptr']) + 0x36 + i, n >> 8 * i & 255) for i in range(2)]; fichas(20)
+    for st in (6, 6, 6, 12): sacos([], st, 49); toca('A', 110)                  # some effort to move: three large Attack bags and a Speed one
+    toca('SEL'); f('SELECT: repartir'); toca('D'); [toca('L', 6) for _ in range(6)]; f('quitar de Ataque'); toca('D'); [toca('R', 6) for _ in range(6)]; f('puesto en Defensa'); toca('A', 30); f('aceptado: 6 fichas menos')
+    fichas(1); toca('SEL'); toca('D'); [toca('L', 6) for _ in range(6)]; toca('U'); [toca('R', 6) for _ in range(6)]; f('no alcanzan las fichas'); toca('A'); toca('B')
     toca('B', 150); pon('LittlerootTown', 10, 10, 1); sacos([3, 19, 20], 16, 4); llama('CB2_KuroniaTraining'); f('en ingles'); toca('START'); toca('D'); toca('R'); toca('A'); f('en ingles: sacos'); hoja('entreno', L, 3)
 def tienda_mas():
     """what the first sheet does not reach: the gift, a long list with TMs, decorations, the English"""

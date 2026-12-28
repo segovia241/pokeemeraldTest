@@ -17,6 +17,7 @@ enum { KBAG_EMPTY, KBAG_STAT_FIRST, KBAG_STAT_LAST = KBAG_STAT_FIRST + NUM_STATS
 
 void KuroniaTraining_Open(u32 slot, MainCallback exit);
 void CB2_KuroniaTraining(void);
+void KuroniaTraining_NewGame(void);
 bool32 KuroniaTraining_GiveBag(u32 kind);       // FALSE: no room
 
 #endif // GUARD_KURONIA_TRAINING_H

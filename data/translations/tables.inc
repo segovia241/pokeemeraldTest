@@ -979,6 +979,18 @@ KTr_es_Start:
 	.4byte gKTrainText_Tokens, KTr_es_971
 	.4byte gKTrainText_DescTokens, KTr_es_972
 	.4byte gKTrainText_TokensUp, KTr_es_973
+	.4byte gKTrainText_Share, KTr_es_974
+	.4byte gKTrainText_Accept, KTr_es_975
+	.4byte gKTrainText_Free, KTr_es_976
+	.4byte gKTrainText_Cost, KTr_es_977
+	.4byte gKTrainText_Short, KTr_es_978
+	.4byte gKTrainText_Place, KTr_es_979
+	.4byte gKTrainText_ShortHP, KTr_es_980
+	.4byte gKTrainText_ShortAtk, KTr_es_981
+	.4byte gKTrainText_ShortDef, KTr_es_982
+	.4byte gKTrainText_ShortSpe, KTr_es_983
+	.4byte gKTrainText_ShortSpD, KTr_es_984
+	.4byte gKTrainText_ShortSpA, KTr_es_985
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2934,4 +2946,28 @@ KTr_es_972: @ gKTrainText_DescTokens
 	.string "Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes$"
 KTr_es_973: @ gKTrainText_TokensUp
 	.string "¡Fichas +{STR_VAR_2}!$"
+KTr_es_974: @ gKTrainText_Share
+	.string "Repartir$"
+KTr_es_975: @ gKTrainText_Accept
+	.string "Aceptar$"
+KTr_es_976: @ gKTrainText_Free
+	.string "Libres$"
+KTr_es_977: @ gKTrainText_Cost
+	.string "Cuesta$"
+KTr_es_978: @ gKTrainText_Short
+	.string "Faltan {STR_VAR_2} fichas$"
+KTr_es_979: @ gKTrainText_Place
+	.string "Coloca los libres$"
+KTr_es_980: @ gKTrainText_ShortHP
+	.string "PS$"
+KTr_es_981: @ gKTrainText_ShortAtk
+	.string "Atq$"
+KTr_es_982: @ gKTrainText_ShortDef
+	.string "Def$"
+KTr_es_983: @ gKTrainText_ShortSpe
+	.string "Vel$"
+KTr_es_984: @ gKTrainText_ShortSpD
+	.string "DfE$"
+KTr_es_985: @ gKTrainText_ShortSpA
+	.string "AtE$"
 

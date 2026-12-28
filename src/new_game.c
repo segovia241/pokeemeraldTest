@@ -32,6 +32,7 @@
 #include "battle_records.h"
 #include "item.h"
 #include "pokedex.h"
+#include "kuronia_training.h"
 #include "apprentice.h"
 #include "frontier_util.h"
 #include "pokedex.h"
@@ -179,6 +180,7 @@ void NewGameInitData(void)
 #endif
     gDifferentSaveFile = TRUE;
     gSaveBlock2Ptr->encryptionKey = 0;
+    KuroniaTraining_NewGame();
     ZeroPlayerPartyMons();
     ZeroEnemyPartyMons();
     ResetPokedex();

@@ -36,6 +36,7 @@
 static const u8 sBg_Gfx[] = INCGFX_U8("graphics/kuronia/training/bg.png", ".4bpp");
 static const u16 sBg_Pal[] = INCGFX_U16("graphics/kuronia/training/bg.pal", ".gbapal");
 static const u16 sBg_Map[] = INCBIN_U16("graphics/kuronia/training/bg.bin");
+static const u16 sShare_Map[] = INCBIN_U16("graphics/kuronia/training/share.bin");     // the ground of the screen that moves effort
 static const u8 sBags_Gfx[] = INCGFX_U8("graphics/kuronia/training/bags.png", ".4bpp");      // a piece of 32x64 for each kind, side by side
 static const u16 sBagPals[KBAG_COUNT][16] =
 {
@@ -69,6 +70,18 @@ const u8 gKTrainText_TokenBag[] = _("Token Bag");
 const u8 gKTrainText_Tokens[] = _("Tokens");
 const u8 gKTrainText_DescTokens[] = _("Gives {STR_VAR_2} tokens\n{STR_VAR_3} hits");
 const u8 gKTrainText_TokensUp[] = _("Tokens +{STR_VAR_2}!");
+const u8 gKTrainText_Share[] = _("Share");
+const u8 gKTrainText_Accept[] = _("Accept");
+const u8 gKTrainText_Free[] = _("Free");
+const u8 gKTrainText_Cost[] = _("Costs");
+const u8 gKTrainText_Short[] = _("{STR_VAR_2} tokens short");
+const u8 gKTrainText_Place[] = _("Place the free ones");
+const u8 gKTrainText_ShortHP[] = _("HP");
+const u8 gKTrainText_ShortAtk[] = _("Atk");
+const u8 gKTrainText_ShortDef[] = _("Def");
+const u8 gKTrainText_ShortSpe[] = _("Spe");
+const u8 gKTrainText_ShortSpD[] = _("SpD");
+const u8 gKTrainText_ShortSpA[] = _("SpA");
 const u8 gKTrainText_Found[] = _("Found a bag!");
 const u8 gKTrainText_NoRoom[] = _("No room for bags");
 const u8 gKTrainText_NoEffect[] = _("It would do nothing");
@@ -83,7 +96,7 @@ enum { WIN_MAIN, WIN_PANEL };
 enum { PAL_TEXT, PAL_GROUND, PAL_CELLS = 3 };
 // the window's palette (tools/kuronia/training_screen.py)
 enum { C_NONE, C_WHITE, C_KEY, C_DARK, C_BASE, C_EFFORT, C_EDGE, C_HP, C_ATK, C_DEF, C_SPEED, C_SPECIAL, C_BAR, C_LINE, C_FILL, C_TEAL };
-enum { S_MAIN, S_PANEL, S_MENU, S_LEAVE };
+enum { S_MAIN, S_PANEL, S_MENU, S_SHARE, S_LEAVE };
 
 #define TAG_BAG         0x5A00
 #define TILE_TEAL       1       // of the ground's tiles: the panel's teal, and the chosen cell's
@@ -111,6 +124,8 @@ struct KTrain
     u8 swing;           // how far the bag swings, in degrees; it dies down
     u8 phase;
     u8 messageTime;
+    u8 shareSel;            // the row of the screen that moves effort, in the meter's order
+    u8 ev[NUM_STATS], old[NUM_STATS];       // there: as it would be left, and as it is
     u8 message[48];
     u16 map1[0x400], map3[0x400];
 };
@@ -425,12 +440,14 @@ static void Line(u32 color, s32 x0, s32 y0, s32 x1, s32 y1)
 // The meter's six corners, clockwise from the top (HP, Attack, Defense, Speed, Sp. Def, Sp. Atk), `reach` of 256 from its center.
 static const u8 sCornerStats[6] = {STAT_HP, STAT_ATK, STAT_DEF, STAT_SPEED, STAT_SPDEF, STAT_SPATK};
 
+static EWRAM_DATA s16 sHexX = 0, sHexY = 0, sHexR = 0;      // the meter being drawn: the training's, or the larger one where effort is moved
+
 static void Corner(s16 *point, u32 corner, s32 reach)
 {
     static const s16 sSin[6] = {0, 222, 222, 0, -222, -222}, sCos[6] = {256, 128, -128, -256, -128, 128};
 
-    point[0] = KTRAIN_HEX_X + KTRAIN_HEX_R * reach * sSin[corner] / 65536;
-    point[1] = KTRAIN_HEX_Y - KTRAIN_HEX_R * reach * sCos[corner] / 65536;
+    point[0] = sHexX + sHexR * reach * sSin[corner] / 65536;
+    point[1] = sHexY - sHexR * reach * sCos[corner] / 65536;
 }
 
 static void Shape(u32 color, u32 edge, const s16 (*points)[2])
@@ -440,8 +457,8 @@ static void Shape(u32 color, u32 edge, const s16 (*points)[2])
 
     for (i = 0; i < 6; i++)
     {
-        tri[0][0] = KTRAIN_HEX_X;
-        tri[0][1] = KTRAIN_HEX_Y;
+        tri[0][0] = sHexX;
+        tri[0][1] = sHexY;
         tri[1][0] = points[i][0];
         tri[1][1] = points[i][1];
         tri[2][0] = points[(i + 1) % 6][0];
@@ -454,28 +471,26 @@ static void Shape(u32 color, u32 edge, const s16 (*points)[2])
 
 static void DrawBar(void)
 {
-    u8 text[40], *end;
+    u8 text[16], *end;
     s32 right;
 
     KuroniaFillRect(WIN_MAIN, C_BAR, 0, 145, DISPLAY_WIDTH, 15);
     KuroniaFillRect(WIN_MAIN, C_LINE, 0, 144, DISPLAY_WIDTH, 1);
     right = KuroniaKeyRight(WIN_MAIN, KBAR_RIGHT, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_B, gKKeyText_Back);
-    KuroniaKeyRight(WIN_MAIN, right, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_Start, gKTrainText_Bags);
+    right = KuroniaKeyRight(WIN_MAIN, right, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_Start, gKTrainText_Bags);
     if (sTrain->messageTime != 0)
+        Print(WIN_MAIN, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, sTrain->message);     // what just happened takes the place of the third key
+    else
+        KuroniaKeyRight(WIN_MAIN, right, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_Select, gKTrainText_Share);
+
+    // under the bag, how far along it is
+    KuroniaFillRect(WIN_MAIN, C_NONE, 4, 68, 48, 12);
+    if (sTrain->gone == 0)
     {
-        Print(WIN_MAIN, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, sTrain->message);
-    }
-    else if (sTrain->gone == 0)
-    {
-        // the bag that hangs and how far along it is
-        BagName(text, Kind(HUNG), FALSE);
-        end = text + StringLength(text);
-        *end++ = CHAR_SPACE;
-        *end++ = CHAR_SPACE;
-        end = ConvertIntToDecimalStringN(end, HITS, STR_CONV_MODE_LEFT_ALIGN, 3);
+        end = ConvertIntToDecimalStringN(text, HITS, STR_CONV_MODE_LEFT_ALIGN, 3);
         *end++ = CHAR_SLASH;
         ConvertIntToDecimalStringN(end, HitsOf(Kind(HUNG)), STR_CONV_MODE_LEFT_ALIGN, 3);
-        Print(WIN_MAIN, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, text);
+        PrintAt(WIN_MAIN, FONT_SMALL, KTRAIN_BAG_X, 68, 0, C_WHITE, text);
     }
     CopyWindowToVram(WIN_MAIN, COPYWIN_GFX);
 }
@@ -496,6 +511,9 @@ static void DrawMain(void)
     const u8 stats[NUM_STATS] = {[STAT_HP] = info->baseHP, [STAT_ATK] = info->baseAttack, [STAT_DEF] = info->baseDefense,
                                  [STAT_SPEED] = info->baseSpeed, [STAT_SPATK] = info->baseSpAttack, [STAT_SPDEF] = info->baseSpDefense};
 
+    sHexX = KTRAIN_HEX_X;
+    sHexY = KTRAIN_HEX_Y;
+    sHexR = KTRAIN_HEX_R;
     FillWindowPixelBuffer(WIN_MAIN, PIXEL_FILL(C_NONE));
     GetMonNickname(mon, text);
     PrintAt(WIN_MAIN, FONT_SMALL, 120, 3, 0, C_WHITE, text);
@@ -616,6 +634,248 @@ static void DrawPanel(void)
     CopyBgTilemapBufferToVram(1);
 }
 
+// --- moving effort from one stat to another, for tokens -----------------------------------------------------------
+
+#define SHARE_STEP      4       // a token moves four points: one of the stat at level 100
+#define ROW_X           124
+#define ROW_Y           24
+#define ROW_STEP        17
+
+static s32 ShareFree(void)
+{
+    s32 i, total = 0;
+
+    for (i = 0; i < NUM_STATS; i++)
+        total += sTrain->old[i] - sTrain->ev[i];
+    return total;
+}
+
+// a token for every four points taken out of where they were, rounded up
+static s32 ShareCost(void)
+{
+    s32 i, moved = 0;
+
+    for (i = 0; i < NUM_STATS; i++)
+        moved += max(sTrain->old[i] - sTrain->ev[i], 0);
+    return (moved + SHARE_STEP - 1) / SHARE_STEP;
+}
+
+static u32 StatWith(u32 stat, const u8 *evs)
+{
+    static const u8 sData[NUM_STATS] = {[STAT_HP] = MON_DATA_MAX_HP, [STAT_ATK] = MON_DATA_ATK, [STAT_DEF] = MON_DATA_DEF,
+                                        [STAT_SPEED] = MON_DATA_SPEED, [STAT_SPATK] = MON_DATA_SPATK, [STAT_SPDEF] = MON_DATA_SPDEF};
+    struct Pokemon copy = *Mon();
+    u32 i;
+
+    for (i = 0; i < NUM_STATS; i++)
+        SetMonData(&copy, MON_DATA_HP_EV + i, &evs[i]);
+    CalculateMonStats(&copy);
+    return GetMonData(&copy, sData[stat]);
+}
+
+static void DrawShare(void)
+{
+    static const struct { const u8 *name; u8 color; s8 align, x, y; } sLabels[6] =
+    {
+        {gKTrainText_ShortHP, C_HP, 0, 0, -47}, {gKTrainText_ShortAtk, C_ATK, 1, 26, -28}, {gKTrainText_ShortDef, C_DEF, 1, 26, 16},
+        {gKTrainText_ShortSpe, C_SPEED, 0, 0, 39}, {gKTrainText_ShortSpD, C_SPECIAL, -1, -26, 16}, {gKTrainText_ShortSpA, C_SPECIAL, -1, -26, -28},
+    };
+    static const u8 sRowColors[6] = {C_HP, C_ATK, C_DEF, C_SPEED, C_SPECIAL, C_SPECIAL};
+    static const u8 sArrow[] = _(" > ");
+    struct Pokemon *mon = Mon();
+    const struct SpeciesInfo *info = &gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)];
+    const u8 stats[NUM_STATS] = {[STAT_HP] = info->baseHP, [STAT_ATK] = info->baseAttack, [STAT_DEF] = info->baseDefense,
+                                 [STAT_SPEED] = info->baseSpeed, [STAT_SPATK] = info->baseSpAttack, [STAT_SPDEF] = info->baseSpDefense};
+    u8 text[40], *end;
+    s16 base[6][2], effort[6][2], before[6][2];
+    s32 i, free = ShareFree(), cost = ShareCost(), right, was, now;
+    bool32 short_ = cost > TOKENS;
+    u32 stat = sCornerStats[sTrain->shareSel];
+
+    sHexX = KTRAIN_SHARE_HEX_X;
+    sHexY = KTRAIN_SHARE_HEX_Y;
+    sHexR = KTRAIN_SHARE_HEX_R;
+    FillWindowPixelBuffer(WIN_MAIN, PIXEL_FILL(C_NONE));
+    GetMonNickname(mon, text);
+    PrintAt(WIN_MAIN, FONT_SMALL, 120, 3, 0, C_WHITE, text);
+    end = StringCopy(text, gKPageText_HowLevel);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
+    PrintAt(WIN_MAIN, FONT_SMALL, 198, 1, 0, C_WHITE, text);
+    end = StringCopy(text, gKTrainText_Tokens);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, TOKENS, STR_CONV_MODE_LEFT_ALIGN, 3);
+    PrintAt(WIN_MAIN, GetFontIdToFit(text, FONT_SMALL, 0, 44), 42, 1, 0, short_ ? C_DEF : C_WHITE, text);
+
+    // the meter: as it would be left, and in a white line as it is
+    for (i = 0; i < 6; i++)
+    {
+        u32 st = sCornerStats[i], reach = 46 + 128 * min(stats[st], 180) / 180;
+
+        Corner(base[i], i, reach);
+        Corner(effort[i], i, reach + 82 * sTrain->ev[st] / MAX_PER_STAT_EVS);
+        Corner(before[i], i, reach + 82 * sTrain->old[st] / MAX_PER_STAT_EVS);
+    }
+    Shape(C_EFFORT, C_EDGE, effort);
+    Shape(C_BASE, C_NONE, base);
+    for (i = 0; i < 6; i++)
+        Line(C_WHITE, before[i][0], before[i][1], before[(i + 1) % 6][0], before[(i + 1) % 6][1]);
+    for (i = 0; i < 6; i++)
+        PrintAt(WIN_MAIN, FONT_SMALL, sHexX + sLabels[i].x, sHexY + sLabels[i].y, sLabels[i].align, sLabels[i].color, sLabels[i].name);
+
+    // a row for each stat: its name, its effort as a bar with a mark where it was, the number
+    for (i = 0; i < 6; i++)
+    {
+        u32 st = sCornerStats[i];
+        s32 y = ROW_Y + i * ROW_STEP, x0 = ROW_X + 52, x1 = 236 - 26, mark = x0 + (x1 - x0) * sTrain->old[st] / MAX_PER_STAT_EVS;
+
+        KuroniaFillRect(WIN_MAIN, i == sTrain->shareSel ? C_EFFORT : C_TEAL, ROW_X, y, 113, ROW_STEP - 2);
+        KuroniaFillRect(WIN_MAIN, C_BAR, ROW_X + 1, y + 1, 111, ROW_STEP - 4);
+        Print(WIN_MAIN, GetFontIdToFit(sStatNames[st], FONT_SMALL, 0, 46), ROW_X + 4, y + 1, sRowColors[i], C_DARK, sStatNames[st]);
+        KuroniaFillRect(WIN_MAIN, C_TEAL, x0, y + 5, x1 - x0 + 1, 5);
+        if (sTrain->ev[st] != 0)
+            KuroniaFillRect(WIN_MAIN, C_EFFORT, x0, y + 5, max((x1 - x0) * sTrain->ev[st] / MAX_PER_STAT_EVS, 1), 5);
+        KuroniaFillRect(WIN_MAIN, C_WHITE, mark, y + 3, 1, 9);
+        ConvertIntToDecimalStringN(text, sTrain->ev[st], STR_CONV_MODE_LEFT_ALIGN, 3);
+        PrintAt(WIN_MAIN, FONT_SMALL, 233, y + 1, -1, C_WHITE, text);
+    }
+    // under them, what is left to place and what it costs
+    KuroniaFillRect(WIN_MAIN, C_TEAL, ROW_X, 127, 113, 15);
+    KuroniaFillRect(WIN_MAIN, C_BAR, ROW_X + 1, 128, 111, 13);
+    end = StringCopy(text, gKTrainText_Free);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, free, STR_CONV_MODE_LEFT_ALIGN, 3);
+    Print(WIN_MAIN, FONT_SMALL, ROW_X + 4, 128, free ? C_EFFORT : C_KEY, C_NONE, text);
+    end = StringCopy(text, gKTrainText_Cost);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, cost, STR_CONV_MODE_LEFT_ALIGN, 3);
+    PrintAt(WIN_MAIN, FONT_SMALL, 233, 128, -1, short_ ? C_DEF : C_WHITE, text);
+
+    // at the left, what the chosen stat itself becomes
+    was = StatWith(stat, sTrain->old);
+    now = StatWith(stat, sTrain->ev);
+    end = StringCopy(text, sStatNames[stat]);
+    *end++ = CHAR_SPACE;
+    end = ConvertIntToDecimalStringN(end, was, STR_CONV_MODE_LEFT_ALIGN, 3);
+    if (now != was)
+    {
+        end = StringCopy(end, sArrow);
+        ConvertIntToDecimalStringN(end, now, STR_CONV_MODE_LEFT_ALIGN, 3);
+    }
+    Print(WIN_MAIN, GetFontIdToFit(text, FONT_SMALL, 0, 112), 6, 128, C_WHITE, C_DARK, text);
+
+    KuroniaFillRect(WIN_MAIN, C_BAR, 0, 145, DISPLAY_WIDTH, 15);
+    KuroniaFillRect(WIN_MAIN, C_LINE, 0, 144, DISPLAY_WIDTH, 1);
+    right = KuroniaKeyRight(WIN_MAIN, KBAR_RIGHT, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_B, gKKeyText_Back);
+    if (short_)
+    {
+        ConvertIntToDecimalStringN(gStringVar2, cost - TOKENS, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringCopy(gStringVar4, gKTrainText_Short);
+        StringExpandPlaceholders(text, gStringVar4);
+        Print(WIN_MAIN, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_DEF, C_NONE, text);
+    }
+    else if (free != 0)
+    {
+        Print(WIN_MAIN, FONT_SMALL, 6, 144 + KBAR_KEY_Y - 1, C_WHITE, C_NONE, gKTrainText_Place);
+    }
+    else if (cost != 0)
+    {
+        KuroniaKeyRight(WIN_MAIN, right, 144 + KBAR_KEY_Y, &sKeyColors, gKKeyText_A, gKTrainText_Accept);
+    }
+    CopyWindowToVram(WIN_MAIN, COPYWIN_GFX);
+}
+
+static void ShowSprites(bool32 show)
+{
+    u32 i;
+
+    if (sTrain->picId < MAX_SPRITES)
+        gSprites[sTrain->picId].invisible = !show;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (sTrain->iconIds[i] < MAX_SPRITES)
+            gSprites[sTrain->iconIds[i]].invisible = !show;
+    }
+}
+
+static void DrawMain(void);
+
+static void OpenShare(bool32 open)
+{
+    u32 i;
+
+    sTrain->state = open ? S_SHARE : S_MAIN;
+    CpuCopy16(open ? sShare_Map : sBg_Map, sTrain->map3, sizeof(sBg_Map));
+    CopyBgTilemapBufferToVram(3);
+    ShowSprites(!open);
+    if (open)
+    {
+        for (i = 0; i < NUM_STATS; i++)
+            sTrain->old[i] = sTrain->ev[i] = GetMonData(Mon(), MON_DATA_HP_EV + i);
+        sTrain->shareSel = 0;
+        sTrain->messageTime = 0;
+        DrawShare();
+    }
+    else
+    {
+        DrawMain();
+    }
+}
+
+static void ShareKeys(void)
+{
+    u32 stat = sCornerStats[sTrain->shareSel];
+    s32 step = JOY_REPEAT(L_BUTTON | R_BUTTON) ? 1 : SHARE_STEP, free = ShareFree(), i;
+
+    if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        OpenShare(FALSE);
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        s32 cost = ShareCost();
+
+        if (free != 0 || cost == 0 || cost > TOKENS)
+        {
+            PlaySE(SE_FAILURE);
+            return;
+        }
+        for (i = 0; i < NUM_STATS; i++)
+            SetMonData(Mon(), MON_DATA_HP_EV + i, &sTrain->ev[i]);
+        CalculateMonStats(Mon());
+        TOKENS -= cost;
+        PlaySE(SE_SUCCESS);
+        OpenShare(FALSE);
+    }
+    else if (JOY_REPEAT(DPAD_UP | DPAD_DOWN))
+    {
+        PlaySE(SE_SELECT);
+        sTrain->shareSel = (sTrain->shareSel + (JOY_REPEAT(DPAD_UP) ? 5 : 1)) % 6;
+        DrawShare();
+    }
+    else if (JOY_REPEAT(DPAD_LEFT | L_BUTTON))
+    {
+        step = min(step, sTrain->ev[stat]);
+        if (step != 0)
+        {
+            sTrain->ev[stat] -= step;
+            PlaySE(SE_SELECT);
+            DrawShare();
+        }
+    }
+    else if (JOY_REPEAT(DPAD_RIGHT | R_BUTTON))
+    {
+        step = min(step, min(free, MAX_PER_STAT_EVS - sTrain->ev[stat]));
+        if (step > 0)
+        {
+            sTrain->ev[stat] += step;
+            PlaySE(SE_SELECT);
+            DrawShare();
+        }
+    }
+}
+
 // --- the sprites ------------------------------------------------------------------------------------------------------
 
 // The bag that hangs: its picture and its colors into the one sprite.
@@ -698,7 +958,7 @@ static void Animate(void)
     SetOamMatrixRotationScaling(bag->oam.matrixNum, 0x100, 0x100, (u16)(angle * 182));
     // it turns about its middle: move it so that its hook stays where it hangs from
     bag->x2 = -(24 * gSineTable[(u8)(angle * 256 / 360)]) / 256;
-    bag->invisible = sTrain->gone != 0 && (sTrain->gone > 20 || sTrain->gone % 4 < 2);
+    bag->invisible = sTrain->state == S_SHARE || (sTrain->gone != 0 && (sTrain->gone > 20 || sTrain->gone % 4 < 2));
 }
 
 // --- the keys ---------------------------------------------------------------------------------------------------------
@@ -849,6 +1109,11 @@ static void Task_Train(u8 taskId)
             PlaySE(SE_SELECT);
             OpenPanel(TRUE);
         }
+        else if (JOY_NEW(SELECT_BUTTON))
+        {
+            PlaySE(SE_SELECT);
+            OpenShare(TRUE);
+        }
         else if (JOY_NEW(L_BUTTON | DPAD_LEFT))
         {
             ChangeMon(-1);
@@ -862,6 +1127,9 @@ static void Task_Train(u8 taskId)
             if (JOY_NEW(A_BUTTON) || WouldDoSomething(Kind(HUNG)))      // held, it keeps hitting; what would do nothing says so once
                 Hit();
         }
+        break;
+    case S_SHARE:
+        ShareKeys();
         break;
     case S_PANEL:
         n = NumBags();
@@ -1049,4 +1317,16 @@ void KuroniaTraining_Open(u32 slot, MainCallback exit)
 void CB2_KuroniaTraining(void)
 {
     KuroniaTraining_Open(0, gMain.savedCallback);
+}
+
+// A new game starts with no bags kept, the empty one hanging and no tokens (the block they live in is not cleared by itself).
+void KuroniaTraining_NewGame(void)
+{
+    u32 i;
+
+    for (i = 0; i < KTRAIN_SLOTS; i++)
+        BAGS[i] = KBAG_EMPTY;
+    HUNG = KBAG_EMPTY;
+    HITS = 0;
+    TOKENS = 0;
 }

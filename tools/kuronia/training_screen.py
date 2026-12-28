@@ -21,6 +21,7 @@ BG = [B0, B1, B2, B3, G0, G1, G2, G3, T0, T1, T2, H0, H1, L0, L1, DARK]
 # the window: 0 clear, 1 white, 2 a key's grey, 3 the letters' dark edge, 4 the base stats' green, 5 the effort's yellow, 6 the shapes' light edge,
 # 7 HP's lime, 8 Attack's yellow, 9 Defense's orange, 10 Speed's magenta, 11 the special ones' blue, 12 the bar, 13 its line, 14 the effort bar's fill, 15 its empty part and the panel's dark teal
 TEXT = [B0, (248, 248, 248), (136, 152, 176), DARK, (16, 144, 96), (224, 240, 96), (208, 255, 176), (168, 232, 56), (248, 216, 48), (248, 152, 40), (240, 104, 224), (112, 176, 255), (8, 8, 16), (56, 144, 224), (120, 224, 80), (16, 72, 96)]
+SHARE_HEX = (60, 68, 38)                # the same meter on the screen that moves effort between stats: at the left, larger
 HEX = (166, 68, 36)                     # the meter: its center and how far its corners are
 BAR = (229, 22, 5, 92)                  # the effort bar's inside: x, y, width, height
 BAG = (28, 16)                          # where the bag hangs from: the middle of its top
@@ -114,13 +115,16 @@ def main():
     os.makedirs(OUT, exist_ok=True); a = np.asarray(background()); idx = {c: i for i, c in enumerate(BG)}
     px = np.array([[idx[tuple(int(v) for v in p)] for p in row] for row in a], np.uint8)
     order = [np.zeros((8, 8), np.uint8), np.full((8, 8), 8, np.uint8), np.full((8, 8), 15, np.uint8), np.full((8, 8), 9, np.uint8)]; seen = {t.tobytes(): n for n, t in enumerate(order)}      # 0 clear, 1 the panel's teal, 2 dark, 3 the chosen cell's light teal
-    tmap = np.zeros((20, 32), np.uint16)
-    for ty in range(20):
-        for tx in range(30):
-            t = px[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]; k = t.tobytes()
-            if k not in seen: seen[k] = len(order); order.append(t)
-            tmap[ty, tx] = seen[k] | 1 << 12
-    tmap.astype('<u2').tofile(OUT + '/bg.bin'); sheet = np.zeros((-(-len(order) // 16) * 8, 128), np.uint8)
+    share = np.asarray(background(hexc=SHARE_HEX, effort=False, tray=False))
+    for name, pic in (('bg', px), ('share', np.array([[idx[tuple(int(v) for v in p)] for p in row] for row in share], np.uint8))):       # both grounds out of one set of tiles
+        tmap = np.zeros((20, 32), np.uint16)
+        for ty in range(20):
+            for tx in range(30):
+                t = pic[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8]; k = t.tobytes()
+                if k not in seen: seen[k] = len(order); order.append(t)
+                tmap[ty, tx] = seen[k] | 1 << 12
+        tmap.astype('<u2').tofile(f'{OUT}/{name}.bin')
+    sheet = np.zeros((-(-len(order) // 16) * 8, 128), np.uint8)
     for n, t in enumerate(order): sheet[n // 16 * 8:n // 16 * 8 + 8, n % 16 * 8:n % 16 * 8 + 8] = t
     i = Image.fromarray(sheet, 'P'); i.putpalette([v for c in BG for v in c]); i.save(OUT + '/bg.png', bits=4); jasc(OUT + '/bg.pal', BG)
     # the bags: one sheet of 21 pieces of 32x64, each with its own palette
@@ -138,6 +142,7 @@ def main():
         '// the window: 0 clear (the field\'s blue), 1 white, 2 a key\'s grey, 3 dark, 4 the base stats\' green, 5 the effort\'s yellow, 6 the shapes\' edge, 7 to 11 the stats\' letters (HP, Attack, Defense, Speed, the special ones), 12 the bar, 13 its line, 14 the effort bar\'s fill, 15 dark teal',
         'static const u16 sKTrainTextPal[16] = {%s};' % ', '.join(rgb(c) for c in TEXT),
         '#define KTRAIN_HEX_X %d\n#define KTRAIN_HEX_Y %d\n#define KTRAIN_HEX_R %d' % HEX,
+        '#define KTRAIN_SHARE_HEX_X %d\n#define KTRAIN_SHARE_HEX_Y %d\n#define KTRAIN_SHARE_HEX_R %d' % SHARE_HEX,
         '#define KTRAIN_BAR_X %d\n#define KTRAIN_BAR_Y %d\n#define KTRAIN_BAR_W %d\n#define KTRAIN_BAR_H %d' % BAR,
         '#define KTRAIN_BAG_X %d\n#define KTRAIN_BAG_Y %d' % BAG, '#define KTRAIN_PIC_X %d\n#define KTRAIN_PIC_Y %d' % PIC, '#define KTRAIN_ICON_X %d\n#define KTRAIN_ICON_Y %d\n#define KTRAIN_ICON_STEP %d' % ICON,
         '#define KTRAIN_BAG_KINDS %d' % len(NAMES), '']))

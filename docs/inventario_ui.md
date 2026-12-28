@@ -36,7 +36,7 @@ Noom (24 dic 2026): los bocetos le gustan y se guardan para revisarlos luego; an
 | `tienda_mas` | vender (hoy, la mochila) | `menu_specialized.c` |
 | `ventanas_mapa` | dinero, fichas, puntos, nombre de quien habla, listas largas, planta, Safari, Repelente | `money.c`, `coins.c`, `field_name_box.c`, `field_specials.c`, `field_screen_effect.c`, `berry_powder.c` |
 | `ficha` | anverso y reverso, también la de otro jugador | `trainer_card.c` |
-| `pokedex`, `pokedex_mas` | lista, ficha, área, stats, evoluciones, formas, grito, talla, buscar, menú, registro nuevo | `pokedex.c`, `pokedex_plus_hgss.c`, `pokedex_area_screen.c` |
+| `pokedex`, `pokedex_mas`, `pokedex_stats` | lista, ficha, área (ya en la ROM), stats en cuatro vistas (stats base, habilidades, crianza, movimientos), evoluciones en tarjetas y en lista, formas, grito, talla, buscar, menú, registro nuevo. Capturas de la de hoy: `previews/pokedex/pokedex_hoy_en_rom.png` | `pokedex.c`, `pokedex_plus_hgss.c`, `pokedex_area_screen.c` |
 | `mapa` | región, de cerca, Volar, mapa de pared | `region_map.c`, `field_region_map.c`, `pokenav_region_map.c` |
 | `cartel_zona` | nombre del lugar | `map_name_popup.c` |
 | `pokenav`, `pokenav_mas` | menú, llamadas, datos, estado, búsqueda, cintas | `pokenav.c`, `pokenav_main_menu.c`, `pokenav_menu_handler_gfx.c`, `pokenav_list.c`, `pokenav_match_call_gfx.c`, `match_call.c`, `pokenav_conditions_gfx.c`, `pokenav_conditions_search_results.c`, `pokenav_ribbons_list.c`, `pokenav_ribbons_summary.c` |

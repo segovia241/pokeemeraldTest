@@ -56,7 +56,7 @@ DEX = [(252, 'treecko', 'Treecko', 2), (255, 'torchic', 'Torchic', 1), (258, 'mu
 TYPES = dict(treecko=('grass',), torchic=('fire',), mudkip=('water',), poochyena=('dark',), zigzagoon=('normal',), wurmple=('bug',))
 def ball(im, x, y, on=True): d = ImageDraw.Draw(im); d.ellipse((x, y, x + 8, y + 8), fill=(232, 60, 60) if on else (40, 48, 68), outline=(8, 8, 16)); d.pieslice((x, y, x + 8, y + 8), 0, 180, fill=W if on else (60, 68, 92), outline=(8, 8, 16)); d.rectangle((x + 3, y + 3, x + 5, y + 5), fill=W, outline=(8, 8, 16))
 def _dexlist(k):
-    im = backdrop('pokedex', 'Pokédex', None); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; panel(im, 5, 32, 92, 140, 72); d = ImageDraw.Draw(im); d.ellipse((18, 83, 80, 97), fill=(60, 110, 160), outline=b.EDGE_ON)
+    im = backdrop('pokedex', 'Pokédex', None); t(im, 108, 13, 'Hoenn', SOFT); t(im, 234, 1, 'Vistos 47', SOFT, at='r'); t(im, 234, 13, 'Atrapados 23', SOFT, at='r'); num, n, name, st = DEX[k]; panel(im, 5, 32, 92, 140, 72); d = ImageDraw.Draw(im); d.ellipse((18, 83, 80, 97), fill=(60, 110, 160), outline=b.EDGE_ON)
     if n: g = front(n); im.alpha_composite(g, (17, 38)); t(im, 11, 105, name, f='narrow')
     else: t(im, 49, 58, '?', DIM, 'normal', 'c'); t(im, 11, 105, 'Sin datos', SOFT, 'narrow')
     if st == 2: ball(im, 80, 109)
@@ -77,10 +77,9 @@ def pokedex():
     for i, (a, v) in enumerate((('Altura', '0,4 m'), ('Peso', '7,6 kg'), ('Huella', None))): t(e, 10, 32 + i * 13, a, s.LABEL); v and t(e, 140, 32 + i * 13, v, at='r')
     fp = np.asarray(Image.open('graphics/pokemon/mudkip/footprint.png').convert('L')); o = np.zeros((16, 16, 4), np.uint8); o[fp < 128] = (246, 246, 246, 255); e.alpha_composite(Image.fromarray(o), (124, 57)); s.card(e, 4, 79, 142, 63, None)
     for i, a in enumerate(('La aleta de su cabeza nota', 'cómo se mueven el agua y el', 'aire. Así sabe qué tiene cerca', 'sin necesidad de mirar.')): t(e, 9, 81 + i * 14, a, limit=133)
-    a = _entry(1, 'Ruta 102, Ruta 103'); a.paste((10, 16, 30), (0, 16, 240, 144)); a.alpha_composite(hoenn(), (8, 20)); d = ImageDraw.Draw(a)
-    for n in ('ROUTE_102', 'ROUTE_103'): q = SEC[n]; X, Y = 8 + q['x'] * 8, 20 + q['y'] * 8; d.rectangle((X, Y, X + q['width'] * 8 - 1, Y + q['height'] * 8 - 1), fill=(240, 84, 84), outline=(255, 210, 210))
-    s.card(a, 170, 112, 66, 28, ''); a.alpha_composite(icon('mudkip'), (168, 106)); t(a, 232, 111, 'Mudkip', at='r'); t(a, 232, 124, '2 zonas', YEL, at='r')
-    v = _entry(2, None, [('A', 'Más datos'), ('B', 'Atrás')]); _who(v); s.card(v, 4, 18, 142, 92, ''); t(v, 10, 17, 'Stats base'); t(v, 140, 17, 'Total 310', YEL, at='r')
+    import dex_area_mock as A
+    k = c.theme('normal'); a = A.H.render('tools/kuronia/region_map/regions/hoenn').convert('RGBA'); a = A.focus(a, *A.where('SPECIES_ZIGZAGOON')); tabs(a, TAB, 1, c.COL['normal'], 39, 1); bar(a); a.alpha_composite(icon('zigzagoon'), (2, 128)); m.text(a, 38, 145, 'Zigzagoon', 'normal', W, INK); c.theme('water')
+    v = _entry(2, None, [('A', 'Habilidades'), ('B', 'Atrás')]); _who(v); s.card(v, 4, 18, 142, 92, ''); t(v, 10, 17, 'Stats base'); t(v, 140, 17, 'Total 310', YEL, at='r')
     for i, (n, q) in enumerate((('PS', 50), ('Ataque', 70), ('Defensa', 50), ('At. Esp.', 50), ('Def. Esp.', 50), ('Velocidad', 40))): y = 31 + i * 13; t(v, 10, y, n, s.LABEL); t(v, 80, y, str(q), at='r'); d = ImageDraw.Draw(v); d.rectangle((85, y + 5, 140, y + 9), fill=(30, 36, 54)); d.rectangle((85, y + 5, 85 + q * 55 // 160, y + 9), fill=(64, 200, 110) if q >= 70 else (232, 184, 48) if q >= 50 else (232, 110, 48))
     s.card(v, 4, 113, 142, 29, None); t(v, 10, 113, 'Habilidad', s.LABEL); t(v, 140, 113, 'Torrente', at='r'); t(v, 10, 126, 'Oculta', s.LABEL); t(v, 140, 126, 'Humedad', at='r')
     ev = _entry(3, None, [('START', 'Formas'), ('A', 'Ver'), ('B', 'Atrás')])
@@ -88,7 +87,7 @@ def pokedex():
         x = 4 + i * 80; s.card(ev, x, 34, 72, 84, ''); t(ev, x + 36, 33, name, at='c'); g = front(n) if i < 2 else shadow(front(n)); ev.alpha_composite(g, (x + 4, 50)); how and t(ev, x + 36, 120, how, YEL, at='c'); d = ImageDraw.Draw(ev)
         if i == 0: d.line(p.octagon(x - 2, 32, 76, 88, 4) + [p.octagon(x - 2, 32, 76, 88, 4)[0]], fill=W)
         if i: d.polygon([(x - 7, 71), (x - 2, 76), (x - 7, 81)], fill=W)
-    sheet('pokedex', [('1. Lista', _dexlist(2)), ('2. Lista, sin ver', _dexlist(5)), ('3. INFO', e), ('4. ÁREA', a), ('5. STATS', v), ('6. EVOL. (la que no has visto, en sombra)', ev)])
+    sheet('pokedex', [('1. Lista', _dexlist(2)), ('2. Lista, sin ver', _dexlist(5)), ('3. INFO', e), ('4. ÁREA (ya en la ROM)', a), ('5. STATS: stats base', v), ('6. EVOL. (la que no has visto, en sombra)', ev)])
 
 # --- region map (field_region_map.c, region_map.c) and Fly
 def _map(sec, name, L, kind, title='Mapa', fly=()):
@@ -254,6 +253,28 @@ def hall_fama():
     a = f(2); bar(a, [], '¡Bienvenido al Hall de la Fama!'); z = dim(f(None)); d = ImageDraw.Draw(z); panel(z, 58, 22, 232, 134, 18); t(z, 66, 25, 'Campeón de la Liga', YEL, 'narrow'); g = dg.outlined(nate(), b.EDGE_ON); d.ellipse((66, 118, 114, 128), fill=(12, 18, 32)); z.alpha_composite(g, (90 - g.width // 2, 125 - g.height))
     for i, (q, v) in enumerate((('Nombre', 'NOOM'), ('N.º ID', '04512'), ('Pokédex', '187'), ('Tiempo', '48:12'))): t(z, 126, 48 + i * 19, q, SOFT); t(z, 224, 48 + i * 19, v, at='r'); ImageDraw.Draw(z).line((126, 62 + i * 19, 224, 62 + i * 19), fill=(44, 56, 84))
     bar(z, [], '¡Enhorabuena, Noom!'); sheet('hall_fama', [('1. Uno a uno', a), ('2. El equipo y el Entrenador', z)])
+
+# --- Pokédex, what its STATS page also holds today (pokedex_plus_hgss.c): A changes the left card (stats, then breeding and the rest), up and down
+#     walk every move the species learns; and an evolution page for a species with more branches than three cards hold
+@ui
+def pokedex_stats():
+    b_ = _entry(2, None, [('A', 'Movimientos'), ('B', 'Atrás')]); _who(b_); s.card(b_, 4, 18, 142, 124, ''); t(b_, 10, 17, 'Crianza y más')
+    R = (('Sexo', '♂ 87,5%  ♀ 12,5%'), ('Grupo huevo', 'Monstruo, Agua 1'), ('Pasos del huevo', '5120'), ('Captura', 'Muy difícil (45)'), ('Crecimiento', 'Medio lento'), ('Exp. base', '62'), ('Amistad base', '50'), ('Esfuerzo', 'Ataque +1'), ('Objetos', 'Ninguno'))
+    for i, (q, v) in enumerate(R): y = 31 + i * 12; t(b_, 10, y, q, s.LABEL); t(b_, 140, y, v, at='r', limit=76)
+    mv = _entry(2, None, [('A', 'Stats base'), ('B', 'Atrás')]); s.card(mv, 4, 18, 118, 124, '', head_h=14); t(mv, 10, 18, 'Movimientos'); t(mv, 116, 18, '2 / 70', YEL, at='r')
+    M = (('Nv. 1', 'Placaje'), ('Nv. 1', 'Gruñido'), ('Nv. 6', 'Pistola Agua'), ('Nv. 10', 'Bofetón Lodo'), ('Nv. 15', 'Venganza'), ('MT', 'Surf'), ('MT', 'Rayo Hielo'), ('Huevo', 'Maldición'))
+    for i, (h, n) in enumerate(M): y = 35 + i * 13; row(mv, 7, 114, y, i == 2); t(mv, 21, y - 2, h, BLUE if i == 2 else SOFT); t(mv, 52, y - 2, n, W if i == 2 else T['ink'], limit=60)
+    scroll(mv, 116, 36, 138, .12, .02); s.card(mv, 126, 18, 110, 124, '', head_h=14); t(mv, 132, 18, 'Pistola Agua'); mv.alpha_composite(c.chip('water'), (132, 36)); t(mv, 230, 36, 'Especial', at='r')
+    for i, (q, v) in enumerate((('Potencia', '40'), ('Precisión', '100'), ('PP', '25'))): t(mv, 132, 51 + i * 12, q, s.LABEL); t(mv, 230, 51 + i * 12, v, at='r')
+    ImageDraw.Draw(mv).line((132, 89, 230, 89), fill=T['slant']); [t(mv, 132, 91 + i * 12, a, limit=99) for i, a in enumerate(('Ataca lanzando', 'agua con gran', 'fuerza.'))]; t(mv, 132, 128, 'Belleza', s.LABEL); t(mv, 230, 128, '+2  -0', at='r')
+    h = _entry(2, None, [('A', 'Crianza'), ('B', 'Atrás')]); _who(h); s.card(h, 4, 18, 142, 124, ''); t(h, 10, 17, 'Habilidades')
+    for i, (q, n, L) in enumerate((('1', 'Torrente', ('Potencia sus movimientos de', 'tipo Agua en un apuro.')), ('Oculta', 'Humedad', ('Evita la autodestrucción.',)))): y = 32 + i * 46; t(h, 10, y, q, s.LABEL); t(h, 140, y, n, YEL, at='r'); [t(h, 10, y + 13 + j * 12, a, limit=131) for j, a in enumerate(L)]
+    c.theme('normal'); k = c.COL['normal']; ev = c.field(k, 'normal'); tabs(ev, TAB, 3, k, 39, 1); bar(ev, [('START', 'Formas'), ('A', 'Ver'), ('B', 'Atrás')]); s.card(ev, 4, 20, 72, 104, ''); t(ev, 40, 19, 'Eevee', at='c'); ev.alpha_composite(front('eevee'), (8, 46)); s.card(ev, 80, 20, 156, 120, None)
+    E = (('vaporeon', 'Vaporeon', 'Piedra Agua', 1), ('jolteon', 'Jolteon', 'Piedra Trueno', 1), ('flareon', 'Flareon', 'Piedra Fuego', 0), ('espeon', 'Espeon', 'Amistad, de día', 1), ('umbreon', 'Umbreon', 'Amistad, de noche', 0))
+    for i, (n, name, how, seen) in enumerate(E):
+        y = 24 + i * 23; row(ev, 83, 228, y, i == 1, 21); g = icon(n).crop((0, 6, 32, 26)); g = g if seen else shadow(g); ev.alpha_composite(g.resize((26, 16), 0) if False else g.crop((3, 2, 29, 19)), (93, y + 2)); t(ev, 122, y - 2, name if seen else '?????', W if i == 1 else T['ink'] if seen else DIM); t(ev, 224, y + 9, how, YEL if i == 1 else SOFT, 'small', 'r', limit=100)
+    scroll(ev, 231, 24, 136, .75); c.theme('water')
+    sheet('pokedex_stats', [('1. STATS, A una vez: habilidades', h), ('2. STATS, A dos veces: crianza y lo demás', b_), ('3. STATS, A tres veces: movimientos', mv), ('4. EVOL. con más de dos ramas: lista', ev)])
 
 if __name__ == '__main__':
     for n in sys.argv[1:] or S_: S_[n]()

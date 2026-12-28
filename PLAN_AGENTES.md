@@ -1,6 +1,6 @@
 # Plan de despliegue con varios agentes
 
-Borrador para que lo revise Noom (28 dic 2026). **Nada de esto está en marcha**: no se lanza ningún agente hasta que lo apruebe.
+Segunda versión para que la revise Noom (28 dic 2026): añade las tareas concretas (sección 10), cuándo se da una por terminada y el formato del informe (sección 11). **Nada de esto está en marcha**: no se lanza ningún agente hasta que lo apruebe.
 Amplía `COORDINACION.md` (que sigue valiendo) de dos agentes a un equipo con un integrador y un agente de QA.
 
 ## 1. Qué se busca
@@ -24,7 +24,7 @@ Salen de `docs/inventario_ui.md` (lo que está «en boceto»). Cada paquete es d
 
 | Id | Paquete | Archivos de los que es dueño | Depende de |
 |---|---|---|---|
-| P1 | Pokédex: cierre | `pokedex*.c`, `kuronia_pokedex.c`, `kuronia_dex_pages.c`, `kuronia_dex.c`, `dexnav.c`, `tools/kuronia/dex_*.py` | Tablas de especies de PokeAPI (tu permiso para descargarlas) |
+| P1 | Pokédex: cierre | `pokedex*.c`, `kuronia_pokedex.c`, `kuronia_dex_pages.c`, `kuronia_dex.c`, `dexnav.c`, `tools/kuronia/dex_*.py` | — (las tablas de especies de PokeAPI ya están: `translations/dex_es.tsv`) |
 | P2 | Evolución, huevo, guardería, recordar movimiento, subir de nivel | `evolution_scene.c`, `egg_hatch.c`, `daycare.c`, `move_relearner.c`, la parte de subir de nivel de `battle_script_commands.c` | — |
 | P3 | Ventanas del mapa, cartel de zona, vender, PC del jugador | `money.c`, `coins.c`, `field_name_box.c`, `map_name_popup.c`, `menu_specialized.c`, `player_pc.c` | Que elijas número en `cartel_zona` |
 | P4 | Ficha de entrenador, Hall de la Fama, pantallas de sistema | `trainer_card.c`, `hall_of_fame.c`, `clear_save_data_screen.c`, `save_failed_screen.c`, `reset_rtc_screen.c`, `diploma.c`, `credits.c` | — |
@@ -70,7 +70,7 @@ Cada agente nuevo no sabe nada de esta conversación. Lo caro es que vuelva a le
 ## 6. Flujo de un paquete
 
 1. Lee su encargo y las reglas mínimas. Busca la pantalla en el juego y en Tessera.
-2. Boceto en `previews/menu/<hoja>_boceto.png` con la paleta de BW2 → al integrador → **tu aprobación** (regla 2 de `CLAUDE.md`).
+2. Boceto en `previews/menu/<hoja>_boceto.png` → al integrador → **tu aprobación** (regla 2 de `CLAUDE.md`). El aspecto por defecto es la paleta de BW2; cuando la pantalla viene de otro juego y tú pides su aspecto (el entreno base usa el de la 3DS), el encargo lo dice y el agente mira la referencia antes de dibujar.
 3. Arte (`tools/kuronia/<pantalla>_screen.py`), código (`src/kuronia_<pantalla>.c` o revestir el original), textos en los dos idiomas.
 4. Compila, pasa `probar.py`, saca la hoja real y **revisa cada captura parte por parte**: colores, cuadres de texto y posiciones.
 5. Commit en su rama e informe. El integrador une; QA valida.
@@ -79,7 +79,7 @@ Cada agente nuevo no sabe nada de esta conversación. Lo caro es que vuelva a le
 
 Por cada pantalla unida, contra su boceto aprobado:
 
-- [ ] Compila sin avisos y `probar.py` da 244 de 244.
+- [ ] Compila sin avisos y `probar.py` da todas bien (hoy 245). Un fallo que no se repite al correr esa prueba sola se anota como inestable, no como fallo del paquete (pasa a veces con los combates, que tiran dados).
 - [ ] Se entra y se sale por todos los caminos (A, B, START, SELECT, cruceta, L y R) sin pantallas negras ni sprites que queden colgados.
 - [ ] La captura real coincide con el boceto: posiciones, colores, placas, texto sin cortar ni montarse.
 - [ ] Estados raros: vacío, lleno, no visto, nombre largo, texto más largo en español.
@@ -101,6 +101,109 @@ La primera pasada de QA sería sobre lo de hoy: la Pokédex completa.
 ## 9. Lo que necesito que decidas
 
 1. ¿Tres agentes de paquete más QA, o otro número?
-2. ¿La oleada 1 es P1, P2, P3 y P4, o cambias el orden?
-3. ¿Permiso para descargar de PokeAPI las tablas de especies (categoría y descripción en español)? Sin ellas la ficha sigue con esos dos textos en inglés.
-4. ¿Las aprobaciones de bocetos en una hoja por oleada, o paquete por paquete?
+2. ¿La oleada 1 son las tareas marcadas «1» en la sección 10, o cambias algo?
+3. ¿Las aprobaciones de bocetos en una hoja por oleada, o paquete por paquete?
+4. ¿El agente de QA empieza ya con Q1 y Q2 (Pokédex y entreno base), antes de lanzar los paquetes?
+
+(Resuelto: el permiso de PokeAPI lo diste el 28 dic; categoría y descripción de cada especie ya salen en español.)
+
+## 10. Tareas que se reparten
+
+Cada tarea tiene **dos fases que son dos encargos distintos**, porque entre ellas está tu aprobación: **A** = boceto (termina al entregar la hoja),
+**B** = ROM (empieza cuando apruebas; termina con capturas reales e informe). Un agente de fase A no espera: entrega y acaba. Así no hay
+agentes parados gastando.
+Tamaño: **S** una sesión corta, **M** una sesión, **L** más de una (se parte si hace falta). «Boceto» dice si la hoja ya existe en `previews/menu/`.
+
+### 10.0 Antes de lanzar a nadie (integrador)
+
+| Id | Tarea | Tamaño |
+|---|---|---|
+| I1 | Pasar a `kuronia_gfx.c` las piezas que hoy viven en `kuronia_dex_pages.c`: placa inclinada, marco de seis lados, texto ajustado, barra, cabecera, arco; y la paleta de BW2 como tabla común | M |
+| I2 | `docs/agentes/REGLAS.md` (media página) y un encargo por tarea de la oleada 1 en `docs/agentes/<id>.md` | M |
+| I3 | Rama `integracion`, marcas de bloque en `translations/es.txt`, y que `ui_fotos.py` admita una función por paquete en archivo aparte (`tools/kuronia/eventos/fotos_<id>.py`) para que nadie edite el mismo | S |
+| I4 | Receta de pruebas: partida con captura a un paso (para el registro nuevo, la evolución y el huevo) y con Pokédex nacional | S |
+| I5 | Unir, regenerar `tables.inc`, actualizar `CLAUDE.md` e inventario tras cada paquete validado | S por paquete |
+
+### 10.1 P1 · Pokédex: cierre (dueño de `pokedex*.c`, `kuronia_pokedex.c`, `kuronia_dex_pages.c`, `kuronia_dex.c`, `dexnav.c`)
+
+| Id | Tarea | Boceto | Tamaño | Oleada |
+|---|---|---|---|---|
+| P1.1 | Registro nuevo tras capturar: probarlo de verdad con la receta I4 y corregir lo que salga | aprobado | S | 1 |
+| P1.2 | Pokédex nacional: lista, búsqueda y fichas con más de 386; nombres de más de diez letras | aprobado | S | 1 |
+| P1.3 | Otras formas (regionales, megas): nombre de la forma, categoría y descripción en español | aprobado | M | 1 |
+| P1.4 | EVOL.: evoluciones por objeto, intercambio, hora y amistad, con su texto en la barra en los dos idiomas | aprobado | S | 1 |
+| P1.5 | Lista: que las placas se muevan con las filas (hoy solo se mueven letras e iconos). **Necesita tu sí**: es un cambio que no pediste | — | M | 2 |
+| P1.6 | DexNav: zona y búsqueda | existe (`dexnav`) | M | 2 |
+
+### 10.2 P2 · Evolución, huevo, guardería, recordar movimiento, subir de nivel
+
+| Id | Tarea | Boceto | Tamaño | Oleada |
+|---|---|---|---|---|
+| P2.1 | Escena de evolución (y la cancelación con B) | existe (`evolucion`) | M | 1 |
+| P2.2 | Eclosión del huevo | existe (`huevo_guarderia`) | S | 1 |
+| P2.3 | Ventanas de la guardería | existe (`huevo_guarderia`) | S | 1 |
+| P2.4 | Recordar movimiento | existe (`recordar_mov`) | M | 1 |
+| P2.5 | Subir de nivel en combate: ventana de stats y movimiento nuevo | existe (`combate_mas`) | M | 2 (toca combate: se coordina con lo ya hecho) |
+
+### 10.3 P3 · Ventanas del mapa, cartel de zona, vender, PC del jugador
+
+| Id | Tarea | Boceto | Tamaño | Oleada |
+|---|---|---|---|---|
+| P3.1 | Dinero, fichas y puntos | existe (`ventanas_mapa`) | S | 1 |
+| P3.2 | Nombre de quien habla | existe (`ventanas_mapa`) | S | 1 |
+| P3.3 | Cartel de zona. **Falta que elijas número** en `cartel_zona` | existe | S | 1, cuando elijas |
+| P3.4 | Vender (hoy es la mochila) | existe (`tienda_mas`) | M | 1 |
+| P3.5 | PC del jugador: objetos y correo | existe (`pc_jugador`) | M | 2 |
+| P3.6 | Listas largas, Safari, Repelente, planta de bayas | existe (`ventanas_mapa`) | M | 2 |
+
+### 10.4 P4 · Ficha de entrenador, Hall de la Fama, sistema
+
+| Id | Tarea | Boceto | Tamaño | Oleada |
+|---|---|---|---|---|
+| P4.1 | Ficha de entrenador: anverso y reverso | existe (`ficha`) | M | 1 |
+| P4.2 | Hall de la Fama | existe (`hall_fama`) | M | 1 |
+| P4.3 | Borrar partida, fallo al guardar, poner el reloj | existe (`sistema`) | S | 2 |
+| P4.4 | Diploma y créditos (con los créditos que faltan: Mastered Realm, Pocram, los sacos) | existe (`sistema`) | M | 2 |
+
+### 10.5 Agente de QA (no escribe código de pantallas)
+
+| Id | Tarea | Tamaño | Cuándo |
+|---|---|---|---|
+| Q1 | Guion de recorrido: un archivo `tools/kuronia/eventos/qa.py` que abre cada pantalla hecha en los dos idiomas y deja una hoja por pantalla | M | antes de la oleada 1 |
+| Q2 | Primera pasada sobre lo de hoy: Pokédex completa y entreno base, contra sus bocetos y con la lista de la sección 7 | M | antes de la oleada 1 |
+| Q3 | Validar cada paquete que el integrador une en `integracion` | S por paquete | durante cada oleada |
+| Q4 | Regresión: volver a pasar Q1 entero tras cada unión y comparar las hojas con las anteriores (aviso si una pantalla ya dada por buena cambió) | S por unión | durante cada oleada |
+
+### 10.6 Lo que no se reparte todavía
+
+- **Entreno base** (hecho hoy, `kuronia_training.c`): queda fuera de los paquetes; lo que falte (minijuego de balones, sacos de mejora) solo si lo pides.
+- **P5 cajas del PC**: en pausa hasta que elijas forma. **P6 paleta de BW2 en las pantallas hechas**: tras la oleada 1. **P7 y P8**: oleada 3.
+- **Mapas**: un solo agente, como hoy.
+
+### 10.7 Reparto propuesto de la oleada 1
+
+| Agente | Fase A (bocetos que faltan o hay que rehacer con la paleta de BW2) | Fase B (ROM) |
+|---|---|---|
+| A · Pokédex | — (todo aprobado) | P1.1 → P1.2 → P1.4 → P1.3 |
+| B · Evolución | repasar `evolucion`, `huevo_guarderia`, `recordar_mov` con la paleta de BW2 en una hoja | P2.1 → P2.2 → P2.3 → P2.4 |
+| C · Mapa y ficha | repasar `ventanas_mapa`, `tienda_mas`, `ficha`, `hall_fama` en una hoja | P3.1 → P3.2 → P3.4 → P4.1 → P4.2 (P3.3 cuando elijas) |
+| QA | — | Q1 → Q2, luego Q3 y Q4 según se una |
+
+Los bocetos «existen» pero son anteriores a la paleta de BW2 y a las piezas de la Pokédex: por eso B y C empiezan con una fase A corta de repaso,
+que te llega en **una sola hoja numerada** para aprobar o corregir.
+
+## 11. Cuándo está terminada una tarea, y qué se informa
+
+Terminada cuando: compila; `probar.py` todo bien; hoja real en `previews/menu/<hoja>_real.png` revisada parte por parte contra el boceto;
+español e inglés; textos largos caben; commit en su rama solo con archivos propios; informe entregado.
+
+Informe (como máximo quince líneas, en `docs/agentes/informes/<id>.md`):
+
+```
+Tarea: P2.1  ·  Rama: ag/p2  ·  Hash: xxxxxxxx
+Mirar: previews/menu/evolucion_real.png
+Probado: ...
+Sin probar: ...
+Distinto del boceto: ... (y por qué)
+Pido al integrador: (pieza común, texto compartido, nada)
+```

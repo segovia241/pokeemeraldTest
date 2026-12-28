@@ -725,13 +725,14 @@ static bool32 LevelUpHere(void)
     return FALSE;
 }
 
-// Over each icon of those the "level up" will raise, what it gains: "+1234" in the blue of the experience bar on a dark tag. A sprite,
+// Over each icon of those the "level up" will raise, what it gains: "+1234" in the blue of the experience bar, with
+// a dark shadow and nothing behind it (Noom, 28 Dec 2026). A sprite,
 // so that it lies over the icon; its letters are printed on a window nobody shows and copied to its tiles.
 static void ShowGains(void)
 {
     static const struct OamData sOam = {.shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .priority = 0};
     static const struct WindowTemplate sScratch = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 0, .width = 8, .height = 4, .paletteNum = 0, .baseBlock = 1};
-    u8 colors[3] = {C_DARK, C_EXP, C_DARK}, text[12];
+    u8 colors[3] = {0, C_EXP, C_DARK}, text[12];
     u32 i, window = AddWindow(&sScratch);
 
     if (window == WINDOW_NONE)
@@ -742,16 +743,12 @@ static void ShowGains(void)
         struct SpriteTemplate template = {.tileTag = TAG_GAIN + i, .paletteTag = TAG_HP, .oam = &sOam, .anims = gDummySpriteAnimTable,
                                           .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy};
         u32 gain = KuroniaLevelUp_Gain(&gParties[B_TRAINER_PLAYER][i]);
-        s32 width;
 
         if (gain == 0 || sPause->gainSprites[i] != MAX_SPRITES)
             continue;
         text[0] = CHAR_PLUS;
         ConvertIntToDecimalStringN(text + 1, gain, STR_CONV_MODE_LEFT_ALIGN, 7);
-        width = GetStringWidth(FONT_SMALL_NARROW, text, 0);
         FillWindowPixelBuffer(window, PIXEL_FILL(0));
-        KuroniaFillRect(window, C_EDGE, 0, 0, width + 5, 12);
-        KuroniaFillRect(window, C_DARK, 1, 1, width + 3, 10);
         AddTextPrinterParameterized3(window, FONT_SMALL_NARROW, 3, 0, colors, TEXT_SKIP_DRAW, text);
         LoadSpriteSheet(&sheet);
         sPause->gainSprites[i] = CreateSprite(&template, TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 2 + 32,

@@ -26,21 +26,21 @@ def lines(im, x, y, words, col=W, f='small', limit=None, pitch=11):
 
 # --- (a) the mode, chosen once when the game starts ---
 MODES = [('Normal', ['La aventura de siempre,', 'sin reglas añadidas.']),
-         ('Nuzlocke', ['Solo el primer Pokémon', 'de cada zona.', 'El que cae debilitado', 'se pierde para siempre.', 'Va a la caja Caídos.', 'Mote obligatorio.']),
+         ('Nuzlocke', ['Solo el primer Pokémon', 'de cada zona.', 'El que cae debilitado', 'se pierde para siempre.', 'Va a la caja Caídos y', 'su objeto, a la mochila.', 'Mote obligatorio.']),
          ('Randomlocke', ['Las reglas del Nuzlocke', 'y además al azar: los', 'salvajes, los iniciales y', 'los equipos rivales.'])]
 def choose(on=1):
     im = ground(); strip(im, title='Modo de juego')
     for i, (a, _) in enumerate(MODES): y = 22 + i * 26; plate(im, 4, y, 21, i == on, 100); t(im, 16, y + 4, a, W if i == on else P['name'], limit=78)
     plate(im, 106, 22, 114, False, 236); t(im, 118, 25, MODES[on][0], P['num_on'], 'narrow'); ImageDraw.Draw(im).line((113, 40, 230, 40), fill=P['edge'])
-    lines(im, 115, 44, MODES[on][1], limit=116); t(im, 115, 122, 'No se cambia después.', SOFTW, limit=116)
+    lines(im, 115, 42, MODES[on][1], limit=116); t(im, 115, 122, 'No se cambia después.', SOFTW, limit=116)
     bar(im, (('A', 'Elegir'), ('B', 'Atrás'))); return im
 
 # --- (a2) the rules a mode lets the player set, before the game begins ---
-RULES = [('Cláusula de duplicados', 'Sí'), ('Cláusula shiny', 'Sí'), ('Pokémon de regalo', 'Permitidos'), ('Estilo de combate', 'Fijo'), ('Objetos en combate', 'Permitidos')]
+RULES = [('Vidas', '3'), ('Cláusula de duplicados', 'Sí'), ('Cláusula shiny', 'Sí'), ('Pokémon de regalo', 'Permitidos'), ('Estilo de combate', 'Fijo'), ('Objetos en combate', 'Permitidos')]
 def rules(on=0):
     im = ground(); strip(im, title='Nuzlocke: reglas')
-    for i, (a, v) in enumerate(RULES): y = 18 + i * 21; plate(im, 4, y, 16, i == on, 236); t(im, 16, y + 1, a, P['num_on'] if i == on else SOFTW); t(im, 228, y + 1, v, W if i == on else P['name'], at='r')
-    plate(im, 4, 127, 14, False, 236); t(im, 120, 128, 'Si la especie ya la tienes, no gasta el encuentro.', W, at='c', limit=232)
+    for i, (a, v) in enumerate(RULES): y = 17 + i * 18; plate(im, 4, y, 15, i == on, 236); t(im, 16, y + 1, a, P['num_on'] if i == on else SOFTW); t(im, 228, y + 1, v, W if i == on else P['name'], at='r')
+    plate(im, 4, 127, 14, False, 236); t(im, 120, 128, 'Sin vidas, la partida pasa a modo Normal.', W, at='c', limit=232)
     bar(im, (('A', 'Cambiar'), ('START', 'Empezar'), ('B', 'Atrás'))); return im
 
 # --- (b) the visited zones and each one's first encounter ---
@@ -138,8 +138,7 @@ def gains(im):
         x, y = card_xy(i)
         if new:
             a = np.asarray(im.convert('RGB'))[y + 3:y + 13, x + 54:x + 75].reshape(-1, 3); u, n = np.unique(a, axis=0, return_counts=True); col = tuple(int(v) for v in u[n.argmax()])
-            ImageDraw.Draw(im).rectangle((x + 54, y + 3, x + 74, y + 12), fill=col); t(im, x + 74, y + 2, 'Lv%d' % new, W, at='r'); tag(im, x + 3, y + 15, '+%d' % exp, EXP_BLUE)       # Noom: the experience in blue, the color of its bar
-        else: tag(im, x + 3, y + 15, 'Igual', SOFT)
+            ImageDraw.Draw(im).rectangle((x + 54, y + 3, x + 74, y + 12), fill=col); t(im, x + 74, y + 2, 'Lv%d' % new, W, at='r'); m.text(im, x + 4, y + 14, '+%d' % exp, 'small', EXP_BLUE, INK)       # Noom: the experience in blue, the color of its bar      # Noom, 28 Dec 2026: no 'Igual' on those that stay, and no dark tag behind the number
 def corner_key(im, key, what):
     """Noom (28 Dec 2026): the action is not a card of the wheel; it goes at the right end of the bar that names the place, as a key"""
     w = m.width(what, 'small'); x = 236 - w; m.text(im, x, 146, what, 'small', W, INK); g = (136, 152, 176); kw = m.width(key, 'small'); kx = x - kw - 8; m.text(im, kx, 146, key, 'small', g, INK); d = ImageDraw.Draw(im)
@@ -161,7 +160,7 @@ def order():
 # --- (d) the box of the fallen: seen, never taken out ---
 FALLEN = ['zigzagoon', 'wurmple', 'taillow', 'poochyena', 'lotad', 'marill', 'wingull']
 def fallen(on=2):
-    im = ground(); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 13), fill=P['strip']); t(im, 6, 1, 'Caja Caídos', P['num_on']); t(im, 234, 1, '%d de 30' % len(FALLEN), SOFTW, at='r')
+    im = ground(); d = ImageDraw.Draw(im); d.rectangle((0, 0, 239, 13), fill=P['strip']); t(im, 6, 1, 'Caja Caídos', P['num_on'])
     for k in range(30):     # thirty places as the Pokedex's frames, six across; the odd rows half a frame to the right
         r, c_ = divmod(k, 6); x = 8 + c_ * 36 + (r % 2) * 12; y = 18 + r * 25; h = L.hexa(x, y); d = ImageDraw.Draw(im); d.polygon(h, fill=P['lit'] if k == on else P['cell'])
         if k < len(FALLEN): g = small(FALLEN[k]); g = g if k == on else grey(g, .8); im.alpha_composite(g, (x + 16 - g.width // 2, y + 11 - g.height // 2))
@@ -197,8 +196,8 @@ def frame_new(im, x, y, mon, st, kind):
         else:                                                                                            # a silhouette: filled, or only its outline
             im.alpha_composite(g if st == 'caught' else silhouette(g, (58, 62, 78)) if st == 'beaten' else outline_only(g, (150, 160, 190)), at)
     ImageDraw.Draw(im).line(h + [h[0]], fill=edge)
-def routes_new(kind, on=1, zones=None, key='Solo pendientes'):
-    im = ground(); totals(im, (('Capturados', 7, GOOD), ('Perdidos', 2, LOST), ('Pendientes', 3, W)))
+def routes_new(kind, on=1, zones=None, key='Solo pendientes', lives=2):
+    im = ground(); totals(im, (('Capturados', 7, GOOD), ('Perdidos', 2, LOST), ('Pendientes', 3, W))); x = t(im, 234, 1, str(lives), GOLD if lives else LOST, at='r'); t(im, 226, 1, 'Vidas', SOFTW, at='r')
     for j, (name, mon, species, st) in enumerate(zones or ZONES):
         y = 17 + j * 25; word, col = STATE[st]; d = ImageDraw.Draw(im); q = [(26, y + 2), (233, y + 2), (233, y + 21), (20, y + 21)]
         d.polygon(q, fill=P['lit'] if j == on else P['plate']); d.line(q + [q[0]], fill=P['lit_e'] if j == on else P['edge'])
@@ -209,6 +208,11 @@ def routes_new(kind, on=1, zones=None, key='Solo pendientes'):
     d = ImageDraw.Draw(im); d.rectangle((237, 18, 238, 140), fill=P['cell']); d.rectangle((237, 18, 238, 68), fill=GOLD)
     bar(im, (('SELECT', key), ('B', 'Atrás'))); return im
 PENDING = [('Ruta 116', None, None, 'none'), ('Ruta 104', None, None, 'none'), ('Túnel Fervergal', None, None, 'none')]
+
+def no_lives():
+    """the last life is gone: the game says so once and goes on as a Normal one"""
+    im = routes_new(3, lives=0); KD = (8, 10, 18); d = ImageDraw.Draw(im); d.rectangle((0, 104, 239, 143), fill=KD); d.line((0, 106, 239, 106), fill=W); d.line((0, 141, 239, 141), fill=W)
+    lines(im, 8, 110, ['Perdiste tu última vida.', 'La partida sigue en modo Normal.'], f='narrow', limit=224, pitch=15); return im
 
 if __name__ == '__main__':
     fondo(FONDO)
@@ -234,5 +238,5 @@ if __name__ == '__main__':
                       ('b. Zonas visitadas', routes()), ('b2. Solo pendientes (SELECT)', routes_new(3, 0, PENDING, 'Todas')),
                       ('c1. Pausa: la acción, abajo a la derecha', pause_action()), ('c2. Al usarla: lo ganado y el nivel', pause_done()),
                       ('c3. Después: nuestro menú de equipo', learn()), ('c4. El orden, por cada Pokémon', order()),
-                      ('d. Caja Caídos: se ven, no salen', fallen())])
+                      ('d. Caja Caídos: se ven, no salen', fallen()), ('e. Sin vidas: pasa a modo Normal', no_lives())])
     if MISSING: print('letters the font lacks:', MISSING)

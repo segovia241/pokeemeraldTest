@@ -274,3 +274,12 @@ Ya decididas por Noom: tres modos; tope por eventos de la historia; el caído va
 9. Pokémon que llega por encima del tope (captura, regalo, intercambio): ¿se baja al tope o se impide? Recomendación: bajarlo, e intercambios cerrados en Nuzlocke y Randomlocke.
 10. Huir del primer encuentro: ¿zona perdida o pendiente? Recomendación: perdida («Huyó»); antes de tener Poké Balls, pendiente.
 11. ¿Dónde se abre la pantalla de zonas? Recomendación: en el menú de pausa, solo en Nuzlocke y Randomlocke.
+
+## Decisiones de Noom del 28 dic 2026 (tarde)
+
+- **Fondo** de las pantallas de desafío: el celeste 5 de `desafio_celestes_boceto.png` (`FONDO = 'celeste'` en `challenge_mock.py`).
+- **Zonas visitadas:** una Poké Ball en la esquina del marco dice el estado (entera: capturado; gris: derrotado; solo el aro: huyó). Sin X, sin flecha y sin contador «x de y» en ninguna pantalla.
+- **Caja Caídos:** sin «7 de 30». El objeto que lleva el Pokémon que cae **vuelve a la mochila**.
+- **Vidas:** es una regla que se fija al empezar la partida (con vidas o sin ellas). Una vez empezada, el modo y sus reglas no se cambian. Si hay vidas y se pierden todas, la partida **pasa a modo Normal**.
+  - Sin decidir: qué quita una vida y cuántas se pueden elegir.
+- **Nivelar:** quien no sube no lleva la palabra «Igual», y la experiencia ganada va sin placa oscura detrás (ya en la ROM).

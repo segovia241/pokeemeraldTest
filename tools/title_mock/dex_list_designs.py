@@ -127,7 +127,7 @@ LEFT = [left_plain, left_base, left_number, left_type, left_hex]
 def wheel(k, fit=1, nr=5, pitch=26, y0=16, off=(15, 5, 0, 5, 15), at=2, left=0, tex=0, data=0):
     global FIT, TEX, DATA; FIT = fit; TEX = tex; DATA = data
     im = Image.new('RGBA', (240, 160), b.T['back'] + (255,)); grid(im, b.T['grid']); d = ImageDraw.Draw(im); n, name, st, ty = MONS[k]
-    t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)
+    d.rectangle((0, 0, 239, 13), fill=BACK); t(im, 8, 1, 'Vistos 47', SOFT); t(im, 70, 1, 'Atrapados 23', SOFT)     # the strip above: the bar's own near-black
     LEFT[left](im, k)
     x0 = 96; first = k - at
     for j in range(nr):

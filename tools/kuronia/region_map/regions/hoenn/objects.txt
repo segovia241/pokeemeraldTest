@@ -1,0 +1,17 @@
+# piece x y (the middle). Placed by eye: not all stand for a real place.
+mountain_big 62 30
+mountain 40 24
+hill_big 78 44
+hill 24 28
+tree1 22 78
+tree2 30 84
+tree3 16 90
+autumn1 110 22
+autumn2 120 28
+autumn3 104 30
+tree1 150 38
+tree2 160 44
+hill_small 70 96
+tree3 60 104
+tree2 96 70
+hill 132 44

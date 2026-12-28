@@ -34,6 +34,7 @@ def entreno():
     pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); sacos([17, 5, 12, 2, 19, 20, 8], 6, 47); llama('CB2_KuroniaTraining'); f('al abrir')
     G.run(3, K['A']); G.run(4); f('a mitad del golpe'); G.run(8); f('el saco se mece'); toca('A', 12); toca('A', 12); f('saco roto: Ataque +12'); G.run(60); f('queda el saco vacio')
     toca('START'); f('sacos guardados'); toca('R'); toca('R'); toca('A'); f('uno elegido'); toca('A', 40); f('colgado'); toca('R', 40); f('otro del equipo')
+    toca('B', 150); pon('LittlerootTown', 10, 10); sacos([21, 22, 23, 5], 23, 48); llama('CB2_KuroniaTraining'); f('saco de fichas L'); toca('A', 12); toca('A', 30); f('roto: Fichas +8'); G.run(60); toca('START'); toca('R'); f('los tres de fichas')
     toca('B', 150); pon('LittlerootTown', 10, 10, 1); sacos([3, 19, 20], 16, 4); llama('CB2_KuroniaTraining'); f('en ingles'); toca('START'); toca('D'); toca('R'); toca('A'); f('en ingles: sacos'); hoja('entreno', L, 3)
 def tienda_mas():
     """what the first sheet does not reach: the gift, a long list with TMs, decorations, the English"""

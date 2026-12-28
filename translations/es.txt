@@ -2753,3 +2753,15 @@ No le haría nada
 
 [gKTrainText_Full]
 ¡Entrenado al máximo!
+
+[gKTrainText_TokenBag]
+Saco Fichas
+
+[gKTrainText_Tokens]
+Fichas
+
+[gKTrainText_DescTokens]
+Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes
+
+[gKTrainText_TokensUp]
+¡Fichas +{STR_VAR_2}!

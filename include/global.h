@@ -325,7 +325,8 @@ struct Pokedex
     /*0x10*/ u8 kuroniaBags[12]; // the base training's bags kept (kuronia_training.h), none after the first 0
              u8 kuroniaBagHung; // the one that hangs
              u8 kuroniaBagHits; // and how many hits it has taken
-             u8 filler[0x68 - 14]; // Previously Dex Flags, feel free to remove.
+             u16 kuroniaTokens; // effort tokens, from the bags that hold them (999 at most)
+             u8 filler[0x68 - 16]; // Previously Dex Flags, feel free to remove.
 #endif //FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
 };
 

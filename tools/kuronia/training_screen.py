@@ -26,7 +26,8 @@ BAR = (229, 22, 5, 92)                  # the effort bar's inside: x, y, width, 
 BAG = (28, 16)                          # where the bag hangs from: the middle of its top
 PIC = (78, 80)                          # the Pokémon's picture, its center
 ICON = (58, 128, 25)                    # the party's icons: the first one's center, and how far apart
-NAMES = ['Saco_Reinicio'] + [f'Saco_{s}_{z}' for s in ('de_PS', 'Ataque', 'Defensa', 'Velocidad', 'ataque_especial', 'Defensa_Especial') for z in 'SML'] + ['Saco_Reinicio', 'Saco_Relax']
+NAMES = ['Saco_Reinicio'] + [f'Saco_{s}_{z}' for s in ('de_PS', 'Ataque', 'Defensa', 'Velocidad', 'ataque_especial', 'Defensa_Especial') for z in 'SML'] + ['Saco_Reinicio', 'Saco_Relax'] + ['token_S', 'token_M', 'token_L']
+# the last three give tokens: drawn here over the shape of Noom's plain bag as his own are built (Gimmighoul roaming, in its chest, Gholdengo)
 # kind 0 is the empty bag everyone has (the reset one's shape in slate); then HP, Attack, Defense, Speed, Sp. Atk, Sp. Def in S, M, L (the game's order of stats); then reset, soothing
 
 def corner(k, v=1.0, c=HEX): return (c[0] + c[2] * v * math.sin(k * math.pi / 3), c[1] - c[2] * v * math.cos(k * math.pi / 3))
@@ -64,9 +65,42 @@ def background(hexc=HEX, effort=True, tray=True):
     d.rectangle((0, 144, 239, 159), fill=DARK)
     return im
 
+# Noom's bags: one flat color per part of a Pokémon's body, its markings as flat marks, and the same light on every bag: the first column and the
+# twelfth and thirteenth a tone lighter, the last two lighter still, the rim and the foot's band darker. Three bags are a line of evolutions.
+def template():
+    a = np.asarray(Image.open(SRC + '/Saco_Reinicio.png').convert('RGBA')).copy(); x0, y0, x1, y1 = Image.fromarray(a).getbbox(); return a[y0:y1, x0:x1]
+def built(region, marks=()):
+    """region(x, y) gives the body's flat color at a pixel of the 17x47 bag; marks are (x, y, color) painted flat over it"""
+    a = template(); line = (40, 40, 40); body = {(184, 200, 216), (144, 160, 184), (224, 232, 240)}; trim = (120, 128, 136); lit = lambda c, k: tuple(min(255, int(v * k) >> 3 << 3) for v in c)
+    for y in range(13, 46):
+        for x in range(17):
+            p = tuple(int(v) for v in a[y, x, :3])
+            if not a[y, x, 3] or p == line or (p not in body and p != trim) or (p == trim and (x < 2 or x > 14) and y < 43 and y != 15): continue
+            k = 1.0 if 2 <= x <= 11 else 1.25 if x in (1, 12, 13) else 1.5
+            if p == trim and (y == 15 or y >= 43): k = .6           # the rim and the band of the foot
+            c = region(x, y); a[y, x, :3] = c[:3] if len(c) == 4 else lit(c, k)       # a fourth value: flat, no light on it (the palette has fifteen colors)
+    for x, y, c in marks: a[y, x, :3] = c
+    return a
+def token_bag(z):
+    """the three bags that give tokens: Gimmighoul roaming, Gimmighoul in its chest, Gholdengo, from their pictures in graphics/pokemon"""
+    EYE, DARK_, GOLD, GOLDD, SILV = (248, 216, 56), (40, 40, 40), (232, 184, 48), (168, 112, 24), (160, 168, 168); row = lambda y, xs, c: [(x, y, c) for x in xs]      # dark and silver are the chain's own
+    eyes = lambda y: row(y - 1, (4, 5, 6, 10, 11, 12), DARK_) + row(y, (4, 6, 10, 12), DARK_) + row(y + 1, (4, 5, 6, 10, 11, 12), DARK_) + [(5, y, EYE), (11, y, EYE)]
+    coin = lambda cx, cy: [(cx + dx, cy + dy, GOLDD if abs(dx) + abs(dy) == 3 or (abs(dx) == 2 and abs(dy) == 2) else GOLD) for dx in range(-2, 3) for dy in range(-2, 3) if abs(dx) + abs(dy) < 4] + [(cx - 1, cy - 1, (248, 232, 136))]
+    if z == 0:      # grey all over, its two yellow eyes in dark sockets, the yellow tips of its antennae above, the coin it carries below
+        return built(lambda x, y: (144, 160, 184), eyes(22) + [(3, 17, EYE), (4, 17, EYE), (12, 17, EYE), (13, 17, EYE)] + row(27, (7, 8, 9), (80, 80, 80)) + coin(8, 34))
+    if z == 1:      # the chest: dark red between gold trims, its silver lock on the lid; it looks out of the dark between lid and box
+        red, trim = (144, 48, 64), (184, 144, 56)
+        return built(lambda x, y: trim if y < 18 else red if y < 23 else trim if y < 25 else (40, 40, 40, 1) if y < 31 else trim if y < 33 else red if y < 41 else trim,
+                     row(19, (7, 8, 9), SILV) + row(20, (7, 8, 9), SILV) + row(21, (8,), SILV) + [(5, 27, EYE), (6, 27, EYE), (10, 27, EYE), (11, 27, EYE), (5, 28, EYE), (6, 28, EYE), (10, 28, EYE), (11, 28, EYE)] + row(36, (7, 8, 9), trim) + row(37, (7, 8, 9), trim))
+    # Gholdengo: gold, its face drawn in orange, orange rings down its body, the black belt with its silver buckle
+    gold, ring = (248, 200, 56), (224, 128, 32)
+    return built(lambda x, y: (40, 40, 40, 1) if 33 <= y < 36 else ring if y in (29, 31, 38, 41) else gold,
+                 row(19, (5, 11), ring) + row(20, (4, 6, 10, 12), ring) + row(21, (4, 6, 10, 12), ring) + row(22, (5, 11), ring) + row(24, (6, 10), ring) + row(25, (7, 8, 9), ring) + row(33, (3, 4), SILV) + row(34, (2, 3, 4, 5), SILV) + row(35, (3, 4), SILV))
+
 def bag(kind):
     """a bag as 32x64, its hook at the middle of the top row (the source's own first row), in at most fifteen colors"""
-    im = Image.open(f'{SRC}/{NAMES[kind]}.png').convert('RGBA'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, 0, x1, 50)); a = np.asarray(im).copy()
+    if NAMES[kind].startswith('token'): t = token_bag('SML'.index(NAMES[kind][-1])); a = np.zeros((50, 17, 4), np.uint8); a[1:48] = t
+    else: im = Image.open(f'{SRC}/{NAMES[kind]}.png').convert('RGBA'); x0, y0, x1, y1 = im.getbbox(); im = im.crop((x0, 0, x1, 50)); a = np.asarray(im).copy()
     if kind == 0:                       # the empty bag: the reset one's shape in slate
         v = a[..., :3].astype(float); g = v @ [.3, .59, .11]; a[..., 0] = (g * .50 + 14).clip(0, 255); a[..., 1] = (g * .56 + 18).clip(0, 255); a[..., 2] = (g * .72 + 30).clip(0, 255)
     o = np.zeros((64, 32, 4), np.uint8); w = a.shape[1]; o[:50, 16 - w // 2:16 - w // 2 + w] = a; o[o[..., 3] < 128] = 0; return o

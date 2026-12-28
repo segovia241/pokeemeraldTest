@@ -166,6 +166,7 @@ def disc(cx, cy, r, c): return [(cx + dx, cy + dy, c) for dx in range(-r, r + 1)
 GOLDC, GOLDD, EYE = (232, 184, 48), (168, 120, 24), (248, 224, 96)
 def line_bag(line, z):
     if line == 0:                                   # Gimmighoul roaming, Gimmighoul in its chest, Gholdengo: the coins
+        return Image.fromarray(A.token_bag(z), 'RGBA')      # chosen by Noom (28 Dec 2026); the ROM's own art now
         if z == 0: return built(lambda x, y: (56, 64, 88) if y < 20 else (136, 152, 184) if y < 38 else (88, 104, 136), disc(8, 29, 3, GOLDC) + [(8, 29, GOLDD), (5, 23, EYE), (11, 23, EYE)])
         if z == 1: return built(lambda x, y: (120, 76, 40) if y < 24 else (48, 52, 72) if y < 28 else (152, 100, 52) if y < 40 else (104, 64, 32), [(5, 25, EYE), (6, 25, EYE), (10, 25, EYE), (11, 25, EYE)] + [(x, 30, GOLDD) for x in range(2, 12)] + disc(8, 35, 2, GOLDC) + [(x, 19, GOLDC) for x in range(3, 11, 2)])
         return built(lambda x, y: (224, 176, 48) if y < 22 else (48, 52, 72) if y < 26 else (240, 200, 72) if y < 40 else (184, 136, 32), [(5, 23, EYE), (6, 23, EYE), (10, 23, EYE), (11, 23, EYE)] + sum((disc(cx, cy, 1, GOLDD) for cy in (29, 33, 37) for cx in ((4, 8, 12) if cy != 33 else (6, 10))), []) + [(x, 18, GOLDD) for x in range(3, 12, 2)])

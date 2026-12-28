@@ -975,6 +975,10 @@ KTr_es_Start:
 	.4byte gKTrainText_ResetDone, KTr_es_967
 	.4byte gKTrainText_Friendlier, KTr_es_968
 	.4byte gKTrainText_Full, KTr_es_969
+	.4byte gKTrainText_TokenBag, KTr_es_970
+	.4byte gKTrainText_Tokens, KTr_es_971
+	.4byte gKTrainText_DescTokens, KTr_es_972
+	.4byte gKTrainText_TokensUp, KTr_es_973
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2922,4 +2926,12 @@ KTr_es_968: @ gKTrainText_Friendlier
 	.string "¡Te quiere más!$"
 KTr_es_969: @ gKTrainText_Full
 	.string "¡Entrenado al máximo!$"
+KTr_es_970: @ gKTrainText_TokenBag
+	.string "Saco Fichas$"
+KTr_es_971: @ gKTrainText_Tokens
+	.string "Fichas$"
+KTr_es_972: @ gKTrainText_DescTokens
+	.string "Da {STR_VAR_2} fichas\n{STR_VAR_3} golpes$"
+KTr_es_973: @ gKTrainText_TokensUp
+	.string "¡Fichas +{STR_VAR_2}!$"
 

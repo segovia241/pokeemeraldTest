@@ -9,8 +9,11 @@
 
 #define KTRAIN_SLOTS    12
 
+// The last three give effort tokens (Noom, 28 Dec 2026): Gimmighoul roaming, in its chest, and Gholdengo; 1, 3 and 8 of them.
+#define KTRAIN_MAX_TOKENS    999
+
 // What a kind of bag is: 0 the empty one; then HP, Attack, Defense, Speed, Sp. Atk, Sp. Def (the game's order), each S, M, L.
-enum { KBAG_EMPTY, KBAG_STAT_FIRST, KBAG_STAT_LAST = KBAG_STAT_FIRST + NUM_STATS * 3 - 1, KBAG_RESET, KBAG_SOOTHING, KBAG_COUNT };
+enum { KBAG_EMPTY, KBAG_STAT_FIRST, KBAG_STAT_LAST = KBAG_STAT_FIRST + NUM_STATS * 3 - 1, KBAG_RESET, KBAG_SOOTHING, KBAG_TOKEN_S, KBAG_TOKEN_M, KBAG_TOKEN_L, KBAG_COUNT };
 
 void KuroniaTraining_Open(u32 slot, MainCallback exit);
 void CB2_KuroniaTraining(void);

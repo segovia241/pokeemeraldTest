@@ -36,7 +36,7 @@
 static const u8 sBg_Gfx[] = INCGFX_U8("graphics/kuronia/training/bg.png", ".4bpp");
 static const u16 sBg_Pal[] = INCGFX_U16("graphics/kuronia/training/bg.pal", ".gbapal");
 static const u16 sBg_Map[] = INCBIN_U16("graphics/kuronia/training/bg.bin");
-static const u8 sBags_Gfx[] = INCGFX_U8("graphics/kuronia/training/bags.png", ".4bpp");      // 21 pieces of 32x64 side by side
+static const u8 sBags_Gfx[] = INCGFX_U8("graphics/kuronia/training/bags.png", ".4bpp");      // a piece of 32x64 for each kind, side by side
 static const u16 sBagPals[KBAG_COUNT][16] =
 {
     INCGFX_U16("graphics/kuronia/training/bag_00.pal", ".gbapal"), INCGFX_U16("graphics/kuronia/training/bag_01.pal", ".gbapal"),
@@ -50,6 +50,8 @@ static const u16 sBagPals[KBAG_COUNT][16] =
     INCGFX_U16("graphics/kuronia/training/bag_16.pal", ".gbapal"), INCGFX_U16("graphics/kuronia/training/bag_17.pal", ".gbapal"),
     INCGFX_U16("graphics/kuronia/training/bag_18.pal", ".gbapal"), INCGFX_U16("graphics/kuronia/training/bag_19.pal", ".gbapal"),
     INCGFX_U16("graphics/kuronia/training/bag_20.pal", ".gbapal"),
+    INCGFX_U16("graphics/kuronia/training/bag_21.pal", ".gbapal"), INCGFX_U16("graphics/kuronia/training/bag_22.pal", ".gbapal"),
+    INCGFX_U16("graphics/kuronia/training/bag_23.pal", ".gbapal"),
 };
 
 const u8 gKTrainText_Train[] = _("Train");
@@ -63,6 +65,10 @@ const u8 gKTrainText_SoothingBag[] = _("Soothing Bag");
 const u8 gKTrainText_DescStat[] = _("Effort:\n{STR_VAR_1} +{STR_VAR_2}\n{STR_VAR_3} hits");
 const u8 gKTrainText_DescReset[] = _("All effort\nback to zero\n{STR_VAR_3} hits");
 const u8 gKTrainText_DescSoothing[] = _("Makes it friendlier\n{STR_VAR_3} hits");
+const u8 gKTrainText_TokenBag[] = _("Token Bag");
+const u8 gKTrainText_Tokens[] = _("Tokens");
+const u8 gKTrainText_DescTokens[] = _("Gives {STR_VAR_2} tokens\n{STR_VAR_3} hits");
+const u8 gKTrainText_TokensUp[] = _("Tokens +{STR_VAR_2}!");
 const u8 gKTrainText_Found[] = _("Found a bag!");
 const u8 gKTrainText_NoRoom[] = _("No room for bags");
 const u8 gKTrainText_NoEffect[] = _("It would do nothing");
@@ -142,6 +148,7 @@ static const struct SpriteTemplate sBagTemplate =
 #define BAGS gSaveBlock2Ptr->pokedex.kuroniaBags
 #define HUNG gSaveBlock2Ptr->pokedex.kuroniaBagHung
 #define HITS gSaveBlock2Ptr->pokedex.kuroniaBagHits
+#define TOKENS gSaveBlock2Ptr->pokedex.kuroniaTokens
 
 // --- the bags ---------------------------------------------------------------------------------------------------------
 
@@ -153,6 +160,13 @@ static const u8 *const sStatNames[NUM_STATS] =
     [STAT_SPEED] = gKSummaryText_Speed, [STAT_SPATK] = gKSummaryText_SpAtk, [STAT_SPDEF] = gKSummaryText_SpDef,
 };
 
+static const u8 sTokenAmount[] = {1, 3, 8};
+
+static bool32 IsTokenBag(u32 kind)
+{
+    return kind >= KBAG_TOKEN_S && kind <= KBAG_TOKEN_L;
+}
+
 static bool32 IsStatBag(u32 kind)
 {
     return kind >= KBAG_STAT_FIRST && kind <= KBAG_STAT_LAST;
@@ -162,6 +176,8 @@ static u32 HitsOf(u32 kind)
 {
     if (IsStatBag(kind))
         return sStatHits[(kind - KBAG_STAT_FIRST) % 3];
+    if (IsTokenBag(kind))
+        return sStatHits[kind - KBAG_TOKEN_S];
     return kind == KBAG_RESET ? 100 : kind == KBAG_SOOTHING ? 250 : EMPTY_HITS;
 }
 
@@ -204,6 +220,15 @@ static void BagName(u8 *dest, u32 kind, bool32 word)
     static const u8 sSizes[] = _("SML");
     u8 stat[24];
 
+    if (IsTokenBag(kind))
+    {
+        // "Saco Fichas S" / "Token Bag S"; short, "Fichas S"
+        dest = StringCopy(dest, word ? gKTrainText_TokenBag : gKTrainText_Tokens);
+        *dest++ = CHAR_SPACE;
+        *dest++ = sSizes[kind - KBAG_TOKEN_S];
+        *dest = EOS;
+        return;
+    }
     if (!IsStatBag(kind))
     {
         StringCopy(dest, kind == KBAG_RESET ? gKTrainText_ResetBag : kind == KBAG_SOOTHING ? gKTrainText_SoothingBag : gKTrainText_EmptyBag);
@@ -250,6 +275,8 @@ static bool32 WouldDoSomething(u32 kind)
         return TotalEvs(mon) != 0;
     if (kind == KBAG_SOOTHING)
         return GetMonData(mon, MON_DATA_FRIENDSHIP) < MAX_FRIENDSHIP;
+    if (IsTokenBag(kind))
+        return TOKENS < KTRAIN_MAX_TOKENS;
     return TRUE;
 }
 
@@ -290,6 +317,14 @@ static void Break(u32 kind)
         CalculateMonStats(mon);
         Say(gKTrainText_ResetDone);
     }
+    else if (IsTokenBag(kind))
+    {
+        u32 add = min(sTokenAmount[kind - KBAG_TOKEN_S], KTRAIN_MAX_TOKENS - TOKENS);
+
+        TOKENS += add;
+        ConvertIntToDecimalStringN(gStringVar2, add, STR_CONV_MODE_LEFT_ALIGN, 2);
+        Say(gKTrainText_TokensUp);
+    }
     else if (kind == KBAG_SOOTHING)
     {
         u8 friendship = min(GetMonData(mon, MON_DATA_FRIENDSHIP) + 20, MAX_FRIENDSHIP);
@@ -300,8 +335,9 @@ static void Break(u32 kind)
     else
     {
         // the empty bag: more often than not a bag to keep, the small ones the most
-        static const u8 sOdds[][2] = {{50, 0}, {25, 1}, {10, 2}};     // of a hundred: 50 an S, 25 an M, 10 an L, 5 the reset one, 10 the soothing one
-        u32 roll = Random() % 100, found = KBAG_SOOTHING;
+        // of a hundred found: 40 a small stat bag, 25 a medium one, 10 a large one, 5 the reset one, 10 the soothing one, 10 one of tokens
+        // (of those, 70 small, 25 medium, 5 large)
+        u32 roll = Random() % 100, found;
 
         if (Random() % 100 >= 60)
             return;
@@ -310,10 +346,14 @@ static void Break(u32 kind)
             Say(gKTrainText_NoRoom);
             return;
         }
-        if (roll < 85)
-            found = KBAG_STAT_FIRST + (Random() % NUM_STATS) * 3 + sOdds[roll < 50 ? 0 : roll < 75 ? 1 : 2][1];
-        else if (roll < 90)
+        if (roll < 75)
+            found = KBAG_STAT_FIRST + (Random() % NUM_STATS) * 3 + (roll < 40 ? 0 : roll < 65 ? 1 : 2);
+        else if (roll < 80)
             found = KBAG_RESET;
+        else if (roll < 90)
+            found = KBAG_SOOTHING;
+        else
+            found = (roll = Random() % 100) < 70 ? KBAG_TOKEN_S : roll < 95 ? KBAG_TOKEN_M : KBAG_TOKEN_L;
         KuroniaTraining_GiveBag(found);
         PlaySE(SE_SUCCESS);
         Say(gKTrainText_Found);
@@ -464,6 +504,12 @@ static void DrawMain(void)
     ConvertIntToDecimalStringN(end, GetMonData(mon, MON_DATA_LEVEL), STR_CONV_MODE_LEFT_ALIGN, 3);
     PrintAt(WIN_MAIN, FONT_SMALL, 198, 1, 0, C_WHITE, text);
 
+    // the tokens, on the grey plate at the left
+    end = StringCopy(text, gKTrainText_Tokens);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, TOKENS, STR_CONV_MODE_LEFT_ALIGN, 3);
+    PrintAt(WIN_MAIN, GetFontIdToFit(text, FONT_SMALL, 0, 44), 42, 1, 0, C_WHITE, text);
+
     // the meter: the base stats take from 18 to 68 hundredths of the way to a corner; the effort, up to 32 more
     for (i = 0; i < 6; i++)
     {
@@ -542,7 +588,9 @@ static void DrawPanel(void)
             ConvertIntToDecimalStringN(gStringVar2, sStatAmount[(kind - KBAG_STAT_FIRST) % 3], STR_CONV_MODE_LEFT_ALIGN, 2);
         }
         ConvertIntToDecimalStringN(gStringVar3, HitsOf(kind), STR_CONV_MODE_LEFT_ALIGN, 3);
-        StringCopy(gStringVar4, IsStatBag(kind) ? gKTrainText_DescStat : kind == KBAG_RESET ? gKTrainText_DescReset : gKTrainText_DescSoothing);
+        if (IsTokenBag(kind))
+            ConvertIntToDecimalStringN(gStringVar2, sTokenAmount[kind - KBAG_TOKEN_S], STR_CONV_MODE_LEFT_ALIGN, 2);
+        StringCopy(gStringVar4, IsStatBag(kind) ? gKTrainText_DescStat : IsTokenBag(kind) ? gKTrainText_DescTokens : kind == KBAG_RESET ? gKTrainText_DescReset : gKTrainText_DescSoothing);
         StringExpandPlaceholders(desc, gStringVar4);
         {
             u8 colors[3] = {C_NONE, C_WHITE, C_DARK};
@@ -939,6 +987,8 @@ void KuroniaTraining_Open(u32 slot, MainCallback exit)
     sTrain->slot = slot < sTrain->count ? slot : 0;
     sTrain->picId = MAX_SPRITES;
     HUNG = Kind(HUNG);
+    if (TOKENS > KTRAIN_MAX_TOKENS)
+        TOKENS = 0;
     for (i = 0; i < KTRAIN_SLOTS; i++)      // a save from before these bytes had this use: nothing kept
     {
         if (BAGS[i] >= KBAG_COUNT)

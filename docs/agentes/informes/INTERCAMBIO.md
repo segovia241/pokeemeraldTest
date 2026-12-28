@@ -1,5 +1,5 @@
 Tarea: INTERCAMBIO
-Rama y último commit: `ag/intercambio` en `/home/claude/ag-intercambio` (ver `git log -1`; sin push).
+Rama y último commit: `ag/intercambio` en `/home/claude/ag-intercambio` commit `576ddfbeac` más el del informe; sin push.
 Mirar: `previews/menu/intercambio_roza_boceto.png` (guion gráfico, 10 paneles), `previews/menu/intercambio_real.png` (capturas de la ROM: intercambio de Esmeralda y, desde el segundo 30, la evolución en la sala nueva), `/tmp/out/intercambio_roza_referencia.png` (8 capturas de vídeos) y `/tmp/out/intercambio_evolucion.mp4`.
 Hecho:
 - PARTE 1, en la ROM: la evolución por intercambio ya ocurre en la sala de evolución (fondo, motas, banda de mensajes, textos en español). Al acabar el intercambio funde a negro, suelta las capas y ventanas del intercambio (`TradeAnim_LeaveForEvolutionRoom()` en `trade.c`), carga la sala (`TradeEvo_LoadRoom()` en `evolution_scene.c`) y vuelve. La animación está detrás de UNA función, `TradeEvoAnimation(pre, post)`, que solo llama a `KuroniaEvo_Wrap` y luego `KuroniaEvo_Burst`: no toqué `kuronia_evolution.c`, así que tomará sola la animación nueva del integrador. Aquí B no la detiene, como en Esmeralda.

@@ -32,6 +32,13 @@ Las casas no son naturaleza: cada pueblo conserva las suyas.
 | Villa Raíz, Rutas 101, 102 y 103, Pueblo Escaso | en la ROM con el estándar (`previews/mapa/estandar_en_rom.png`), 24 dic 2026 |
 | Ciudad Petalia, Ruta 104 | en la ROM con el estándar (`petalia_en_rom.png`, `ruta104_en_rom.png`), 24 dic 2026 |
 
+## Paleta (28 dic 2026)
+
+Noom eligió los **verdes de la 13** («me gusta el 13 pero solo lo verde»): césped, hierba alta, árboles y matas en oliva. Roca, arena, tierra, agua, flores y edificios, como estaban.
+El pintor (`nature_standard.py`) sigue dibujando con los verdes de antes; `world/nature_palette.py` los cambia al final, color a color (`nature_palette.json`), solo en los `.pal`.
+Para un boceto nuevo, pasar la imagen por `pinta`/`cambia` de `nature_palette_chosen.py` y añadir el mapa a la lista `M` de `nature_palette.py`. Se probaron 16: `paletas_*.png` y `paletas2_*.png`.
+También vio los mapas al estilo de Essentials (`nivel_essentials_*.png`) y prefirió dejar la distribución y los árboles como están.
+
 Comprobar siempre con `nature_walk_test.py`: puertas, salidas y personas alcanzables, con hierba y sin ella. En el boceto de Pueblo Escaso el arco cerraba la entrada sur: bajo un arco se pasa, solo son sólidas las patas.
 La orilla lateral y trasera del agua se pisa (de ahí se sale y se entra surfeando); la de frente, no. El camino manda sobre la hierba alta cuando se tocan.
 

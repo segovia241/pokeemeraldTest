@@ -70,3 +70,7 @@ El tramo corto de dos casillas le pareció feo («extiende»): `PUNTA=H|G` (`rut
 - Una salida lleva puerta en **todas** las filas del camino, césped incluido: la 104 tenía tres de cuatro y se rodeaba.
 - `PLANAS` (estrella, conchas, toallas) se pintan en el suelo y se pisan; en `COPAS` (sombrillas) solo bloquea el palo.
 - A propósito: los lagos de Villa Raíz y la Ruta 101 van cerrados (no tienen Pokémon de agua), y su orilla de abajo no se pisa.
+
+## Verdes (28 dic 2026)
+
+`nature_palette.py` es el último paso de `todo.sh` antes de `make`: pone los verdes de la paleta 13 en los `.pal` de los siete mapas y en la hierba que se mueve. Se puede repetir. Capturas: `captures_greens.py`.

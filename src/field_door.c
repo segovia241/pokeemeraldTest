@@ -383,7 +383,7 @@ static const struct DoorGraphics sDoorAnimGraphicsTable[] =
     },
     {
         .metatileNum = METATILE_KuroniaOldale_Door_Mart,
-        .tileset = &gTileset_KuroniaOldaleNorth,
+        .tileset = &gTileset_KuroniaOldale,
         .sound = DOOR_SOUND_SLIDING,
         .size = DOOR_SIZE_1x2,
         .tiles = sDoorAnimTiles_OldaleMart,

@@ -18,7 +18,7 @@ cambia('data/layouts/layouts.json',lay)
 for m,tienda,yo in(('OldaleTown','OldaleTown_Mart_EventScript_Clerk','OLDALE'),('PetalburgCity','PetalburgCity_Mart_EventScript_Clerk','PETALBURG')):
     def ev(j):
         j['warp_events']=[e for e in j['warp_events'] if not e['dest_map'].endswith('_2F')]; o=[e for e in j['object_events'] if e['script']!=tienda]; n=o[0]; assert 'Nurse' in n['script']
-        for x,gfx,k in((13,'OBJ_EVENT_GFX_MART_EMPLOYEE',''),(15,'OBJ_EVENT_GFX_KURONIA_CLERK_F','_2')): o.append(dict(n,local_id=f'LOCALID_{yo}_CENTER_CLERK{k}',graphics_id=gfx,x=x,y=2,script=tienda))
+        for x,gfx,k in((13,'OBJ_EVENT_GFX_MART_EMPLOYEE',''),): o.append(dict(n,local_id=f'LOCALID_{yo}_CENTER_CLERK{k}',graphics_id=gfx,x=x,y=2,script=tienda))
         for e in o:                                          # out from behind the plant beside the sofa
             if (e['x'],e['y'])==(11,7): e.update(x=12,y=6)
         j['object_events']=o

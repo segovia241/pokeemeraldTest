@@ -37,8 +37,8 @@ OT Zigzagoon|Zigzagoon: ¡Zigzaa!
 OT Taillow|Taillow: ¡Taillow!
 OT Skitty|Skitty: ¡Miaa!
 OT SavingMyProgress|Quiero descansar un rato, así que estoy guardando mi partida.
-OT IWorkAtPokemonMart|¡Hola! Trabajo en una TIENDA POKéMON.|¿Me acompañas un momento?
-OT ThisIsAPokemonMart|Esta es la TIENDA POKéMON. Búscala por sus paredes azules.|Vendemos de todo, incluidas las POKé BALLS para atrapar POKéMON.|Toma, te regalo esto de promoción.
+OT IWorkAtPokemonMart|¡Hola! Trabajo en la TIENDA POKéMON.
+OT ThisIsAPokemonMart|Ahora estamos dentro del CENTRO POKéMON, a la derecha.|Vendemos de todo, incluidas las POKé BALLS para atrapar POKéMON.|Toma, te regalo esto de promoción.
 OT PotionExplanation|La POCIÓN se usa en cualquier momento. A veces resulta más útil que un CENTRO POKéMON.
 OT WaitDontComeInHere|¡Aaah! ¡Espera! ¡No pases por aquí, por favor!|¡Acabo de encontrar las huellas de un POKéMON muy raro!|Espera a que termine de dibujarlas, ¿sí?
 OT DiscoveredFootprints|¡Acabo de encontrar las huellas de un POKéMON muy raro!|Espera a que termine de dibujarlas, ¿sí?

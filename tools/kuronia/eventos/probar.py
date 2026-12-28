@@ -1,6 +1,6 @@
 """probar.py [words] : plays every scene of the remade maps in seconds, without a window. With words, only the scenes whose name holds one.
 Photos of what fails go to /tmp/ref/fallo_*.png; --fotos keeps one of every scene."""
-import itertools, json, os, sys, time, traceback
+import subprocess, itertools, json, os, sys, time, traceback
 from multiprocessing import Pool
 from juego import *
 from eventos import Mapa, D as DIR
@@ -183,7 +183,7 @@ O1 = Mapa('OldaleTown')
 for n, q in (('villa a ruta', ('LittlerootTown', E['union norte'][0], 'U', 'Route101')), ('ruta a villa', ('Route101', SUR[1], 'D', 'LittlerootTown')), ('ruta a escaso', ('Route101', NOR[0], 'U', 'OldaleTown')), ('escaso a ruta', ('OldaleTown', O1.E['union sur'][1], 'D', 'Route101'))): T['union ' + n] = (costura, *q); T['vista ' + n] = (vista, *q)
 def puerta_escaso(i, dentro):
     x, y = [(w['x'], w['y']) for w in O1.j['warp_events']][i]; pon('OldaleTown', x, y + 1); cambia_mapa('U', dentro); cambia_mapa('D', 'OldaleTown'); es(G.donde()[1], (x, y + 1), 'sale a')
-for i, d in enumerate(('House1', 'House2', 'PokemonCenter_1F', 'Mart')): T['escaso puerta ' + d] = (puerta_escaso, i, 'OldaleTown_' + d)
+for i, d in enumerate(('House1', 'House2', 'PokemonCenter_1F')): T['escaso puerta ' + d] = (puerta_escaso, i, 'OldaleTown_' + d)
 def habla_con(m, x, y, d, que=None):
     """stands on (x, y), faces d and talks: somebody or something has to answer"""
     pon(m, x, y); G.run(4, K[d]); G.run(20); G.run(3, K['A']); G.run(10)
@@ -212,7 +212,7 @@ def centro_viejo():
     raise Fallo('no termina')
 T['curar en Ciudad Petalia'] = (centro_viejo,)
 T['escaso interior curar'] = (curar,);
-for i, (m, c) in enumerate(((H1, ((5, 8), (6, 8))), (H2, ((3, 8), (4, 8))), (C1, ((6, 8), (7, 8))), (T1, ((3, 7), (4, 7))))):
+for i, (m, c) in enumerate(((H1, ((5, 8), (6, 8))), (H2, ((3, 8), (4, 8))), (C1, ((6, 8), (7, 8))))):
     for x, y in c: T[f'escaso interior salir {m[11:]} {x}'] = (salir, m, x, y, i)
 def pausa():
     """the pause menu, open for sure"""
@@ -396,7 +396,7 @@ def vendedor(m, x):
     if G.libre(): raise Fallo('no contesta')
     G.foto().save(f'/tmp/ref/vendedor_{m[:3]}_{x}.png'); [(G.run(3, K['A']), G.run(120)) for _ in range(2)]; es(G.en_mapa(), False, 'sigue en el mapa'); G.foto().save(f'/tmp/ref/tienda_{m[:3]}_{x}.png'); G.habla(3000)
 for m, n in (('OldaleTown', 'escaso'), ('PetalburgCity', 'petalia')):
-    for x in (13, 15): T[f'{n} vendedor {x}'] = (vendedor, m + '_PokemonCenter_1F', x)
+    for x in (13,): T[f'{n} vendedor {x}'] = (vendedor, m + '_PokemonCenter_1F', x)
 def ensena(mov):
     """the first of the party knows this move"""
     a = G.S['gParties']; r32 = lambda o: G.e.emu_r32(a + o); k = r32(0) ^ r32(4); q = list(itertools.permutations(range(4)))[r32(0) % 24].index(1) * 12 + 32
@@ -454,6 +454,23 @@ def resumen(lugar):
         if G.en_mapa() and G.libre(): return
     raise Fallo('no vuelve al mapa')
 for q in ('equipo', 'cajas'): T['resumen desde ' + q] = (resumen, q)
+def simbolo(n): return next(int(l.split()[0], 16) for l in subprocess.check_output(['arm-none-eabi-nm', RAIZ + '/pokeemerald.elf'], text=True).splitlines() if l.split()[-1] == n)
+def caramelo():
+    """a Rare Candy on the team screen: the plate keeps its HP, one level up"""
+    k = lambda q, n=60: (G.run(4, K[q]), G.run(n)); pon('OldaleTown', 18, 23, fs={DEX: 1}); b = G.e.emu_r32(G.S['gSaveBlock1Ptr']) + 0x560; q = 2 ^ G.e.emu_r16(G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 172)
+    [G.e.emu_w8(b + i, v) for i, v in enumerate((102, 0, q & 255, q >> 8))]; n = G.e.emu_r8(G.S['gParties'] + 84); pausa(); k('R'); k('R'); k('A', 200); k('A', 60); k('A', 200); ve = lambda n: G.foto().convert('RGB').save(f'/tmp/ref/caramelo_{n}.png'); ve(0); k('A', 40)
+    for i in range(1, 6): ve(i); k('A' if i > 1 else 'SEL', 60) if i < 5 else None
+    z = np.array(Image.open('/tmp/ref/caramelo_5.png').crop((110, 72, 165, 82))).min(2) > 200; es(z.sum() > 60, True, f'se ven los PS {z.sum()}')
+    es(G.e.emu_r8(G.S['gParties'] + 84), n + 1, 'sube de nivel')
+T['equipo caramelo raro'] = (caramelo,)
+def gritos():
+    """the one the cursor stops on cries; opening the screen is silent"""
+    k = lambda q, n=60: (G.run(4, K[q]), G.run(n)); pon('OldaleTown', 18, 23, fs={DEX: 1}); p = simbolo('gMPlay_PokemonCry'); suena = lambda: G.e.emu_r32(p) != 0 and G.e.emu_r32(G.e.emu_r32(p) + 4) & 0xFFFF != 0 and not G.e.emu_r32(G.e.emu_r32(p) + 4) >> 31
+    pausa(); k('R'); k('A', 220); es(suena(), False, 'al abrir')
+    for q in 'DU':
+        k(q, 0); r = [(G.run(), suena())[1] for _ in range(40)]; es(any(r), True, 'grita al moverse ' + q); G.run(200); es(suena(), False, 'termina ' + q)
+    G.foto().save('/tmp/ref/gritos.png')
+T['equipo gritos'] = (gritos,)
 def correr(m, x, y):
     """B runs without the Running Shoes (flag 0x8C0 off): half the frames for each cell"""
     r = []

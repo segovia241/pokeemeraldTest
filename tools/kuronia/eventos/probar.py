@@ -619,6 +619,16 @@ def entreno():
     es(n - G.e.emu_r16(b + 26), 3, 'fichas gastadas al mover 12 puntos'); es(G.e.emu_r16(G.S['gParties'] + 92) > d0, True, 'sube la Defensa'); es(G.e.emu_r16(G.S['gParties'] + 90), a, 'el Ataque vuelve a como estaba')
     G.run(3, K['B']); G.run(150); es(G.en_mapa(), True, 'vuelve al mapa')
 T['entreno saco'] = (entreno,)
+def nivelar():
+    """the pause menu's R with a level cap of 50 set by the story: everyone under 48 ends at 48 through the team's own screen (stats, moves,
+    evolutions; the prompts are answered at random, mostly yes), the others stay as they were, and the pause menu is back at the end"""
+    import random; rnd = random.Random(5); pon('LittlerootTown', 10, 10, vs={0x40F7: 50}); lv = lambda: [G.e.emu_r8(G.S['gParties'] + 100 * i + 84) for i in range(6)]; a = lv(); pausa(); G.run(40); G.run(3, 256); G.run(300)
+    for i in range(3000):
+        G.run(3, K['A'] if rnd.random() < .8 else K['B']); G.run(13)
+        if i > 20 and G.en_mapa() and G.e.emu_r32(G.S['sPause']): break
+    else: raise Fallo(f'no vuelve a la pausa: niveles {lv()}')
+    es(lv(), [max(n, 48) for n in a], 'niveles')
+T['pausa nivelar'] = (nivelar,)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

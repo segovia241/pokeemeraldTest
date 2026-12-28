@@ -22,7 +22,8 @@ enum KuroniaPauseInput
     KPAUSE_INPUT_NONE,
     KPAUSE_INPUT_CHOSE,     // A: the option in the middle of the wheel, see KuroniaPause_Chosen
     KPAUSE_INPUT_CLOSE,     // B or START
-    KPAUSE_INPUT_BOXES      // SELECT: the PC's boxes, where they may be opened
+    KPAUSE_INPUT_BOXES,     // SELECT: the PC's boxes, where they may be opened
+    KPAUSE_INPUT_LEVEL      // R, once its gains have been shown: the team is taken up to the level cap minus two
 };
 
 void KuroniaPause_Open(const u8 *options, u32 count);

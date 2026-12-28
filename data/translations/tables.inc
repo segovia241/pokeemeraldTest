@@ -992,6 +992,7 @@ KTr_es_Start:
 	.4byte gKTrainText_ShortSpD, KTr_es_984
 	.4byte gKTrainText_ShortSpA, KTr_es_985
 	.4byte gKTrainText_Hits, KTr_es_986
+	.4byte gKPauseText_LevelUp, KTr_es_987
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2973,4 +2974,6 @@ KTr_es_985: @ gKTrainText_ShortSpA
 	.string "AtE$"
 KTr_es_986: @ gKTrainText_Hits
 	.string "{STR_VAR_3} golpes$"
+KTr_es_987: @ gKPauseText_LevelUp
+	.string "Nivelar$"
 

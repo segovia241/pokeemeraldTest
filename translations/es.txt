@@ -2804,3 +2804,6 @@ AtE
 
 [gKTrainText_Hits]
 {STR_VAR_3} golpes
+
+[gKPauseText_LevelUp]
+Nivelar

@@ -130,6 +130,7 @@ static bool8 HandleStartMenuInput(void);
 static bool8 HandleKuroniaPauseInput(void);
 static bool8 KuroniaPauseLeaveCallback(void);
 static bool8 StartMenuBoxesCallback(void);
+static bool8 StartMenuLevelUpCallback(void);
 static bool8 KuroniaSaveCallback(void);
 static void OpenKuroniaPause(void);
 
@@ -847,6 +848,10 @@ static bool8 HandleKuroniaPauseInput(void)
         sKuroniaNext = StartMenuBoxesCallback;
         gMenuCallback = KuroniaPauseLeaveCallback;
         return FALSE;
+    case KPAUSE_INPUT_LEVEL:
+        sKuroniaNext = StartMenuLevelUpCallback;
+        gMenuCallback = KuroniaPauseLeaveCallback;
+        return FALSE;
     case KPAUSE_INPUT_CLOSE:
         HideStartMenu();
         return TRUE;
@@ -920,6 +925,20 @@ bool8 StartMenuPokedexCallback(void)
         return TRUE;
     }
 
+    return FALSE;
+}
+
+// Kuronia: R in the pause menu. The team's screen raises each one in turn (CB2_KuroniaLevelUpParty) and comes back to the menu.
+static bool8 StartMenuLevelUpCallback(void)
+{
+    if (!gPaletteFade.active)
+    {
+        PlayRainStoppingSoundEffect();
+        RemoveExtraStartMenuWindows();
+        CleanupOverworldWindowsAndTilemaps();
+        SetMainCallback2(CB2_KuroniaLevelUpParty);
+        return TRUE;
+    }
     return FALSE;
 }
 

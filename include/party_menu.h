@@ -151,4 +151,9 @@ bool32 SetUpFieldMove_RockClimb(void);
 s8 Test_UpdatePartySelectionSingleLayout(s8 slotId, s8 movementDir, bool8 chooseNumber, u8 lastSelectedSlot);
 #endif
 
+// Kuronia: the pause menu's "level up" (src/party_menu.c)
+u32 KuroniaLevelUp_Target(void);
+u32 KuroniaLevelUp_Gain(struct Pokemon *mon);
+void CB2_KuroniaLevelUpParty(void);
+
 #endif // GUARD_PARTY_MENU_H

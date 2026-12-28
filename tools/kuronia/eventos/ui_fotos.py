@@ -40,6 +40,11 @@ def entreno():
     toca('SEL'); f('SELECT: repartir'); toca('D'); [toca('L', 6) for _ in range(6)]; f('quitar de Ataque'); toca('D'); [toca('R', 6) for _ in range(6)]; f('puesto en Defensa'); toca('A', 30); f('aceptado: 6 fichas menos')
     fichas(1); toca('SEL'); toca('D'); [toca('L', 6) for _ in range(6)]; toca('U'); [toca('R', 6) for _ in range(6)]; f('no alcanzan las fichas'); toca('A'); toca('B')
     toca('B', 150); pon('LittlerootTown', 10, 10, 1); sacos([3, 19, 20], 16, 4); llama('CB2_KuroniaTraining'); f('en ingles'); toca('START'); toca('D'); toca('R'); toca('A'); f('en ingles: sacos'); hoja('entreno', L, 3)
+def nivelar():
+    """the pause menu's "level up" (R) with the story's level cap at 50: its key in the place's bar, the gains over the icons, the team's screen"""
+    G.carga(partida(BASE, *mapa('LittlerootTown'), 10, 10, 0, {**HIST, 0xF7: 50}, FL)); G.idioma(2); L = []; f = lambda t: L.append((t, G.foto()))
+    G.run(60); G.run(4, K['START']); G.run(130); f('la tecla, en la barra del lugar'); G.run(3, 256); G.run(40); f('R: lo que gana cada uno, en azul'); G.run(260); f('el equipo: el primero que sube')
+    toca('A', 60); f('sus stats'); toca('A', 40); toca('A', 60); f('lo que sigue'); hoja('nivelar', L, 3)
 def tienda_mas():
     """what the first sheet does not reach: the gift, a long list with TMs, decorations, the English"""
     L = []; f = lambda t: L.append((t, G.foto()))

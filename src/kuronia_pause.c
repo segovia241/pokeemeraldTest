@@ -19,6 +19,7 @@
 #include "pokemon_icon.h"
 #include "region_map.h"
 #include "sound.h"
+#include "party_menu.h"
 #include "sprite.h"
 #include "string_util.h"
 #include "strings.h"
@@ -38,6 +39,7 @@
 extern bool8 gKuroniaLightHidden;
 
 #define TAG_WHEEL           0xD7F0      // tiles: + the option; palettes: + 0 plain, + 1 chosen
+#define TAG_GAIN            0xD7B0      // tiles: + the place in the team; palette: TAG_HP's
 #define TAG_HP              0xD7C0      // tiles: + the place in the team; palette: itself
 #define PAL_BODY            13
 #define PAL_HEAD            14
@@ -108,6 +110,7 @@ static const u32 *const sIconGfx[KPAUSE_OPTION_COUNT] =
 };
 
 // Global so that the translations' tables can name them (translations/*.txt).
+const u8 gKPauseText_LevelUp[] = _("Level up");
 const u8 gKPauseText_Pokedex[] = _("Pokédex");
 const u8 gKPauseText_DexNav[] = _("DexNav");
 const u8 gKPauseText_Pokemon[] = _("Pokémon");
@@ -168,6 +171,8 @@ struct KuroniaPause
     u8 options[KPAUSE_OPTION_COUNT];
     u8 sprites[KPAUSE_OPTION_COUNT];
     u8 monSprites[PARTY_SIZE];
+    u8 gainSprites[PARTY_SIZE];  // over each icon, the experience the "level up" gives it
+    u8 levelWait;               // frames left of showing them before the team's screen takes over
     u8 hpSprites[PARTY_SIZE];    // the left end of each HP bar, with its label: a sprite, so that it lies over the icon
     u8 palettes[2];             // plain, chosen
     u8 teamWindow;
@@ -208,7 +213,7 @@ static bool32 IsOwnSprite(u32 id)
     }
     for (i = 0; i < PARTY_SIZE; i++)
     {
-        if (sPause->monSprites[i] == id || sPause->hpSprites[i] == id)
+        if (sPause->monSprites[i] == id || sPause->hpSprites[i] == id || sPause->gainSprites[i] == id)
             return TRUE;
     }
     return FALSE;
@@ -708,6 +713,53 @@ static u32 BoxesHere(void)
     return BOXES_OPEN;
 }
 
+static bool32 LevelUpHere(void)
+{
+    u32 i;
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (KuroniaLevelUp_Gain(&gParties[B_TRAINER_PLAYER][i]) != 0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// Over each icon of those the "level up" will raise, what it gains: "+1234" in the blue of the experience bar on a dark tag. A sprite,
+// so that it lies over the icon; its letters are printed on a window nobody shows and copied to its tiles.
+static void ShowGains(void)
+{
+    static const struct OamData sOam = {.shape = SPRITE_SHAPE(64x32), .size = SPRITE_SIZE(64x32), .priority = 0};
+    static const struct WindowTemplate sScratch = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 0, .width = 8, .height = 4, .paletteNum = 0, .baseBlock = 1};
+    u8 colors[3] = {C_DARK, C_EXP, C_DARK}, text[12];
+    u32 i, window = AddWindow(&sScratch);
+
+    if (window == WINDOW_NONE)
+        return;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        struct SpriteSheet sheet = {(const u8 *)GetWindowAttribute(window, WINDOW_TILE_DATA), 32 * TILE_SIZE_4BPP, TAG_GAIN + i};
+        struct SpriteTemplate template = {.tileTag = TAG_GAIN + i, .paletteTag = TAG_HP, .oam = &sOam, .anims = gDummySpriteAnimTable,
+                                          .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy};
+        u32 gain = KuroniaLevelUp_Gain(&gParties[B_TRAINER_PLAYER][i]);
+        s32 width;
+
+        if (gain == 0 || sPause->gainSprites[i] != MAX_SPRITES)
+            continue;
+        text[0] = CHAR_PLUS;
+        ConvertIntToDecimalStringN(text + 1, gain, STR_CONV_MODE_LEFT_ALIGN, 7);
+        width = GetStringWidth(FONT_SMALL_NARROW, text, 0);
+        FillWindowPixelBuffer(window, PIXEL_FILL(0));
+        KuroniaFillRect(window, C_EDGE, 0, 0, width + 5, 12);
+        KuroniaFillRect(window, C_DARK, 1, 1, width + 3, 10);
+        AddTextPrinterParameterized3(window, FONT_SMALL_NARROW, 3, 0, colors, TEXT_SKIP_DRAW, text);
+        LoadSpriteSheet(&sheet);
+        sPause->gainSprites[i] = CreateSprite(&template, TEAM_LEFT * 8 + TEAM_X0 + (i % TEAM_COLS) * CARD_PITCH_X + 2 + 32,
+                                              TEAM_TOP * 8 + (i / TEAM_COLS) * CARD_PITCH_Y + 15 + 16, 0);
+    }
+    RemoveWindow(window);
+}
+
 static void DrawBar(void)
 {
     static const struct KuroniaKeyColors sColors = {C_SOFT, C_WHITE, C_NONE}, sShut = {C_EDGE, C_EDGE, C_NONE};
@@ -718,9 +770,20 @@ static void DrawBar(void)
     KuroniaBar(win, C_DARK, C_ACCENT);
     GetMapName(text, gMapHeader.regionMapSectionId, 0);
     // The shortcut to the boxes at the right end: a key and what it opens, dim where they stay shut.
+    // At the very corner, while the story has set a level cap and someone of the team is more than two levels under it: R takes them there.
+    if (LevelUpHere())
+    {
+        right = KBAR_RIGHT - KuroniaKeyWidth(gKKeyText_R, gKPauseText_LevelUp);
+        KuroniaKey(win, right, KBAR_KEY_Y, &sColors, gKKeyText_R, gKPauseText_LevelUp);
+        right -= 8;
+    }
+    else
+    {
+        right = KBAR_RIGHT;
+    }
     if (BoxesHere() != BOXES_NONE)
     {
-        right = KBAR_RIGHT - KuroniaKeyWidth(gKKeyText_Select, gKKeyText_PC);
+        right -= KuroniaKeyWidth(gKKeyText_Select, gKKeyText_PC);
         KuroniaKey(win, right, KBAR_KEY_Y, BoxesHere() == BOXES_OPEN ? &sColors : &sShut, gKKeyText_Select, gKKeyText_PC);
     }
     // The place's name in the middle, or as near to it as the shortcut lets it.
@@ -1125,7 +1188,7 @@ void KuroniaPause_Open(const u8 *options, u32 count)
     for (i = 0; i < count; i++)
         sPause->options[i] = options[i];
     for (i = 0; i < PARTY_SIZE; i++)
-        sPause->monSprites[i] = sPause->hpSprites[i] = MAX_SPRITES;
+        sPause->monSprites[i] = sPause->hpSprites[i] = sPause->gainSprites[i] = MAX_SPRITES;
     if (sRemembered >= count)
         sRemembered = 0;
     sPause->pos = sPause->target = sRemembered << 8;
@@ -1206,6 +1269,9 @@ void KuroniaPause_Close(void)
         if (sPause->hpSprites[i] != MAX_SPRITES)
             DestroySprite(&gSprites[sPause->hpSprites[i]]);
         FreeSpriteTilesByTag(TAG_HP + i);
+        if (sPause->gainSprites[i] != MAX_SPRITES)
+            DestroySprite(&gSprites[sPause->gainSprites[i]]);
+        FreeSpriteTilesByTag(TAG_GAIN + i);
     }
     if (sPause->dimmed)
         ApplyLevels(16, 16);
@@ -1230,6 +1296,15 @@ u32 KuroniaPause_Input(void)
         return KPAUSE_INPUT_CLOSE;
     if (sPause->fadingIn)
         return KPAUSE_INPUT_NONE;
+    if (sPause->levelWait != 0)     // the gains are up: a moment to see them, then the team's screen takes over
+        return --sPause->levelWait == 0 ? KPAUSE_INPUT_LEVEL : KPAUSE_INPUT_NONE;
+    if (JOY_NEW(R_BUTTON) && sPause->built >= PARTY_SIZE && LevelUpHere())
+    {
+        ShowGains();
+        PlayFanfare(MUS_LEVEL_UP);
+        sPause->levelWait = 110;
+        return KPAUSE_INPUT_NONE;
+    }
     if (JOY_NEW(DPAD_LEFT | DPAD_UP))
     {
         PlaySE(SE_SELECT);

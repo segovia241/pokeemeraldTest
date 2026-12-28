@@ -230,6 +230,9 @@ static EWRAM_DATA enum Item sPartyMenuItemId = 0;
 EWRAM_DATA u8 gBattlePartyCurrentOrder[PARTY_SIZE / 2] = {0}; // bits 0-3 are the current pos of Slot 1, 4-7 are Slot 2, and so on
 static EWRAM_DATA u8 sInitialLevel = 0;
 static EWRAM_DATA u8 sFinalLevel = 0;
+static EWRAM_DATA u8 sKuroniaLevelTarget = 0;      // Kuronia's "level up" from the pause menu is running: the level everyone is taken to
+static EWRAM_DATA u8 sKuroniaLevelWait = 0;
+static EWRAM_DATA u8 sKuroniaLevelRaised = 0;      // a bit for each place of the team it has raised and may still evolve
 
 // IWRAM common
 COMMON_DATA void (*gItemUseCB)(u8, TaskFunc) = NULL;
@@ -411,6 +414,8 @@ static void Task_DisplayLevelUpStatsPg2(u8);
 static void DisplayLevelUpStatsPg2(u8);
 static void Task_TryLearnNewMoves(u8);
 static void PartyMenuTryEvolution(u8);
+static void Task_KuroniaLevelUpNext(u8);
+static void Task_KuroniaLevelUpAfterText(u8);
 static void DisplayMonNeedsToReplaceMove(u8);
 static void DisplayMonLearnedMove(u8, u16);
 static void UseSacredAsh(u8);
@@ -5443,6 +5448,119 @@ static void Task_TryLearningNextMove(u8 taskId)
     }
 }
 
+// --- Kuronia: the pause menu's "level up" (Noom, 28 Dec 2026) ---------------------------------------------------------
+// Everyone of the team under the story's level cap minus two is taken to it, one after another, on this screen and with the Rare
+// Candy's own steps: the stats, the moves of every level on the way (and which to forget), the evolution, which B may stop.
+
+// The level it takes them to: two under the cap the story has set; 0 while there is none.
+u32 KuroniaLevelUp_Target(void)
+{
+    u32 cap = VarGet(VAR_KURONIA_LEVEL_CAP);
+
+    return (cap >= 3 && cap <= MAX_LEVEL) ? cap - 2 : 0;
+}
+
+// The experience a Pokémon would gain; 0 if it stays as it is.
+u32 KuroniaLevelUp_Gain(struct Pokemon *mon)
+{
+    u32 target = KuroniaLevelUp_Target(), species = GetMonData(mon, MON_DATA_SPECIES), exp;
+
+    if (target == 0 || species == SPECIES_NONE || GetMonData(mon, MON_DATA_IS_EGG) || GetMonData(mon, MON_DATA_LEVEL) >= target)
+        return 0;
+    exp = gExperienceTables[gSpeciesInfo[species].growthRate][target];
+    return exp > GetMonData(mon, MON_DATA_EXP) ? exp - GetMonData(mon, MON_DATA_EXP) : 0;
+}
+
+void CB2_KuroniaLevelUpParty(void)
+{
+    if (sKuroniaLevelTarget == 0)       // the start of a run, not the way back from an evolution
+        sKuroniaLevelRaised = 0;
+    sKuroniaLevelTarget = KuroniaLevelUp_Target();
+    gSpecialVar_ItemId = ITEM_NONE;
+    InitPartyMenu(PARTY_MENU_TYPE_FIELD, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_MON, TRUE, PARTY_MSG_NONE, Task_KuroniaLevelUpNext, CB2_ReturnToFieldWithOpenMenu);
+}
+
+static void Task_KuroniaLevelUpAfterText(u8 taskId)
+{
+    if (IsPartyMenuTextPrinterActive() != TRUE)
+    {
+        ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+        ClearWindowTilemap(WIN_MSG);
+        gTasks[taskId].func = Task_KuroniaLevelUpNext;
+    }
+}
+
+static void Task_KuroniaLevelUpNext(u8 taskId)
+{
+    struct Pokemon *mon;
+    u32 slot, exp;
+
+    if (gPaletteFade.active)
+        return;
+    for (slot = 0; slot < PARTY_SIZE && sKuroniaLevelTarget != 0; slot++)
+    {
+        mon = &gParties[B_TRAINER_PLAYER][slot];
+        if (KuroniaLevelUp_Gain(mon) == 0)
+            continue;
+        // The team's screen draws the chosen one again a frame after the choice moves, and those letters would give their colors to
+        // the message being written: the choice moves first, and the message waits for that drawing.
+        if (gPartyMenu.slotId != slot)
+        {
+            gPartyMenu.slotId = slot;
+            sKuroniaLevelWait = 4;
+            return;
+        }
+        if (sKuroniaLevelWait != 0)
+        {
+            sKuroniaLevelWait--;
+            return;
+        }
+        sKuroniaLevelRaised |= 1 << slot;
+        sInitialLevel = GetMonData(mon, MON_DATA_LEVEL);
+        BufferMonStatsToTaskData(mon, sPartyMenuInternal->data);
+        exp = gExperienceTables[gSpeciesInfo[GetMonData(mon, MON_DATA_SPECIES)].growthRate][sKuroniaLevelTarget];
+        SetMonData(mon, MON_DATA_EXP, &exp);
+        CalculateMonStats(mon);
+        BufferMonStatsToTaskData(mon, &sPartyMenuInternal->data[NUM_STATS]);
+        sFinalLevel = GetMonData(mon, MON_DATA_LEVEL);
+        gPartyMenuUseExitCallback = TRUE;
+        UpdateMonDisplayInfoAfterRareCandy(slot, mon);
+        GetMonNickname(mon, gStringVar1);
+        PlayFanfareByFanfareNum(FANFARE_LEVEL_UP);
+        ConvertIntToDecimalStringN(gStringVar2, sFinalLevel, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringExpandPlaceholders(gStringVar4, gText_PkmnElevatedToLvVar2);
+        DisplayPartyMenuMessage(gStringVar4, TRUE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = Task_DisplayLevelUpStatsPg1;
+        return;
+    }
+    // nobody is left to raise: one that it raised may have another evolution due (two stages passed at once, or one stopped with B)
+    for (slot = 0; slot < PARTY_SIZE; slot++)
+    {
+        enum Species species;
+        bool32 canStop = TRUE;
+
+        if (!(sKuroniaLevelRaised & (1 << slot)))
+            continue;
+        sKuroniaLevelRaised &= ~(1 << slot);
+        mon = &gParties[B_TRAINER_PLAYER][slot];
+        species = GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStop, CHECK_EVO);
+        if (species == SPECIES_NONE)
+            continue;
+        GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStop, DO_EVO);
+        gPartyMenu.slotId = slot;
+        FreePartyPointers();
+        gCB2_AfterEvolution = CB2_KuroniaLevelUpParty;
+        BeginEvolutionScene(mon, species, canStop, (enum PartySlot)slot);
+        DestroyTask(taskId);
+        return;
+    }
+    sKuroniaLevelTarget = 0;
+    sKuroniaLevelRaised = 0;
+    gPartyMenuUseExitCallback = TRUE;
+    Task_ClosePartyMenu(taskId);
+}
+
 static void CB2_ReturnToPartyMenuUsingRareCandy(void)
 {
     gItemUseCB = ItemUseCB_RareCandy;
@@ -5465,7 +5583,9 @@ static void PartyMenuTryEvolution(u8 taskId)
     {
         GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStopEvo, DO_EVO);
         FreePartyPointers();
-        if (GetItemFieldFunc(gSpecialVar_ItemId) == ItemUseOutOfBattle_RareCandy && gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
+        if (sKuroniaLevelTarget != 0)
+            gCB2_AfterEvolution = CB2_KuroniaLevelUpParty;      // back to the team, for the next one
+        else if (GetItemFieldFunc(gSpecialVar_ItemId) == ItemUseOutOfBattle_RareCandy && gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
             gCB2_AfterEvolution = CB2_ReturnToPartyMenuUsingRareCandy;
         else
             gCB2_AfterEvolution = gPartyMenu.exitCallback;
@@ -5474,7 +5594,9 @@ static void PartyMenuTryEvolution(u8 taskId)
     }
     else
     {
-        if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
+        if (sKuroniaLevelTarget != 0)
+            gTasks[taskId].func = Task_KuroniaLevelUpAfterText;
+        else if (gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD && CheckBagHasItem(gSpecialVar_ItemId, 1))
             gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
         else
             gTasks[taskId].func = Task_ClosePartyMenuAfterText;

@@ -4967,16 +4967,9 @@ static void SpriteCB_MovePartyMonToNextSlot(struct Sprite *sprite)
     }
     else
     {
-        if (sprite->sPartyId == 0)
-        {
-            sprite->x = 104;
-            sprite->y = 64;
-        }
-        else
-        {
-            sprite->x = 152;
-            sprite->y = 8 * (3 * (sprite->sPartyId - 1)) + 16;
-        }
+        // Kuronia: the tray's cell, not the game's column
+        sprite->x = K_PARTY_X(sprite->sPartyId);
+        sprite->y = K_PARTY_Y(sprite->sPartyId);
         sprite->callback = SpriteCallbackDummy;
         sStorage->partySprites[sprite->sPartyId] = sprite;
         sStorage->numPartyToCompact--;
@@ -6213,6 +6206,8 @@ static void DoCursorNewPosUpdate(void)
     }
 
     TryRefreshDisplayMon();
+    if (sInPartyMenu && sIsMonBeingMoved)
+        KDrawLeft();        // Kuronia: nothing else redraws the tray while a Pokemon is carried, and its lit cell must follow
     switch (sCursorArea)
     {
     case CURSOR_AREA_BUTTONS:

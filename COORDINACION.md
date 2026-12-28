@@ -47,6 +47,8 @@ No editarlo. Decírselo a Noom con el archivo, la función y el cambio exacto, p
 ## Ramas
 
 1. Cada agente commitea y pushea **solo en su rama**. Nunca en la del otro, ni en `master`.
+   - **`master` se actualiza solo cuando Noom lo pide** (lo pidió el 28 dic 2026: «actualiza main también»), y solo como avance directo de la rama ya pusheada
+     (`git push origin <commit>:master`, sin forzar). El repositorio no tiene rama `main`: la principal es `master`. Después, el otro agente une `master` en su rama.
 2. Push solo cuando Noom lo pide (regla 4 de `CLAUDE.md`). Lo que no está pusheado, el otro no lo ve.
 3. Prohibido `push --force`, y también `rebase` o `commit --amend` sobre commits ya pusheados.
 4. Cada agente trabaja en su propio clon. Si comparten máquina, también con carpetas propias en `/tmp`.

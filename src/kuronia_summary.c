@@ -156,6 +156,12 @@ static const u8 *const sNaturesSpanish[NUM_NATURES] =
     COMPOUND_STRING("Rara"),
 };
 
+// A nature's name in the game's language, for the other screens that show it (the PC's boxes)
+const u8 *KuroniaNatureName(u32 nature)
+{
+    return gKuroniaLanguage == KLANG_SPANISH ? sNaturesSpanish[nature] : gNaturesInfo[nature].name;
+}
+
 static const u8 sDark[3] = {8, 10, 18};
 static const u8 sWhite[3] = {255, 255, 255};
 static const u8 sGround[3] = {10, 14, 24};

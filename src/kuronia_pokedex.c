@@ -12,10 +12,13 @@
 #include "pokedex.h"
 #include "pokedex_common.h"
 #include "pokemon.h"
+#include "pokemon_animation.h"
 #include "pokemon_icon.h"
+#include "scanline_effect.h"
 #include "sound.h"
 #include "sprite.h"
 #include "string_util.h"
+#include "task.h"
 #include "strings.h"
 #include "text.h"
 #include "trainer_pokemon_sprites.h"
@@ -85,7 +88,7 @@ static const struct WindowTemplate sWindows[] =
     // 560 tiles in all; START's menu takes up to 182 more (five choices) and layer 0's map begins at tile 768
     [WIN_STRIP] = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 0, .width = 22, .height = 2, .paletteNum = PAL_TEXT, .baseBlock = 1},
     [WIN_LEFT] = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 4, .width = 12, .height = 14, .paletteNum = PAL_DATA, .baseBlock = 45},
-    [WIN_ROWS] = {.bg = 0, .tilemapLeft = 12, .tilemapTop = 2, .width = 18, .height = 16, .paletteNum = PAL_TEXT, .baseBlock = 213},
+    [WIN_ROWS] = {.bg = 3, .tilemapLeft = 12, .tilemapTop = 2, .width = 18, .height = 16, .paletteNum = PAL_TEXT, .baseBlock = 213},
     [WIN_BAR] = {.bg = 0, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = PAL_TEXT, .baseBlock = 501},
     DUMMY_WIN_TEMPLATE
 };
@@ -98,6 +101,23 @@ static EWRAM_DATA u16 sChipTile = 0;
 static EWRAM_DATA u8 sMenuWindow = 0;
 static EWRAM_DATA bool8 sMenuOpen = FALSE;
 static EWRAM_DATA bool8 sSpritesReady = FALSE;
+static EWRAM_DATA u16 sShown = 0;           // the entry last shown, NOT_SHOWN before the first
+static EWRAM_DATA s8 sSlideDir = 0;         // 1: the chosen entry went down the list and the rows come up; -1 the other way
+static EWRAM_DATA u8 sSlideStep = 0;        // into sSlidePx; SLIDE_OFF when still
+static EWRAM_DATA u8 sAnimWait = 0;         // frames left until the chosen one cries and moves
+static EWRAM_DATA bool8 sAnimOn = FALSE;
+static EWRAM_DATA u16 sAnimSpecies = 0;
+
+#define NOT_SHOWN       0xFFFF
+#define SLIDE_OFF       0xFF
+#define ROW_OFF_BEYOND  30      // where a row would stand one place over the first or under the last
+#define ANIM_WAIT       12      // from the move to the cry: holding the pad (a row every five frames) never gets there
+
+// How far from their places the rows are drawn, frame by frame, after a move: they come in fast and settle.
+static const u8 sSlidePx[] = {20, 14, 9, 5, 2, 0};
+
+static void Task_List(u8 taskId);
+static void SlideEnd(void);
 
 static const struct OamData sOam_32x16 = {.shape = SPRITE_SHAPE(32x16), .size = SPRITE_SIZE(32x16), .priority = 2};
 static const struct OamData sOam_64x64 = {.shape = SPRITE_SHAPE(64x64), .size = SPRITE_SIZE(64x64), .priority = 2};
@@ -190,6 +210,12 @@ void KuroniaDexList_LoadSprites(void)
     }
     FillPalette(RGB_BLACK, OBJ_PLTT_ID(OBJ_PAL_SPOT), PLTT_SIZE_4BPP);
     SetOamMatrix(ICON_MATRIX, 0x155, 0, 0, 0x155);      // three quarters of the size
+    sShown = NOT_SHOWN;
+    sSlideStep = SLIDE_OFF;
+    sAnimWait = 0;
+    sAnimOn = FALSE;
+    if (FindTaskIdByFunc(Task_List) == TASK_NONE)
+        CreateTask(Task_List, 5);       // after the Pokédex's own, that moves the list
     sSpritesReady = TRUE;
 }
 
@@ -205,10 +231,14 @@ void KuroniaDexList_Registers(void)
     // START's menu (layer 1) opens over the rows' letters (layer 0)
     SetBgAttribute(0, BG_ATTR_PRIORITY, 1);
     SetBgAttribute(1, BG_ATTR_PRIORITY, 0);
+    // the rows' letters have a layer to themselves (3, the Pokédex's pages' own): it slides when the list moves
+    SetBgAttribute(3, BG_ATTR_PRIORITY, 1);
+    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
     ShowBg(0);
     ShowBg(1);
     ShowBg(2);
-    HideBg(3);
+    ShowBg(3);
 }
 
 static void Print(u32 windowId, u32 font, s32 x, s32 y, u32 color, u32 shadow, const u8 *text)
@@ -313,7 +343,6 @@ static void DrawRows(u32 selected)
             Print(WIN_ROWS, FONT_SMALL, x + 14, y + 4, faded ? T_UNSEEN_F : T_UNSEEN, T_NONE, sText_Question);
         }
     }
-    CopyWindowToVram(WIN_ROWS, COPYWIN_FULL);
 }
 
 static void SetChip(u32 which, u32 type, s32 x, s32 y)
@@ -382,7 +411,6 @@ static void DrawChosen(u32 selected)
             Print(WIN_LEFT, FONT_NORMAL, 44 - GetStringWidth(FONT_NORMAL, sText_Question, 0) / 2, 14, D_GREY, D_NONE, sText_Question);
         }
     }
-    CopyWindowToVram(WIN_LEFT, COPYWIN_FULL);
 
     if (species != SPECIES_NONE && sSpritesReady)
     {
@@ -424,14 +452,183 @@ static void DrawChosen(u32 selected)
     }
 }
 
+// The picture back as the list made it, whatever its movement had done to it.
+void KuroniaDexList_StopAnim(void)
+{
+    struct Sprite *pic;
+    u32 i;
+
+    sAnimWait = 0;
+    if (!sAnimOn)
+        return;
+    sAnimOn = FALSE;
+    if (!sSpritesReady || sPokedexView->selectedMonSpriteId >= MAX_SPRITES)
+        return;
+    pic = &gSprites[sPokedexView->selectedMonSpriteId];
+    if (pic->oam.affineMode != ST_OAM_AFFINE_OFF)
+        FreeOamMatrix(pic->oam.matrixNum);      // the movement's own, if it had not given it back
+    pic->oam.affineMode = ST_OAM_AFFINE_NORMAL;
+    pic->oam.matrixNum = 0;
+    CalcCenterToCornerVec(pic, pic->oam.shape, pic->oam.size, ST_OAM_AFFINE_NORMAL);
+    pic->hFlip = FALSE;
+    pic->x2 = pic->y2 = 0;
+    pic->callback = SpriteCallbackDummy;
+    if (HasTwoFramesAnimation(sAnimSpecies))
+        StartSpriteAnim(pic, 0);
+    for (i = 0; i < ARRAY_COUNT(pic->data); i++)
+        pic->data[i] = 0;
+    pic->data[2] = sAnimSpecies;
+    for (i = 0; i < 4; i++)
+    {
+        if (sEdgeIds[i] < MAX_SPRITES)
+            gSprites[sEdgeIds[i]].invisible = FALSE;
+    }
+}
+
+// Its cry, its second frame and its movement, as in battle and in the summary.
+static void StartAnim(void)
+{
+    struct PokedexListItem *item = &sPokedexView->pokedexList[sShown];
+    struct Sprite *pic;
+    u32 i;
+
+    if (sShown == NOT_SHOWN || !Listed(sShown) || !item->seen || sPokedexView->selectedMonSpriteId >= MAX_SPRITES)
+        return;
+    sAnimSpecies = NationalPokedexNumToSpeciesForm(item->dexNum);
+    pic = &gSprites[sPokedexView->selectedMonSpriteId];
+    for (i = 0; i < 4; i++)
+    {
+        if (sEdgeIds[i] < MAX_SPRITES)
+            gSprites[sEdgeIds[i]].invisible = TRUE;     // the edge is the still picture's
+    }
+    for (i = 0; i < ARRAY_COUNT(pic->data); i++)
+        pic->data[i] = 0;
+    pic->data[1] = TRUE;        // not mirrored
+    pic->oam.affineMode = ST_OAM_AFFINE_OFF;
+    pic->oam.matrixNum = 0;
+    CalcCenterToCornerVec(pic, pic->oam.shape, pic->oam.size, ST_OAM_AFFINE_OFF);
+    PlayCry_Normal(sAnimSpecies, 0);
+    if (HasTwoFramesAnimation(sAnimSpecies))
+        StartSpriteAnim(pic, 1);
+    StartMonSummaryAnimation(pic, gSpeciesInfo[sAnimSpecies].frontAnimId);
+    sAnimOn = TRUE;
+}
+
+static s32 RowOff(s32 j)
+{
+    return (j < 0 || j >= ROWS) ? ROW_OFF_BEYOND : sRowOff[j];
+}
+
+// The rows d pixels from their places (under them going down the list, over them going up), each as far along the wheel's bend
+// as it is on its way: the letters' layer moves whole up or down, and sideways band by band; the icons go with them.
+static void SlideDraw(s32 d)
+{
+    s32 gone = abs(d), dir = d > 0 ? 1 : -1, j, y;
+    s8 dx[ROWS];
+    u16 *line = gScanlineEffectRegBuffers[gScanlineEffect.srcBuffer];
+
+    for (j = 0; j < ROWS; j++)
+    {
+        dx[j] = (RowOff(j + dir) - sRowOff[j]) * gone / ROW_PITCH;
+        if (sIconIds[j] < MAX_SPRITES)
+        {
+            gSprites[sIconIds[j]].x = ROW_X + sRowOff[j] + dx[j] + 16;
+            gSprites[sIconIds[j]].y = ROW_Y + j * ROW_PITCH + 11 + d;
+        }
+    }
+    for (y = 0; y < DISPLAY_HEIGHT; y++)
+    {
+        j = (y - ROW_Y - d) / ROW_PITCH;
+        if (y - ROW_Y - d < 0)
+            j = 0;
+        else if (j >= ROWS)
+            j = ROWS - 1;
+        line[y] = -dx[j];
+    }
+    SetGpuReg(REG_OFFSET_BG3VOFS, -d);
+}
+
+static void SlideStart(s32 dir)
+{
+    static const struct ScanlineEffectParams sParams = {(void *)REG_ADDR_BG3HOFS, SCANLINE_EFFECT_DMACNT_16BIT, 1, 0};
+    u32 i;
+
+    if (sSlideStep == SLIDE_OFF)
+    {
+        ScanlineEffect_Clear();
+        for (i = 0; i < DISPLAY_HEIGHT; i++)
+            gScanlineEffectRegBuffers[0][i] = gScanlineEffectRegBuffers[1][i] = 0;
+        ScanlineEffect_SetParams(sParams);
+        // nothing of the rows over the strip above or the bar below
+        SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, DISPLAY_WIDTH));
+        SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(ROW_Y, DISPLAY_HEIGHT - 16));
+        SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_ALL);
+        SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_CLR);
+        SetGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    }
+    sSlideDir = dir;
+    sSlideStep = 0;
+}
+
+static void SlideEnd(void)
+{
+    if (sSlideStep == SLIDE_OFF)
+        return;
+    SlideDraw(0);
+    ScanlineEffect_Stop();
+    SetGpuReg(REG_OFFSET_BG3HOFS, 0);
+    ClearGpuRegBits(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON);
+    SetGpuReg(REG_OFFSET_WININ, 0);
+    SetGpuReg(REG_OFFSET_WINOUT, 0);
+    sSlideStep = SLIDE_OFF;
+}
+
+static void Task_List(u8 taskId)
+{
+    if (!sSpritesReady)
+        return;
+    if (sSlideStep != SLIDE_OFF)
+    {
+        if (sSlidePx[sSlideStep] == 0)
+            SlideEnd();
+        else
+            SlideDraw(sSlideDir * sSlidePx[sSlideStep++]);
+    }
+    else if (sAnimWait != 0)
+    {
+        if (!sMenuOpen && !gPaletteFade.active && --sAnimWait == 0)
+            StartAnim();
+    }
+    else if (sAnimOn && sPokedexView->selectedMonSpriteId < MAX_SPRITES)
+    {
+        struct Sprite *pic = &gSprites[sPokedexView->selectedMonSpriteId];
+
+        if (pic->callback == SpriteCallbackDummy && (pic->animEnded || !HasTwoFramesAnimation(sAnimSpecies)))
+            KuroniaDexList_StopAnim();
+    }
+}
+
 void KuroniaDexList_Show(u32 selected)
 {
     gPaletteFade.bufferTransferDisabled = TRUE;
-    DrawStrip();
-    DrawBar();
+    if (sShown == NOT_SHOWN || !sSpritesReady)
+    {
+        DrawStrip();    // the same while the list is
+        DrawBar();
+    }
     DrawChosen(selected);
     DrawRows(selected);
+    // both at the end: drawing takes more than a frame, and the left side must not change before the rows
+    CopyWindowToVram(WIN_LEFT, COPYWIN_FULL);
+    CopyWindowToVram(WIN_ROWS, COPYWIN_FULL);
     gPaletteFade.bufferTransferDisabled = FALSE;
+    // moved by the player: the rows slide to their places and, once still, the chosen one cries and moves
+    if (sSpritesReady && sShown != NOT_SHOWN && selected != sShown)
+    {
+        SlideStart(selected > sShown ? 1 : -1);
+        sAnimWait = ANIM_WAIT;
+    }
+    sShown = selected;
 }
 
 void KuroniaDexList_Leave(void)
@@ -440,6 +637,11 @@ void KuroniaDexList_Leave(void)
 
     if (!sSpritesReady)
         return;
+    KuroniaDexList_StopAnim();
+    SlideEnd();
+    SetGpuReg(REG_OFFSET_BG3VOFS, 0);
+    if (FindTaskIdByFunc(Task_List) != TASK_NONE)
+        DestroyTask(FindTaskIdByFunc(Task_List));
     for (i = 0; i < ROWS; i++)
         NoIcon(&sIconIds[i]);
     for (i = 0; i < 4; i++)
@@ -454,6 +656,7 @@ void KuroniaDexList_Leave(void)
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetBgAttribute(0, BG_ATTR_PRIORITY, 0);     // as the Pokédex's other pages have them
     SetBgAttribute(1, BG_ATTR_PRIORITY, 1);
+    SetBgAttribute(3, BG_ATTR_PRIORITY, 3);
     sSpritesReady = FALSE;
 }
 
@@ -465,6 +668,7 @@ s32 KuroniaDexList_Menu(void)
 
     if (!sMenuOpen)
     {
+        SlideEnd();     // the dimming takes the same window
         KuroniaDim(BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_OBJ, 14, 144);
         if (sPokedexView->isSearchResults)
             sMenuWindow = KuroniaButtonMenu(1, 15, MENU_TILES, sResults, NULL, ARRAY_COUNT(sResults), FALSE);

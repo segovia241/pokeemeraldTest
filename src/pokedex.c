@@ -1387,6 +1387,8 @@ void VBlankCB_Pokedex(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
+    if (KURONIA_DEX_LIST)
+        ScanlineEffect_InitHBlankDmaTransfer();     // Kuronia: the rows of the list as they slide
 }
 
 void ResetPokedexView(struct PokedexView *pokedexView)
@@ -2784,6 +2786,9 @@ static bool8 TryDoInfoScreenScroll(void)
 static u8 ClearMonSprites(void)
 {
     u16 i;
+
+    if (KURONIA_DEX_LIST)
+        KuroniaDexList_StopAnim();      // Kuronia: the chosen one may be in the middle of its movement
 
     for (i = 0; i < MAX_MONS_ON_SCREEN; i++)
     {

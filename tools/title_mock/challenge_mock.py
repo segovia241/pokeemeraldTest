@@ -118,6 +118,7 @@ def chosen_card(im, name, info):
     m.text(im, x + 40, y + 4, name, 'narrow', W, INK); m.text(im, x + 40, y + 20, info, 'small', INFO, INK)
 def card_xy(i): return 2 + i % 3 * 80, 8 + i // 3 * 48
 TEAM = [(70, None, 0), (68, None, 0), (45, 48, 24334), (5, 48, 102675), (100, None, 0), (33, 48, 93319)]     # level, new level, experience gained (cap 50)
+EXP_BLUE = (72, 184, 248)
 def tag(im, x, y, word, col):
     """a word on a dark tag, so that it reads over an icon"""
     n = m.width(word, 'small'); ImageDraw.Draw(im).rectangle((x, y, x + n + 3, y + 10), fill=(8, 10, 18), outline=(64, 74, 100)); m.text(im, x + 2, y - 1, word, 'small', col, INK)
@@ -127,7 +128,7 @@ def gains(im):
         x, y = card_xy(i)
         if new:
             a = np.asarray(im.convert('RGB'))[y + 3:y + 13, x + 54:x + 75].reshape(-1, 3); u, n = np.unique(a, axis=0, return_counts=True); col = tuple(int(v) for v in u[n.argmax()])
-            ImageDraw.Draw(im).rectangle((x + 54, y + 3, x + 74, y + 12), fill=col); t(im, x + 74, y + 2, 'Lv%d' % new, W, at='r'); tag(im, x + 3, y + 15, '+%d' % exp, YEL)
+            ImageDraw.Draw(im).rectangle((x + 54, y + 3, x + 74, y + 12), fill=col); t(im, x + 74, y + 2, 'Lv%d' % new, W, at='r'); tag(im, x + 3, y + 15, '+%d' % exp, EXP_BLUE)       # Noom: the experience in blue, the color of its bar
         else: tag(im, x + 3, y + 15, 'Igual', SOFT)
 def corner_key(im, key, what):
     """Noom (28 Dec 2026): the action is not a card of the wheel; it goes at the right end of the bar that names the place, as a key"""
@@ -137,8 +138,9 @@ def pause_action(): im = pause(); corner_key(im, 'R', 'Nivelar'); return im
 def pause_done(): im = pause(); gains(im); return im       # nobody is left under the cap minus two: the key goes away
 def learn():
     """what takes over for each one with something pending: the team's own screen, as with a Rare Candy"""
-    im = Image.open('previews/menu/equipo_real.png').convert('RGBA').crop((8, 8, 728, 488)).resize((240, 160), 0); d = ImageDraw.Draw(im)
-    d.rectangle((4, 128, 235, 157), fill=(8, 24, 48), outline=(40, 160, 232)); lines(im, 10, 130, ['Mudkip quiere aprender Disparo Lodo,', 'pero ya sabe cuatro. ¿Olvidar uno?'], f='narrow', limit=222, pitch=13); return im
+    # a real capture of our party menu (the diagonal one) while a Rare Candy raises a level: its own message box, with the text of this case
+    im = Image.open('previews/menu/equipo_subir_nivel_real.png').convert('RGBA'); d = ImageDraw.Draw(im); a = np.asarray(im.convert('RGB')); col = tuple(int(v) for v in a[140, 120])
+    d.rectangle((5, 118, 234, 152), fill=col); lines(im, 8, 120, ['Zekrom quiere aprender Trueno,', 'pero ya sabe cuatro. ¿Olvidar uno?'], f='narrow', limit=224, pitch=16); return im
 STEPS = [('1', 'Experiencia', 'hasta el nivel del tope menos 2'), ('2', 'Movimientos', 'nivel a nivel, como un caramelo'), ('3', 'Con cuatro', '¿Olvidar uno? Abre el resumen'),
          ('4', 'Evolución', 'su pantalla; con B se detiene'), ('5', 'Otra vez', 'si aún puede evolucionar'), ('6', 'Siguiente', 'el próximo del equipo')]
 def order():
@@ -160,6 +162,6 @@ if __name__ == '__main__':
     sheet('desafio', [('a. Partida nueva: elegir modo', choose()), ('a2. Reglas del modo (antes de empezar)', rules()),
                       ('b. Zonas visitadas (perdidos: manera 1)', routes()), ('b2. Derrotado y Huyó: elegir una', lost_ways()),
                       ('c1. Pausa: la acción, abajo a la derecha', pause_action()), ('c2. Al usarla: lo ganado y el nivel', pause_done()),
-                      ('c3. Después: la pantalla del equipo', learn()), ('c4. El orden, por cada Pokémon', order()),
+                      ('c3. Después: nuestro menú de equipo', learn()), ('c4. El orden, por cada Pokémon', order()),
                       ('d. Caja Caídos: se ven, no salen', fallen())])
     if MISSING: print('letters the font lacks:', MISSING)

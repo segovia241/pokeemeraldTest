@@ -165,7 +165,52 @@ def fallen(on=2):
         ImageDraw.Draw(im).line(h + [h[0]], fill=GOLD if k == on else P['edge'])
     bar(im, (('A', 'Datos'), ('B', 'Atrás')), left='Pico · Nv. 14'); return im
 
+# --- the lost ones again (Noom, 28 Dec 2026: "sigue sin gustarme esos iconos de x y escapo"): six ways with no cross and no arrow ---
+def silhouette(g, col):
+    a = np.asarray(g).copy(); a[a[..., 3] > 0, :3] = col; return Image.fromarray(a, 'RGBA')
+def outline_only(g, col):
+    a = np.asarray(g); m_ = a[..., 3] > 0; e = np.zeros_like(m_)
+    e[1:, :] |= m_[1:, :] & ~m_[:-1, :]; e[:-1, :] |= m_[:-1, :] & ~m_[1:, :]; e[:, 1:] |= m_[:, 1:] & ~m_[:, :-1]; e[:, :-1] |= m_[:, :-1] & ~m_[:, 1:]
+    o = np.zeros_like(a); o[e] = col + (255,); return Image.fromarray(o, 'RGBA')
+def ball(im, x, y, kind):
+    """a small Poké Ball, 9 across: whole (caught), all grey (defeated), only its outline (fled)"""
+    d = ImageDraw.Draw(im); dark = (8, 8, 16)
+    if kind == 'caught': d.ellipse((x, y, x + 8, y + 8), fill=(240, 240, 240), outline=dark); d.pieslice((x, y, x + 8, y + 8), 180, 360, fill=(232, 64, 56), outline=dark); d.line((x + 1, y + 4, x + 7, y + 4), fill=dark); d.point((x + 4, y + 4), fill=(240, 240, 240))
+    elif kind == 'beaten': d.ellipse((x, y, x + 8, y + 8), fill=(96, 100, 112), outline=dark); d.line((x + 1, y + 4, x + 7, y + 4), fill=dark)
+    else: d.ellipse((x, y, x + 8, y + 8), outline=AWAY)
+def frame_new(im, x, y, mon, st, kind):
+    d = ImageDraw.Draw(im); h = L.hexa(x, y); d.polygon(h, fill=P['cell']); col = {'caught': GOLD, 'beaten': LOST, 'fled': AWAY, 'none': P['edge']}[st]; edge = GOLD if st == 'caught' else P['edge']
+    if mon is None: t(im, x + 16, y + 5, '?', NONE, at='c')
+    else:
+        g = small(mon); at = (x + 16 - g.width // 2, y + 11 - g.height // 2)
+        if kind == 1: im.alpha_composite(g, at); edge = col                                              # in color, the frame says it
+        elif kind == 2: im.alpha_composite(g if st == 'caught' else grey(g, .85), at); edge = col        # grey, the frame says it
+        elif kind == 3: im.alpha_composite(g if st == 'caught' else grey(g, .7), at); ball(im, x + 22, y + 13, st)       # a ball at the corner
+        elif kind == 4:                                                                                  # lying down, or leaving the frame
+            if st == 'beaten': r = grey(g, .8).rotate(90, expand=True); im.alpha_composite(r, (x + 16 - r.width // 2, y + 13 - r.height // 2))
+            elif st == 'fled': f_ = faded(grey(g, .6)); c = f_.crop((0, 0, max(1, f_.width - 6), f_.height)); im.alpha_composite(c, (at[0] + 9, at[1]))
+            else: im.alpha_composite(g, at)
+        elif kind == 5: im.alpha_composite(g if st == 'caught' else grey(g, .8), at)                     # nothing on the icon: a strip on the row
+        else:                                                                                            # a silhouette: filled, or only its outline
+            im.alpha_composite(g if st == 'caught' else silhouette(g, (58, 62, 78)) if st == 'beaten' else outline_only(g, (150, 160, 190)), at)
+    ImageDraw.Draw(im).line(h + [h[0]], fill=edge)
+def routes_new(kind, on=1):
+    im = ground(); totals(im, (('Capturados', 7, GOOD), ('Perdidos', 2, LOST), ('Pendientes', 3, W)))
+    for j, (name, mon, species, st) in enumerate(ZONES):
+        y = 17 + j * 25; word, col = STATE[st]; d = ImageDraw.Draw(im); q = [(26, y + 2), (233, y + 2), (233, y + 21), (20, y + 21)]
+        d.polygon(q, fill=P['lit'] if j == on else P['plate']); d.line(q + [q[0]], fill=P['lit_e'] if j == on else P['edge'])
+        if kind == 5: d.polygon([(229, y + 3), (232, y + 3), (232, y + 20), (229, y + 20)], fill=col if st != 'none' else P['edge'])
+        t(im, 46, y + 5, name, W if j == on else P['name'], limit=78)
+        if species: t(im, 130, y + 5, species, P['name'] if st == 'caught' else NONE, limit=52)
+        t(im, 226 if kind == 5 else 228, y + 5, word, col, at='r'); frame_new(im, 4, y, mon, st, kind)
+    d = ImageDraw.Draw(im); d.rectangle((237, 18, 238, 140), fill=P['cell']); d.rectangle((237, 18, 238, 68), fill=GOLD)
+    bar(im, (('SELECT', 'Solo pendientes'), ('B', 'Atrás')), left='2 de 12'); return im
+
 if __name__ == '__main__':
+    fondo(FONDO)
+    sheet('desafio_perdidos', [('1. En color; el marco dice el estado', routes_new(1)), ('2. En gris; el marco dice el estado', routes_new(2)),
+                               ('3. Una Poké Ball en la esquina', routes_new(3)), ('4. Tumbado, o saliendo del marco', routes_new(4)),
+                               ('5. Nada sobre el icono: franja en la fila', routes_new(5)), ('6. Silueta rellena, o solo su contorno', routes_new(6))])
     F = []
     for n, name in enumerate(FONDOS): fondo(name); F.append(('%d. %s' % (n + 1, name), routes()))
     sheet('desafio_fondos', F); fondo(FONDO)

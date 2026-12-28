@@ -28,6 +28,6 @@ void KuroniaDexSide_NoChips(void);
 void KuroniaDexSide_Pic(u32 spriteId, enum Species species, s32 x, s32 y, bool32 floats);
 void KuroniaDexSide_NoPic(void);
 u32 KuroniaDexSide_Colors(enum Species species, u32 bgPalette);
-void KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette);
+u32 KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette);
 
 #endif // GUARD_KURONIA_POKEDEX_H

@@ -322,9 +322,12 @@ u32 KuroniaDexSide_Colors(enum Species species, u32 bgPalette)
     return LookOf(species)->soft;
 }
 
-void KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette)
+u32 KuroniaDexSide_ColorsOfType(u32 type, u32 bgPalette)
 {
+    if (type >= NUMBER_OF_MON_TYPES)
+        type = TYPE_NORMAL;
     LoadPalette(sKDexTypes[type].pal, BG_PLTT_ID(bgPalette), PLTT_SIZE_4BPP);
+    return sKDexTypes[type].soft;
 }
 
 void KuroniaDexList_LoadSprites(void)

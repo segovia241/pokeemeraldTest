@@ -822,7 +822,7 @@ static void Task_ShowPokedexAreaScreen(u8 taskId)
                 ShowAreaUnknownLabel();
             DoScheduledBgTilemapCopiesToVram();
         }
-        if (POKEDEX_PLUS_HGSS)
+        if (POKEDEX_PLUS_HGSS && !KuroniaRegionMap_Has())      // Kuronia: the strip's tabs are already on this layer
             LoadHGSSScreenSelectBarSubmenu();
         ShowBg(2);
         ShowBg(3); // TryShowPokedexAreaMap will have done this already

@@ -839,6 +839,62 @@ KTr_es_Start:
 	.4byte gKPageText_Weight, KTr_es_831
 	.4byte gKPageText_Next, KTr_es_832
 	.4byte gKPageText_NewEntry, KTr_es_833
+	.4byte gKPageText_BaseStats, KTr_es_834
+	.4byte gKPageText_Abilities, KTr_es_835
+	.4byte gKPageText_Hidden, KTr_es_836
+	.4byte gKPageText_Breeding, KTr_es_837
+	.4byte gKPageText_BreedingKey, KTr_es_838
+	.4byte gKPageText_Moves, KTr_es_839
+	.4byte gKPageText_Gender, KTr_es_840
+	.4byte gKPageText_Genderless, KTr_es_841
+	.4byte gKPageText_EggGroup, KTr_es_842
+	.4byte gKPageText_Steps, KTr_es_843
+	.4byte gKPageText_Catch, KTr_es_844
+	.4byte gKPageText_Growth, KTr_es_845
+	.4byte gKPageText_BaseExp, KTr_es_846
+	.4byte gKPageText_Friendship, KTr_es_847
+	.4byte gKPageText_Effort, KTr_es_848
+	.4byte gKPageText_Items, KTr_es_849
+	.4byte gKPageText_None, KTr_es_850
+	.4byte gKPageText_Catch0, KTr_es_851
+	.4byte gKPageText_Catch1, KTr_es_852
+	.4byte gKPageText_Catch2, KTr_es_853
+	.4byte gKPageText_Catch3, KTr_es_854
+	.4byte gKPageText_Catch4, KTr_es_855
+	.4byte gKPageText_Catch5, KTr_es_856
+	.4byte gKPageText_Growth0, KTr_es_857
+	.4byte gKPageText_Growth1, KTr_es_858
+	.4byte gKPageText_Growth2, KTr_es_859
+	.4byte gKPageText_Growth3, KTr_es_860
+	.4byte gKPageText_Growth4, KTr_es_861
+	.4byte gKPageText_Growth5, KTr_es_862
+	.4byte gKPageText_Egg1, KTr_es_863
+	.4byte gKPageText_Egg2, KTr_es_864
+	.4byte gKPageText_Egg3, KTr_es_865
+	.4byte gKPageText_Egg4, KTr_es_866
+	.4byte gKPageText_Egg5, KTr_es_867
+	.4byte gKPageText_Egg6, KTr_es_868
+	.4byte gKPageText_Egg7, KTr_es_869
+	.4byte gKPageText_Egg8, KTr_es_870
+	.4byte gKPageText_Egg9, KTr_es_871
+	.4byte gKPageText_Egg10, KTr_es_872
+	.4byte gKPageText_Egg11, KTr_es_873
+	.4byte gKPageText_Egg12, KTr_es_874
+	.4byte gKPageText_Egg14, KTr_es_875
+	.4byte gKPageText_Power, KTr_es_876
+	.4byte gKPageText_Accuracy, KTr_es_877
+	.4byte gKPageText_Physical, KTr_es_878
+	.4byte gKPageText_Special, KTr_es_879
+	.4byte gKPageText_Status, KTr_es_880
+	.4byte gKPageText_Cool, KTr_es_881
+	.4byte gKPageText_Beauty, KTr_es_882
+	.4byte gKPageText_Cute, KTr_es_883
+	.4byte gKPageText_Smart, KTr_es_884
+	.4byte gKPageText_Tough, KTr_es_885
+	.4byte gKPageText_HowEgg, KTr_es_886
+	.4byte gKPageText_HowLevel, KTr_es_887
+	.4byte gKPageText_HowTM, KTr_es_888
+	.4byte gKPageText_HowHM, KTr_es_889
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -2514,4 +2570,116 @@ KTr_es_832: @ gKPageText_Next
 	.string "Seguir$"
 KTr_es_833: @ gKPageText_NewEntry
 	.string "¡Datos añadidos a la Pokédex!$"
+KTr_es_834: @ gKPageText_BaseStats
+	.string "Stats base$"
+KTr_es_835: @ gKPageText_Abilities
+	.string "Habilidades$"
+KTr_es_836: @ gKPageText_Hidden
+	.string "Oculta$"
+KTr_es_837: @ gKPageText_Breeding
+	.string "Crianza y más$"
+KTr_es_838: @ gKPageText_BreedingKey
+	.string "Crianza$"
+KTr_es_839: @ gKPageText_Moves
+	.string "Movimientos$"
+KTr_es_840: @ gKPageText_Gender
+	.string "Sexo$"
+KTr_es_841: @ gKPageText_Genderless
+	.string "Sin sexo$"
+KTr_es_842: @ gKPageText_EggGroup
+	.string "Huevo$"
+KTr_es_843: @ gKPageText_Steps
+	.string "Pasos$"
+KTr_es_844: @ gKPageText_Catch
+	.string "Captura$"
+KTr_es_845: @ gKPageText_Growth
+	.string "Crece$"
+KTr_es_846: @ gKPageText_BaseExp
+	.string "Exp. base$"
+KTr_es_847: @ gKPageText_Friendship
+	.string "Amistad$"
+KTr_es_848: @ gKPageText_Effort
+	.string "Esfuerzo$"
+KTr_es_849: @ gKPageText_Items
+	.string "Objetos$"
+KTr_es_850: @ gKPageText_None
+	.string "Ninguno$"
+KTr_es_851: @ gKPageText_Catch0
+	.string "Legendario$"
+KTr_es_852: @ gKPageText_Catch1
+	.string "Muy difícil$"
+KTr_es_853: @ gKPageText_Catch2
+	.string "Difícil$"
+KTr_es_854: @ gKPageText_Catch3
+	.string "Media$"
+KTr_es_855: @ gKPageText_Catch4
+	.string "Fácil$"
+KTr_es_856: @ gKPageText_Catch5
+	.string "Muy fácil$"
+KTr_es_857: @ gKPageText_Growth0
+	.string "Medio rápido$"
+KTr_es_858: @ gKPageText_Growth1
+	.string "Errático$"
+KTr_es_859: @ gKPageText_Growth2
+	.string "Fluctuante$"
+KTr_es_860: @ gKPageText_Growth3
+	.string "Medio lento$"
+KTr_es_861: @ gKPageText_Growth4
+	.string "Rápido$"
+KTr_es_862: @ gKPageText_Growth5
+	.string "Lento$"
+KTr_es_863: @ gKPageText_Egg1
+	.string "Monstruo$"
+KTr_es_864: @ gKPageText_Egg2
+	.string "Agua 1$"
+KTr_es_865: @ gKPageText_Egg3
+	.string "Bicho$"
+KTr_es_866: @ gKPageText_Egg4
+	.string "Volador$"
+KTr_es_867: @ gKPageText_Egg5
+	.string "Campo$"
+KTr_es_868: @ gKPageText_Egg6
+	.string "Hada$"
+KTr_es_869: @ gKPageText_Egg7
+	.string "Planta$"
+KTr_es_870: @ gKPageText_Egg8
+	.string "Humanoide$"
+KTr_es_871: @ gKPageText_Egg9
+	.string "Agua 3$"
+KTr_es_872: @ gKPageText_Egg10
+	.string "Mineral$"
+KTr_es_873: @ gKPageText_Egg11
+	.string "Amorfo$"
+KTr_es_874: @ gKPageText_Egg12
+	.string "Agua 2$"
+KTr_es_875: @ gKPageText_Egg14
+	.string "Dragón$"
+KTr_es_876: @ gKPageText_Power
+	.string "Potencia$"
+KTr_es_877: @ gKPageText_Accuracy
+	.string "Precisión$"
+KTr_es_878: @ gKPageText_Physical
+	.string "Físico$"
+KTr_es_879: @ gKPageText_Special
+	.string "Especial$"
+KTr_es_880: @ gKPageText_Status
+	.string "Estado$"
+KTr_es_881: @ gKPageText_Cool
+	.string "Carisma$"
+KTr_es_882: @ gKPageText_Beauty
+	.string "Belleza$"
+KTr_es_883: @ gKPageText_Cute
+	.string "Dulzura$"
+KTr_es_884: @ gKPageText_Smart
+	.string "Ingenio$"
+KTr_es_885: @ gKPageText_Tough
+	.string "Dureza$"
+KTr_es_886: @ gKPageText_HowEgg
+	.string "Huevo$"
+KTr_es_887: @ gKPageText_HowLevel
+	.string "Nv. $"
+KTr_es_888: @ gKPageText_HowTM
+	.string "MT$"
+KTr_es_889: @ gKPageText_HowHM
+	.string "MO$"
 

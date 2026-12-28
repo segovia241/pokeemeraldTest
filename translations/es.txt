@@ -2463,3 +2463,115 @@ Peso
 Seguir
 [gKPageText_NewEntry]
 ¡Datos añadidos a la Pokédex!
+[gKPageText_BaseStats]
+Stats base
+[gKPageText_Abilities]
+Habilidades
+[gKPageText_Hidden]
+Oculta
+[gKPageText_Breeding]
+Crianza y más
+[gKPageText_BreedingKey]
+Crianza
+[gKPageText_Moves]
+Movimientos
+[gKPageText_Gender]
+Sexo
+[gKPageText_Genderless]
+Sin sexo
+[gKPageText_EggGroup]
+Huevo
+[gKPageText_Steps]
+Pasos
+[gKPageText_Catch]
+Captura
+[gKPageText_Growth]
+Crece
+[gKPageText_BaseExp]
+Exp. base
+[gKPageText_Friendship]
+Amistad
+[gKPageText_Effort]
+Esfuerzo
+[gKPageText_Items]
+Objetos
+[gKPageText_None]
+Ninguno
+[gKPageText_Catch0]
+Legendario
+[gKPageText_Catch1]
+Muy difícil
+[gKPageText_Catch2]
+Difícil
+[gKPageText_Catch3]
+Media
+[gKPageText_Catch4]
+Fácil
+[gKPageText_Catch5]
+Muy fácil
+[gKPageText_Growth0]
+Medio rápido
+[gKPageText_Growth1]
+Errático
+[gKPageText_Growth2]
+Fluctuante
+[gKPageText_Growth3]
+Medio lento
+[gKPageText_Growth4]
+Rápido
+[gKPageText_Growth5]
+Lento
+[gKPageText_Egg1]
+Monstruo
+[gKPageText_Egg2]
+Agua 1
+[gKPageText_Egg3]
+Bicho
+[gKPageText_Egg4]
+Volador
+[gKPageText_Egg5]
+Campo
+[gKPageText_Egg6]
+Hada
+[gKPageText_Egg7]
+Planta
+[gKPageText_Egg8]
+Humanoide
+[gKPageText_Egg9]
+Agua 3
+[gKPageText_Egg10]
+Mineral
+[gKPageText_Egg11]
+Amorfo
+[gKPageText_Egg12]
+Agua 2
+[gKPageText_Egg14]
+Dragón
+[gKPageText_Power]
+Potencia
+[gKPageText_Accuracy]
+Precisión
+[gKPageText_Physical]
+Físico
+[gKPageText_Special]
+Especial
+[gKPageText_Status]
+Estado
+[gKPageText_Cool]
+Carisma
+[gKPageText_Beauty]
+Belleza
+[gKPageText_Cute]
+Dulzura
+[gKPageText_Smart]
+Ingenio
+[gKPageText_Tough]
+Dureza
+[gKPageText_HowEgg]
+Huevo
+[gKPageText_HowLevel]
+Nv. 
+[gKPageText_HowTM]
+MT
+[gKPageText_HowHM]
+MO

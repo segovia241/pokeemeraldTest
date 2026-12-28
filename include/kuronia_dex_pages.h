@@ -23,6 +23,15 @@ void KuroniaDexPage_Tabs(s32 open);                                 // layer 1
 void KuroniaDexPage_Pic(u32 spriteId, enum Species species, bool32 info);
 void KuroniaDexPage_Leave(void);
 
+// STATS has four states, which A walks. The moves come from the Pokédex's own list of them.
+enum { KSTATS_BASE, KSTATS_ABILITIES, KSTATS_BREEDING, KSTATS_MOVES, KSTATS_COUNT };
+struct KPageMoves
+{
+    u16 selected, total, numEgg, numLevel;      // egg moves come first, then the ones by level, then the taught ones
+    enum Move (*get)(u32 index);
+};
+void KuroniaDexPage_Stats(u32 state, enum NationalDexOrder dexNum, bool32 national, const struct KPageMoves *moves);
+
 void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 owned, bool32 newEntry);
 
 #endif // GUARD_KURONIA_DEX_PAGES_H

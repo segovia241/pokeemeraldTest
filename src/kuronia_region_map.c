@@ -383,7 +383,8 @@ static EWRAM_DATA u8 sDexTimer = 0;
 
 void KuroniaRegionMap_DexLoad(const u16 *lit)
 {
-    static const u16 sTextColors[] = {[C_WHITE] = RGB(31, 31, 31), [C_INK] = RGB(1, 1, 2), [C_BACK] = KBAR_BACK, [C_LINE] = KBAR_LINE, [C_GREY] = KBAR_GREY};
+    // the bar as the Pokédex's other pages have it (src/kuronia_dex_pages.c): near-black, a gold line, soft grey keys
+    static const u16 sTextColors[] = {[C_WHITE] = RGB(30, 30, 30), [C_INK] = RGB(2, 1, 1), [C_BACK] = RGB(2, 2, 2), [C_LINE] = RGB(27, 21, 8), [C_GREY] = RGB(24, 24, 25)};
     u32 i;
 
     SetBgAttribute(DEX_MAP_BG, BG_ATTR_CHARBASEINDEX, 2);

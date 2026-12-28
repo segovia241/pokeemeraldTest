@@ -2,12 +2,16 @@
 #include "bg.h"
 #include "gpu_regs.h"
 #include "international_string_util.h"
+#include "contest_effect.h"
+#include "item.h"
+#include "kuronia_dex.h"
 #include "kuronia_dex_pages.h"
 #include "kuronia_gfx.h"
 #include "kuronia_lang.h"
 #include "kuronia_pokedex.h"
 #include "main.h"
 #include "menu.h"
+#include "move.h"
 #include "palette.h"
 #include "pokedex.h"
 #include "pokedex_common.h"
@@ -39,12 +43,76 @@ static const u16 sMap_Plain[] = INCBIN_U16("graphics/kuronia/dex_pages/plain.bin
 static const u8 sTabs_Es[] = INCGFX_U8("graphics/kuronia/dex_pages/tabs_es.png", ".4bpp");
 static const u8 sTabs_En[] = INCGFX_U8("graphics/kuronia/dex_pages/tabs_en.png", ".4bpp");
 static const u8 sBall_Gfx[] = INCGFX_U8("graphics/kuronia/dex_list/ball.png", ".4bpp");
-static const u8 sBlankTile[TILE_SIZE_4BPP] = {0};
 
 const u8 gKPageText_Height[] = _("Height");
 const u8 gKPageText_Weight[] = _("Weight");
 const u8 gKPageText_Next[] = _("Next");
 const u8 gKPageText_NewEntry[] = _("Added to the Pokédex!");
+const u8 gKPageText_BaseStats[] = _("Base stats");
+const u8 gKPageText_Total[] = _("Total");
+const u8 gKPageText_Abilities[] = _("Abilities");
+const u8 gKPageText_Hidden[] = _("Hidden");
+const u8 gKPageText_Breeding[] = _("Breeding and more");
+const u8 gKPageText_BreedingKey[] = _("Breeding");
+const u8 gKPageText_Moves[] = _("Moves");
+const u8 gKPageText_Gender[] = _("Gender");
+const u8 gKPageText_Genderless[] = _("Unknown");
+const u8 gKPageText_EggGroup[] = _("Egg");
+const u8 gKPageText_Steps[] = _("Steps");
+const u8 gKPageText_Catch[] = _("Catch");
+const u8 gKPageText_Growth[] = _("Growth");
+const u8 gKPageText_BaseExp[] = _("Base Exp.");
+const u8 gKPageText_Friendship[] = _("Friendship");
+const u8 gKPageText_Effort[] = _("Effort");
+const u8 gKPageText_Items[] = _("Items");
+const u8 gKPageText_None[] = _("None");
+const u8 gKPageText_Catch0[] = _("Legendary");
+const u8 gKPageText_Catch1[] = _("Very hard");
+const u8 gKPageText_Catch2[] = _("Hard");
+const u8 gKPageText_Catch3[] = _("Medium");
+const u8 gKPageText_Catch4[] = _("Easy");
+const u8 gKPageText_Catch5[] = _("Very easy");
+const u8 gKPageText_Growth0[] = _("Medium fast");
+const u8 gKPageText_Growth1[] = _("Erratic");
+const u8 gKPageText_Growth2[] = _("Fluctuating");
+const u8 gKPageText_Growth3[] = _("Medium slow");
+const u8 gKPageText_Growth4[] = _("Fast");
+const u8 gKPageText_Growth5[] = _("Slow");
+const u8 gKPageText_Egg1[] = _("Monster");
+const u8 gKPageText_Egg2[] = _("Water 1");
+const u8 gKPageText_Egg3[] = _("Bug");
+const u8 gKPageText_Egg4[] = _("Flying");
+const u8 gKPageText_Egg5[] = _("Field");
+const u8 gKPageText_Egg6[] = _("Fairy");
+const u8 gKPageText_Egg7[] = _("Grass");
+const u8 gKPageText_Egg8[] = _("Human-like");
+const u8 gKPageText_Egg9[] = _("Water 3");
+const u8 gKPageText_Egg10[] = _("Mineral");
+const u8 gKPageText_Egg11[] = _("Amorphous");
+const u8 gKPageText_Egg12[] = _("Water 2");
+const u8 gKPageText_Egg13[] = _("Ditto");
+const u8 gKPageText_Egg14[] = _("Dragon");
+const u8 gKPageText_Power[] = _("Power");
+const u8 gKPageText_Accuracy[] = _("Accuracy");
+const u8 gKPageText_Physical[] = _("Physical");
+const u8 gKPageText_Special[] = _("Special");
+const u8 gKPageText_Status[] = _("Status");
+const u8 gKPageText_Cool[] = _("Cool");
+const u8 gKPageText_Beauty[] = _("Beauty");
+const u8 gKPageText_Cute[] = _("Cute");
+const u8 gKPageText_Smart[] = _("Smart");
+const u8 gKPageText_Tough[] = _("Tough");
+const u8 gKPageText_HowEgg[] = _("Egg");
+const u8 gKPageText_HowLevel[] = _("Lv. ");
+const u8 gKPageText_HowTM[] = _("TM");
+const u8 gKPageText_HowHM[] = _("HM");
+const u8 gKPageText_HowTutor[] = _("Tutor");
+static const u8 sText_PP[] = _("PP");
+static const u8 sText_Dashes[] = _("---");
+extern const u8 gKSummaryText_HP[], gKSummaryText_Attack[], gKSummaryText_Defense[], gKSummaryText_SpAtk[], gKSummaryText_SpDef[], gKSummaryText_Speed[];
+
+static EWRAM_DATA u8 sGround = 0;           // which of the grounds is up
+static EWRAM_DATA u8 sPicId = 0;            // the species' picture on this page (MAX_SPRITES: none)
 static const u8 sText_Unknown[] = _("???");
 
 #define W0          0       // the Pokédex's WIN_INFO: the whole screen, on layer 2, palette 0
@@ -67,6 +135,7 @@ void KuroniaDexPage_Ground(u32 kind, enum Species species)
     static const u16 *const sMaps[] = {[KPAGE_FULL] = sMap_Full, [KPAGE_INFO] = sMap_Info, [KPAGE_MOVES] = sMap_Moves, [KPAGE_PLAIN] = sMap_Plain};
     u16 soft;
 
+    sGround = kind;
     LoadBgTiles(3, sBg_Gfx, sizeof(sBg_Gfx), 0);
     CopyToBgTilemapBuffer(3, sMaps[kind], sizeof(sMap_Full), 0);
     CopyBgTilemapBufferToVram(3);
@@ -85,8 +154,9 @@ void KuroniaDexPage_Tabs(s32 open)
 
     if (map == NULL)
         return;
-    LoadBgTiles(1, sBlankTile, sizeof(sBlankTile), TAB_TILE - 1);
-    LoadBgTiles(1, gKuroniaLanguage == KLANG_SPANISH ? sTabs_Es : sTabs_En, sizeof(sTabs_Es), TAB_TILE);
+    // straight into layer 1's tiles (the entry's pages keep them in block 0): the area page drops what waits to be copied
+    CpuFill32(0, (void *)(BG_CHAR_ADDR(0) + (TAB_TILE - 1) * TILE_SIZE_4BPP), TILE_SIZE_4BPP);
+    CpuCopy32(gKuroniaLanguage == KLANG_SPANISH ? sTabs_Es : sTabs_En, (void *)(BG_CHAR_ADDR(0) + TAB_TILE * TILE_SIZE_4BPP), sizeof(sTabs_Es));
     for (i = 0; i < 32 * 32; i++)
         map[i] = TAB_TILE - 1;
     for (tab = 0; tab < 6 && open >= 0; tab++)
@@ -113,6 +183,15 @@ static s32 Print(u32 font, s32 x, s32 y, u32 color, u32 shadow, const u8 *text)
 static void PrintRight(u32 font, s32 right, s32 y, u32 color, u32 shadow, const u8 *text)
 {
     Print(font, right - GetStringWidth(font, text, 0), y, color, shadow, text);
+}
+
+// A text of any length in a box: broken into lines `lineHeight` apart, in the first of the small fonts with which it fits.
+static void PrintFitted(s32 x, s32 y, s32 width, s32 height, s32 lineHeight, const u8 *text)
+{
+    u8 colors[3] = {P_NONE, P_WHITE, P_SHADOW};
+    u32 font = KuroniaFitText(gStringVar4, text, gKuroniaFontsSmall, width, height, lineHeight);
+
+    AddTextPrinterParameterized4(W0, font, x, y, 0, lineHeight - GetFontAttribute(font, FONTATTR_MAX_LETTER_HEIGHT), colors, TEXT_SKIP_DRAW, gStringVar4);
 }
 
 // A leaning plate, as a row of the list: rows y to y + h, its left end `lean` further right above than below. Open to the screen's
@@ -190,7 +269,7 @@ static void Measure(u8 *dest, u32 tenths, const u8 *unit)
 }
 
 // The list's left side whole: the picture is the caller's (see KuroniaDexPage_Pic); here its number and name on one line and its types.
-static void UNUSED SideData(enum NationalDexOrder dexNum, bool32 national, bool32 seen)
+static void SideData(enum NationalDexOrder dexNum, bool32 national, bool32 seen)
 {
     enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
     u8 number[8];
@@ -214,6 +293,7 @@ static void UNUSED SideData(enum NationalDexOrder dexNum, bool32 national, bool3
 void KuroniaDexPage_Pic(u32 spriteId, enum Species species, bool32 info)
 {
     KuroniaDexSide_Load(0);
+    sPicId = spriteId < MAX_SPRITES ? spriteId : MAX_SPRITES;
     if (spriteId < MAX_SPRITES)
     {
         gSprites[spriteId].oam.priority = 0;
@@ -307,4 +387,343 @@ void KuroniaDexPage_Info(enum NationalDexOrder dexNum, bool32 national, bool32 o
         Key(right, gKKeyText_A, gKPageText_Next);
     else
         Key(right, gKKeyText_B, gKKeyText_Back);
+}
+
+// --- STATS: four states that A walks: base stats, abilities, breeding and the rest, moves ------------------------------
+
+// A page's title on a plate of its own, with what goes at its right in the accent.
+static void Head(const u8 *word, const u8 *right, s32 y)
+{
+    s32 x = ArcAt(y + 7) + 8;
+
+    Plate(x, y, 14, FALSE, DISPLAY_WIDTH, 5);
+    Print(FONT_SMALL, x + 9, y + 1, P_WHITE, P_SHADOW, word);
+    if (right != NULL)
+        PrintRight(FONT_SMALL, 234, y + 1, P_ACCENT, P_SHADOW, right);
+}
+
+static void StatsBase(enum Species species)
+{
+    static const u8 *const sNames[] = {gKSummaryText_HP, gKSummaryText_Attack, gKSummaryText_Defense, gKSummaryText_SpAtk, gKSummaryText_SpDef, gKSummaryText_Speed};
+    u32 stats[6] = {GetSpeciesBaseHP(species), GetSpeciesBaseAttack(species), GetSpeciesBaseDefense(species), GetSpeciesBaseSpAttack(species), GetSpeciesBaseSpDefense(species), GetSpeciesBaseSpeed(species)};
+    u8 text[24], *end;
+    u32 i, total = 0;
+
+    for (i = 0; i < 6; i++)
+    {
+        s32 y = 34 + i * 18, x = RowX(y, 15);
+
+        total += stats[i];
+        Plate(x, y, 15, FALSE, DISPLAY_WIDTH, 5);
+        Print(FONT_SMALL, x + 9, y + 1, P_SOFT, P_SHADOW, sNames[i]);
+        ConvertIntToDecimalStringN(text, stats[i], STR_CONV_MODE_LEFT_ALIGN, 3);
+        PrintRight(FONT_SMALL, 185, y + 1, P_WHITE, P_SHADOW, text);
+        KuroniaFillRect(W0, P_CELL, 189, y + 5, 45, 6);
+        KuroniaFillRect(W0, P_GOLD, 189, y + 5, min(stats[i], 160) * 44 / 160 + 1, 6);
+    }
+    end = StringCopy(text, gKPageText_Total);
+    *end++ = CHAR_SPACE;
+    ConvertIntToDecimalStringN(end, total, STR_CONV_MODE_LEFT_ALIGN, 3);
+    Head(gKPageText_BaseStats, text, 17);
+}
+
+static void Abilities(enum Species species)
+{
+    enum Ability list[3];
+    bool8 hidden[3];
+    u32 n = 0, i;
+    s32 pitch, h;
+
+    for (i = 0; i < 3; i++)
+    {
+        enum Ability ability = GetAbilityBySpecies(species, i);
+
+        if (ability != ABILITY_NONE && (n == 0 || (ability != list[0] && (n == 1 || ability != list[1]))))
+        {
+            hidden[n] = (i == 2);
+            list[n++] = ability;
+        }
+    }
+    Head(gKPageText_Abilities, NULL, 17);
+    pitch = n > 2 ? 37 : 54;
+    h = pitch - 4;
+    for (i = 0; i < n; i++)
+    {
+        static const u8 sNumbers[][2] = {_("1"), _("2")};
+        s32 y = 34 + i * pitch, x = RowX(y, h);
+
+        Plate(x, y, h, i == 0, DISPLAY_WIDTH, 5);
+        Print(FONT_SMALL, x + 9, y + 1, P_SOFT, P_SHADOW, hidden[i] ? gKPageText_Hidden : sNumbers[i]);
+        PrintRight(FONT_SMALL, 234, y + 1, P_ACCENT, P_SHADOW, GetAbilityName(list[i]));
+        PrintFitted(x + 8, y + 13, 226 - x, h - 13, 11, GetAbilityDescription(list[i]));
+    }
+}
+
+static void BreedRow(u32 row, const u8 *label, const u8 *value)
+{
+    s32 y = 34 + row * 12, x = RowX(y, 10), e;
+
+    Plate(x, y, 10, FALSE, DISPLAY_WIDTH, 3);
+    e = Print(FONT_SMALL, x + 8, y - 2, P_SOFT, P_SHADOW, label);
+    PrintRight(GetFontIdToFit(value, FONT_SMALL, 0, 228 - e), 234, y - 2, P_WHITE, P_SHADOW, value);
+}
+
+// a share in tenths of a percent as "87,5%"
+static u8 *Percent(u8 *dest, u32 tenths)
+{
+    static const u8 sText_Percent[] = _("%");
+
+    dest = ConvertIntToDecimalStringN(dest, tenths / 10, STR_CONV_MODE_LEFT_ALIGN, 3);
+    if (tenths % 10 != 0)
+    {
+        *dest++ = gKuroniaLanguage == KLANG_SPANISH ? CHAR_COMMA : CHAR_PERIOD;
+        dest = ConvertIntToDecimalStringN(dest, tenths % 10, STR_CONV_MODE_LEFT_ALIGN, 1);
+    }
+    return StringCopy(dest, sText_Percent);
+}
+
+static void Breeding(enum Species species)
+{
+    static const u8 *const sEgg[] = {NULL, gKPageText_Egg1, gKPageText_Egg2, gKPageText_Egg3, gKPageText_Egg4, gKPageText_Egg5, gKPageText_Egg6, gKPageText_Egg7, gKPageText_Egg8,
+                                     gKPageText_Egg9, gKPageText_Egg10, gKPageText_Egg11, gKPageText_Egg12, gKPageText_Egg13, gKPageText_Egg14};
+    static const u8 *const sGrowth[] = {gKPageText_Growth0, gKPageText_Growth1, gKPageText_Growth2, gKPageText_Growth3, gKPageText_Growth4, gKPageText_Growth5};
+    static const u8 *const sCatch[] = {gKPageText_Catch0, gKPageText_Catch1, gKPageText_Catch2, gKPageText_Catch3, gKPageText_Catch4, gKPageText_Catch5};
+    static const u8 *const sShort[] = {gKSummaryText_HP, gKSummaryText_Attack, gKSummaryText_Defense, gKSummaryText_SpAtk, gKSummaryText_SpDef, gKSummaryText_Speed};
+    static const u8 sText_Male[] = _("♂ "), sText_Female[] = _("  ♀ "), sText_Comma[] = _(", "), sText_Open[] = _(" ("), sText_Close[] = _(")"), sText_Plus[] = _(" +"), sText_Slash[] = _(" / ");
+    const struct SpeciesInfo *info = &gSpeciesInfo[species];
+    u32 evs[6] = {info->evYield_HP, info->evYield_Attack, info->evYield_Defense, info->evYield_SpAttack, info->evYield_SpDefense, info->evYield_Speed};
+    u8 *text = gStringVar4, *end;
+    u32 i, n, rate = info->catchRate, g1 = info->eggGroups[0], g2 = info->eggGroups[1];
+    bool32 noEggs = g1 == EGG_GROUP_NO_EGGS_DISCOVERED || g1 == EGG_GROUP_NONE || g1 >= ARRAY_COUNT(sEgg);
+
+    Head(gKPageText_Breeding, NULL, 17);
+
+    if (info->genderRatio == MON_GENDERLESS)
+    {
+        StringCopy(text, gKPageText_Genderless);
+    }
+    else
+    {
+        // the share of females, in tenths of a percent, by the steps the game's ratios take
+        u32 female = info->genderRatio == MON_FEMALE ? 1000 : ((info->genderRatio * 1000 + 127) / 254 + 12) / 25 * 25;
+
+        end = Percent(StringCopy(text, sText_Male), 1000 - female);
+        Percent(StringCopy(end, sText_Female), female);
+    }
+    BreedRow(0, gKPageText_Gender, text);
+
+    if (noEggs)
+    {
+        StringCopy(text, gKPageText_None);
+    }
+    else
+    {
+        end = StringCopy(text, sEgg[g1]);
+        if (g2 != g1 && g2 != EGG_GROUP_NONE && g2 < ARRAY_COUNT(sEgg))
+            StringCopy(StringCopy(end, sText_Comma), sEgg[g2]);
+    }
+    BreedRow(1, gKPageText_EggGroup, text);
+
+    if (noEggs)
+        StringCopy(text, sText_Dashes);
+    else
+        ConvertIntToDecimalStringN(text, info->eggCycles * 256, STR_CONV_MODE_LEFT_ALIGN, 5);
+    BreedRow(2, gKPageText_Steps, text);
+
+    end = StringCopy(text, sCatch[rate <= 10 ? 0 : rate <= 70 ? 1 : rate <= 100 ? 2 : rate <= 150 ? 3 : rate <= 200 ? 4 : 5]);
+    end = ConvertIntToDecimalStringN(StringCopy(end, sText_Open), rate, STR_CONV_MODE_LEFT_ALIGN, 3);
+    StringCopy(end, sText_Close);
+    BreedRow(3, gKPageText_Catch, text);
+
+    BreedRow(4, gKPageText_Growth, info->growthRate < ARRAY_COUNT(sGrowth) ? sGrowth[info->growthRate] : sText_Dashes);
+    ConvertIntToDecimalStringN(text, info->expYield, STR_CONV_MODE_LEFT_ALIGN, 4);
+    BreedRow(5, gKPageText_BaseExp, text);
+    ConvertIntToDecimalStringN(text, info->friendship, STR_CONV_MODE_LEFT_ALIGN, 3);
+    BreedRow(6, gKPageText_Friendship, text);
+
+    for (i = 0, n = 0, end = text; i < 6; i++)
+    {
+        if (evs[i] != 0)
+        {
+            if (n++ != 0)
+                end = StringCopy(end, sText_Comma);
+            end = ConvertIntToDecimalStringN(StringCopy(StringCopy(end, sShort[i]), sText_Plus), evs[i], STR_CONV_MODE_LEFT_ALIGN, 1);
+        }
+    }
+    if (n == 0)
+        StringCopy(text, gKPageText_None);
+    BreedRow(7, gKPageText_Effort, text);
+
+    if (info->itemCommon == ITEM_NONE && info->itemRare == ITEM_NONE)
+    {
+        StringCopy(text, gKPageText_None);
+    }
+    else
+    {
+        end = text;
+        if (info->itemCommon != ITEM_NONE)
+            end = StringCopy(end, GetItemName(info->itemCommon));
+        if (info->itemRare != ITEM_NONE && info->itemRare != info->itemCommon)
+        {
+            if (end != text)
+                end = StringCopy(end, sText_Slash);
+            StringCopy(end, GetItemName(info->itemRare));
+        }
+    }
+    BreedRow(8, gKPageText_Items, text);
+}
+
+// How a move of the list is learned, in a few letters.
+static void HowLearned(u8 *dest, enum Species species, u32 index, enum Move move, u32 numEgg, u32 numLevel)
+{
+    u32 i;
+
+    if (index < numEgg)
+    {
+        StringCopy(dest, gKPageText_HowEgg);
+    }
+    else if (index < numEgg + numLevel)
+    {
+        ConvertIntToDecimalStringN(StringCopy(dest, gKPageText_HowLevel), GetSpeciesLevelUpLearnset(species)[index - numEgg].level, STR_CONV_MODE_LEFT_ALIGN, 3);
+    }
+    else
+    {
+        StringCopy(dest, gKPageText_HowTutor);
+        for (i = 0; i < NUM_ALL_MACHINES; i++)
+        {
+            if (GetTMHMMoveId(i + 1) == move)
+            {
+                StringCopy(dest, i < NUM_TECHNICAL_MACHINES ? gKPageText_HowTM : gKPageText_HowHM);
+                break;
+            }
+        }
+    }
+}
+
+#define MOVE_ROWS   7
+
+// The moves: the side takes the chosen move's type and holds its data, where the picture was; the species' name goes to the bar.
+static void Moves(enum Species species, const struct KPageMoves *moves)
+{
+    static const u8 *const sCategory[] = {[DAMAGE_CATEGORY_PHYSICAL] = gKPageText_Physical, [DAMAGE_CATEGORY_SPECIAL] = gKPageText_Special, [DAMAGE_CATEGORY_STATUS] = gKPageText_Status};
+    static const u8 *const sContest[] = {gKPageText_Cool, gKPageText_Beauty, gKPageText_Cute, gKPageText_Smart, gKPageText_Tough};
+    static const u8 sText_Of[] = _(" / "), sText_Plus[] = _("+"), sText_Minus[] = _("  -");
+    enum Move move = moves->get(moves->selected);
+    u8 text[24], *end;
+    s32 first, i, y;
+    u32 value;
+    const u8 *name = GetMoveName(move);
+
+    // its data, on the side
+    Print(GetFontIdToFit(name, FONT_NARROW, 0, 96), 7, 16, P_WHITE, P_SHADOW, name);
+    KuroniaDexSide_NoChips();
+    KuroniaDexSide_Chip(0, GetMoveType(move), 7, 34);
+    if (GetMoveCategory(move) < ARRAY_COUNT(sCategory) && sCategory[GetMoveCategory(move)] != NULL)
+        Print(FONT_SMALL, 43, 33, P_TYPE, P_SHADOW, sCategory[GetMoveCategory(move)]);
+    for (i = 0; i < 3; i++)
+    {
+        static const u8 *const sLabels[] = {gKPageText_Power, gKPageText_Accuracy, sText_PP};
+
+        y = 47 + i * 11;
+        Print(FONT_SMALL, 7, y, P_TYPE, P_SHADOW, sLabels[i]);
+        value = i == 0 ? GetMovePower(move) : i == 1 ? GetMoveAccuracy(move) : GetMovePP(move);
+        if ((i == 0 && value < 2) || (i == 1 && value == 0))
+            StringCopy(text, sText_Dashes);
+        else
+            ConvertIntToDecimalStringN(text, value, STR_CONV_MODE_LEFT_ALIGN, 3);
+        PrintRight(FONT_SMALL, 80, y, P_WHITE, P_SHADOW, text);
+    }
+    if (GetMoveContestCategory(move) < ARRAY_COUNT(sContest))
+    {
+        u32 appeal = gContestEffects[GetMoveContestEffect(move)].appeal, jam = gContestEffects[GetMoveContestEffect(move)].jam;
+
+        Print(FONT_SMALL, 7, 80, P_TYPE, P_SHADOW, sContest[GetMoveContestCategory(move)]);
+        end = ConvertIntToDecimalStringN(StringCopy(text, sText_Plus), appeal == 0xFF ? 0 : appeal / 10, STR_CONV_MODE_LEFT_ALIGN, 1);
+        ConvertIntToDecimalStringN(StringCopy(end, sText_Minus), jam == 0xFF ? 0 : jam / 10, STR_CONV_MODE_LEFT_ALIGN, 1);
+        PrintRight(FONT_SMALL, 82, 80, P_WHITE, P_SHADOW, text);
+    }
+    PrintFitted(7, 97, 76, 47, 10, GetMoveDescription(move));
+
+    // the list
+    end = ConvertIntToDecimalStringN(text, moves->selected + 1, STR_CONV_MODE_LEFT_ALIGN, 3);
+    ConvertIntToDecimalStringN(StringCopy(end, sText_Of), moves->total, STR_CONV_MODE_LEFT_ALIGN, 3);
+    Head(gKPageText_Moves, text, 17);
+    first = moves->selected - MOVE_ROWS / 2;
+    if (first > (s32)moves->total - MOVE_ROWS)
+        first = moves->total - MOVE_ROWS;
+    if (first < 0)
+        first = 0;
+    for (i = 0; i < MOVE_ROWS && first + i < moves->total; i++)
+    {
+        bool32 on = (first + i == moves->selected);
+        s32 x;
+
+        y = 34 + i * 15;
+        x = RowX(y, 13);
+        move = moves->get(first + i);
+        name = GetMoveName(move);
+        Plate(x, y, 13, on, DISPLAY_WIDTH - 4, 5);
+        HowLearned(text, species, first + i, move, moves->numEgg, moves->numLevel);
+        Print(FONT_SMALL, x + 9, y, on ? P_ACCENT : P_SOFT, P_SHADOW, text);
+        Print(GetFontIdToFit(name, FONT_SMALL, 0, 232 - (x + 44)), x + 44, y, on ? P_WHITE : P_SOFT, P_SHADOW, name);
+    }
+    if (moves->total > MOVE_ROWS)
+    {
+        s32 length = max(104 * MOVE_ROWS / moves->total, 4);
+
+        KuroniaFillRect(W0, P_CELL, 237, 34, 2, 104);
+        KuroniaFillRect(W0, P_GOLD, 237, 34 + (104 - length) * first / (moves->total - MOVE_ROWS), 2, length);
+    }
+}
+
+void KuroniaDexPage_Stats(u32 state, enum NationalDexOrder dexNum, bool32 national, const struct KPageMoves *moves)
+{
+    static const u8 *const sNext[] = {gKPageText_Abilities, gKPageText_BreedingKey, gKPageText_Moves, gKPageText_BaseStats};
+    enum Species species = NationalPokedexNumToSpeciesForm(dexNum);
+    bool32 onMoves = (state == KSTATS_MOVES && moves->total != 0);
+    s32 right;
+
+    FillWindowPixelBuffer(W0, PIXEL_FILL(0));
+    // the ground and the side's colors: the species', or the chosen move's
+    if (sGround != (onMoves ? KPAGE_MOVES : KPAGE_FULL))
+        KuroniaDexPage_Ground(onMoves ? KPAGE_MOVES : KPAGE_FULL, species);
+    if (onMoves)
+    {
+        u16 soft = KuroniaDexSide_ColorsOfType(GetMoveType(moves->get(moves->selected)), PAL_SIDE);
+
+        LoadPalette(&soft, BG_PLTT_ID(PAL_TEXT) + P_TYPE, PLTT_SIZEOF(1));
+    }
+    if (sPicId < MAX_SPRITES)
+    {
+        gSprites[sPicId].invisible = onMoves;
+        if (onMoves)
+            KuroniaDexSide_NoPic();
+        else
+            KuroniaDexSide_Pic(sPicId, species, KPAGE_PIC_X, KPAGE_PIC_Y, TRUE);
+    }
+    if (!onMoves)
+        SideData(dexNum, national, TRUE);
+    switch (state)
+    {
+    case KSTATS_BASE:
+        StatsBase(species);
+        break;
+    case KSTATS_ABILITIES:
+        Abilities(species);
+        break;
+    case KSTATS_BREEDING:
+        Breeding(species);
+        break;
+    case KSTATS_MOVES:
+        if (onMoves)
+            Moves(species, moves);
+        else
+            Head(gKPageText_Moves, sText_Dashes, 17);
+        break;
+    }
+    right = Bar();
+    right = Key(right, gKKeyText_B, gKKeyText_Back);
+    Key(right, gKKeyText_A, sNext[state]);
+    if (onMoves)
+        Print(FONT_NORMAL, 8, 145, P_WHITE, P_SHADOW, GetSpeciesName(species));
 }

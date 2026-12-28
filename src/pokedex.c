@@ -3628,7 +3628,10 @@ void Task_ReloadAreaScreen(u8 taskId)
         gMain.state = 1;
         break;
     case 1:
-        LoadPokedexBgPalette(sPokedexView->isSearchResults);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Tabs(KTAB_AREA);     // Kuronia: the strip's tabs over the map
+        else
+            LoadPokedexBgPalette(sPokedexView->isSearchResults);
         SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(13) | BGCNT_16COLOR | BGCNT_TXT256x256);
         gMain.state++;
         break;

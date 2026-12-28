@@ -1489,7 +1489,10 @@ bool32 TryLoadAreaScreen_HGSS(u8 taskId)
         }
         break;
     case 1:
-        LoadPokedexBgPalette(sPokedexView->isSearchResults);
+        if (KURONIA_DEX_PAGES)
+            KuroniaDexPage_Tabs(KTAB_AREA);     // Kuronia: the strip's tabs over the map
+        else
+            LoadPokedexBgPalette(sPokedexView->isSearchResults);
         SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(13) | BGCNT_16COLOR | BGCNT_TXT256x256);
         gMain.state++;
         break;
@@ -2010,6 +2013,22 @@ static void SaveMonDataInStruct(void)
 
 #define tMonSpriteId data[4]
 
+// Kuronia: the page in the list's look (src/kuronia_dex_pages.c). data[5] is which of its four states is up.
+static enum Move GetSelectedMove(enum Species species, u32 selected);
+
+static enum Move KuroniaStats_Move(u32 index)
+{
+    return GetSelectedMove(NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum), index);
+}
+
+static void KuroniaStats_Draw(u8 taskId)
+{
+    struct KPageMoves moves = {sPokedexView->moveSelected, sPokedexView->movesTotal, sPokedexView->numEggMoves, sPokedexView->numLevelUpMoves, KuroniaStats_Move};
+
+    KuroniaDexPage_Stats(gTasks[taskId].data[5], sPokedexListItem->dexNum, sPokedexView->dexMode != DEX_MODE_HOENN, &moves);
+    CopyWindowToVram(WIN_INFO, COPYWIN_FULL);
+}
+
 static void Task_LoadStatsScreen(u8 taskId)
 {
     switch (gMain.state)
@@ -2033,6 +2052,16 @@ static void Task_LoadStatsScreen(u8 taskId)
         }
         break;
     case 1:
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_Ground(KPAGE_FULL, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum));
+            KuroniaDexPage_Tabs(KTAB_STATS);
+            FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(0));
+            PutWindowTilemap(WIN_INFO);
+            CopyBgTilemapBufferToVram(2);
+            gMain.state = 4;
+            break;
+        }
         LoadTilesetTilemapHGSS(STATS_SCREEN);
 
         ResetStatsWindows();
@@ -2067,6 +2096,17 @@ static void Task_LoadStatsScreen(u8 taskId)
             gMain.state++;
         break;
     case 5:
+        if (KURONIA_DEX_PAGES)
+        {
+            // the picture itself, where the list has it, in place of the icon
+            if (gTasks[taskId].data[1] == 0)
+                gTasks[taskId].tMonSpriteId = CreateMonSpriteFromNationalDexNumber(sPokedexListItem->dexNum, KPAGE_PIC_X, KPAGE_PIC_Y, 0);
+            KuroniaDexPage_Pic(gTasks[taskId].tMonSpriteId, NationalPokedexNumToSpeciesForm(sPokedexListItem->dexNum), FALSE);
+            gTasks[taskId].data[5] = KSTATS_BASE;
+            KuroniaStats_Draw(taskId);
+            gMain.state = 7;
+            break;
+        }
         if (gTasks[taskId].data[1] == 0)
         {
             //Icon
@@ -2136,7 +2176,29 @@ static void Task_LoadStatsScreen(u8 taskId)
 
 static void Task_HandleStatsScreenInput(u8 taskId)
 {
-    if (JOY_NEW(A_BUTTON))
+    if (KURONIA_DEX_PAGES)
+    {
+        // Kuronia: A walks the four states; up and down, the moves when they are up. The rest is the page's own, below
+        if (JOY_NEW(A_BUTTON))
+        {
+            PlaySE(SE_DEX_PAGE);
+            gTasks[taskId].data[5] = (gTasks[taskId].data[5] + 1) % KSTATS_COUNT;
+            KuroniaStats_Draw(taskId);
+        }
+        else if (gTasks[taskId].data[5] == KSTATS_MOVES && JOY_REPEAT(DPAD_UP) && sPokedexView->moveSelected > 0)
+        {
+            sPokedexView->moveSelected--;
+            PlaySE(SE_SELECT);
+            KuroniaStats_Draw(taskId);
+        }
+        else if (gTasks[taskId].data[5] == KSTATS_MOVES && JOY_REPEAT(DPAD_DOWN) && sPokedexView->moveSelected + 1 < sPokedexView->movesTotal)
+        {
+            sPokedexView->moveSelected++;
+            PlaySE(SE_SELECT);
+            KuroniaStats_Draw(taskId);
+        }
+    }
+    else if (JOY_NEW(A_BUTTON))
     {
         PlaySE(SE_DEX_PAGE);
         if (gTasks[taskId].data[5] == 0)
@@ -2166,7 +2228,9 @@ static void Task_HandleStatsScreenInput(u8 taskId)
     }
 
     //Change moves
-    if (JOY_REPEAT(DPAD_UP) && sPokedexView->moveSelected > 0)
+    if (KURONIA_DEX_PAGES)
+        ;
+    else if (JOY_REPEAT(DPAD_UP) && sPokedexView->moveSelected > 0)
     {
         sPokedexView->moveSelected -= 1;
         PlaySE(SE_SELECT);
@@ -2181,7 +2245,7 @@ static void Task_HandleStatsScreenInput(u8 taskId)
         FillWindowPixelRect(WIN_STATS_MOVES_BOTTOM, PIXEL_FILL(0), 120, 0, 20, 16);
         PrintStatsScreen_Moves_Bottom(taskId);
     }
-    if (JOY_REPEAT(DPAD_DOWN) && sPokedexView->moveSelected < sPokedexView->movesTotal -1 )
+    if (!KURONIA_DEX_PAGES && JOY_REPEAT(DPAD_DOWN) && sPokedexView->moveSelected < sPokedexView->movesTotal -1 )
     {
         sPokedexView->moveSelected = sPokedexView->moveSelected + 1;
         PlaySE(SE_SELECT);
@@ -3018,12 +3082,19 @@ static void Task_SwitchScreensFromStatsScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_Leave();     // Kuronia: no item or icon to free; the picture goes just below
+        }
+        else
+        {
         FreeSpriteTilesByTag(ITEM_TAG);                         //Destroy item icon
         FreeSpritePaletteByTag(ITEM_TAG);                       //Destroy item icon
         FreeSpriteOamMatrix(&gSprites[gTasks[taskId].data[3]]); //Destroy item icon
         DestroySprite(&gSprites[gTasks[taskId].data[3]]);       //Destroy item icon
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
+        }
 
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         switch (sPokedexView->screenSwitchState)
@@ -3052,12 +3123,19 @@ static void Task_ExitStatsScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (KURONIA_DEX_PAGES)
+        {
+            KuroniaDexPage_Leave();     // Kuronia: no item or icon to free; the picture goes just below
+        }
+        else
+        {
         FreeSpriteTilesByTag(ITEM_TAG);                         //Destroy item icon
         FreeSpritePaletteByTag(ITEM_TAG);                       //Destroy item icon
         FreeSpriteOamMatrix(&gSprites[gTasks[taskId].data[3]]); //Destroy item icon
         DestroySprite(&gSprites[gTasks[taskId].data[3]]);       //Destroy item icon
         FreeMonIconPalettes();                                          //Destroy Pokémon icon sprite
         FreeAndDestroyMonIconSprite(&gSprites[gTasks[taskId].data[4]]); //Destroy Pokémon icon sprite
+        }
 
         FreeAndDestroyMonPicSprite(gTasks[taskId].tMonSpriteId);
         FreeInfoScreenWindowAndBgBuffers();

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "kuronia_pause.h"
+#include "kuronia_challenge.h"
 #include "kuronia_gfx.h"
 #include "bg.h"
 #include "constants/rgb.h"
@@ -788,6 +789,13 @@ static void DrawBar(void)
     x = (240 - w) / 2;
     if (x + w > right - 6)
         x = right - 6 - w;
+    if (KChallenge_On())    // the challenge modes' visited zones, at the left end
+    {
+        s32 left = KuroniaKey(win, 6, KBAR_KEY_Y, &sColors, gKChallengeText_KeyL, gKChallengeText_Zones);
+
+        if (x < left)
+            x = left;
+    }
     Print(win, FONT_NARROW, x < 2 ? 2 : x, 0, C_WHITE, 0, text);
     PutWindowTilemap(win);
     CopyWindowToVram(win, COPYWIN_FULL);
@@ -1316,6 +1324,8 @@ u32 KuroniaPause_Input(void)
         return KPAUSE_INPUT_CHOSE;
     if (JOY_NEW(B_BUTTON | START_BUTTON))
         return KPAUSE_INPUT_CLOSE;
+    if (JOY_NEW(L_BUTTON) && KChallenge_On())
+        return KPAUSE_INPUT_ZONES;
     if (JOY_NEW(SELECT_BUTTON))
     {
         switch (BoxesHere())

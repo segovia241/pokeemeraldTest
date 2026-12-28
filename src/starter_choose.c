@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "bg.h"
 #include "data.h"
 #include "decompress.h"
@@ -352,7 +353,7 @@ u16 GetStarterPokemon(u16 chosenStarterId)
 {
     if (chosenStarterId > STARTER_MON_COUNT)
         chosenStarterId = 0;
-    return sStarterMon[chosenStarterId];
+    return KChallenge_StarterSpecies(sStarterMon[chosenStarterId], chosenStarterId);       // Kuronia: the Randomlocke's
 }
 
 static void VblankCB_StarterChoose(void)

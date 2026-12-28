@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "battle.h"
 #include "event_data.h"
 #include "caps.h"
@@ -32,7 +33,11 @@ u32 GetCurrentLevelCap(void)
     }
     else if (B_LEVEL_CAP_TYPE == LEVEL_CAP_VARIABLE)
     {
-        return VarGet(B_LEVEL_CAP_VARIABLE);
+        // Kuronia: the story's cap binds only in the challenge modes, and 0 is no cap (a new game begins with it)
+        u32 cap = VarGet(B_LEVEL_CAP_VARIABLE);
+
+        if (cap != 0 && cap < MAX_LEVEL && KChallenge_On())
+            return cap;
     }
 
     return MAX_LEVEL;

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "battle.h"
 #include "battle_hold_effects.h"
 #include "battle_message.h"
@@ -6252,6 +6253,12 @@ static void Cmd_trygivecaughtmonnick(void)
     switch (gBattleCommunication[MULTIUSE_STATE])
     {
     case 0:
+        if (KChallenge_MustNickname())      // Kuronia: no question, the keyboard
+        {
+            gBattleCommunication[MULTIUSE_STATE] = 2;
+            BeginFastPaletteFade(3);
+            break;
+        }
         HandleBattleWindow(YESNOBOX_X_Y, 0);
         BattlePutTextOnWindow(gText_BattleYesNoChoice, B_WIN_YESNO);
         gBattleCommunication[MULTIUSE_STATE]++;
@@ -6313,6 +6320,13 @@ static void Cmd_trygivecaughtmonnick(void)
         if (gMain.callback2 == BattleMainCB2 && !gPaletteFade.active)
         {
             SetMonData(GetBattlerMon(gBattlerTarget), MON_DATA_NICKNAME, gBattleResults.caughtMonNick);
+            if (KChallenge_MustNickname() && StringCompare(gBattleResults.caughtMonNick, GetSpeciesName(GetMonData(GetBattlerMon(gBattlerTarget), MON_DATA_SPECIES))) == 0)
+            {
+                // Kuronia: its species' name is no name of its own: the keyboard again
+                gBattleCommunication[MULTIUSE_STATE] = 2;
+                BeginFastPaletteFade(3);
+                break;
+            }
             gBattleCommunication[MULTIUSE_STATE]++;
         }
         break;

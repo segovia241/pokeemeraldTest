@@ -56,6 +56,19 @@ def tienda_mas():
     abre(*CENTRO, idioma=1); toca('A', 120); toca('A'); f('en ingles'); hoja('tienda_mas', L)
 GRANDES = {'Malvalona': ('MauvilleCity_Mart', 1, 4), 'Ferrica': ('RustboroCity_Mart', 1, 4)}
 TIENDAS = {'mt': (7, 4, 'D'), 'decoracion': (7, 4, 'U')}
+def desafio():
+    """the challenge modes: the mode and its rules when a game begins, the visited zones (all, and only the pending ones), the box of the fallen"""
+    from reto import Reto, NUZLOCKE, PENDIENTE, CAPTURADO, DERROTADO, HUYO
+    pon('LittlerootTown', 10, 10); L = []; f = lambda t: L.append((t, G.foto())); w32(NM['sChoiceReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_OpenChoice'); f('a. elegir modo'); toca('A'); f('a2. reglas del modo')
+    toca('D'); toca('D'); toca('D'); toca('A'); f('a2. otra regla, cambiada'); toca('B'); toca('D'); f('a. Randomlocke'); toca('U'); toca('U'); f('a. Normal'); toca('B', 120)
+    pon('LittlerootTown', 10, 10); R = Reto(G); R.pon(NUZLOCKE, vidas=2, dupes=1, shiny=1)
+    for z, e, q in (('ROUTE_101', CAPTURADO, 263), ('ROUTE_102', DERROTADO, 280), ('ROUTE_103', CAPTURADO, 278), ('PETALBURG_WOODS', HUYO, 285), ('ROUTE_116', PENDIENTE, 0), ('ROUTE_104', PENDIENTE, 0), ('RUSTURF_TUNNEL', PENDIENTE, 0)): R.zona('MAPSEC_' + z, e, q)
+    R.entierra([3, 2, 5, 0, 1, 4, 3]); w32(NM['sZonesReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_KChallengeZones'); f('b. zonas visitadas'); toca('D'); f('b. la segunda'); toca('D'); toca('D'); toca('D'); toca('D'); f('b. mas abajo')
+    toca('SEL'); f('b2. solo pendientes'); toca('SEL'); toca('A', 90); f('d. caja Caidos'); toca('R'); toca('R'); f('d. otro elegido'); toca('D'); toca('D'); f('d. un sitio vacio'); toca('B', 90); toca('B', 120)
+    pon('LittlerootTown', 10, 10); R = Reto(G); R.pon(NUZLOCKE, vidas=2); R.zona('MAPSEC_ROUTE_101', CAPTURADO, 263); G.run(60); G.run(4, K['START']); G.run(130); f('pausa: la tecla L'); G.run(4, 512); G.run(120); f('L abre las zonas')
+    pon('LittlerootTown', 10, 10, 1); R = Reto(G); R.pon(NUZLOCKE, vidas=0)
+    for z, e, q in (('ROUTE_101', CAPTURADO, 263), ('ROUTE_102', DERROTADO, 280), ('PETALBURG_WOODS', HUYO, 285), ('ROUTE_116', PENDIENTE, 0)): R.zona('MAPSEC_' + z, e, q)
+    w32(NM['sZonesReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_KChallengeZones'); f('en ingles, sin la regla de vidas'); toca('B', 120); w32(NM['sChoiceReturn'], NM['CB2_ReturnToField'] | 1); llama('CB2_OpenChoice'); f('en ingles: modo'); toca('A'); f('en ingles: reglas'); hoja('desafio', L, 3)
 if __name__ == '__main__':
     G = Juego()
     for n in sys.argv[1:] or ('tienda', 'inicial', 'reloj'): globals()[n]()

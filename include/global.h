@@ -280,6 +280,8 @@ struct PokeblockFeeder
 #include "constants/items.h"
 #define ITEM_FLAGS_COUNT ((ITEMS_COUNT / 8) + ((ITEMS_COUNT % 8) ? 1 : 0))
 
+#define KURONIA_ZONE_COUNT 220 // at least MAPSEC_COUNT (kuronia_challenge.c asserts it)
+
 struct SaveBlock3
 {
 #if OW_USE_FAKE_RTC
@@ -308,6 +310,11 @@ struct SaveBlock3
     struct PokeblockFeeder pokeblockFeeders[NUM_POKEBLOCK_FEEDERS];
 #endif // !OW_DISABLE_POKEFEEDERS
 #endif // OW_ALLOW_SAFARI_SAVING
+    // Kuronia's challenge modes: what became of the first encounter of each zone (a region map section, MAPSEC_*; every floor
+    // of a cave is one zone), 2 bytes a zone, 440 in all. ClearSav3 empties it when a game begins.
+    // Each is the first encounter's species in its 13 low bits (SPECIES_NONE while there is none) and, in the 3 high ones, an
+    // enum KuroniaZoneState: not visited, pending, caught, defeated, fled. (Not a struct of bit fields: this ABI pads one to 4 bytes.)
+    u16 kuroniaZones[KURONIA_ZONE_COUNT];
 }; /* max size 1624 bytes */
 
 extern struct SaveBlock3 *gSaveBlock3Ptr;
@@ -327,7 +334,20 @@ struct Pokedex
              u8 kuroniaBagHits; // and how many hits it has taken
              u8 kuroniaPadding;
              u16 kuroniaTokens; // effort tokens, from the bags that hold them (999 at most)
-             u8 filler[0x68 - 28]; // Previously Dex Flags, feel free to remove.
+    // Kuronia's challenge modes (kuronia_challenge.h), 8 bytes of the filler. Written whole when a game begins, never after
+    // (but for the mode, which falls back to Normal when the last life goes, and the lives left). All 0 in older saves: Normal.
+    /*0x2C*/ u32 kuroniaSeed; // the Randomlocke's seed: what a zone, a trainer or a starter becomes hangs from it alone
+    /*0x30*/ u8 kuroniaMode:2; // enum KuroniaChallengeMode: Normal, Nuzlocke, Randomlocke
+             u8 kuroniaNoDupes:1; // duplicates clause: a first encounter of a line already caught does not count
+             u8 kuroniaShiny:1; // shiny clause: a shiny one may always be caught
+             u8 kuroniaGiftsCount:1; // a Pokemon given by somebody takes the zone's first encounter
+             u8 kuroniaSetStyle:1; // battles are fought in the Set style
+             u8 kuroniaNoItems:1; // no bag against trainers
+             u8 kuroniaNotice:1; // the last life is gone and the game has not said so yet
+    /*0x31*/ u8 kuroniaLives; // lives left
+    /*0x32*/ u8 kuroniaLivesAtStart; // the rule chosen: 0 none, or how many the game began with
+    /*0x33*/ u8 kuroniaChallengeSpare;
+             u8 filler[0x68 - 36]; // Previously Dex Flags, feel free to remove.
 #endif //FREE_EXTRA_SEEN_FLAGS_SAVEBLOCK2
 };
 

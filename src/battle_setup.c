@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "data.h"
 #include "main.h"
 #include "battle.h"
@@ -2263,6 +2264,7 @@ void CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Traine
     {
         u32 monIndex = monIndices[i];
         GenerateMonFromTrainerMon(&party[i], &trainer->party[monIndex], trainerGen);
+        KChallenge_TrainerMon(&party[i], trainer, monIndex);     // Kuronia: the Randomlocke's
     }
     Free(trainerGen);
 }

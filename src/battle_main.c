@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_ai_main.h"
@@ -484,6 +485,7 @@ void CB2_InitBattle(void)
     AllocateBattleSpritesData();
     AllocateMonSpritesGfx();
     RecordedBattle_ClearFrontierPassFlag();
+    KChallenge_BattleBegin();
 
 #if TESTING
     gLoadFail = FALSE;
@@ -5454,6 +5456,7 @@ static void ReturnFromBattleToOverworld(void)
     }
 
     m4aSongNumStop(SE_LOW_HEALTH);
+    KChallenge_BattleEnd();     // Kuronia: the zone's first encounter, the fallen, the lives
     SetMainCallback2(gMain.savedCallback);
 }
 

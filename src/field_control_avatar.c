@@ -1,4 +1,5 @@
 #include "global.h"
+#include "kuronia_challenge.h"
 #include "battle_setup.h"
 #include "bike.h"
 #include "coord_event_weather.h"
@@ -176,6 +177,9 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
 
     if (TryRunOnFrameMapScript() == TRUE)
+        return TRUE;
+
+    if (KChallenge_TryNotice())     // Kuronia: the last life is gone
         return TRUE;
 
     if (input->pressedBButton && TrySetupDiveEmergeScript() == TRUE)
@@ -888,6 +892,7 @@ static bool8 UpdatePoisonStepCounter(void)
 
 void RestartWildEncounterImmunitySteps(void)
 {
+    KChallenge_OnMapLoad();     // Kuronia: every map entered passes here
     // Starts at 0 and counts up to 4 steps.
     sWildEncounterImmunitySteps = 0;
 }

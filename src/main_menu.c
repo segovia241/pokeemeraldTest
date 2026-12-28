@@ -15,6 +15,7 @@
 #include "main.h"
 #include "main_menu.h"
 #include "kuronia_gender.h"
+#include "kuronia_challenge.h"
 #include "kuronia_main_menu.h"
 #include "menu.h"
 #include "list_menu.h"
@@ -175,6 +176,9 @@
 
 static EWRAM_DATA bool8 sStartedPokeBallTask = 0;
 static EWRAM_DATA bool8 sBackFromGenderScreen = FALSE;
+static EWRAM_DATA bool8 sBackFromModeScreen = FALSE;
+static void Task_NewGameBirchSpeech_OpenModeScreen(u8);
+static void Task_NewGameBirchSpeech_AfterModeScreen(u8);
 static EWRAM_DATA u16 sCurrItemAndOptionMenuCheck = 0;
 
 static u8 sBirchSpeechMainTaskId;
@@ -1634,17 +1638,45 @@ static void Task_NewGameBirchSpeech_ProcessNameYesNoMenu(u8 taskId)
     switch (Menu_ProcessInputNoWrapClearOnChoose())
     {
     case 0:
+        // Kuronia: the name is settled; the game's mode has a screen of its own (kuronia_challenge_ui.c) before the speech goes on
         PlaySE(SE_SELECT);
-        gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
-        NewGameBirchSpeech_StartFadeOutTarget1InTarget2(taskId, 2);
-        NewGameBirchSpeech_StartFadePlatformIn(taskId, 1);
-        gTasks[taskId].func = Task_NewGameBirchSpeech_SlidePlatformAway2;
+        BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+        gTasks[taskId].func = Task_NewGameBirchSpeech_OpenModeScreen;
         break;
     case MENU_B_PRESSED:
     case 1:
         PlaySE(SE_SELECT);
         gTasks[taskId].func = Task_NewGameBirchSpeech_BoyOrGirl;
     }
+}
+
+// Kuronia: back from the mode's screen the speech is set up again. With a mode chosen it goes on from where "yes" left it;
+// with none (B there), the name is asked about again.
+static void CB2_NewGameBirchSpeech_ReturnFromModeScreen(void)
+{
+    sBackFromModeScreen = KChallenge_ChoiceMade();
+    CB2_NewGameBirchSpeech_ReturnFromNamingScreen();
+}
+
+static void Task_NewGameBirchSpeech_OpenModeScreen(u8 taskId)
+{
+    if (!gPaletteFade.active)
+    {
+        FreeAllWindowBuffers();
+        FreeAndDestroyMonPicSprite(gTasks[taskId].tLotadSpriteId);
+        DestroyTask(taskId);
+        KChallenge_OpenChoice(CB2_NewGameBirchSpeech_ReturnFromModeScreen);
+    }
+}
+
+static void Task_NewGameBirchSpeech_AfterModeScreen(u8 taskId)
+{
+    if (gPaletteFade.active)
+        return;
+    gSprites[gTasks[taskId].tPlayerSpriteId].oam.objMode = ST_OAM_OBJ_BLEND;
+    NewGameBirchSpeech_StartFadeOutTarget1InTarget2(taskId, 2);
+    NewGameBirchSpeech_StartFadePlatformIn(taskId, 1);
+    gTasks[taskId].func = Task_NewGameBirchSpeech_SlidePlatformAway2;
 }
 
 static void Task_NewGameBirchSpeech_SlidePlatformAway2(u8 taskId)
@@ -2259,8 +2291,9 @@ static void Task_NewGameBirchSpeech_ReturnFromNamingScreenShowTextbox(u8 taskId)
     if (gTasks[taskId].tTimer-- <= 0)
     {
         DrawDialogFrameWithCustomTile(0, TRUE, BIRCH_DLG_BASE_TILE_NUM);
-        gTasks[taskId].func = sBackFromGenderScreen ? Task_NewGameBirchSpeech_WhatsYourName : Task_NewGameBirchSpeech_SoItsPlayerName;
+        gTasks[taskId].func = sBackFromGenderScreen ? Task_NewGameBirchSpeech_WhatsYourName : sBackFromModeScreen ? Task_NewGameBirchSpeech_AfterModeScreen : Task_NewGameBirchSpeech_SoItsPlayerName;
         sBackFromGenderScreen = FALSE;
+        sBackFromModeScreen = FALSE;
     }
 }
 

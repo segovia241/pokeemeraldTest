@@ -629,6 +629,72 @@ def nivelar():
     else: raise Fallo(f'no vuelve a la pausa: niveles {lv()}')
     es(lv(), [max(n, 48) for n in a], 'niveles')
 T['pausa nivelar'] = (nivelar,)
+# --- the challenge modes (src/kuronia_challenge.c). The wild battles come from the game's own hook for tests (reto.py, Reto.salvaje) ---
+from reto import simbolo as reto_simbolo
+from reto import Reto, NORMAL, NUZLOCKE, RANDOMLOCKE, PENDIENTE, CAPTURADO, DERROTADO, HUYO
+ZIGZAGOON, RALTS, BLISSEY, MEWTWO, MASTER, POCION = 263, 280, 242, 150, 4, 28; R101Z = 'MAPSEC_ROUTE_101'
+def reto(modo, balls=5, **kw):
+    """a game on Route 101 in this mode, with Master Balls"""
+    pon('Route101', 18, 8, vs=kw.pop('vs', {})); r = Reto(G); r.pon(modo, **kw); G.mochila(balls=[(MASTER, balls)] if balls else [(0, 0)]); return r
+def tengo(objeto, bolsillo=0):
+    """how many of an item the bag holds (bolsillo: 0 items, 60 balls)"""
+    b = G.e.emu_r32(G.S['gSaveBlock1Ptr']) + 1376 + 4 * bolsillo; k = G.e.emu_r32(G.e.emu_r32(G.S['gSaveBlock2Ptr']) + 172) & 0xffff
+    return sum(G.e.emu_r16(b + 4 * i + 2) ^ k for i in range(16 if bolsillo else 30) if G.e.emu_r16(b + 4 * i) == objeto)
+def salvaje(r, especie, nivel, **kw):
+    """a wild battle, up to its menu of actions"""
+    r.salvaje(especie, nivel, **kw)
+    for i in range(900): G.run(1, K['A'] if i % 14 < 2 else 0)
+    es(G.en_mapa(), False, 'hay combate'); G.run(150)
+def huye(): [(G.run(3, K['R']), G.run(12)) for _ in range(3)]; combate()
+def equipo(): return G.e.emu_r8(reto_simbolo('gPartiesCount'))
+def reto_captura():
+    """the zone's first encounter is caught (its name is asked for without a question, and typed); the zone's second one cannot be: the ball
+    stays in the bag; with the duplicates clause, one of a line already caught cannot be caught and does not spend a zone"""
+    r = reto(NUZLOCKE, vidas=2); salvaje(r, ZIGZAGOON, 2); G.run(3, 512)
+    for i in range(2400): G.run(1, K['A'] if i % 14 < 2 and i > 600 else 0)      # the throw, the Pokedex's entry, the keyboard and its letters
+    G.run(3, K['START']); G.run(20); G.run(3, K['A']); G.run(200); nick = [G.e.emu_r8(reto_simbolo('gBattleResults') + i) for i in range(200)]
+    for i in range(1500): G.run(1, K['B'] if i % 14 < 2 else 0)                   # to the boxes
+    G.espera(G.libre, 900, 'el mapa'); es(r.zona(R101Z), (CAPTURADO, ZIGZAGOON), 'zona tras capturar'); es(tengo(MASTER, 60), 4, 'Master Balls')
+    es(bytes([0xBB, 0xBB, 0xFF]) in bytes(nick), True, 'el mote tecleado (AA...)')
+    salvaje(r, RALTS, 2); G.run(3, 512); G.run(300); G.run(3, K['A']); G.run(120); G.run(3, K['B']); G.run(60); huye(); es(tengo(MASTER, 60), 4, 'la bola no se gasta en el segundo'); es(r.zona(R101Z), (CAPTURADO, ZIGZAGOON), 'la zona no cambia')
+    r.pon(NUZLOCKE, vidas=2, dupes=1); r.zona(R101Z, PENDIENTE); salvaje(r, ZIGZAGOON, 2); G.run(3, 512); G.run(300); G.run(3, K['A']); G.run(120); G.run(3, K['B']); G.run(60); huye()
+    es(tengo(MASTER, 60), 4, 'duplicado: la bola no se gasta'); es(r.zona(R101Z), (PENDIENTE, 0), 'duplicado: la zona sigue pendiente')
+T['reto captura, segundo y duplicado'] = (reto_captura,)
+def reto_zona(como, espera, balls=5, modo=NUZLOCKE):
+    """what becomes of the zone when its first encounter is beaten or run from; without a ball it does not count; nothing in a Normal game"""
+    r = reto(modo, balls=balls, vidas=2); salvaje(r, ZIGZAGOON, 2); combate() if como == 'gana' else huye(); es(r.zona(R101Z), espera, 'la zona')
+for n, q in (('derrotado', ('gana', (DERROTADO, ZIGZAGOON))), ('huido', ('huye', (HUYO, ZIGZAGOON))), ('sin Poke Balls', ('gana', (PENDIENTE, 0), 0)), ('modo Normal', ('gana', (0, 0), 5, NORMAL))): T['reto primer encuentro ' + n] = (reto_zona, *q)
+def reto_caido():
+    """who ends a battle fainted goes to the box of the fallen and its item back to the bag; the rest of the team closes up"""
+    r = reto(NUZLOCKE, vidas=2); n = tengo(POCION); a = r.nivel(1); es(r.caidos(), [], 'caja Caidos al empezar'); salvaje(r, ZIGZAGOON, 2, objeto=POCION, debilita=1); combate()
+    es((equipo(), r.caidos(), tengo(POCION) - n, r.nivel(0)), (4, [0, 1], 1, a), 'equipo, caja Caidos (el primero y Snorlax, que ya estaba debilitado), pociones de mas, el nuevo primero'); es((r.modo(), r.vidas()), (NUZLOCKE, 2), 'modo y vidas')
+    r = reto(NORMAL); salvaje(r, ZIGZAGOON, 2, debilita=1); combate(); es((equipo(), r.caidos()), (6, []), 'en modo Normal nadie va a la caja')
+T['reto caido a la caja'] = (reto_caido,)
+def reto_vidas(vidas, modo, quedan):
+    """the whole team falls: a life goes and the team stays; with the last one the game turns Normal and says so once"""
+    r = reto(NUZLOCKE, vidas=vidas); r.solo(3); visto = []
+    def mira():
+        if G.en_mapa() and G.e.emu_r8(G.S['sLockFieldControls']) and len(visto) < 400: visto.append(1)
+    salvaje(r, MEWTWO, 60); combate(cada=mira); G.run(120)
+    for i in range(600): G.run(1, K['A'] if i % 14 < 2 else 0)
+    es((r.modo(), r.vidas(), equipo(), r.caidos()), (modo, quedan, 1, []), 'modo, vidas, equipo, caja Caidos'); es(G.e.emu_r8(r.b2 + 0x48) >> 7, 0, 'el aviso ya se dio'); es(G.libre(), True, 'control')
+for n, q in (('pierde una de dos', (2, NUZLOCKE, 1)), ('pierde la ultima', (1, NORMAL, 0)), ('sin la regla de vidas', (0, NORMAL, 0))): T['reto vidas ' + n] = (reto_vidas, *q)
+def reto_entra():
+    """walking into a map with wild Pokemon leaves its zone pending; a town does not count"""
+    pon('OldaleTown', *O1.E['union norte'][0]); r = Reto(G); r.pon(NUZLOCKE); es(r.zona('MAPSEC_ROUTE_103')[0], 0, 'antes'); cambia_mapa('U', 'Route103'); es((r.zona('MAPSEC_ROUTE_103'), r.zona('MAPSEC_OLDALE_TOWN')), ((PENDIENTE, 0), (0, 0)), 'la ruta y el pueblo')
+T['reto zona pendiente al entrar'] = (reto_entra,)
+def reto_tope():
+    """the story's level cap: in a challenge nobody passes it by battling; in a Normal game it does not bind"""
+    for modo, sube in ((NORMAL, True), (NUZLOCKE, False)):
+        r = reto(modo, vs={0x40F7: 5}); r.solo(3); r.ps(0, 21); es(r.nivel(0), 5, 'nivel al empezar'); salvaje(r, BLISSEY, 2); combate(); es(r.nivel(0) > 5, sube, f'sube de nivel en modo {modo} (nivel {r.nivel(0)})')
+T['reto tope de nivel'] = (reto_tope,)
+def reto_azar():
+    """Randomlocke: a zone gives another species than its table's, the same one every time, and a seed gives its own"""
+    vistos = []
+    for semilla in (0x1234, 0x1234, 0x777):
+        r = reto(RANDOMLOCKE, semilla=semilla); salvaje(r, ZIGZAGOON, 2); combate(); vistos.append(r.zona(R101Z))
+    es(vistos[0][0], DERROTADO, 'la zona'); es(vistos[0][1] not in (0, ZIGZAGOON), True, f'otra especie {vistos}'); es(vistos[0], vistos[1], 'la misma semilla da lo mismo'); es(vistos[0] != vistos[2], True, f'otra semilla da otra {vistos}')
+T['reto randomlocke salvajes'] = (reto_azar,)
 T['colision auditoria'] = (auditoria,)
 def corre(n):
     global G

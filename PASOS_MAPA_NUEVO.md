@@ -52,6 +52,7 @@ Este documento es el **proceso**. Los criterios de composición están en `GUIA_
   - `route_metrics.py` en rutas: cantidad y forma de la hierba alta.
   - Alcance a pie: todas las puertas, carteles y salidas; en rutas, qué se puede evitar y qué no.
 - [ ] Repasar la lista de `GUIA_MAPEO.md` §14 y mirar el mapa a 240 x 160 desde cada entrada y puerta.
+- [ ] **Mirar desde el jugador** (`GUIA_MAPEO.md`, «Mirar desde el jugador»): pasar `pov.py`, enviar su hoja con el boceto y decir qué se puso en cada vista pelada.
 - [ ] Buscar **césped sin uso**: por cada claro de 2 x 3 o más, decir para qué sirve; si no hay respuesta, cerrarlo.
 - [ ] Dibujar personajes y Pokémon en su sitio, solo sobre casillas transitables. Sprites solo de Tessera, NoomEngine o la hoja de NPC de Noom (`tools/kuronia/bw_people/`).
 - [ ] Guardar `previews/mapa/<mapa>_boceto.png` (y `.gif` si hay agua o flores en movimiento).

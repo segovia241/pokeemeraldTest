@@ -233,3 +233,15 @@ De los jurados y votantes de Whack a Hack, PokéCommunity y Eevee Expo (enlaces 
 - Noche, cueva y ciudad: sin estudiar.
 - Premios fuera de la ruta: hay desvíos, pero todavía no decidimos qué se encuentra en cada uno.
 - Pasar uno de estos mapas a la ROM dentro del límite de tiles.
+
+## Mirar desde el jugador (28 dic 2026)
+
+Noom: «si bien de lejos el mapa puede parecer bien, lo que importa más es lo que ve el player». Un mapa se juzga desde cada casilla que se
+pisa, con lo que cabe en pantalla (15 × 10 casillas), no desde la vista entera.
+
+- `python3 tools/kuronia/valle/world/pov.py [mapa]` se para en cada casilla a pie, mira la pantalla desde ahí y cuenta el suelo pelado
+  (césped o camino sin nada encima ni nadie). Deja `previews/mapa/pov_<mapa>.png`: el mapa coloreado de verde a rojo y las seis vistas más
+  peladas tal como salen en pantalla, con el suelo pelado marcado en rojo.
+- Ninguna vista pasa del 45 % pelado. Las más peladas se arreglan primero, y de cada una se dice qué se le pone: algo que tape (árbol, roca,
+  valla), algo que se use (banco, cartel, baya, objeto) o alguien.
+- Se hace con el boceto antes de pedir la aprobación y otra vez con el mapa en la ROM.

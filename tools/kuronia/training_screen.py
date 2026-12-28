@@ -30,7 +30,8 @@ NAMES = ['Saco_Reinicio'] + [f'Saco_{s}_{z}' for s in ('de_PS', 'Ataque', 'Defen
 # kind 0 is the empty bag everyone has (the reset one's shape in slate); then HP, Attack, Defense, Speed, Sp. Atk, Sp. Def in S, M, L (the game's order of stats); then reset, soothing
 
 def corner(k, v=1.0, c=HEX): return (c[0] + c[2] * v * math.sin(k * math.pi / 3), c[1] - c[2] * v * math.cos(k * math.pi / 3))
-def background():
+def background(hexc=HEX, effort=True, tray=True):
+    """the ground; the sketches of other layouts ask for the meter elsewhere (or nowhere: None), no effort bar, no tray"""
     im = Image.new('RGB', (240, 160), B0); d = ImageDraw.Draw(im)
     d.rectangle((0, 100, 239, 143), fill=B3)                                   # the field darkens toward the tray
 
@@ -39,11 +40,13 @@ def background():
     for x in range(8, 240, 32):
         for y in range(24, 144, 32): d.line((x - 3, y, x + 3, y), fill=B2); d.line((x, y - 3, x, y + 3), fill=B2)
     # the meter
-    q = [corner(k) for k in range(6)]; d.polygon(q, fill=H0)
-    for k in range(6): d.line((HEX[0], HEX[1]) + corner(k), fill=H1)
-    h = [corner(k, .5) for k in range(6)]; d.line(h + [h[0]], fill=H1); d.line(q + [q[0]], fill=H1)
+    if hexc:
+        q = [corner(k, 1, hexc) for k in range(6)]; d.polygon(q, fill=H0)
+        for k in range(6): d.line((hexc[0], hexc[1]) + corner(k, 1, hexc), fill=H1)
+        h = [corner(k, .5, hexc) for k in range(6)]; d.line(h + [h[0]], fill=H1); d.line(q + [q[0]], fill=H1)
     # the effort bar's case
-    x, y, w, hh = BAR; d.rectangle((x - 2, y - 2, x + w + 1, y + hh + 1), fill=G0); d.rectangle((x - 1, y - 1, x + w, y + hh), fill=G2); d.rectangle((x, y, x + w - 1, y + hh - 1), fill=DARK)
+    x, y, w, hh = BAR
+    if effort: d.rectangle((x - 2, y - 2, x + w + 1, y + hh + 1), fill=G0); d.rectangle((x - 1, y - 1, x + w, y + hh), fill=G2); d.rectangle((x, y, x + w - 1, y + hh - 1), fill=DARK)
     # the frame above: grey, with the name's plate in the middle, a grey plate at its left and the level's teal one at its right
     d.polygon([(0, 0), (239, 0), (239, 10), (228, 16), (188, 16), (180, 20), (60, 20), (52, 16), (12, 16), (0, 10)], fill=G0)
     d.line([(0, 10), (12, 16), (52, 16), (60, 20), (180, 20), (188, 16), (228, 16), (239, 10)], fill=G2)
@@ -51,12 +54,13 @@ def background():
     d.polygon([(16, 2), (64, 2), (69, 13), (20, 13)], fill=G1); d.line([(16, 2), (64, 2)], fill=G3); d.line([(24, 7), (44, 7)], fill=G2)
     d.polygon([(176, 2), (224, 2), (220, 13), (171, 13)], fill=T0); d.line([(176, 2), (224, 2)], fill=T2)
     d.rectangle((BAG[0] - 3, 14, BAG[0] + 3, 17), fill=G2); d.rectangle((BAG[0] - 1, 15, BAG[0] + 1, 16), fill=G0)        # the hook
-    # the tray below, with the round button of the bags at its right
-    d.polygon([(0, 124), (20, 124), (36, 134), (204, 134), (220, 124), (239, 124), (239, 143), (0, 143)], fill=G0)
-    d.line([(0, 124), (20, 124), (36, 134), (204, 134), (220, 124), (239, 124)], fill=G2)
-    d.polygon([(44, 118), (196, 118), (186, 140), (54, 140)], fill=T0); d.line([(44, 118), (196, 118)], fill=T2); d.line([(54, 140), (186, 140)], fill=T1); d.line([(44, 118), (54, 140)], fill=T1); d.line([(196, 118), (186, 140)], fill=T1)
-    cx, cy = 218, 128; d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=G0); d.ellipse((cx - 12, cy - 12, cx + 12, cy + 12), fill=L0); d.arc((cx - 10, cy - 10, cx + 10, cy + 10), 190, 300, fill=L1, width=2)
-    d.line((cx, cy - 9, cx, cy - 6), fill=G0); d.rounded_rectangle((cx - 4, cy - 6, cx + 4, cy + 8), 2, fill=G0); d.line((cx - 2, cy - 1, cx + 2, cy - 1), fill=L1)          # a bag
+    if tray:
+        # the tray below, with the round button of the bags at its right
+        d.polygon([(0, 124), (20, 124), (36, 134), (204, 134), (220, 124), (239, 124), (239, 143), (0, 143)], fill=G0)
+        d.line([(0, 124), (20, 124), (36, 134), (204, 134), (220, 124), (239, 124)], fill=G2)
+        d.polygon([(44, 118), (196, 118), (186, 140), (54, 140)], fill=T0); d.line([(44, 118), (196, 118)], fill=T2); d.line([(54, 140), (186, 140)], fill=T1); d.line([(44, 118), (54, 140)], fill=T1); d.line([(196, 118), (186, 140)], fill=T1)
+        cx, cy = 218, 128; d.ellipse((cx - 14, cy - 14, cx + 14, cy + 14), fill=G0); d.ellipse((cx - 12, cy - 12, cx + 12, cy + 12), fill=L0); d.arc((cx - 10, cy - 10, cx + 10, cy + 10), 190, 300, fill=L1, width=2)
+        d.line((cx, cy - 9, cx, cy - 6), fill=G0); d.rounded_rectangle((cx - 4, cy - 6, cx + 4, cy + 8), 2, fill=G0); d.line((cx - 2, cy - 1, cx + 2, cy - 1), fill=L1)          # a bag
     d.rectangle((0, 144, 239, 159), fill=DARK)
     return im
 

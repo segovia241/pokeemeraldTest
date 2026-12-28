@@ -41,3 +41,42 @@ if __name__ == '__main__':
                       ('4. START: los sacos guardados (hasta 12)', panel(base('mudkip', 'Mudkip', 12, 0, MB, (0, 16, 0, 0, 0, 4), show_bag=True), [17, 5, 12, 2, 19, 20, 8, None, None, None, None, None], 0, 0)),
                       ('5. Muy entrenado: la barra de la derecha se llena', base('mudkip', 'Mudkip', 40, 12, MB, (6, 252, 0, 200, 0, 4), left='Velocidad L  31/50'))])
     if MISSING: print('letters the font lacks:', MISSING)
+
+# --- sharing the effort out again (sketches only, 28 Dec 2026: Noom asked for a screen to redistribute EVs) ----------------------------------
+NAMES6 = ('PS', 'Ataque', 'Defensa', 'Velocidad', 'Def. Esp.', 'At. Esp.'); COL6 = (7, 8, 9, 10, 11, 11)
+def shapes(im, c, base_, evs, old=None):
+    d = ImageDraw.Draw(im); P_ = lambda k, v: A.corner(k, v, c); rb = lambda v: .18 + .5 * min(v, 180) / 180
+    ev = [P_(k, rb(v) + .32 * w / 252) for k, (v, w) in enumerate(zip(base_, evs))]; d.polygon(ev, fill=A.TEXT[5]); d.line(ev + [ev[0]], fill=A.TEXT[6]); d.polygon([P_(k, rb(v)) for k, v in enumerate(base_)], fill=A.TEXT[4])
+    if old: o = [P_(k, rb(v) + .32 * w / 252) for k, (v, w) in enumerate(zip(base_, old))]; d.line(o + [o[0]], fill=W)
+def top(im, name, level, free): t(im, 120, 4, name, W, at='c'); t(im, 198, 2, 'Nv. %d' % level, W, 'small', at='c'); t(im, 42, 2, 'Libres %d' % free, A.TEXT[5] if free else (192, 200, 208), 'small', at='c')
+def share_meter(mon, base_, old, evs, on):
+    """1. on the meter itself: the cursor walks the six corners, the numbers sit by their names"""
+    c = (158, 68, 36); im = A.background(hexc=c, effort=False, tray=False).convert('RGBA'); d = ImageDraw.Draw(im); cx, cy, r = c; shapes(im, c, base_, evs, old); top(im, 'Mudkip', 40, 510 - sum(evs) if 0 else sum(old) - sum(evs))
+    for k, (n, c, at, dx, dy) in enumerate(LAB):
+        s = '%s %d' % (n, evs[k]); w = m.width(s) if hasattr(m, 'width') else 40; x = cx + dx; x0 = x - w // 2 if at == 'c' else x if at == 'l' else x - w
+        if k == on: d.rectangle((x0 - 3, cy + dy, x0 + w + 2, cy + dy + 11), fill=(8, 8, 16), outline=A.TEXT[5])
+        t(im, cx + dx, cy + dy, s, A.TEXT[c] if k != on else W, 'small', at)
+    f = icon(mon).resize((64, 64), 0); im.alpha_composite(f, (22, 44)); t(im, 8, 110, 'Total %d/510' % sum(evs), W, 'small')
+    t(im, 8, 124, 'Ataque: 132 > 126', W, 'small'); bar(im, [('A', 'Aceptar'), ('B', 'Atrás')], '< > de 4 en 4'); return im
+def rows(im, x0, x1, y0, step, base_, old, evs, on, stats=None):
+    d = ImageDraw.Draw(im)
+    for k in range(6):
+        y = y0 + k * step; d.rectangle((x0, y, x1, y + step - 3), fill=(8, 8, 16) if k == on else A.G0, outline=A.TEXT[5] if k == on else A.G1); t(im, x0 + 4, y, NAMES6[k], A.TEXT[COL6[k]], 'small')
+        bx0 = x0 + 52; bx1 = x1 - (88 if stats else 26); d.rectangle((bx0, y + 4, bx1, y + 8), fill=A.TEXT[15]); d.rectangle((bx0, y + 4, bx0 + (bx1 - bx0) * evs[k] // 252, y + 8), fill=A.TEXT[5])
+        o = bx0 + (bx1 - bx0) * old[k] // 252; d.line((o, y + 2, o, y + 10), fill=W); t(im, bx1 + 22, y, str(evs[k]), W, 'small', 'r')
+        if stats: a, b = stats[k]; t(im, x1 - 3, y, ('%d > %d' % (a, b)) if a != b else str(a), A.TEXT[14] if b > a else (240, 120, 120) if b < a else (192, 200, 208), 'small', 'r')
+def share_split(mon, base_, old, evs, on):
+    """2. the meter at the left, six rows with bars at the right"""
+    c = (60, 74, 40); im = A.background(hexc=c, effort=False, tray=False).convert('RGBA'); shapes(im, c, base_, evs, old); top(im, 'Mudkip', 40, sum(old) - sum(evs))
+    for k, (n, col, at, dx, dy) in enumerate(LAB): t(im, c[0] + (dx * 26 // 24), c[1] + (dy * 40 // 36), ('PS', 'Atq', 'Def', 'Vel', 'DfE', 'AtE')[k], A.TEXT[col], 'small', at)
+    im.alpha_composite(icon(mon), (2, 112)); rows(im, 124, 236, 26, 18, base_, old, evs, on); bar(im, [('A', 'Aceptar'), ('B', 'Atrás')], 'Total %d/510' % sum(evs)); return im
+def share_table(mon, base_, old, evs, on, stats):
+    """3. no meter: six rows across the screen, with what each stat becomes"""
+    im = A.background(hexc=None, effort=False, tray=False).convert('RGBA'); top(im, 'Mudkip', 40, sum(old) - sum(evs)); im.alpha_composite(icon(mon), (4, 22))
+    t(im, 40, 28, 'Total %d/510' % sum(evs), W, 'small'); t(im, 233, 28, 'Stat', (192, 200, 208), 'small', 'r'); rows(im, 6, 233, 44, 16, base_, old, evs, on, stats); bar(im, [('A', 'Aceptar'), ('B', 'Atrás')], '< > de 4 en 4'); return im
+def share():
+    MB = (50, 70, 50, 40, 50, 50); old = (6, 252, 0, 200, 0, 4); new = (6, 200, 0, 200, 0, 4); st = [(121, 121), (132, 126), (48, 48), (60, 60), (48, 48), (49, 49)]
+    sheet('entreno_repartir', [('1. Sobre el hexágono', share_meter('mudkip', MB, old, new, 1)),
+                               ('2. Hexágono y filas con barra', share_split('mudkip', MB, old, new, 1)),
+                               ('3. Solo filas, con el stat resultante', share_table('mudkip', MB, old, new, 1, st))])
+if __name__ == '__main__': share()

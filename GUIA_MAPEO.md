@@ -245,3 +245,27 @@ pisa, con lo que cabe en pantalla (15 × 10 casillas), no desde la vista entera.
 - Ninguna vista pasa del 45 % pelado. Las más peladas se arreglan primero, y de cada una se dice qué se le pone: algo que tape (árbol, roca,
   valla), algo que se use (banco, cartel, baya, objeto) o alguien.
 - Se hace con el boceto antes de pedir la aprobación y otra vez con el mapa en la ROM.
+
+## Pueblos: cotejo (28 dic 2026)
+
+El boceto 4 del primer pueblo se enseñó con fallos que esta guía ya describía, y Noom lo devolvió: «falta arreglar demasiado el mapa… deberías
+estar siempre cotejando tu guía de mapeo». Qué falló y qué regla lo decía:
+
+| Qué se veía | Regla que ya lo decía | Cómo se mide ahora |
+|---|---|---|
+| El camino era una sola masa beige | §2: suelo pisado, ancho que cambia, no una cinta | camino en la vista que más tiene: 45 % o menos |
+| Casas en dos filas | §2: casas desalineadas | ninguna pareja de puertas en la misma fila ni columna |
+| Estanque de esquinas rectas | §5: la orilla entra o sale cada 2-4 filas | orilla recta más larga: 8 o menos |
+| Pared de la terraza recta | §3 y §6: diagonal cerrada | pared recta más larga: 14 o menos |
+| Bosque como muro parejo | §9: racimos fuera de la masa | pinos y árboles sueltos entre las casas (a ojo) |
+| Adornos que «no cupieron» | §14: `MAL` puesto vacío | adornos sin sitio: 0; cada pieza busca el hueco libre más cercano |
+| Flores de una en una | §10: familias diagonales de 2-4 | se colocan por familias (`FAMILIAS`) |
+
+**Regla nueva:** el guion de cada pueblo lleva su `coteja()` (plantilla: `tools/kuronia/valle/first_town_sketch_5.py`) y se ejecuta en cada
+pasada junto a `revisar()`. Un boceto no se envía con ningún «MAL» en ninguno de los dos, ni con una lista de «fallos conocidos» de
+composición: eso se arregla antes. Lo que no se pudo poner se dice, pero no se cuenta como adorno puesto.
+
+- Un brazo de camino tiene **dos filas o dos columnas** de fondo; con una sola no se dibuja y la puerta queda sin camino.
+- La casilla de la puerta es la fila más baja de la casa: la imagen se ancla en `(y + 1) × 16`.
+- Antes de colocar adornos se construye el mapa sin ellos y se mira qué casillas quedan libres (`coloca()`); no se colocan a ciegas.
+- El clima es una paleta propia, color por color (`frio()`, `cold_palette.json`), no un filtro sobre la imagen.

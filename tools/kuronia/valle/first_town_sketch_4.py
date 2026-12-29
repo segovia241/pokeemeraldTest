@@ -16,7 +16,7 @@ ALT=F([((0,4),[(0,18)]),((5,6),[(0,15)]),((7,8),[(0,12)])])
 ESC=[(11,7,2)]
 CAM=F([((0,2),[(30,31)]),((3,5),[(30,32)]),((6,8),[(29,31)]),((9,9),[(28,32)]),((10,10),[(11,12),(25,33)]),((11,11),[(11,12),(25,34)]),((12,12),[(11,12),(23,33)]),((13,13),[(11,13),(22,28),(31,36)]),((14,14),[(11,19),(21,36)]),((15,15),[(5,14),(16,30)]),((16,16),[(6,13),(15,24)]),
        ((17,17),[(12,22)]),((18,19),[(13,20)]),((20,21),[(14,19)]),((22,22),[(15,20)]),((23,23),[(16,21)]),((24,24),[(9,17)]),((25,25),[(8,21)]),((26,26),[(14,21)]),((5,6),[(7,12)])])
-gente=dict(Vecina=(21,15),Pescador=(23,19),Nino=(14,18),Abuelo=(8,5),Leñador=(32,14),Chica=(12,25),Cartero=(26,12))
+gente=dict(Vecina=(22,15),Pescador=(23,19),Nino=(14,18),Abuelo=(8,5),Leñador=(32,14),Chica=(12,25),Cartero=(26,12))
 USO=F([((10,15),[(3,10)]),((9,14),[(15,21)]),((5,10),[(25,29)]),((8,13),[(33,37)]),((19,25),[(7,12)]),((20,26),[(17,22)]),((0,6),[(2,12)])])
 ANILLO=[(3,1),(9,1),(2,3),(10,3)]      # the standing stones, in pairs across the flat one
 def casa(k,donde,xp):
@@ -31,12 +31,13 @@ def frio(im):
     gris=o.mean(-1,keepdims=True); o=o*.88+gris*.12; return Image.fromarray((o.clip(0,1)*255).astype(np.uint8))
 def boceto():
     cam=CAM.copy(); cam&=~nd.binary_dilation(WA,np.ones((3,3)),2)
+    cam[15:17,17:21]=False      # an island of grass in the square: the old pine and the flat stone at its foot, on the line that goes up to the ring
     cerca=nd.binary_dilation(cam,np.ones((3,3)),1)|nd.binary_dilation(WA,np.ones((3,3)),1)|USO|nd.binary_dilation(ALT,np.ones((3,3)),1)&~ALT; cerca[7:10,0:13]=1; B=~cerca; B[:,:2]=1; B[:,W-2:]=1; B[H-3:]=1; B[:2]|=~nd.binary_dilation(cam,np.ones((1,5)))[:2]
     B[0:7,2:13]=0
     G=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H) and (x*7+y*3)%7]      # one in seven is a pine instead
     I=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H) and not (x*7+y*3)%7]
-    I+=[(13,11),(24,6),(33,5),(36,15),(14,21),(35,17),(7,20),(22,27)]
-    C=[('aguja',x,y) for x,y in ANILLO]+[('rocon',6,2),('lena',2,13),('lena',6,22),('maceta',37,12),('cartel',33,3),('cartel',15,13),('roca',13,9),('roca2',23,17),('amarilla',10,17),('rosa',5,5),('cartel',9,17),
+    I+=[(18,16),(13,11),(24,6),(33,5),(36,15),(14,21),(35,17),(7,20),(22,27)]
+    C=[('aguja',x,y) for x,y in ANILLO]+[('rocon',6,2),('rocon',19,15),('lena',2,13),('lena',6,22),('maceta',37,12),('cartel',33,3),('cartel',15,13),('roca',13,9),('roca2',23,17),('amarilla',10,17),('rosa',5,5),('cartel',9,17),
        ('banca',21,19),('valla3',5,17),('lena',14,10),('jardin_v',22,10),('mata_r',35,15),('valla3',6,23),('jardin',7,27),('valla3',12,27),('barril',21,25),('rosa',14,12),('rosa',15,12),('amarilla',3,15),('mata_v',16,27)]
     return ns.Mundo(W,H,tierra=~WA,alturas=[ALT],escaleras=ESC,camino=cam,casas=[casa(*c) for c in CASAS],arboles=G,pinos=I,cosas=C,tono=tono,libre=set(gente.values()),mar=[('nenufar',28,20),('nenufar',26,23),('nenufar',30,21),('mar_r',29,19),('mar_r',25,24)]).hazlo()
 if __name__=='__main__':

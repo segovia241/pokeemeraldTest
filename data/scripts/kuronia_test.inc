@@ -126,3 +126,37 @@ Kuronia_Text_TestGiverDexNav::
 
 Kuronia_Text_TestGiverDexNavDone::
 	.string "Done: the pause menu shows it now.$"
+
+@ For testing Mega Evolution (Noom, 28 Dec 2026): a second man in Littleroot Town, beside the first, who gives the eight Badges, the
+@ Mega Ring, and a Charizard at level 50 holding Charizardite X at the head of the team (with a full team, in the first one's place).
+Kuronia_EventScript_MegaGiver::
+	lock
+	faceplayer
+	msgbox Kuronia_Text_MegaGiverAsk, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Kuronia_EventScript_MegaGiverEnd
+	setflag FLAG_BADGE01_GET
+	setflag FLAG_BADGE02_GET
+	setflag FLAG_BADGE03_GET
+	setflag FLAG_BADGE04_GET
+	setflag FLAG_BADGE05_GET
+	setflag FLAG_BADGE06_GET
+	setflag FLAG_BADGE07_GET
+	setflag FLAG_BADGE08_GET
+	additem ITEM_MEGA_RING, 1
+	callnative KuroniaTest_GiveMega
+	playfanfare MUS_OBTAIN_ITEM
+	msgbox Kuronia_Text_MegaGiverDone, MSGBOX_DEFAULT
+	waitfanfare
+Kuronia_EventScript_MegaGiverEnd::
+	release
+	end
+
+Kuronia_Text_MegaGiverAsk::
+	.string "I can give you the eight BADGES, a MEGA\n"
+	.string "RING and a CHARIZARD with its stone.\p"
+	.string "It will lead your team.\n"
+	.string "Do you want them?$"
+
+Kuronia_Text_MegaGiverDone::
+	.string "Done: eight BADGES, the MEGA RING and\n"
+	.string "CHARIZARD holding CHARIZARDITE X.$"

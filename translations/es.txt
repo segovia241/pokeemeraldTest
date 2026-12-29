@@ -3005,3 +3005,7 @@ Caídos
 Perdiste tu última vida.\nLa partida sigue en modo Normal.
 [gKChallengeText_TeamFell]
 Tu equipo cayó entero.\nLa partida sigue en modo Normal.
+[Kuronia_Text_MegaGiverAsk]
+Puedo darte las ocho MEDALLAS, el\nMEGAARO y un CHARIZARD con su piedra.\pIrá el primero del equipo.\n¿Los quieres?
+[Kuronia_Text_MegaGiverDone]
+Listo: ocho MEDALLAS, el MEGAARO y\nCHARIZARD con la CHARIZARDITA X.

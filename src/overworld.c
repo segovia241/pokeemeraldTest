@@ -4151,6 +4151,29 @@ void KuroniaTest_WildMoves(struct ScriptContext *ctx)
 }
 
 // For testing the party menu (data/scripts/kuronia_test.inc): the team is replaced by six in several states.
+// For testing Mega Evolution: a Charizard at level 50 holding Charizardite X, at the head of the team. With a full team it takes the
+// place of the first one, so that it is at hand and not in a box.
+void KuroniaTest_GiveMega(struct ScriptContext *ctx)
+{
+    struct Pokemon first;
+    u32 last;
+
+    CalculatePlayerPartyCount();
+    if (gPlayerPartyCount == PARTY_SIZE)
+    {
+        ZeroMonData(&gPlayerParty[0]);
+        CompactPartySlots();
+        CalculatePlayerPartyCount();
+    }
+    ScriptGiveMon(SPECIES_CHARIZARD, 50, ITEM_CHARIZARDITE_X);
+    CalculatePlayerPartyCount();
+    last = gPlayerPartyCount - 1;
+    first = gPlayerParty[last];
+    gPlayerParty[last] = gPlayerParty[0];
+    gPlayerParty[0] = first;
+    FlagSet(FLAG_SYS_POKEMON_GET);
+}
+
 void KuroniaTest_GiveTeam(struct ScriptContext *ctx)
 {
     static const u16 sSpecies[PARTY_SIZE] = {SPECIES_ZEKROM, SPECIES_GARDEVOIR, SPECIES_MASQUERAIN, SPECIES_EEVEE, SPECIES_CHARIZARD, SPECIES_SNORLAX};

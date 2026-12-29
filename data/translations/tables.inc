@@ -1090,6 +1090,8 @@ KTr_es_Start:
 	.4byte gKChallengeText_Fallen, KTr_es_1082
 	.4byte gKChallengeText_LastLife, KTr_es_1083
 	.4byte gKChallengeText_TeamFell, KTr_es_1084
+	.4byte Kuronia_Text_MegaGiverAsk, KTr_es_1085
+	.4byte Kuronia_Text_MegaGiverDone, KTr_es_1086
 KTr_es_End:
 	.ascii "KTRTBEND"
 
@@ -3267,4 +3269,8 @@ KTr_es_1083: @ gKChallengeText_LastLife
 	.string "Perdiste tu última vida.\nLa partida sigue en modo Normal.$"
 KTr_es_1084: @ gKChallengeText_TeamFell
 	.string "Tu equipo cayó entero.\nLa partida sigue en modo Normal.$"
+KTr_es_1085: @ Kuronia_Text_MegaGiverAsk
+	.string "Puedo darte las ocho MEDALLAS, el\nMEGAARO y un CHARIZARD con su piedra.\pIrá el primero del equipo.\n¿Los quieres?$"
+KTr_es_1086: @ Kuronia_Text_MegaGiverDone
+	.string "Listo: ocho MEDALLAS, el MEGAARO y\nCHARIZARD con la CHARIZARDITA X.$"
 

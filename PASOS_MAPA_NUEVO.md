@@ -168,6 +168,7 @@ Regla de Joaquin (23 dic 2026): nada de Emerald ni de Rojo Fuego. Solo GS Chroni
 | GS Chronicles | borde fino de roca (392, 379…) como muro | **rechazado**: «está fea la roca» |
 | Dibujadas por Claude (`tools/kuronia/valle/seaside_pieces.py`) | sombrillas, toallas, bote, boya, castillo, cubo, cangrejo, conchas, estrella, ondas, huellas, algas, piedritas | aprobadas con el mapa: «perfecto» (24 dic 2026) |
 | El mismo tileset | cabaña de tejado verde y casa rosa pequeña | **descartadas** en Villa Raíz («quita las 2 casas») |
+| Calles de cemento para el primer pueblo (`primer_pueblo_cemento_opciones.png`: losas, ladrillo y adoquín) y piezas de vida de Magiscarf (`primer_pueblo_piezas_opciones.png`) | las tres y los 18 grupos | **descartadas** (28 dic 2026): «no, regresa, ahora mismo estamos combinando muchos tiles, usa GS e Ikarus». Para el pueblo nuevo, solo GS Chronicles e Ikarus |
 | «Tiles de ciudad», Pablus94 y Luna Maddalena (`tools/kuronia/valle/houses/`) | casas de techo gris, laboratorio en L, Centro Pokémon rojo | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 5; públicos con créditos |
 | Luna Maddalena (`tools/kuronia/tilesets/lunamaddalena/`) | cabañas, laboratorio turquesa, buzón, Centros, mansión, andén | las envió Noom (24 dic 2026); en uso en Villa Raíz v3, boceto 7 |
 | Pablus94 (`tools/kuronia/tilesets/pablus94/`) | ciudad, interiores, laboratorio por dentro, árboles, playa | las envió Noom (24 dic 2026); con créditos |

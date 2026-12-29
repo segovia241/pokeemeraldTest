@@ -14,8 +14,8 @@ RAIZ={k:Image.open(f'/home/claude/pokeemeraldTest/tools/kuronia/valle/houses/{k}
 WA=F([((16,17),[(28,31)]),((18,19),[(25,33)]),((20,21),[(24,32)]),((22,23),[(26,31)]),((24,25),[(27,29)])])      # shores step every two rows, a cell or two each time
 ALT=F([((0,1),[(0,20)]),((2,3),[(0,18)]),((4,5),[(0,15)]),((6,7),[(0,13)]),((8,9),[(0,10)])])
 ESC=[(9,8,2)]
-CAM=F([((0,3),[(28,29)]),((4,6),[(28,30)]),((7,8),[(27,29)]),((9,10),[(22,29)]),((11,11),[(9,10),(20,35)]),((12,12),[(9,10),(19,23),(30,35)]),((13,13),[(9,10),(14,22)]),((14,14),[(9,10),(16,21)]),((15,15),[(9,10),(17,20)]),
-       ((16,16),[(9,10),(17,20)]),((17,17),[(3,20)]),((18,18),[(3,12),(17,20)]),((19,21),[(12,13),(19,20)]),((22,24),[(13,14),(18,19)]),((25,25),[(12,14),(18,21)]),((26,26),[(7,14),(19,21)]),((27,27),[(7,13),(19,26),(31,34)]),((28,28),[(20,34)]),((4,5),[(5,10)]),((6,7),[(6,10)])])
+CAM=F([((0,3),[(28,29)]),((4,6),[(28,30)]),((7,8),[(27,29)]),((9,10),[(22,29)]),((11,11),[(9,10),(20,35)]),((12,12),[(9,10),(19,23),(30,35)]),((13,13),[(9,10),(14,20)]),((14,14),[(9,10),(16,20)]),((15,15),[(9,10),(17,20)]),
+       ((16,16),[(9,10),(17,20)]),((17,17),[(3,19)]),((18,18),[(3,12),(17,20)]),((19,21),[(12,13),(19,20)]),((22,24),[(13,14),(18,19)]),((25,25),[(12,14),(18,21)]),((26,26),[(7,14),(19,21)]),((27,27),[(7,13),(19,26),(31,34)]),((28,28),[(20,34)]),((4,5),[(5,10)]),((6,7),[(6,10)])])
 gente=dict(Vecina=(22,13),Pescador=(22,21),Nino=(13,21),Abuelo=(7,5),Leñador=(32,12),Chica=(12,27),Cartero=(26,10))
 USO=F([((13,17),[(2,8)]),((9,13),[(13,19)]),((5,9),[(21,26)]),((7,11),[(32,37)]),((20,27),[(5,11)]),((22,27),[(31,36)]),((0,6),[(2,11)])])
 ANILLO=[(3,1),(9,1),(2,3),(10,3)]      # the standing stones, in pairs across the flat one
@@ -89,14 +89,14 @@ def coloca(m):
     return o,falta
 def boceto(extra=None):
     cam=CAM.copy(); cam&=~nd.binary_dilation(WA,np.ones((3,3)),2)
-    cam[13:16,18:21]=False      # an island of grass where the street opens: the old pine and the flat stone at its foot
+    # the old pine and the flat stone stand beside where the street opens: an island inside it left arms too thin to be drawn
     cerca=nd.binary_dilation(cam,np.ones((3,3)),1)|nd.binary_dilation(WA,np.ones((3,3)),1)|USO|nd.binary_dilation(ALT,np.ones((3,3)),1)&~ALT; cerca[8:12,8:12]=1; B=~cerca; B[:,:2]=1; B[:,W-2:]=1; B[H-3:]=1; B[:2]|=~nd.binary_dilation(cam,np.ones((1,5)))[:2]
     B[0:6,2:11]=0
     G=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H) and (x*7+y*3)%7]      # one in seven is a pine instead
     G+=[q for q in [(17,21),(17,23),(37,15),(3,21),(23,5),(33,15),(15,29),(25,29)] if not cam[q[1]-1:q[1]+1,q[0]-1:q[0]+1].any() and not WA[q[1]-1:q[1]+1,q[0]-1:q[0]+1].any()]      # a few broad trees inside the town, in ones and twos
     I=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H) and not (x*7+y*3)%7]
-    I+=[(18,15),(12,9),(20,7),(21,5),(30,8),(31,6),(36,13),(16,20),(16,22),(23,25),(25,27),(36,19),(15,26)]      # the old pine, and pines between the houses
-    C=[('aguja',x,y) for x,y in ANILLO]+[('rocon',6,2),('rocon',19,13)]+(extra or [])
+    I+=[(24,15),(12,9),(20,7),(21,5),(30,8),(31,6),(36,13),(16,20),(16,22),(23,25),(25,27),(36,19),(15,26)]      # the old pine, and pines between the houses
+    C=[('aguja',x,y) for x,y in ANILLO]+[('rocon',6,2),('rocon',24,13)]+(extra or [])
     return ns.Mundo(W,H,tierra=~WA,alturas=[ALT],escaleras=ESC,camino=cam,casas=[casa(*c) for c in CASAS],arboles=G,pinos=I,cosas=C,tono=tono,libre=set(gente.values()),flores=1.5,mar=[('nenufar',28,18),('nenufar',26,21),('nenufar',31,20),('mar_r',29,20),('mar_r',27,22)]).hazlo()
 if __name__=='__main__':
     extra,falta=coloca(boceto()); m=boceto(extra); print('mal puesto',m.mal,'sin sitio',falta); v=llega(m,(28,1)); fr={k:(x,y+1) for k,(x,y) in PUERTAS.items()}

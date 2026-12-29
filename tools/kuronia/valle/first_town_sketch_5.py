@@ -71,7 +71,7 @@ DESEO=[('lena',2,13),('valla3',2,18),('cartel',6,16),                    # the p
        ('lena',4,23),('jardin',3,27),('valla3',9,28),                       # the blue one of the south: a kitchen garden
        ('barril',35,26),('banca',21,23),                   # the last one, and the bench that looks at the pond
        ('cartel',30,3),('roca',12,7),('roca2',15,6),('roca',23,15),('roca2',36,22),('roca',16,28),('mata',12,16),('mata_r',24,16),('mata_v',35,13),('mata',6,20),('mata_r',16,24),('mata_v',22,26),('mata',31,5),('mata_r',14,9),('roca2',3,9),('mata',33,24)]
-FAMILIAS=[('rosa',3,5,3,1),('amarilla',24,13,2,1),('violetas',15,23,2,-1),('rosa',36,15,3,1),('amarilla',24,28,2,-1),('rosa',15,19,2,1),('violetas',5,20,2,1),('rosa',23,3,2,1),('amarilla',12,15,2,1),('violetas',34,17,2,1),('rosa',16,25,2,-1)]
+FAMILIAS=[('rosa',3,5,3,1),('amarilla',24,13,2,1),('violetas',15,23,2,-1),('rosa',36,15,3,1),('amarilla',24,28,2,-1),('rosa',15,19,2,1),('violetas',5,20,2,1),('rosa',23,3,2,1),('amarilla',12,15,2,1),('violetas',34,17,2,1),('rosa',16,25,2,-1),('amarilla',6,19,2,1),('violetas',30,13,2,1),('rosa',22,24,2,1),('amarilla',14,10,2,1),('violetas',2,10,2,1)]
 def coloca(m):
     """each wished piece goes to the free spot nearest to where it was wished, whole and off the path; flowers in diagonal families"""
     libre=np.array([[m.pasa(x,y) and not CAM[y,x] and (x,y) not in set(gente.values()) for x in range(W)] for y in range(H)]); o=[]
@@ -97,7 +97,7 @@ def boceto(extra=None):
     I=[(x,y) for y in range(1,H+1,2) for x in range(1,W+1,2) if all(B[d,a] for a in(x-1,x) for d in(y-1,y) if 0<=a<W and 0<=d<H) and not (x*7+y*3)%7]
     I+=[(18,15),(12,9),(20,7),(21,5),(30,8),(31,6),(36,13),(16,20),(16,22),(23,25),(25,27),(36,19),(15,26)]      # the old pine, and pines between the houses
     C=[('aguja',x,y) for x,y in ANILLO]+[('rocon',6,2),('rocon',19,13)]+(extra or [])
-    return ns.Mundo(W,H,tierra=~WA,alturas=[ALT],escaleras=ESC,camino=cam,casas=[casa(*c) for c in CASAS],arboles=G,pinos=I,cosas=C,tono=tono,libre=set(gente.values()),mar=[('nenufar',28,18),('nenufar',26,21),('nenufar',31,20),('mar_r',29,20),('mar_r',27,22)]).hazlo()
+    return ns.Mundo(W,H,tierra=~WA,alturas=[ALT],escaleras=ESC,camino=cam,casas=[casa(*c) for c in CASAS],arboles=G,pinos=I,cosas=C,tono=tono,libre=set(gente.values()),flores=1.5,mar=[('nenufar',28,18),('nenufar',26,21),('nenufar',31,20),('mar_r',29,20),('mar_r',27,22)]).hazlo()
 if __name__=='__main__':
     extra,falta=coloca(boceto()); m=boceto(extra); print('mal puesto',m.mal,'sin sitio',falta); v=llega(m,(28,1)); fr={k:(x,y+1) for k,(x,y) in PUERTAS.items()}
     print({k:q in v for k,q in (fr|gente|dict(anillo=(6,5))).items()})

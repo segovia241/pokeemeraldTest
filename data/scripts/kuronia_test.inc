@@ -128,7 +128,7 @@ Kuronia_Text_TestGiverDexNavDone::
 	.string "Done: the pause menu shows it now.$"
 
 @ For testing Mega Evolution (Noom, 28 Dec 2026): a second man in Littleroot Town, beside the first, who gives the eight Badges, the
-@ Mega Ring, and a Charizard at level 50 holding Charizardite X at the head of the team (with a full team, in the first one's place).
+@ Mega Ring, the Dynamax Band (and the flag that allows Dynamax), and a Charizard at level 50 holding Charizardite X at the head of the team (with a full team, in the first one's place).
 Kuronia_EventScript_MegaGiver::
 	lock
 	faceplayer
@@ -143,6 +143,8 @@ Kuronia_EventScript_MegaGiver::
 	setflag FLAG_BADGE07_GET
 	setflag FLAG_BADGE08_GET
 	additem ITEM_MEGA_RING, 1
+	additem ITEM_DYNAMAX_BAND, 1
+	setflag B_FLAG_DYNAMAX_BATTLE      @ Dynamax is allowed in battle from now on
 	callnative KuroniaTest_GiveMega
 	playfanfare MUS_OBTAIN_ITEM
 	msgbox Kuronia_Text_MegaGiverDone, MSGBOX_DEFAULT

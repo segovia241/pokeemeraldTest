@@ -269,3 +269,26 @@ composición: eso se arregla antes. Lo que no se pudo poner se dice, pero no se 
 - La casilla de la puerta es la fila más baja de la casa: la imagen se ancla en `(y + 1) × 16`.
 - Antes de colocar adornos se construye el mapa sin ellos y se mira qué casillas quedan libres (`coloca()`); no se colocan a ciegas.
 - El clima es una paleta propia, color por color (`frio()`, `cold_palette.json`), no un filtro sobre la imagen.
+
+## Pueblos: lo que marcó Noom (28 dic 2026)
+
+Sobre el boceto 5 del primer pueblo, que pasaba `revisar()` y `coteja()`, Noom marcó diez sitios («corrige y documenta para que no vuelva a
+ocurrir nunca más»). Pasar las medidas no bastó: faltaban estas, y faltaba **mirar la hoja ampliada, vista por vista, antes de enviarla**.
+
+| Qué marcó | Por qué pasó | Regla | Medida en `coteja()` |
+|---|---|---|---|
+| Trozos de pared sueltos entre árboles; un árbol encima de la pared | El bosque se sembró sin mirar la pared | Nada crece sobre la cara de una pared: ni árboles cuya copa la tape desde abajo (hasta 5 filas), ni encima a menos de 3 | árboles sobre la cara de la pared: 0 |
+| La pared se acaba junto a la escalera | La escalera estaba en la punta de la pared | La escalera va **dentro** de la pared, con roca a los dos lados; una terraza es una sola pared de borde a borde del mapa | (a ojo) |
+| La punta de la pared, cortada contra el bosque | Lo mismo | Donde la pared llega al borde, una roca grande la remata; no un árbol encima | (a ojo) |
+| Caminos rectos como tubos y esquinas en L | El camino se escribió por filas, a mano | El camino se **genera caminando** de puerta a puerta (`camino()`): dos casillas de ancho, tres a ratos, con desvíos de una casilla | borde recto del camino: 7 o menos |
+| Un trozo de camino que no lleva a nada | Brazos de una fila, que no se dibujan y dejan trozos sueltos | Todo el camino es una sola pieza (la terraza aparte) y todo tiene dos casillas de fondo | trozos de camino: 2 o menos; casillas sin dos de fondo: 0 |
+| El camino pasa bajo la casa y no llega a la puerta | La casa se ancló una fila mal | Delante de cada puerta, una losa de camino de 3 × 2 centrada en la puerta | puertas sin camino delante: 0 |
+| Una casa sin camino | Lo mismo | Lo mismo | Lo mismo |
+| Césped vacío con una flor suelta | Se dejó «terreno» que nadie usa | Lo que no es camino, terreno de una casa u orilla, es bosque; las flores van en familias | (a ojo, con `pov.py` en la ROM) |
+| Casas de otro estilo | Se buscaron modelos distintos en vez de coherentes | En un pueblo, todas las casas son de la misma familia de modelos (las de Villa Raíz y Pueblo Escaso) | casas de otro estilo: 0 |
+
+**Antes de enviar un boceto de pueblo:**
+
+1. `revisar()` y `coteja()` sin «MAL».
+2. Abrir la hoja **final** ampliada y recorrer cada vista buscando justo lo de esta tabla. Si la hoja cambió después de mirarla, se mira otra vez.
+3. Si algo sigue fallando, se dice cuál y no se pide aprobación: se pide criterio.

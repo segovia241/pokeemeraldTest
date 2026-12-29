@@ -143,3 +143,9 @@ def reach(start):
 seen = reach(Q(28, 1)); LILIES = set()
 BEH = {**{d: 0x69 for d in doors}, (20, -5): NORTH_WARP, (21, -5): NORTH_WARP}
 print('alcanza:', {k + str(i): Q(*f) in seen for i, ((k, _), f) in enumerate(zip(HOMES, FRONT))}, 'piedras', Q(7, 6) in seen, '| sin sitio', LOG)
+if os.environ.get('EXPORTA'):                                           # Ikarus' pieces as pictures, for the other sketching system (tools/kuronia/valle)
+    def guarda(n, a):
+        a = np.asarray(a); o = np.zeros((*a.shape, 4), np.uint8); o[..., :3] = rgb(np.maximum(a, 0)); o[..., 3] = np.where(a == T, 0, 255)
+        Image.fromarray(o, 'RGBA').save(f"{os.environ['EXPORTA']}/ik_{n}.png")
+    for k, a in ART.items(): guarda(k, a)
+    guarda('old_tree', old); guarda('bench', bench); guarda('sign', cut(join(ikb, [[67], [75]])))
